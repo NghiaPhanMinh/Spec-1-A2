@@ -6,7 +6,8 @@
 }
 @font-face {
   font-family:'Kiya Handwrite';
-  src:local('Kiya Handwrite'),url('fonts/KiyaHandwrite.woff2') format('woff2');
+  src:url('fonts/Kiya-handwrite/WEB/Kiya%20Handwrite.woff2') format('woff2'),
+      url('fonts/Kiya-handwrite/WEB/Kiya%20Handwrite.woff') format('woff');
   font-display:swap;
 }
 :root {
