@@ -8,7 +8,7 @@ const papers = [
   {width:35,height:21, rest:[54,21,7], away:[86,22,9], image:''}
 ];
 const countries = ['Afghanistan','India','Vietnam','America','Iceland'].map(name=>({
-  name, article:'', assets:structuredClone(papers)
+  name, assets:structuredClone(papers)
 }));
 const navigation = ['Home','Info',...countries.map(c=>c.name),'Call to Action'];
 const nav=document.querySelector('nav'), main=document.querySelector('main');
@@ -102,7 +102,20 @@ function collection(desk,assets) {
 function countryPage(country) {
   main.innerHTML='<article><h1></h1><div class="copy"></div></article><div class="desk"></div>';
   main.querySelector('h1').textContent=country.name;
-  main.querySelector('.copy').textContent=country.article;
+  const copy=main.querySelector('.copy');
+  for(const line of articles[country.name]) {
+    const heading=line.startsWith('**');
+    const element=document.createElement(heading?'h2':'p');
+    if(heading) element.textContent=line.slice(2,-2);
+    else line.split('*').forEach((part,i)=>{
+      if(i%2) {
+        const em=document.createElement('em');
+        em.textContent=part;
+        element.append(em);
+      } else element.append(part);
+    });
+    copy.append(element);
+  }
   const back=link('Info','Back');
   back.className='back';
   main.append(back);
@@ -133,4 +146,5 @@ function route() {
 history.scrollRestoration='manual';
 window.addEventListener('hashchange',route);
 route();
+
 

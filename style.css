@@ -1,31 +1,46 @@
+@font-face {
+  font-family:'Darker Grotesque';
+  src:url('fonts/DarkerGrotesque.ttf') format('truetype');
+  font-weight:300 900;
+  font-display:swap;
+}
+@font-face {
+  font-family:'Kiya Handwrite';
+  src:local('Kiya Handwrite'),url('fonts/KiyaHandwrite.woff2') format('woff2');
+  font-display:swap;
+}
 :root {
-  --paper: #f3f1e9;
-  --ink: #272620;
-  --type: Arial, sans-serif;
-  --display: 'Times New Roman', serif;
+  --paper:#F0FDFB;
+  --ink:#1F1A13;
+  --yellow:#F3D786;
+  --red:#E26D71;
+  --blue:#83D2E9;
+  --turquoise:#72E4D1;
+  --type:'Darker Grotesque', sans-serif;
+  --display:'Kiya Handwrite', var(--type);
   --shuffle: 740ms;
   --ease: cubic-bezier(.24,.68,.21,1);
   --shadow: .20;
 }
 * {box-sizing:border-box}
-body {margin:0; background:var(--paper); color:var(--ink); font:14px var(--type)}
+body {margin:0; background:var(--paper); color:var(--ink); font:600 18px var(--type)}
 a {color:inherit; text-decoration:none}
 a:hover, nav [aria-current] {text-decoration:underline; text-underline-offset:3px}
-button {padding:0; border:0; cursor:pointer; background:none}
+button {font:inherit; color:inherit; padding:0; border:0; cursor:pointer; background:none}
 .cover {position:fixed; inset:0; margin:auto}
 canvas {position:fixed; inset:0; width:100%; height:100%; pointer-events:none}
-nav {display:flex; gap:clamp(18px,2.6vw,52px); padding:18px 2.6%; font-size:13px; align-items:baseline; flex-wrap:wrap}
+nav {display:flex; gap:clamp(18px,2.6vw,52px); padding:18px 2.6%; font-size:17px; align-items:baseline; flex-wrap:wrap}
 nav[hidden] {display:none}
 nav a:last-child {margin-left:auto}
 .reveal {animation:appear .42s ease-out}
 @keyframes appear {from {opacity:0}}
 .info, article {width:72%; margin:10vh auto 0}
 .info {display:grid; grid-template-columns:1fr 1fr; gap:7vw; align-items:center; min-height:64svh}
-h1, .contents {font:normal clamp(46px,5.45vw,110px)/1.08 var(--display); letter-spacing:-.055em; margin:0}
+h1, .contents {font:normal clamp(46px,5.45vw,110px)/1.08 var(--display);  margin:0}
 .contents {font-size:clamp(38px,4.6vw,92px); list-style:none; padding:0}
 .contents a {display:block; width:fit-content; padding:.07em 0; text-decoration-thickness:1px; text-underline-offset:.08em}
 .intro p, .copy {line-height:1.55; white-space:pre-line}
-.copy {columns:2; column-gap:3vw; width:78%; margin-top:4vh; min-height:54svh}
+.copy {columns: 21rem 2; column-gap:4vw; width:min(100%, 58rem); margin:4vh 0 10vh; font:500 clamp(21px,1.5vw,23px)/1.48 var(--type); white-space:normal}
 .desk {position:relative; width:min(100%,1500px,155svh); aspect-ratio:1/.59; margin:0 auto; isolation:isolate}
 main:has(.desk) {overflow:clip}
 .sheet {
@@ -44,10 +59,10 @@ main:has(.desk) {overflow:clip}
 }
 .back {display:block; width:fit-content; margin:3vh 14% 8vh}
 @media(max-width:760px) {
-  nav {font-size:12px; padding:16px 5%; gap:12px 18px}
+  nav {font-size:16px; padding:16px 5%; gap:12px 18px}
   nav a:last-child {margin-left:0}
   article,.info {width:84%}
-  .copy {width:100%; columns:1; min-height:60svh}
+  .copy {width:100%; columns:1; max-width:36rem}
   .info {display:block}
   .intro {min-height:16svh}
   .desk {aspect-ratio:1/.95}
@@ -57,3 +72,10 @@ main:has(.desk) {overflow:clip}
   .sheet {transition:none}
   .reveal {animation:none}
 }
+
+.copy p {margin:0 0 1em; orphans:3; widows:3}
+.copy h2 {font:normal 1.55em/1.2 var(--display); margin:0 0 .5em; break-after:avoid}
+.sheet:nth-child(1) {background:var(--yellow)}
+.sheet:nth-child(2) {background:var(--blue)}
+.sheet:nth-child(3) {background:var(--red)}
+.sheet:nth-child(4) {background:var(--turquoise)}
