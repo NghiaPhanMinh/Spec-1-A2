@@ -81,7 +81,7 @@ main:has(.desk) {overflow:clip}
 .background {position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none}
 .background > canvas {position:absolute; left:0; animation:appear 1.2s ease-out}
 
-.title {position:relative; margin-bottom:clamp(20px,4vh,48px)}
+.title {position:relative; margin-bottom:clamp(8px,2vh,24px)}
 .title:not(.static) h1 {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
 .generative-title {min-height:clamp(180px,22vw,320px)}
 .generative-title canvas {display:block}

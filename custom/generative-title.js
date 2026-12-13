@@ -12,10 +12,11 @@ const TITLE = {
   style: 'brush',        // Hand: 'marker' | 'diary' | 'brush' (Brush poster)
   tip: 'ink',            // Brush tip: 'crayon' | 'ink'
   ink: '#000000',
-  bg: 'white',           // 'white' | 'none' (the page's paper shows through)
+  bg: 'none',            // 'none' (the page's paper shows through) | 'white'
   size: w => Math.min(76, w * .15),   // 76px; smaller only where the longest word would not fit
   mess: .75, thick: .40, dry: .60, cross: 0, width: 1,
   leading: 1.2,          // brush style only: line spacing, 1 = the original sketch (lines touch)
+  ragged: 0,             // brush style only: uneven line starts, 1 = the original sketch
   seed: 13,              // same seed = same hand
   speed: 2.2             // writing speed, 1 = the original sketch
 };
@@ -30,7 +31,7 @@ const random = (...a) => p.random(...a), randomGaussian = (...a) => p.randomGaus
 const TWO_PI = Math.PI * 2;
 const opts = { ...TITLE, text: text.normalize('NFC') };
 let grain = null, items = [], specks = [], ink, total = 0;
-let anim = { on: false, start: 0 };
+let anim = { on: false, start: 0 }, hostWidth = 0;
 
 p.setup = () => {
   p.pixelDensity(2);
@@ -42,37 +43,42 @@ p.setup = () => {
     .then(() => {
       if (closed) return;
       rebuild(!matchMedia('(prefers-reduced-motion: reduce)').matches);
-      observer = new ResizeObserver(() => { if (Math.floor(host.clientWidth) !== p.width) rebuild(); });
+      observer = new ResizeObserver(() => { if (host.clientWidth !== hostWidth) rebuild(); });
       observer.observe(host);
     });
 };
 function rebuild(animate = false) {
-  const W = Math.floor(host.clientWidth);
-  if (!W) return;
-  opts.size = TITLE.size(W);
+  hostWidth = host.clientWidth;
+  if (!hostWidth) return;
+  // The canvas is wider than the column by the sketch's own margins, then pulled left
+  // so that the ink itself starts and ends where the text below does.
+  const W = hostWidth + 2 * Math.max(14, Math.round(hostWidth * .03));
+  opts.size = TITLE.size(hostWidth);
   // Letters vary in width, so a line can come out longer than planned: wrap earlier until all fit.
-  let res;
+  let res, left, right;
   for (opts.width = TITLE.width; opts.width > .5; opts.width -= .04) {
     p.randomSeed(TITLE.seed); p.noiseSeed(TITLE.seed);
     specks = [];
     res = opts.style === 'marker' ? layoutMarker(W) : layoutSkel(W, opts.style === 'brush');
-    if (rightEdge(res.items) < W - 6) break;
+    [left, right] = inkEdges(res.items);
+    if (right - left <= hostWidth) break;
   }
   items = res.items; total = res.t;
   grain = opts.style === 'marker' || (opts.style === 'brush' && opts.tip === 'ink') ? null : makeGrain(opts.dry, opts.style === 'brush');
   p.resizeCanvas(W, res.height, true);
+  p.canvas.style.marginLeft = -Math.round(left) + 'px';
   if (ink) ink.remove();
   ink = p.createGraphics(W, res.height);
   anim.on = animate; anim.start = p.millis();
   if (animate) p.loop(); else { p.noLoop(); p.redraw(); }
 }
-function rightEdge(items) {
-  let x = 0;
+function inkEdges(items) {
+  let a = Infinity, b = 0;
   for (const it of items) {
-    if (it.kind === 'text') x = Math.max(x, it.x + it.w);
-    else for (const st of it.strokes) for (const q of st.pts) x = Math.max(x, q[0]);
+    if (it.kind === 'text') { a = Math.min(a, it.x); b = Math.max(b, it.x + it.w); continue; }
+    for (const st of it.strokes) for (const side of [st.L || st.pts, st.R || st.pts]) for (const [x] of side) { a = Math.min(a, x); b = Math.max(b, x); }
   }
-  return x;
+  return [a, b];
 }
 p.draw = () => {
   if (!ink) return;
@@ -510,7 +516,7 @@ function layoutSkel(W, brush) {
     if (!words.length) { y += ch * (brush ? .6 : 1.4); return; }
     const nat = words.reduce((s, w) => s + w.width, 0) + ch * wordGapF * (words.length - 1);
     let k = 1, x = margin;
-    if (brush) x += random(0, ch * .3) * m;                        // ragged left edge, no squeezing
+    if (brush) x += random(0, ch * .3) * m * TITLE.ragged;                        // ragged left edge, no squeezing
     else x += random() < .12 * m && nat < maxW * .5 ? maxW * random(.3, .5) : random(0, ch * 1.2) * m;
     const lineLean = brush ? random(-.05, .05) * m : random(.06, .18) * (.4 + m);
     const slope = random(-.02, .02) * m;
