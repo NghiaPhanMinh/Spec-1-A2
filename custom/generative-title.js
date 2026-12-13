@@ -9,15 +9,16 @@
    To replace the sketch: replace everything inside generativeTitle().
    ========================================================================= */
 const TITLE = {
-  style: 'marker',       // 'marker' | 'diary' | 'brush'
-  tip: 'crayon',         // brush style only: 'crayon' | 'ink'
-  ink: '#e3262b',
-  size: w => Math.max(44, Math.min(118, w * .088)),   // px, from the container width
-  mess: .72, thick: .32, dry: .30, cross: 0, width: 1,
-  seed: 7,               // same seed = same hand
+  style: 'brush',        // Hand: 'marker' | 'diary' | 'brush' (Brush poster)
+  tip: 'ink',            // Brush tip: 'crayon' | 'ink'
+  ink: '#000000',
+  bg: 'white',           // 'white' | 'none' (the page's paper shows through)
+  size: w => Math.min(76, w * .15),   // 76px; smaller only where the longest word would not fit
+  mess: .75, thick: .40, dry: .60, cross: 0, width: 1,
+  leading: 1.2,          // brush style only: line spacing, 1 = the original sketch (lines touch)
+  seed: 13,              // same seed = same hand
   speed: 2.2             // writing speed, 1 = the original sketch
 };
-
 function generativeTitle(host, text) {
   let sketch, observer, closed = false;
   loadP5().then(P5 => { if (!closed) sketch = new P5(run, host); })
@@ -49,9 +50,14 @@ function rebuild(animate = false) {
   const W = Math.floor(host.clientWidth);
   if (!W) return;
   opts.size = TITLE.size(W);
-  p.randomSeed(TITLE.seed); p.noiseSeed(TITLE.seed);
-  specks = [];
-  const res = opts.style === 'marker' ? layoutMarker(W) : layoutSkel(W, opts.style === 'brush');
+  // Letters vary in width, so a line can come out longer than planned: wrap earlier until all fit.
+  let res;
+  for (opts.width = TITLE.width; opts.width > .5; opts.width -= .04) {
+    p.randomSeed(TITLE.seed); p.noiseSeed(TITLE.seed);
+    specks = [];
+    res = opts.style === 'marker' ? layoutMarker(W) : layoutSkel(W, opts.style === 'brush');
+    if (rightEdge(res.items) < W - 6) break;
+  }
   items = res.items; total = res.t;
   grain = opts.style === 'marker' || (opts.style === 'brush' && opts.tip === 'ink') ? null : makeGrain(opts.dry, opts.style === 'brush');
   p.resizeCanvas(W, res.height, true);
@@ -59,6 +65,14 @@ function rebuild(animate = false) {
   ink = p.createGraphics(W, res.height);
   anim.on = animate; anim.start = p.millis();
   if (animate) p.loop(); else { p.noLoop(); p.redraw(); }
+}
+function rightEdge(items) {
+  let x = 0;
+  for (const it of items) {
+    if (it.kind === 'text') x = Math.max(x, it.x + it.w);
+    else for (const st of it.strokes) for (const q of st.pts) x = Math.max(x, q[0]);
+  }
+  return x;
 }
 p.draw = () => {
   if (!ink) return;
@@ -69,6 +83,7 @@ p.draw = () => {
   }
   render(ink, t);
   p.clear();
+  if (opts.bg === 'white') p.background(255);
   p.image(ink, 0, 0);
 };
 
@@ -562,7 +577,7 @@ function layoutSkel(W, brush) {
     });
     if (!brush) t = maybeRedact(out, lx0, x - ch * wordGapF, lTop, lBot, ch, m, t);   // black-out a whole line
     t += .2;
-    y += brush ? chL * random(1.0, 1.1) + (lineS < .8 ? ch * .08 : 0)
+    y += brush ? chL * random(1.0, 1.1) * TITLE.leading + (lineS < .8 ? ch * .08 : 0)
                : chL * random(1.6, 2.4) + (random() < .15 * m ? ch * random(1, 2.5) : 0);
   });
   let height = Math.ceil(y + (brush ? -ch * .05 : ch * .2) + margin);

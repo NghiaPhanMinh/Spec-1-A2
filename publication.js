@@ -14,7 +14,7 @@ const papers = [
 const countries = ['Afghanistan','India','Vietnam','America','Iceland'].map(name=>({
   name, assets:structuredClone(papers)
 }));
-const navigation = ['About',...countries.map(c=>c.name),'Call to Action'];
+const navigation = ['About',...countries.map(c=>c.name)];
 const nav=document.querySelector('nav'), main=document.querySelector('main');
 const slug=name=>name.toLowerCase().replaceAll(' ','-');
 function link(name,label=name) {
@@ -24,7 +24,26 @@ function link(name,label=name) {
   a.dataset.stroke='';   // hover stroke: custom/hover-stroke.js
   return a;
 }
-nav.append(...navigation.map(name=>link(name)));
+// Navigation labels are lettered twice: a faint pencil version, and an inked one that is
+// written over it on hover and on the open page. Letters are separate so each can sway.
+function label(name) {
+  const a=link(name,'');
+  a.setAttribute('aria-label',name);
+  for(const layer of ['label','label ink']) {
+    const span=document.createElement('span');
+    span.className=layer;
+    span.ariaHidden='true';
+    [...name].forEach((letter,i)=>{
+      const el=document.createElement('i');
+      el.textContent=letter;
+      el.style.setProperty('--i',i);
+      span.append(el);
+    });
+    a.append(span);
+  }
+  return a;
+}
+nav.append(...navigation.map(label));
 function contents() {
   main.innerHTML=`<section class="info">
     <header class="title"><h1></h1><div class="generative-title" aria-hidden="true"></div></header>
@@ -155,8 +174,9 @@ function route() {
   main.replaceChildren();
   nav.hidden=intro;
   for(const a of nav.children) {
-    if(a.textContent===name) a.setAttribute('aria-current','page');
+    if(a.hash==='#'+slug(name)) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
+    strokes.update(a);
   }
   document.body.classList.toggle('reveal',entering);
   entering=false;

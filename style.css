@@ -24,15 +24,13 @@
   --shadow: .20;
 }
 * {box-sizing:border-box}
-body {margin:0; background:var(--paper); color:var(--ink); font:600 18px var(--type)}
+body {display:flow-root; position:relative; min-height:100svh; margin:0; background:var(--paper); color:var(--ink); font:600 18px var(--type)}
 a {color:inherit; text-decoration:none}
-nav [aria-current]:not(.stroked) {text-decoration:underline; text-underline-offset:3px}
 button {font:inherit; color:inherit; padding:0; border:0; cursor:pointer; background:none}
 .cover {position:fixed; inset:0; margin:auto}
 .cover canvas {position:fixed; inset:0; width:100%; height:100%; pointer-events:none}
-nav {display:flex; gap:clamp(18px,2.6vw,52px); padding:18px 2.6%; font-size:17px; align-items:baseline; flex-wrap:wrap}
+nav {display:flex; justify-content:center; gap:clamp(24px,4vw,72px); padding:26px 5% 18px; font:normal clamp(21px,1.75vw,28px)/1.2 var(--display)}
 nav[hidden] {display:none}
-nav a:last-child {margin-left:auto}
 .reveal {animation:appear .42s ease-out}
 @keyframes appear {from {opacity:0}}
 .info, article {width:72%; margin:10vh auto 0}
@@ -60,8 +58,7 @@ main:has(.desk) {overflow:clip}
 }
 .back {display:block; width:fit-content; margin:3vh 14% 8vh}
 @media(max-width:760px) {
-  nav {font-size:16px; padding:16px 5%; gap:12px 18px}
-  nav a:last-child {margin-left:0}
+  nav {display:grid; grid-template-columns:repeat(3,auto); justify-content:center; justify-items:center; gap:18px clamp(20px,8vw,48px); padding:22px 5% 14px}
   article,.info {width:84%}
   .copy, .info > p {width:100%; max-width:36rem}
   .desk {aspect-ratio:1/.95}
@@ -70,7 +67,7 @@ main:has(.desk) {overflow:clip}
 @media(prefers-reduced-motion:reduce) {
   .sheet {transition:none}
   .reveal {animation:none}
-  .stroke, .background {transition:none}
+  .background canvas {animation:none}
 }
 
 .copy p {margin:0 0 1em; orphans:3; widows:3}
@@ -81,13 +78,12 @@ main:has(.desk) {overflow:clip}
 .sheet:nth-child(4) {background:var(--turquoise)}
 
 /* Custom code containers. The code itself is in custom/. */
-.background {position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; opacity:0; transition:opacity 1.2s ease-out}
-.background.ready {opacity:1}
-.background canvas {display:block; width:100% !important; height:100% !important; object-fit:cover}
+.background {position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none}
+.background > canvas {position:absolute; left:0; animation:appear 1.2s ease-out}
 
 .title {position:relative; margin-bottom:clamp(20px,4vh,48px)}
 .title:not(.static) h1 {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
-.generative-title {width:116%; min-height:clamp(180px,24vw,420px); margin:0 0 -5% -8%}   /* the sketch keeps a 7% margin of its own */
+.generative-title {min-height:clamp(180px,22vw,320px)}
 .generative-title canvas {display:block}
 .static .generative-title {display:none}
 
@@ -96,9 +92,28 @@ main:has(.desk) {overflow:clip}
 .world-map:empty {display:grid; place-items:center; border:1px dashed rgb(31 26 19 / .35)}
 .world-map:empty::after {content:'World map'; font:500 17px var(--type); opacity:.6}
 
+/* Stroke and navigation lettering. Both are written from left to right and leave
+   the same way; custom/hover-stroke.js switches data-ink and data-wiggle. */
+@property --wiggle {syntax:'<number>'; inherits:true; initial-value:0}
 [data-stroke] {position:relative; isolation:isolate}
-.stroke {
-  position:absolute; left:50%; top:100%; z-index:-1; transform:translate(-50%,-42%); pointer-events:none;
-  clip-path:inset(0 100% 0 0); transition:clip-path .3s ease-in;
+[data-stroke]:focus-visible {outline:none}
+.stroke {position:absolute; left:-4px; top:100%; z-index:-1; margin-top:-6px; pointer-events:none}
+.contents .stroke {margin-top:-12px}
+.stroke, .ink {clip-path:inset(-.4em 110% -.4em -.4em)}
+[data-ink=in] > :is(.stroke,.ink) {clip-path:inset(-.4em); transition:clip-path .6s cubic-bezier(.35,.1,.3,1)}
+[data-ink=out] > :is(.stroke,.ink) {clip-path:inset(-.4em -.4em -.4em 110%); transition:clip-path .55s cubic-bezier(.4,.1,.4,1)}
+nav .label {display:block; white-space:pre; opacity:.7}
+nav .ink {position:absolute; inset:0; opacity:1}
+nav i {display:inline-block; font-style:normal}
+nav a {--wiggle:0; transition:--wiggle .6s ease-out}
+nav a[data-wiggle=on] {--wiggle:1; transition:--wiggle .9s ease-in .35s}
+nav a[data-wiggle] i {animation:wiggle 3.6s ease-in-out calc(var(--i)*-.85s) infinite}
+@keyframes wiggle {
+  0%,100% {transform:translateY(calc(var(--wiggle)*-.03em)) rotate(calc(var(--wiggle)*-2deg))}
+  35% {transform:translateY(calc(var(--wiggle)*.035em)) rotate(calc(var(--wiggle)*1.4deg))}
+  70% {transform:translateY(calc(var(--wiggle)*-.01em)) rotate(calc(var(--wiggle)*2.2deg))}
 }
-.stroked > .stroke {clip-path:inset(0); transition:clip-path .42s cubic-bezier(.3,.6,.3,1)}
+@media(prefers-reduced-motion:reduce) {
+  [data-ink] > :is(.stroke,.ink) {transition:none}
+  nav a[data-wiggle] i {animation:none}
+}

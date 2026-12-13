@@ -1,22 +1,25 @@
 /* =========================================================================
-   HAND-DRAWN HOVER STROKE  (every element with a data-stroke attribute)
+   HAND-DRAWN STROKE  (every element with a data-stroke attribute)
 
-   Text links get data-stroke in link() in publication.js. To add the stroke
-   to anything else, give that element the attribute: <a data-stroke>...</a>
-   A fresh stroke is painted on every hover; style.css (".stroke") wipes it
-   in from left to right and back out when the cursor leaves.
+   Navigation labels, the country list and Back get data-stroke in link() in
+   publication.js. To add the stroke to anything else, give that element the
+   attribute: <a data-stroke>...</a>
 
-   To change the look: edit STROKE below, or the TOOLS presets.
-   To replace the sketch: replace paintStroke(canvas, width, height, colour).
+   A fresh stroke is painted each time it appears: on hover, on keyboard
+   focus, and for as long as the element has aria-current (the open page).
+   This file only sets data-ink="in" | "out" and data-wiggle; the movement,
+   for the stroke and the navigation lettering alike, is in style.css.
+
+   To change the look: edit STROKE below.
+   To replace the sketch: replace paintStroke(canvas, width, height).
    ========================================================================= */
 const STROKE = {
-  tool: 'crayon',        // 'marker' | 'brush' | 'crayon' | 'pencil'
-  shape: 'line',
-  colour: '#e3262b',
-  size: .13,             // thickness, as a share of the text size
-  wobble: .35, angle: 1.2
+  tool: 'pencil', shape: 'line',
+  size: 6, pressure: .96, grain: .29, dryness: .68, streaks: .53,
+  wobble: .40, length: .75, turns: 4, color: '#000000',
+  angle: 1               // how far off level a stroke may be, in degrees
 };
-
+const STROKE_SCALE = 2;  // sketch pixels per screen pixel: lower = bigger, coarser pencil
 const paintStroke = (() => {
 let W, H, ink, cov, grain, bx0, by0, bx1, by1;
 
@@ -237,45 +240,65 @@ function makeMark(B, rng, cx, cy, cw, ch) {
 
 /* ----- end of the original sketch ----- */
 makeGrain();
-return (canvas, w, h, colour, size) => {
+return (canvas, w, h) => {
   W = canvas.width = w; H = canvas.height = h;
   ink = new Uint8ClampedArray(W * H * 4); cov = new Float32Array(W * H);
   bx0 = W; by0 = H; bx1 = -1; by1 = -1;
   const rng = mulberry32(Math.random() * 1e9 | 0);
-  const B = { ...TOOLS[STROKE.tool], shape: STROKE.shape, size, wobble: STROKE.wobble, length: 1,
-    amp: .3, turns: 4, passes: 1, spread: .5, angle: (rng() - .5) * 2 * STROKE.angle };
-  B.gap = Math.min(B.gap, size / 6);
-  for (const pts of makeMark(B, rng, W / 2, H / 2, W - size * 2, H * .7)) {
+  const B = { ...TOOLS[STROKE.tool], ...STROKE, amp: .3, passes: 1, spread: .5, angle: (rng() - .5) * 2 * STROKE.angle };
+  for (const pts of makeMark(B, rng, W / 2, H / 2, W / B.length, H)) {   // the stroke spans the canvas
     const S = prepStroke(pts, B, rng);
     S.bristles.forEach(q => drawBristle(S, q));
-    composite(hexRGB(colour), B.opacity);
+    composite(hexRGB(STROKE.color), B.opacity);
   }
-  canvas.getContext('2d').putImageData(new ImageData(ink, W, H), 0, 0);
+  canvas.getContext('2d').putImageData(new ImageData(ink, W, H), 0, 0);   // transparent around the ink
 };
 })();
 
-(() => {
-  function show(el) {
-    if (el.classList.contains('stroked')) return;
+const strokes = (() => {
+  const LEAVE = 650;                       // ms, a little longer than the exit in style.css
+  const hovered = new Set(), timers = new WeakMap();
+  // Repaint when the text under a visible stroke changes size (font loaded, window resized).
+  const sizes = new ResizeObserver(entries => entries.forEach(({ target: el }) => {
+    if (el.dataset.ink === 'in' && Math.abs(el.offsetWidth - el.strokeWidth) > 2) paint(el);
+  }));
+  function paint(el) {
     let canvas = el.querySelector('.stroke');
     if (!canvas) {
       canvas = document.createElement('canvas');
       canvas.className = 'stroke';
       canvas.setAttribute('aria-hidden', 'true');
       el.append(canvas);
+      sizes.observe(el);
     }
-    const ratio = Math.min(devicePixelRatio, 2), font = parseFloat(getComputedStyle(el).fontSize);
-    const size = Math.max(4.5, font * STROKE.size);
-    const w = el.offsetWidth + font * .3, h = size * 3 + 6;
+    el.strokeWidth = el.offsetWidth;
+    if (!el.strokeWidth) return;           // hidden for now: the observer paints it once it shows
+    const w = el.strokeWidth + 8, h = 18;
     canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
-    paintStroke(canvas, Math.round(w * ratio), Math.round(h * ratio), STROKE.colour, size * ratio);
-    void canvas.offsetWidth;             // start the wipe from its hidden state
-    el.classList.add('stroked');
+    paintStroke(canvas, w * STROKE_SCALE, h * STROKE_SCALE);
+  }
+  // Brings one element in line with its state. Safe to call at any time.
+  function update(el) {
+    const hover = hovered.has(el), show = hover || el.hasAttribute('aria-current');
+    if (hover) el.dataset.wiggle = 'on';
+    else if (el.dataset.wiggle) el.dataset.wiggle = 'off';
+    clearTimeout(timers.get(el));
+    if (show && el.dataset.ink !== 'in') {
+      if (!el.dataset.ink) paint(el);
+      void el.offsetWidth;                 // start from the hidden state
+      el.dataset.ink = 'in';
+    } else if (!show && el.dataset.ink) el.dataset.ink = 'out';
+    if (!hover) timers.set(el, setTimeout(() => {
+      delete el.dataset.wiggle;
+      if (el.dataset.ink === 'out') delete el.dataset.ink;
+    }, LEAVE));
   }
   const target = e => e.target.closest?.('[data-stroke]');
-  const hide = (el, e) => { if (el && !el.contains(e.relatedTarget)) el.classList.remove('stroked'); };
-  document.addEventListener('pointerover', e => { const el = target(e); if (el && e.pointerType !== 'touch') show(el); });
-  document.addEventListener('pointerout', e => hide(target(e), e));
-  document.addEventListener('focusin', e => { const el = target(e); if (el?.matches(':focus-visible')) show(el); });
-  document.addEventListener('focusout', e => hide(target(e), e));
+  const enter = el => { if (el && !hovered.has(el)) { hovered.add(el); update(el); } };
+  const leave = (el, e) => { if (el && !el.contains(e.relatedTarget) && hovered.delete(el)) update(el); };
+  document.addEventListener('pointerover', e => { if (e.pointerType !== 'touch') enter(target(e)); });
+  document.addEventListener('pointerout', e => leave(target(e), e));
+  document.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) enter(target(e)); });
+  document.addEventListener('focusout', e => leave(target(e), e));
+  return { update };
 })();
