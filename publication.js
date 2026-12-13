@@ -1,4 +1,8 @@
-const info = {heading:'', introduction:'', supporting:''};
+const info = {
+  heading:'The central question of gender equality is a question of power.',
+  introduction:'I flew across the world on this trip to study gender equality up close, wanting to understand women better and see what so many of them in different countries have had to endure for years. Out of everywhere I visited, five places stuck with me the most because of the cases I came across. The five respective cases are: Afghanistan, India, Vietnam, America, and Iceland.',
+  supporting:"I've arranged these five entries from the least gender equality to the most, starting in Afghanistan, where women still don't have basic human rights, and ending in Iceland, which sits at the top of the world about gender equality but still, there are issues buried underneath. Now that I'm back home with all my notes in front of me, I'm eager to share what I found and help bring more awareness to what women are still living through."
+};
 // Measurements are percentages of the desk width. Positions mark sheet centres.
 const papers = [
   {width:29,height:34, rest:[22,36,-10], away:[14,37,-13], image:''},
@@ -10,24 +14,36 @@ const papers = [
 const countries = ['Afghanistan','India','Vietnam','America','Iceland'].map(name=>({
   name, assets:structuredClone(papers)
 }));
-const navigation = ['Home','Info',...countries.map(c=>c.name),'Call to Action'];
+const navigation = ['About',...countries.map(c=>c.name),'Call to Action'];
 const nav=document.querySelector('nav'), main=document.querySelector('main');
 const slug=name=>name.toLowerCase().replaceAll(' ','-');
 function link(name,label=name) {
   const a=document.createElement('a');
   a.href='#'+slug(name);
   a.textContent=label;
+  a.dataset.stroke='';   // hover stroke: custom/hover-stroke.js
   return a;
 }
 nav.append(...navigation.map(name=>link(name)));
 function contents() {
-  main.innerHTML='<section class="info"><div class="intro"><h1></h1><p></p><p></p></div><ol class="contents"></ol></section>';
-  [...main.querySelector('.intro').children].forEach((el,i)=>el.textContent=Object.values(info)[i]);
+  main.innerHTML=`<section class="info">
+    <header class="title"><h1></h1><div class="generative-title" aria-hidden="true"></div></header>
+    <p class="introduction"></p>
+    <div class="world-map"></div>
+    <p class="supporting"></p>
+    <ol class="contents"></ol>
+  </section>`;
+  main.querySelector('h1').textContent=info.heading;
+  main.querySelector('.introduction').textContent=info.introduction;
+  main.querySelector('.supporting').textContent=info.supporting;
   for(const {name} of countries) {
     const row=document.createElement('li');
     row.append(link(name));
     main.querySelector('ol').append(row);
   }
+  const closeTitle=generativeTitle(main.querySelector('.generative-title'),info.heading);
+  const closeMap=worldMap(main.querySelector('.world-map'));
+  return ()=>{closeTitle?.();closeMap?.()};
 }
 function collection(desk,assets) {
   let selected=-1, previous=-1;
@@ -116,31 +132,47 @@ function countryPage(country) {
     });
     copy.append(element);
   }
-  const back=link('Info','Back');
+  const back=link('About','Back');
   back.className='back';
   main.append(back);
   return collection(main.querySelector('.desk'),country.assets);
 }
 let cleanup, entering=false;
+// The book is an entrance, not a page: it opens once per visit, and only at the bare address.
+let entered=false;
+try {entered=sessionStorage.getItem('entered')==='yes'} catch {}
+function enter() {
+  entered=true;
+  try {sessionStorage.setItem('entered','yes')} catch {}
+}
 function route() {
   cleanup?.();
   cleanup=null;
-  const name=navigation.find(n=>slug(n)===location.hash.slice(1))||'Home';
+  const name=navigation.find(n=>slug(n)===location.hash.slice(1))||'About';
+  const intro=!entered && !location.hash;
   const country=countries.find(c=>c.name===name);
   document.title=name;
   main.replaceChildren();
-  nav.hidden=name==='Home';
+  nav.hidden=intro;
   for(const a of nav.children) {
     if(a.textContent===name) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
-  document.body.classList.toggle('reveal',entering && name==='Info');
+  document.body.classList.toggle('reveal',entering);
   entering=false;
-  if(name==='Home') {
+  if(intro) {
     main.innerHTML='<button class="cover" aria-label="Open book"><canvas></canvas></button>';
-    cleanup=entrance(main.firstChild,()=>{entering=true;location.hash='info'});
-  } else if(name==='Info') contents();
-  else if(country) cleanup=countryPage(country);
+    cleanup=entrance(main.firstChild,()=>{
+      enter();
+      entering=true;
+      history.replaceState(null,'','#about');
+      route();
+    });
+  } else {
+    enter();
+    if(name==='About') cleanup=contents();
+    else if(country) cleanup=countryPage(country);
+  }
   window.scrollTo(0,0);
 }
 history.scrollRestoration='manual';

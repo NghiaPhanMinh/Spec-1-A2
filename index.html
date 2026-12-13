@@ -3,13 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Home</title>
+  <title>About</title>
   <link rel="stylesheet" href="style.css">
+  <!-- Custom code: one file per piece, each replaceable on its own -->
+  <script defer src="custom/p5-loader.js"></script>
+  <script defer src="custom/generative-background.js"></script>
+  <script defer src="custom/generative-title.js"></script>
+  <script defer src="custom/world-map.js"></script>
+  <script defer src="custom/hover-stroke.js"></script>
   <script defer src="book.js"></script>
   <script defer src="articles.js"></script>
   <script defer src="publication.js"></script>
 </head>
 <body>
+  <div class="background" aria-hidden="true"></div>
   <nav hidden></nav>
   <main></main>
 </body>
