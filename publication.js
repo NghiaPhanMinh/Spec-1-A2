@@ -43,26 +43,89 @@ function label(name) {
   }
   return a;
 }
-nav.append(...navigation.map(label));
+// The same control as a paper index tag. Papers: assets/kit/tag-*.webp, set in style.css.
+function tag(name) {
+  const a=label(name);
+  a.classList.add('tag');
+  a.dataset.tag=slug(name);
+  return a;
+}
+// Pictures saved from the p5.js sketch in custom/asset-kit/. They are decoration only.
+function scrap(name,className='') {
+  const img=new Image();
+  img.src='assets/kit/'+name+'.webp';
+  img.alt='';
+  img.className=('scrap '+name+' '+className).trim();
+  return img;
+}
+const scraps={
+  Afghanistan:['hatching','coffee','brush'],
+  India:['marks','torn','coffee'],
+  Vietnam:['clip','coffee','marks'],
+  America:['stain','hatching','wash'],
+  Iceland:['stamp','journal','photo','coffee']
+};
+nav.append(...navigation.map(tag));
+// A twine through the holes of the iceberg's tags, from above the page down into the water.
+function thread(berg) {
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.classList.add('thread');
+  svg.ariaHidden='true';
+  svg.innerHTML='<path/><path/>';
+  berg.append(svg);
+  const observer=new ResizeObserver(()=>{
+    const box=berg.getBoundingClientRect(), unit=berg.querySelector('ol').offsetWidth/900;
+    const list=berg.querySelector('ol');
+    const holes=[...list.children].map(li=>{
+      const reach=li.offsetWidth/2-(li.matches('.under')?48:59)*unit;      // from the middle of the tag
+      const turn=parseFloat(getComputedStyle(li).rotate)*Math.PI/180;
+      return [list.offsetLeft+list.offsetWidth/2+reach*Math.cos(turn), list.offsetTop+li.offsetTop+li.offsetHeight/2+reach*Math.sin(turn)];
+    });
+    let d=`M${holes[0][0]+30*unit},0`, from=[holes[0][0]+30*unit,0];
+    holes.forEach(([x,y],i)=>{
+      const slack=(i%2?-1:1)*34*unit;
+      d+=`C${from[0]+slack},${from[1]+(y-from[1])*.4} ${x+slack*1.4},${y-(y-from[1])*.35} ${x},${y}`;
+      from=[x,y];
+    });
+    d+=`q${50*unit},${60*unit} ${14*unit},${120*unit}`;
+    svg.setAttribute('viewBox',`0 0 ${box.width} ${berg.offsetHeight}`);
+    svg.style.setProperty('--unit',Math.max(.5,unit));
+    for(const path of svg.children) path.setAttribute('d',d);
+  });
+  observer.observe(berg);
+  return ()=>observer.disconnect();
+}
 function contents() {
   main.innerHTML=`<section class="info">
     <header class="title"><h1></h1><div class="generative-title" aria-hidden="true"></div></header>
     <p class="introduction"></p>
-    <div class="world-map"></div>
+    <div class="map-sheet"><span class="paper"><i></i></span><div class="world-map"></div></div>
     <p class="supporting"></p>
-    <ol class="contents"></ol>
+    <div class="iceberg">
+      <div class="water" aria-hidden="true"></div>
+      <div class="mass" aria-hidden="true"></div>
+      <p class="note-above" aria-hidden="true">easy to see, easy to judge.</p>
+      <ol class="contents"></ol>
+      <p class="note-below" aria-hidden="true">harder to notice. still there.</p>
+    </div>
   </section>`;
+  main.querySelector('.introduction').before(scrap('note'));
+  main.querySelector('.map-sheet').append(scrap('clip','clip-only'));
+  main.querySelector('.supporting').after(scrap('photo'));
   main.querySelector('h1').textContent=info.heading;
   main.querySelector('.introduction').textContent=info.introduction;
   main.querySelector('.supporting').textContent=info.supporting;
-  for(const {name} of countries) {
+  countries.forEach(({name},i)=>{
     const row=document.createElement('li');
-    row.append(link(name));
+    if(i>1) row.className='under';      // below the waterline
+    row.append(tag(name));
     main.querySelector('ol').append(row);
-  }
+  });
+  const closeThread=thread(main.querySelector('.iceberg'));
+  const closeEdge=tornEdge(main.querySelector('.map-sheet i'),5);
   const closeTitle=generativeTitle(main.querySelector('.generative-title'),info.heading);
   const closeMap=worldMap(main.querySelector('.world-map'));
-  return ()=>{closeTitle?.();closeMap?.()};
+  return ()=>{closeTitle?.();closeMap?.();closeThread();closeEdge()};
 }
 function collection(desk,assets) {
   let selected=-1, previous=-1;
@@ -138,6 +201,9 @@ function countryPage(country) {
   main.innerHTML='<article><h1></h1><div class="copy"></div></article><div class="desk"></div>';
   main.querySelector('h1').textContent=country.name;
   const copy=main.querySelector('.copy');
+  // The text runs down one column, over several sheets of the file: a heading or
+  // about a screenful of reading starts the next sheet.
+  let leaf, length=0;
   for(const line of articles[country.name]) {
     const heading=line.startsWith('**');
     const element=document.createElement(heading?'h2':'p');
@@ -149,54 +215,52 @@ function countryPage(country) {
         element.append(em);
       } else element.append(part);
     });
-    copy.append(element);
-  }
+    const onlyHeadings=leaf && ![...leaf.children].some(el=>el.tagName==='P');
+    if(!leaf || !onlyHeadings && (heading || length+line.length>1500)) {
+      leaf=document.createElement('div');
+      leaf.className='leaf';
+      copy.append(leaf);
+      length=0;
+    }
+    leaf.append(element);
+    length+=line.length;  }
+  const edges=[...copy.children].map((sheet,i)=>{
+    const text=document.createElement('div'), paper=document.createElement('span');
+    text.className='text';
+    text.append(...sheet.children);
+    paper.className='paper';
+    paper.append(document.createElement('i'));
+    text.prepend(paper);
+    sheet.append(text);
+    const picture=scraps[country.name][i];
+    if(picture) sheet.append(scrap(picture));
+    if(picture==='stamp') sheet.append(scrap('postmark'));
+    return tornEdge(paper.firstChild,4);
+  });
   const back=link('About','Back');
   back.className='back';
   main.append(back);
-  return collection(main.querySelector('.desk'),country.assets);
+  const closeDesk=collection(main.querySelector('.desk'),country.assets);
+  return ()=>{closeDesk();edges.forEach(close=>close())};
 }
-let cleanup, entering=false;
-// The book is an entrance, not a page: it opens once per visit, and only at the bare address.
-let entered=false;
-try {entered=sessionStorage.getItem('entered')==='yes'} catch {}
-function enter() {
-  entered=true;
-  try {sessionStorage.setItem('entered','yes')} catch {}
-}
+tornEdge(document.querySelector('.background'),3);
+let cleanup;
 function route() {
   cleanup?.();
   cleanup=null;
   const name=navigation.find(n=>slug(n)===location.hash.slice(1))||'About';
-  const intro=!entered && !location.hash;
   const country=countries.find(c=>c.name===name);
   document.title=name;
+  document.body.dataset.page=slug(name);
   main.replaceChildren();
-  nav.hidden=intro;
   for(const a of nav.children) {
     if(a.hash==='#'+slug(name)) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
     strokes.update(a);
   }
-  document.body.classList.toggle('reveal',entering);
-  entering=false;
-  if(intro) {
-    main.innerHTML='<button class="cover" aria-label="Open book"><canvas></canvas></button>';
-    cleanup=entrance(main.firstChild,()=>{
-      enter();
-      entering=true;
-      history.replaceState(null,'','#about');
-      route();
-    });
-  } else {
-    enter();
-    if(name==='About') cleanup=contents();
-    else if(country) cleanup=countryPage(country);
-  }
+  cleanup=country?countryPage(country):contents();
   window.scrollTo(0,0);
 }
 history.scrollRestoration='manual';
 window.addEventListener('hashchange',route);
 route();
-
-

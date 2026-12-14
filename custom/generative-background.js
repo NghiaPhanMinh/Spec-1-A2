@@ -1,9 +1,9 @@
 /* =========================================================================
    GENERATIVE BACKGROUND  (every page)
 
-   Fills <div class="background"> in index.html: a layer as tall as the whole
-   page, behind everything, that scrolls with the content and never receives
-   clicks. The sheet is one continuous piece of paper. It is painted in
+   Fills <div class="background"> in index.html: the large unfolded sheet that
+   every page is written on. It is as tall as the page, scrolls with the content
+   and never receives clicks. The sheet is one continuous piece of paper. It is painted in
    sections, nearest to the screen first, and grows with the page; texture
    and stains run straight across the section edges.
 
@@ -14,11 +14,12 @@
 const BACKGROUND = {
   preset: 'stained',     // 'clean' | 'stained' | 'scratched'
   seed: null,            // null = a new sheet on every visit, a number = always the same sheet
-  base: '#f2ead7'        // flat paper colour: shown until the sheet is ready, and on the book's last page
+  light: [231, 219, 204], dark: [204, 184, 158],   // fresh and aged paper, around Cream Paper #DFD2C2
+  base: '#DFD2C2'        // flat paper colour, shown until the sheet is ready
 };
 
 function generativeBackground(host) {
-  document.body.style.backgroundColor = BACKGROUND.base;
+  host.style.backgroundColor = BACKGROUND.base;
   loadP5().then(P5 => new P5(run, host)).catch(() => {});   // plain page colour if p5 cannot load
 
   function run(p) {
@@ -39,7 +40,7 @@ p.setup = () => {
   window.addEventListener('resize', () => {
     // Phones resize the window whenever the address bar moves: only a new width needs a new sheet.
     clearTimeout(resizing);
-    resizing = setTimeout(() => { if (Math.abs(innerWidth - W) > 20) start(); }, 300);
+    resizing = setTimeout(() => { if (Math.abs(host.offsetWidth - W) > 20) start(); }, 300);
   });
 };
 function start() {
@@ -47,7 +48,7 @@ function start() {
   job = null;
   sections.forEach(c => c.remove());
   sections = [];
-  W = innerWidth;
+  W = host.offsetWidth;
   H = Math.max(800, ceil(innerHeight / 8) * 8);
   p.loop();
 }
@@ -55,7 +56,7 @@ p.draw = () => {
   if (!job) {
     const i = nextSection();
     if (i < 0) { p.noLoop(); return; }
-    job = startPaper(W, H, { seed, ...PRESETS[BACKGROUND.preset] }, i);
+    job = startPaper(W, H, { seed, ...PRESETS[BACKGROUND.preset], light: BACKGROUND.light, dark: BACKGROUND.dark }, i);
   }
   stepPaper(job);
   if (!job.done) return;
@@ -69,7 +70,7 @@ p.draw = () => {
 };
 // the unpainted section closest to the middle of the screen, or -1 when the page is covered
 function nextSection() {
-  const middle = scrollY + innerHeight / 2;
+  const middle = innerHeight / 2 - host.getBoundingClientRect().top;
   let best = -1, near = Infinity;
   for (let i = 0; i < ceil(host.offsetHeight / H); i++) {
     const d = Math.abs((i + .5) * H - middle);

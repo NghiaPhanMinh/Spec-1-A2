@@ -4,21 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <!-- Custom code: one file per piece, each replaceable on its own -->
   <script defer src="custom/p5-loader.js"></script>
-  <script defer src="custom/generative-background.js"></script>
-  <script defer src="custom/generative-title.js"></script>
-  <script defer src="custom/world-map.js"></script>
-  <script defer src="custom/hover-stroke.js"></script>
-  <script defer src="book.js"></script>
-  <script defer src="articles.js"></script>
-  <script defer src="publication.js"></script>
+  <script defer src="custom/generative-background.js?v=2"></script>
+  <script defer src="custom/generative-title.js?v=2"></script>
+  <script defer src="custom/world-map.js?v=2"></script>
+  <script defer src="custom/torn-edge.js?v=2"></script>
+  <script defer src="custom/hover-stroke.js?v=2"></script>
+  <script defer src="articles.js?v=2"></script>
+  <script defer src="publication.js?v=2"></script>
 </head>
 <body>
-  <div class="background" aria-hidden="true"></div>
-  <nav hidden></nav>
-  <main></main>
+  <!-- A folder on a dark table; loose sheets; one large unfolded sheet that holds every page. -->
+  <div class="folder">
+    <nav aria-label="Pages"></nav>
+    <div class="document">
+      <div class="loose" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="background" aria-hidden="true"></div>
+      <main></main>
+    </div>
+  </div>
 </body>
 </html>
 

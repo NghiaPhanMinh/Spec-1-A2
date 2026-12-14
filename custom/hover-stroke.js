@@ -260,8 +260,9 @@ const strokes = (() => {
   const hovered = new Set(), timers = new WeakMap();
   // Repaint when the text under a visible stroke changes size (font loaded, window resized).
   const sizes = new ResizeObserver(entries => entries.forEach(({ target: el }) => {
-    if (el.dataset.ink === 'in' && Math.abs(el.offsetWidth - el.strokeWidth) > 2) paint(el);
+    if (el.dataset.ink === 'in' && Math.abs(words(el).offsetWidth - el.strokeWidth) > 2) paint(el);
   }));
+  const words = el => el.querySelector('.label') || el;   // the lettering inside a tag, or the whole link
   function paint(el) {
     let canvas = el.querySelector('.stroke');
     if (!canvas) {
@@ -271,10 +272,14 @@ const strokes = (() => {
       el.append(canvas);
       sizes.observe(el);
     }
-    el.strokeWidth = el.offsetWidth;
+    el.strokeWidth = words(el).offsetWidth;
     if (!el.strokeWidth) return;           // hidden for now: the observer paints it once it shows
     const w = el.strokeWidth + 8, h = 18;
     canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    if (words(el) !== el) {
+      canvas.style.left = words(el).offsetLeft - 4 + 'px';
+      canvas.style.top = words(el).offsetTop + words(el).offsetHeight + 'px';
+    }
     paintStroke(canvas, w * STROKE_SCALE, h * STROKE_SCALE);
   }
   // Brings one element in line with its state. Safe to call at any time.
