@@ -11,7 +11,7 @@
 const TITLE = {
   style: 'brush',        // Hand: 'marker' | 'diary' | 'brush' (Brush poster)
   tip: 'ink',            // Brush tip: 'crayon' | 'ink'
-  ink: '#000000',
+  ink: '#823730',        // Brick Red
   bg: 'none',            // 'none' (the page's paper shows through) | 'white'
   size: w => Math.min(76, w * .15),   // 76px; smaller only where the longest word would not fit
   mess: .75, thick: .40, dry: .60, cross: 0, width: 1,

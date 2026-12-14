@@ -7,8 +7,8 @@
 
    A fresh stroke is painted each time it appears: on hover, on keyboard
    focus, and for as long as the element has aria-current (the open page).
-   This file only sets data-ink="in" | "out" and data-wiggle; the movement,
-   for the stroke and the navigation lettering alike, is in style.css.
+   This file only sets data-ink="in" | "out" and data-wiggle; the movement
+   is in style.css.
 
    To change the look: edit STROKE below.
    To replace the sketch: replace paintStroke(canvas, width, height).
@@ -17,7 +17,8 @@ const STROKE = {
   tool: 'pencil', shape: 'line',
   size: 6, pressure: .96, grain: .29, dryness: .68, streaks: .53,
   wobble: .40, length: .75, turns: 4, color: '#000000',
-  angle: 1               // how far off level a stroke may be, in degrees
+  angle: 1,              // how far off level a stroke may be, in degrees
+  sway: false            // true = the letters of the navigation also sway while hovered
 };
 const STROKE_SCALE = 2;  // sketch pixels per screen pixel: lower = bigger, coarser pencil
 const paintStroke = (() => {
@@ -285,7 +286,7 @@ const strokes = (() => {
   // Brings one element in line with its state. Safe to call at any time.
   function update(el) {
     const hover = hovered.has(el), show = hover || el.hasAttribute('aria-current');
-    if (hover) el.dataset.wiggle = 'on';
+    if (hover && STROKE.sway) el.dataset.wiggle = 'on';
     else if (el.dataset.wiggle) el.dataset.wiggle = 'off';
     clearTimeout(timers.get(el));
     if (show && el.dataset.ink !== 'in') {

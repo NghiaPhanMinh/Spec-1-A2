@@ -23,7 +23,6 @@
   --type:'Darker Grotesque', sans-serif;
   --display:'Kiya Handwrite', var(--type);
   --note:'Reenie Beanie', var(--display);
-  --shuffle: 740ms;
   --ease: cubic-bezier(.24,.68,.21,1);
   --text:500 clamp(21px,1.5vw,23px)/1.48 var(--type);
   --lift:drop-shadow(0 1px 0 rgb(26 13 11 / .22)) drop-shadow(5px 9px 9px rgb(26 13 11 / .24));
@@ -31,11 +30,11 @@
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75 .5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .04 .5 .3 0 0 -.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");
 }
 /* Each file has a folder of its own colour. */
-body {--folder:var(--straw); --accent:var(--red)}
+body {--folder:var(--straw)}
 [data-page=afghanistan] {--folder:var(--red)}
 [data-page=india] {--folder:var(--pink)}
 [data-page=vietnam] {--folder:var(--gold)}
-[data-page=america] {--folder:var(--plum); --accent:var(--plum)}
+[data-page=america] {--folder:var(--plum)}
 [data-page=iceland] {--folder:var(--moss)}
 
 * {box-sizing:border-box}
@@ -70,9 +69,8 @@ main {position:relative}
 /* ---------- index tags ---------- */
 .tag {
   --pad:.75em; display:block; width:fit-content; padding:.38em 2.15em .42em var(--pad); border:1px solid transparent;
-  border-image:var(--paper) 0 132 0 14 fill / 0 2em 0 .25em; transform-origin:calc(100% - 1em) 50%; transition:rotate .6s var(--ease);
+  border-image:var(--paper) 0 132 0 14 fill / 0 2em 0 .25em;
 }
-.tag:is(:hover,:focus-visible) {rotate:-1.6deg}
 .tag {--paper:url(assets/kit/tag-iceland.webp); color:var(--brick)}
 [data-tag=afghanistan] {--paper:url(assets/kit/tag-afghanistan.webp); color:#EFE6D8}
 [data-tag=india] {--paper:url(assets/kit/tag-india.webp)}
@@ -107,7 +105,7 @@ nav a:nth-child(3n+2) {rotate:.8deg}
 .static .generative-title {display:none}
 .scrap {display:block; height:auto; pointer-events:none}
 .info > .note {grid-column:1/5; width:min(100%,330px); margin:-10px 0 0 -2vw; rotate:-3deg}
-.info > .introduction {grid-column:5/12; margin-top:3vh; font-size:clamp(25px,2.2vw,36px); line-height:1.3}
+.info > .introduction {grid-column:5/11; margin-top:3vh}
 
 .paper {position:absolute; z-index:-1; inset:0; filter:var(--lift)}
 .paper i {position:absolute; inset:0; background:var(--grain) var(--tone,#E9DFCF)}
@@ -117,12 +115,16 @@ nav a:nth-child(3n+2) {rotate:.8deg}
 .world-map:empty {display:grid; place-items:center; border:1px dashed rgb(26 13 11 / .4)}
 .world-map:empty::after {content:'World map'; font:normal 26px var(--display); opacity:.65}
 .clip-only {position:absolute; left:7%; top:-58px; width:130px; height:530px; object-fit:none; object-position:0 0; scale:.28; transform-origin:0 0}
-.info > .supporting {grid-column:1/8; margin-top:clamp(50px,10vh,110px)}
-.info > .photo {grid-column:9/13; z-index:2; width:min(112%,370px); margin:-60px 0 0; rotate:3.2deg; justify-self:end}
 
 /* ---------- iceberg ---------- */
-.iceberg {position:relative; grid-column:1/-1; margin:clamp(30px,7vh,80px) -6vw 0; container-type:inline-size; isolation:isolate; overflow:clip}
-.contents {--u:calc(min(100cqw,980px)/900); position:relative; width:calc(900*var(--u)); height:calc(900*var(--u)); margin:0 auto; padding:0; list-style:none}
+/* Two rows, air and sea: the text stands in the air, the berg in both. --u is 1/900 of the berg's width. */
+.iceberg {
+  --u:calc(min(46vw,900px)/900); position:relative; grid-column:1/-1; margin:clamp(40px,8vh,90px) -6vw 0; isolation:isolate; overflow-x:clip;
+  display:grid; grid-template-columns:1fr auto; grid-template-rows:minmax(calc(330*var(--u)),auto) calc(640*var(--u)); column-gap:5vw;
+}
+.iceberg > .supporting {grid-area:1/1; margin:0 0 24px 6vw; max-width:34em; font:var(--text)}
+.berg {position:relative; grid-area:1/2/3/3; align-self:end; width:calc(900*var(--u)); margin:0 5vw calc(32*var(--u)) 0}
+.contents {position:relative; height:calc(900*var(--u)); margin:0; padding:0; list-style:none}
 .contents li {position:absolute; left:50%; width:calc(var(--w)*var(--u)); top:calc(var(--y)*var(--u)); height:calc(116*var(--u)); translate:-50% 0; rotate:var(--turn)}
 .contents li:nth-child(1) {--w:560; --y:84; --turn:-1.4deg}
 .contents li:nth-child(2) {--w:620; --y:204; --turn:1.1deg}
@@ -135,17 +137,15 @@ nav a:nth-child(3n+2) {rotate:.8deg}
 .under [data-tag=vietnam] {--paper:url(assets/kit/tag-vietnam-under.webp)}
 .under [data-tag=america] {--paper:url(assets/kit/tag-america-under.webp)}
 .under [data-tag=iceland] {--paper:url(assets/kit/tag-iceland-under.webp)}
-.water, .mass {--u:calc(min(100cqw,980px)/900); position:absolute; left:0; right:0}
-.water {z-index:-2; top:calc(292*var(--u)); bottom:0; background:url(assets/kit/water.webp) 0 0/100% 100%}
+.water {z-index:-2; grid-area:2/1/3/3; background:url(assets/kit/water.webp) 0 0/100% 100%}
 .mass {   /* the berg itself, cut from pale paper: a tip, and what is under it */
-  z-index:-1; left:50%; width:calc(1000*var(--u)); top:calc(20*var(--u)); height:calc(860*var(--u)); translate:-50% 0;
+  position:absolute; z-index:-1; left:50%; width:calc(1000*var(--u)); top:calc(20*var(--u)); height:calc(860*var(--u)); translate:-50% 0;
   background:linear-gradient(#EFE6D8 0 35.4%,rgb(239 230 216 / .2) 35.4% 70%,rgb(239 230 216 / .05));
   clip-path:polygon(44% 1%,50% 0,56% 5%,63% 7%,69% 14%,76% 19%,81% 28%,87% 35.4%,95% 42%,99% 53%,96% 64%,90% 72%,84% 84%,72% 90%,62% 98%,50% 100%,41% 95%,29% 92%,19% 83%,9% 75%,4% 62%,1% 50%,6% 41%,13% 35.4%,17% 27%,24% 22%,29% 13%,37% 9%);
 }
-.iceberg p {position:absolute; margin:0; font:normal clamp(25px,2.7vw,42px)/1 var(--note); color:var(--brick)}
-.note-above {left:5%; top:7%; rotate:-4deg; max-width:6.5em}
-.note-below {left:5%; bottom:2%; rotate:-3deg; max-width:7em}
-.iceberg .note-below {color:#EFE6D8}
+.note-above, .note-below {margin:0; font:normal clamp(24px,2.5vw,40px)/1 var(--note); color:var(--brick)}
+.note-above {position:absolute; left:0; bottom:calc(100% - 50*var(--u)); rotate:-4deg; max-width:6.5em}
+.note-below {grid-area:2/1; align-self:end; margin:0 0 5vw 6vw; rotate:-3deg; color:#EFE6D8}
 .thread {position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
 .thread path {fill:none; stroke:var(--earth); stroke-width:calc(4.5px*var(--unit)); stroke-linecap:round; filter:drop-shadow(2px 3px 2px rgb(26 13 11 / .35))}
 .thread path + path {stroke:var(--brick); stroke-width:calc(2px*var(--unit)); stroke-dasharray:5 6; opacity:.6; filter:none}
@@ -158,8 +158,8 @@ body:not([data-page=about]) main::before {   /* punched holes and a ruled margin
     linear-gradient(90deg,transparent calc(5.4vw - 1px),rgb(130 55 48 / .42) calc(5.4vw - 1px) 5.4vw,transparent 5.4vw);
 }
 article {position:relative; padding:clamp(40px,8vh,90px) 5vw 0 8vw}
-article h1 {color:var(--accent); margin-left:-.03em}
-[data-page=iceland] article h1 {color:var(--moss)}
+h1 {color:var(--red)}
+article h1 {margin-left:-.03em}
 .copy {margin:clamp(20px,4vh,50px) 0 clamp(60px,12vh,130px); font:var(--text)}
 .leaf {position:relative; display:flex; align-items:flex-start; gap:3vw}
 .text {position:relative; flex:0 1 44rem; isolation:isolate}
@@ -183,43 +183,68 @@ article h1 {color:var(--accent); margin-left:-.03em}
 .leaf .hatching {opacity:.8}
 
 .desk {position:relative; width:min(100%,1500px,155svh); aspect-ratio:1/.59; margin:0 auto; isolation:isolate}
+.sheet, .exhibit {background:var(--grain) var(--tone); border-radius:1px}
 .sheet {
-  position:absolute; left:50%; top:50%; background:var(--grain) var(--tone);
-  transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s));
-  border-radius:1px;
+  position:absolute; left:50%; top:50%; cursor:grab; touch-action:none; user-select:none;
+  transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r));
   box-shadow:0 1px 0 rgb(26 13 11 / .25), 1px 3px 5px rgb(26 13 11 / .2), .45vw .85vw 1.55vw -.32vw rgb(26 13 11 / .34);
-  transition:transform var(--shuffle) var(--ease), box-shadow var(--shuffle) var(--ease);
+  transition:box-shadow .25s;
 }
-.sheet img {display:block; width:100%; height:100%; object-fit:contain}
+.sheet.held {cursor:grabbing; box-shadow:0 2px 0 rgb(26 13 11 / .2), 1.1vw 2vw 2.8vw -.4vw rgb(26 13 11 / .42)}
+.sheet:focus-visible {outline:3px solid var(--black); outline-offset:4px}
+.sheet img, .exhibit img {display:block; width:100%; height:100%; object-fit:contain}
 .sheet:nth-child(1) {--tone:var(--straw)}
 .sheet:nth-child(2) {--tone:var(--earth)}
 .sheet:nth-child(3) {--tone:var(--folder)}
 .sheet:nth-child(4) {--tone:#D8C598}
 .sheet:nth-child(5) {--tone:#EFE6D8}
-.sheet[aria-pressed=true] {
-  cursor:zoom-out;
-  box-shadow:0 2px 0 rgb(26 13 11 / .25), .4vw 1.6vw 2.2vw -.65vw rgb(26 13 11 / .34), 1.4vw 3.1vw 4vw -.65vw rgb(26 13 11 / .34);
+
+/* ---------- an opened sheet: custom/document-viewer.js ---------- */
+html {scrollbar-gutter:stable}
+html:has(.viewer[open]) {overflow:hidden}
+.viewer {width:100%; max-width:none; height:100dvh; max-height:none; border:0; padding:4vh 4vw 4vh 5.5vw; background:none; color:#EFE6D8; overflow:hidden auto}
+.viewer[open] {display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,21vw); align-items:center; gap:6vw}
+.viewer::backdrop {background:rgb(36 19 14 / .7); -webkit-backdrop-filter:blur(13px); backdrop-filter:blur(13px)}
+.stage {position:relative; width:min(100%,118svh); justify-self:end; perspective:1500px}
+.dossier {
+  position:relative; display:grid; grid-template-columns:1fr 1fr; aspect-ratio:1.45; padding:1.4% 1.6%; border-radius:6px;
+  background:var(--grain) var(--black); transform:rotateY(13deg) rotateX(3deg) rotate(-1.6deg);
+  box-shadow:0 0 0 1px rgb(239 230 216 / .08), 1vw 2vw 4vw rgb(0 0 0 / .55);
 }
+.page {position:relative; background:linear-gradient(90deg,transparent 78%,rgb(26 13 11 / .34)),var(--grain) var(--cream); box-shadow:-3px 3px 0 -1px #cbbba6, -5px 5px 0 -1px #b9a78f}
+.page + .page {background:linear-gradient(270deg,transparent 80%,rgb(26 13 11 / .28)),var(--grain) var(--cream); box-shadow:3px 3px 0 -1px #cbbba6, 5px 5px 0 -1px #b9a78f}
+.page .scrap {position:absolute; right:5%; top:5%; width:46%; rotate:5deg; mix-blend-mode:multiply}
+.page .scrap + .scrap {top:auto; bottom:4%; right:8%; width:52%; rotate:-6deg}
+.exhibit {position:absolute; left:46%; top:50%; translate:-50% -50%; rotate:-2.5deg; box-shadow:0 1px 0 rgb(26 13 11 / .3), 4px 8px 18px rgb(26 13 11 / .45)}
+.exhibit::after {   /* the clip that holds it */
+  content:''; position:absolute; left:9%; top:-9%; width:130px; height:530px; scale:.24; transform-origin:0 0; background:url(assets/kit/clip.webp) no-repeat;
+}
+.turn {position:absolute; top:50%; width:44px; height:64px; display:grid; place-items:center; translate:0 -50%}
+.turn svg {width:24px; fill:#EFE6D8; stroke:var(--black); stroke-width:1.5}
+.previous {right:calc(100% + 20px)}
+.next {left:calc(100% + 10px)}
+.caption h2 {margin:0; font:normal clamp(38px,3.8vw,64px)/1 var(--display)}
+.caption p {margin:0; font:var(--text)}
+.caption .which {margin:.4em 0 1.2em; opacity:.75}
+.words:empty {display:grid; place-items:center; min-height:7em; border:1px dashed rgb(239 230 216 / .45)}
+.words:empty::after {content:'Caption'; font:normal 24px var(--display); opacity:.7}
+.close {margin-top:1.4em; font:normal clamp(24px,2vw,32px)/1.2 var(--display)}
+.viewer .stroke {filter:invert(1)}
+.viewer button:focus-visible {outline:2px solid #EFE6D8; outline-offset:4px}
 .back {display:block; width:fit-content; margin:3vh 8vw 0; padding-bottom:9vh; font:normal clamp(26px,2.2vw,36px)/1.2 var(--display)}
 .back .stroke {top:1.25em}
-
-/* ---------- scrolling: sheets settle as they arrive ---------- */
-@supports (animation-timeline:view()) {
-  @media(prefers-reduced-motion:no-preference) {
-    .leaf:not(:first-child) .text, .map-sheet {animation:settle linear both; animation-timeline:view(); animation-range:entry 0% entry min(100%,70vh)}
-    .scrap:not(.postmark,.clip-only) {animation:drift linear both; animation-timeline:view()}
-  }
-}
-@keyframes settle {from {transform:translateY(70px) rotate(1.4deg)}}
-@keyframes drift {from {transform:translateY(34px)} to {transform:translateY(-34px)}}
 
 /* ---------- tablet ---------- */
 @media(max-width:1000px) {
   .info > .note {grid-column:1/5; margin-left:-3vw}
   .info > .introduction {grid-column:5/-1}
   .map-sheet {grid-column:1/-1; margin-right:-7.5vw}
-  .info > .supporting {grid-column:1/8}
-  .info > .photo {width:100%}
+  .iceberg {--u:calc(62vw/900); grid-template-rows:auto calc(340*var(--u)) calc(640*var(--u))}
+  .iceberg > .supporting {grid-area:1/1/2/3; max-width:24em}
+  .berg {grid-area:2/2/4/3}
+  .water {grid-area:3/1/4/3}
+  .note-below {grid-area:3/1/4/3}
+  .viewer {padding-left:76px}
   .leaf .scrap {width:25vw; margin-top:8vh}
   .leaf .stamp {width:17vw; margin-top:0}
   .leaf .postmark {width:17vw; top:17vw; right:-1vw; margin-top:0}
@@ -233,18 +258,27 @@ article h1 {color:var(--accent); margin-left:-.03em}
   nav::before {top:calc(27% - 1px)}
   nav::after {content:''; position:absolute; z-index:-1; left:-8px; right:-10px; top:calc(73% - 1px); height:3px; rotate:-.4deg; background:repeating-linear-gradient(115deg,var(--wood) 0 4px,var(--earth) 4px 7px)}
   .info {display:block; padding:30px 22px 0}
-  .info > .introduction {margin-top:0; font-size:22px}
+  .info > .introduction {margin-top:0}
   .info > .note {float:none; width:56%; margin:0 0 22px auto; rotate:3deg}
   .map-sheet {margin:54px -14px 0; padding:16px}
   .world-map {aspect-ratio:4/3}
   .clip-only {scale:.2; top:-36px}
-  .info > .photo {width:52%; margin:26px 0 0 auto}
-  .iceberg {margin:34px -22px 0; padding-top:96px}
-  .water {top:calc(96px + 292*var(--u))}
-  .mass {top:calc(96px + 20*var(--u))}
-  .contents {margin-bottom:86px}
-  .note-above {top:26px; max-width:none}
-  .note-below {left:7%; bottom:30px; max-width:none}
+  .iceberg {
+    --u:calc((100vw - 27px)/900); margin:44px -22px 0; column-gap:0;
+    grid-template-columns:minmax(0,1fr); grid-template-rows:auto calc(292*var(--u) + 104px) calc(608*var(--u) + 84px);
+  }
+  .iceberg > .supporting {grid-area:1/1; margin:0 22px; max-width:none}
+  .berg {grid-area:2/1/4/2; margin:0 0 84px}
+  .water {grid-area:3/1/4/2}
+  .note-above {left:5%; bottom:calc(100% + 12px); max-width:none}
+  .note-below {grid-area:3/1/4/2; margin:0 0 30px 7%}
+  .viewer {padding:26px 22px 30px}
+  .viewer[open] {grid-template-columns:minmax(0,1fr); align-content:center; gap:30px}
+  .stage {width:100%; margin-bottom:56px}
+  .exhibit::after {scale:.15}
+  .turn {top:calc(100% + 44px)}
+  .previous {right:auto; left:0}
+  .next {left:auto; right:0}
   body:not([data-page=about]) main::before {background:linear-gradient(90deg,transparent 15px,rgb(130 55 48 / .42) 15px 16px,transparent 16px)}
   article {padding:34px 16px 0 30px}
   .leaf, .leaf:nth-child(even) {display:block; margin-right:0}
@@ -257,23 +291,21 @@ article h1 {color:var(--accent); margin-left:-.03em}
   .back {margin-left:30px}
 }
 
-/* ---------- pencil stroke and tag lettering ----------
-   Both are written from left to right and leave the same way;
+/* ---------- pencil stroke ----------
+   Written from left to right, and leaves the same way;
    custom/hover-stroke.js switches data-ink and data-wiggle. */
 @property --wiggle {syntax:'<number>'; inherits:true; initial-value:0}
 [data-stroke] {position:relative; isolation:isolate}
 [data-stroke]:focus-visible {outline:none}
 .stroke {position:absolute; left:-4px; top:100%; z-index:-1; margin-top:-6px; pointer-events:none}
 .contents .stroke {margin-top:-3px}
-.stroke, .ink {clip-path:inset(-.4em 110% -.4em -.4em)}
-[data-ink=in] :is(.stroke,.ink) {clip-path:inset(-.4em); transition:clip-path .6s cubic-bezier(.35,.1,.3,1)}
-[data-ink=out] :is(.stroke,.ink) {clip-path:inset(-.4em -.4em -.4em 110%); transition:clip-path .55s cubic-bezier(.4,.1,.4,1)}
-.label {display:block; white-space:pre; opacity:.92}
-.ink {position:absolute; left:var(--pad); top:.38em; opacity:1}
-.contents .ink { top:50%; translate:0 -50%}
+.stroke {clip-path:inset(-.4em 110% -.4em -.4em)}
+[data-ink=in] .stroke {clip-path:inset(-.4em); transition:clip-path .6s cubic-bezier(.35,.1,.3,1)}
+[data-ink=out] .stroke {clip-path:inset(-.4em -.4em -.4em 110%); transition:clip-path .55s cubic-bezier(.4,.1,.4,1)}
+.label {display:block; white-space:pre}
 .label i {display:inline-block; font-style:normal}
-.tag {--wiggle:0; transition:--wiggle .6s ease-out, rotate .6s var(--ease)}
-.tag[data-wiggle=on] {--wiggle:1; transition:--wiggle .9s ease-in .35s, rotate .6s var(--ease)}
+.tag {--wiggle:0; transition:--wiggle .6s ease-out}
+.tag[data-wiggle=on] {--wiggle:1; transition:--wiggle .9s ease-in .35s}
 .tag[data-wiggle] i {animation:wiggle 3.6s ease-in-out calc(var(--i)*-.85s) infinite}
 @keyframes wiggle {
   0%,100% {transform:translateY(calc(var(--wiggle)*-.03em)) rotate(calc(var(--wiggle)*-2deg))}
@@ -281,6 +313,6 @@ article h1 {color:var(--accent); margin-left:-.03em}
   70% {transform:translateY(calc(var(--wiggle)*-.01em)) rotate(calc(var(--wiggle)*2.2deg))}
 }
 @media(prefers-reduced-motion:reduce) {
-  .sheet, .tag, [data-ink] :is(.stroke,.ink) {transition:none}
+  .sheet, .tag, [data-ink] .stroke {transition:none}
   .loose i, .background canvas, .tag[data-wiggle] i {animation:none}
 }
