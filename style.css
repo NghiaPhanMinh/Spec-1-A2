@@ -304,8 +304,9 @@ html:has(.viewer[open]) {overflow:hidden}
 [data-ink=out] .stroke {clip-path:inset(-.4em -.4em -.4em 110%); transition:clip-path .55s cubic-bezier(.4,.1,.4,1)}
 .label {display:block; white-space:pre}
 .label i {display:inline-block; font-style:normal}
-.tag {--wiggle:0; transition:--wiggle .6s ease-out}
-.tag[data-wiggle=on] {--wiggle:1; transition:--wiggle .9s ease-in .35s}
+.tag {--wiggle:0; transform-origin:calc(100% - 1em) 50%; transition:--wiggle .6s ease-out, rotate .6s var(--ease)}   /* it turns on its hole */
+.tag:is(:hover,:focus-visible) {rotate:-1.6deg}
+.tag[data-wiggle=on] {--wiggle:1; transition:--wiggle .9s ease-in .35s, rotate .6s var(--ease)}
 .tag[data-wiggle] i {animation:wiggle 3.6s ease-in-out calc(var(--i)*-.85s) infinite}
 @keyframes wiggle {
   0%,100% {transform:translateY(calc(var(--wiggle)*-.03em)) rotate(calc(var(--wiggle)*-2deg))}

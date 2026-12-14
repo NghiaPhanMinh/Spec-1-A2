@@ -7,6 +7,7 @@
 
    A fresh stroke is painted each time it appears: on hover, on keyboard
    focus, and for as long as the element has aria-current (the open page).
+   Paper tags (.tag) only tilt on hover: their stroke marks the open page.
    This file only sets data-ink="in" | "out" and data-wiggle; the movement
    is in style.css.
 
@@ -285,7 +286,7 @@ const strokes = (() => {
   }
   // Brings one element in line with its state. Safe to call at any time.
   function update(el) {
-    const hover = hovered.has(el), show = hover || el.hasAttribute('aria-current');
+    const hover = hovered.has(el), show = el.hasAttribute('aria-current') || hover && !el.matches('.tag');
     if (hover && STROKE.sway) el.dataset.wiggle = 'on';
     else if (el.dataset.wiggle) el.dataset.wiggle = 'off';
     clearTimeout(timers.get(el));
