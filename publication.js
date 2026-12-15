@@ -14,15 +14,19 @@ const papers = [
 ];
 // What is on them, in the same order. image: a file path. caption: shown beside the opened sheet.
 // rest, when given, lays that sheet somewhere other than where papers puts it.
+// A sheet past the fifth gives its own width and height. note: a lined notebook page with those words; it is moved, not opened.
 // paint: true makes the sheet the "Paint it yourself" studio (custom/paint-it-yourself/) instead of a picture.
 // lake: true makes the sheet open the living aurora (custom/aurora/) instead of a picture.
 const documents = {
   Afghanistan:[                                       // web copies (2000 px) of the originals in picture/afghanistan/
     {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', rest:[31,40,6]},
     {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', rest:[20,19,-5]},
-    {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[55,24,-2]},
+    {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3]},
     {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', rest:[83,19,0]},
-    {paint:true, rest:[81,46,-4]}
+    {paint:true, rest:[82,46,-4]},
+    {width:26,height:18, image:'', caption:'', rest:[50,18,2]},       // to be filled in
+    {width:12,height:15.2, note:'no women is free until all women are free!', rest:[50,44,-6]},
+    {width:12,height:15.2, note:'i still thinking about them', rest:[61,41,5]}
   ],
   India:[
     {image:'', caption:''},
@@ -54,7 +58,7 @@ const documents = {
   ]
 };
 const countries = ['Afghanistan','India','Vietnam','America','Iceland'].map(name=>({
-  name, assets:papers.map((paper,i)=>({...paper,...documents[name][i]}))
+  name, assets:documents[name].map((doc,i)=>({...papers[i%papers.length],...doc}))
 }));const navigation = ['About',...countries.map(c=>c.name)];
 const nav=document.querySelector('nav'), main=document.querySelector('main');
 const slug=name=>name.toLowerCase().replaceAll(' ','-');
@@ -129,12 +133,12 @@ const scraps={
   Iceland:['stamp','journal','photo','coffee']
 };
 // Things pinned beside a country's sheets of text, by sheet (counted from 0).
-// stamp: a rubber stamp, [round the top, round the bottom, across the middle]. sticky: a sticky note. tags: index tags.
+// stamp: a rubber stamp, [round the top, round the bottom, across the middle]. postmark: the same words as a postmark with wavy lines. sticky: a sticky note. tags: index tags.
 // picture: the desk sheet (counted from 0) that lies beside this sheet on a wide screen; on a narrower one it stays on the desk.
 const pinned={
   Afghanistan:{
     0:{stamp:['Kabul','Afghanistan','arrived'], sticky:'it just really sad knowing that i cant do anything at the moment...'},
-    1:{stamp:['layer upon layer','Afghanistan','✶'], tags:['Quiet resistance','Allies']},
+    1:{postmark:['Kabul','Afghanistan','15 VIII 21'], tags:['Quiet resistance','Allies']},
     2:{picture:2}
   }
 };
@@ -153,6 +157,28 @@ function rubberStamp([top,bottom,middle]) {
     <text><textPath href="#${id}-top" startOffset="50%"></textPath></text>
     <text><textPath href="#${id}-bottom" startOffset="50%"></textPath></text>
     <text class="middle" x="100" y="100"></text></g></svg>`;
+  const [a,b]=el.querySelectorAll('textPath');
+  a.textContent=top;
+  b.textContent=bottom;
+  el.querySelector('.middle').textContent=middle;
+  return el;
+}
+// A postmark in brown ink: a double ring with the words inside it, and wavy cancel lines beside it.
+function postmark([top,bottom,middle]) {
+  const id='ink'+(++stamps), el=document.createElement('span');
+  const wave=y=>`M178,${y}`+' q11,-12 22,0 t22,0 t22,0 t22,0 t22,0';
+  el.className='postmark-stamp';
+  el.ariaHidden='true';
+  el.innerHTML=`<svg viewBox="0 0 300 200"><defs>
+    <filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${stamps*7}" result="grain"/>
+    <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.75" result="spots"/>
+    <feComposite in="SourceGraphic" in2="spots" operator="in"/></filter>
+    <path id="${id}-top" d="M42,100a58,58 0 0 1 116,0"/><path id="${id}-bottom" d="M28,100a72,72 0 0 0 144,0"/></defs>
+    <g filter="url(#${id})"><circle cx="100" cy="100" r="88"/><circle class="inner" cx="100" cy="100" r="80"/>
+    ${[46,74,102,130,158].map(y=>`<path class="wave" d="${wave(y)}"/>`).join('')}
+    <text><textPath href="#${id}-top" startOffset="50%"></textPath></text>
+    <text><textPath href="#${id}-bottom" startOffset="50%"></textPath></text>
+    <text class="middle" x="100" y="100" transform="rotate(-8 100 100)"></text></g></svg>`;
   const [a,b]=el.querySelectorAll('textPath');
   a.textContent=top;
   b.textContent=bottom;
@@ -250,9 +276,67 @@ function contents() {
 }
 // The loose sheets: drag one anywhere on the page, click it to open it large.
 // A sheet stays where it was left until the site is reloaded.
+// A little momentum when something dragged is let go, so it slides on a short way before it settles.
+// track() is given the pointer on the page while dragging; release(step) calls step(dx,dy) for each bit of the slide.
+function momentum() {
+  let trail=[], frame=0;
+  return {
+    track(x,y) {
+      const now=performance.now();
+      trail.push([now,x,y]);
+      trail=trail.filter(([t])=>now-t<90);
+    },
+    stop() {cancelAnimationFrame(frame); trail=[]},
+    release(step) {
+      const first=trail[0], last=trail.at(-1), now=performance.now();
+      trail=[];
+      if(!first || last[0]-first[0]<12 || now-last[0]>70 || calm.matches) return;   // let go when held still
+      let vx=(last[1]-first[1])/(last[0]-first[0])*.55, vy=(last[2]-first[2])/(last[0]-first[0])*.55;
+      const speed=Math.hypot(vx,vy), most=1.5;                                      // pixels a millisecond
+      if(speed>most) {vx*=most/speed; vy*=most/speed}
+      let before=now;
+      const slide=time=>{
+        const dt=Math.min(32,time-before), keep=Math.pow(.87,dt/16);
+        before=time;
+        step(vx*dt,vy*dt);
+        vx*=keep;
+        vy*=keep;
+        if(Math.hypot(vx,vy)>.02) frame=requestAnimationFrame(slide);
+      };
+      frame=requestAnimationFrame(slide);
+    }
+  };
+}
+// Lets a pinned thing (the sticky note) be dragged anywhere, by moving it from where it was laid out.
+function loose(el) {
+  let grip=null, dx=0, dy=0;
+  const throwing=momentum(), put=()=>el.style.translate=`${dx}px ${dy}px`;
+  el.onpointerdown=e=>{
+    if(e.button) return;
+    throwing.stop();
+    grip={id:e.pointerId, x:e.clientX-dx, y:e.clientY+scrollY-dy};
+    try {el.setPointerCapture(e.pointerId)} catch {}
+    el.classList.add('held');
+    throwing.track(e.clientX,e.clientY+scrollY);
+  };
+  el.onpointermove=e=>{
+    if(grip?.id!==e.pointerId) return;
+    dx=e.clientX-grip.x;
+    dy=e.clientY+scrollY-grip.y;
+    put();
+    throwing.track(e.clientX,e.clientY+scrollY);
+  };
+  el.onpointerup=el.onpointercancel=()=>{
+    if(!grip) return;
+    grip=null;
+    el.classList.remove('held');
+    throwing.release((x,y)=>{dx+=x; dy+=y; put()});
+  };
+  return el;
+}
 function collection(desk,country) {
-  const {assets}=country, pictures=assets.filter(a=>!a.paint && !a.lake);
-  const spread=()=>desk.clientWidth/desk.clientHeight<1.3?1.55:1;    // the taller desk of a phone
+  const {assets}=country, pictures=assets.filter(a=>!a.paint && !a.lake && !a.note);
+  const spread=()=>Math.max(1,desk.clientHeight/desk.clientWidth/.59);   // the taller desk of a phone spreads them out
   // Two of the five are clipped and three taped, or the other way round: a new mix on every visit.
   const clips=Math.random()<.5?2:3;
   const held=assets.map((_,i)=>i).sort(()=>Math.random()-.5).map((_,i)=>i<clips);
@@ -273,6 +357,13 @@ function collection(desk,country) {
       const words=document.createElement('span');
       words.textContent=name;
       button.append(words);
+    } else if(asset.note) {                  // a page torn from a notebook, written on in pencil
+      button.classList.add('lined-note');
+      button.setAttribute('aria-label',asset.note);
+      button.removeAttribute('aria-haspopup');
+      const words=document.createElement('p');
+      words.textContent=asset.note;
+      button.append(words);
     } else if(asset.image) {
       const img=new Image();
       img.src=asset.image;
@@ -287,19 +378,24 @@ function collection(desk,country) {
       };
       button.append(img);
     }
-    button.append(held[order[index]]?clip():tape());
+    button.append(asset.note||held[order[index]]?clip():tape());
     // Positions are kept relative to the desk, but a sheet may go anywhere on the page.
     let grip=null, moved=false, pointer=null, edge=0;
-    const follow=()=>{
-      const [cx,cy]=pointer, d=desk.getBoundingClientRect(), page=main.getBoundingClientRect();
-      const w=d.width, k=spread(), [x,y,lean]=grip.rest;
+    const throwing=momentum();
+    // Moves the sheet to x, y (in desk units), kept on the page.
+    const lay=(x,y,lean)=>{
+      const d=desk.getBoundingClientRect(), page=main.getBoundingClientRect(), w=d.width, k=spread();
       const middle=d.top+d.height/2, toY=px=>29.5+(px-middle)*100/(w*k);
       asset.rest=[
-        Math.min((page.right-d.left)/w*100-3,Math.max((page.left-d.left)/w*100+3,x+(cx-grip.x)*100/w)),
-        Math.min(toY(page.bottom)-2,Math.max(toY(page.top)+2,y+(cy+scrollY-grip.y)*100/(w*k))),
+        Math.min((page.right-d.left)/w*100-3,Math.max((page.left-d.left)/w*100+3,x)),
+        Math.min(toY(page.bottom)-2,Math.max(toY(page.top)+2,y)),
         lean
       ];
       place(button,asset);
+    };
+    const follow=()=>{
+      const [cx,cy]=pointer, w=desk.clientWidth, [x,y,lean]=grip.rest;
+      lay(x+(cx-grip.x)*100/w, y+(cy+scrollY-grip.y)*100/(w*spread()), lean);
     };
     const scrolled=()=>{if(moved && grip) follow()};
     const nearEdge=()=>{                     // carry on scrolling while a sheet is held at the top or bottom
@@ -311,11 +407,13 @@ function collection(desk,country) {
     button.onpointerdown=e=>{
       if(e.button) return;
       moved=false;
+      throwing.stop();
       grip={id:e.pointerId, x:e.clientX, y:e.clientY+scrollY, rest:asset.rest};
     };
     button.onpointermove=e=>{
       if(grip?.id!==e.pointerId) return;
       pointer=[e.clientX,e.clientY];
+      throwing.track(e.clientX,e.clientY+scrollY);
       if(!moved) {
         if(Math.hypot(e.clientX-grip.x,e.clientY+scrollY-grip.y)<6) return;      // still a click
         moved=true;
@@ -334,10 +432,17 @@ function collection(desk,country) {
       cancelAnimationFrame(edge);
       removeEventListener('scroll',scrolled);
     };
-    button.onpointerup=release;
+    button.onpointerup=()=>{
+      release();
+      if(moved) throwing.release((dx,dy)=>{  // it slides on a little after it is let go
+        const w=desk.clientWidth, [x,y,lean]=asset.rest;
+        lay(x+dx*100/w, y+dy*100/(w*spread()), lean);
+      });
+    };
     button.onpointercancel=()=>{release();moved=false};
     button.onclick=()=>{
       if(moved) moved=false;                 // the end of a drag
+      else if(asset.note) return;            // a note is only moved
       else if(asset.paint) studio.open();
       else if(asset.lake) lake.open();
       else viewer.open(pictures.indexOf(asset));
@@ -366,7 +471,7 @@ function collection(desk,country) {
     ]:asset.base.rest;
   }
   // The viewer turns through the pictures only; the studio's sheet opens the studio.
-  const viewer=documentViewer(country.name,pictures,sheets.filter((_,i)=>!assets[i].paint && !assets[i].lake));
+  const viewer=documentViewer(country.name,pictures,sheets.filter((_,i)=>pictures.includes(assets[i])));
   const paintAt=assets.findIndex(a=>a.paint), studio=paintAt<0?null:paintStudio(sheets[paintAt]);
   const lakeAt=assets.findIndex(a=>a.lake), lake=lakeAt<0?null:lakeSheet(sheets[lakeAt]);
   const arrange=()=>sheets.forEach((button,i)=>place(button,assets[i]));
@@ -428,11 +533,12 @@ function countryPage(country) {
     if(picture) sheet.append(scrap(picture));
     if(picture==='stamp') sheet.append(scrap('postmark'));
     const pin=pinned[country.name]?.[i];
-    if(pin?.stamp || pin?.sticky || pin?.tags) {
+    if(pin?.stamp || pin?.postmark || pin?.sticky || pin?.tags) {
       const box=document.createElement('div');
       box.className='pinned '+(pin.tags?'beside-tags':'beside-note');
       if(pin.stamp) box.append(rubberStamp(pin.stamp));
-      if(pin.sticky) box.append(stickyNote(pin.sticky));
+      if(pin.postmark) box.append(postmark(pin.postmark));
+      if(pin.sticky) box.append(loose(stickyNote(pin.sticky)));
       if(pin.tags) box.append(indexTags(pin.tags));
       sheet.classList.add('has-pinned');
       sheet.prepend(box);                                 // under the sheet's paper where they meet
