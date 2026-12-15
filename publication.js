@@ -60,7 +60,13 @@ const documents = {
     {image:'assets/iceland/2-aurora-1111.jpg', caption:''},
     {image:'assets/iceland/3-aurora-2468.jpg', caption:''},
     {image:'assets/iceland/4-aurora-8080.jpg', caption:''},
-    {lake:true}
+    {lake:true},
+    // keepsakes made in code from the group's kit: custom/iceland/objects.js
+    {ice:'prints', width:14, height:15.5, rest:[87,16,4]},
+    {ice:'ranking', width:15, height:12, rest:[66,49,-3]},
+    {ice:'route', width:21, height:14.7, rest:[85,43,3]},
+    {ice:'flyer', width:11, height:15, rest:[9,47,-7]},
+    {width:11,height:14, note:'we will show up until we no longer must show up.', rest:[44,50,5]}
   ]
 };
 const countries = ['Afghanistan','India','Vietnam','America','Iceland'].map(name=>({
@@ -137,7 +143,7 @@ const scraps={
   India:['marks','torn','coffee'],
   Vietnam:['spots','spots'],   // spots: where desk pictures lie beside the text (deskSpots)
   America:[],
-  Iceland:['stamp','journal','photo','coffee']
+  Iceland:['stamp','journal','photo']
 };
 // Things pinned beside a country's sheets of text, by sheet (counted from 0).
 // stamp: a rubber stamp, [round the top, round the bottom, across the middle]. postmark: the same words as a postmark with wavy lines. sticky: a sticky note. tags: index tags.
@@ -380,6 +386,7 @@ function collection(desk,country) {
     button.style.zIndex=asset.level??=index;
     if(asset.tone) button.style.setProperty('--tone',asset.tone);
     if(asset.art) america.decorate(button,asset);
+    else if(asset.ice) iceland.decorate(button,asset);   // the keepsakes on Iceland's desk: custom/iceland/objects.js
     else if(asset.paint || asset.lake) {          // the studio's (or the lake's) sheet: its name, written on it
       const name=asset.paint?'Paint it yourself':'The lake at night';
       button.classList.add('paint-sheet');
@@ -419,7 +426,7 @@ function collection(desk,country) {
       button.append(img);
     }
     if(asset.framed) button.style.cssText+=';background:none;padding:0;box-shadow:none';   // the picture brings its own paper, tape and shadow
-    else if(!asset.art) button.append(asset.note||held[order[index]]?clip():tape());
+    else if(!asset.art && !asset.ice) button.append(asset.note||held[order[index]]?clip():tape());
     if(asset.fixed){
       button.className='us-art pinned-note';
       button.removeAttribute('style');
