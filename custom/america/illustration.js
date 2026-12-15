@@ -1,11 +1,16 @@
-// A notebook illustration owns only its canvas, pen and current drawing job.
+// A notebook illustration owns its canvas, drawing control and current drawing job.
 function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
  const W=1536,H=960;
  const families=['The Weight of Paper','The Endless Corridor','The Divided Landscape','The Empty Chamber','The Long Shadow'];
  const describe=n=>'The Architecture of Permission. '+families[n%families.length]+'. A woman-shaped opening reveals the sheet beneath the painted landscape.';
  const section=document.createElement('div');
  section.className='field-illustration';
- section.innerHTML='<canvas width="1536" height="960" role="img" aria-label="The Architecture of Permission" aria-hidden="true"></canvas><button type="button" aria-label="Click to draw The Architecture of Permission"><i aria-hidden="true"><b></b><em></em><span></span></i><span class="draw-note">Click to draw</span></button>';
+ section.innerHTML=`<canvas width="1536" height="960" role="img" aria-label="The Architecture of Permission" aria-hidden="true"></canvas>
+ <button type="button" aria-label="Grab your pencil to draw The Architecture of Permission">
+  <i class="fountain-pen" hidden aria-hidden="true"><b></b><em></em><span></span></i>
+  <i class="journal-pencil" aria-hidden="true"><b></b><em></em><span></span></i>
+  <span class="draw-note">Grab your pencil</span>
+ </button>`;
  host.append(section);
  const canvas=section.firstChild,pen=section.lastChild,view=canvas.getContext('2d',{willReadFrequently:true});
  let frame,raf,worker,active=false,closed=false;

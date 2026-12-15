@@ -145,6 +145,8 @@ output{display:block;margin:10px 0;color:#ebd098}
 .us-art .paper,.us-art .stock {text-align:left}
 .us-art .cover .stock,.us-art .law .law .stock {text-align:center}
 [data-page=america] .copy {max-width:1580px;margin:clamp(24px,4vw,55px) auto 1rem}
+[data-page=america] article{padding-top:clamp(34px,4vw,90px)}
+[data-page=america] .copy{font-size:clamp(19px,calc(17px + .27vw),23px)}
 .leaf.paired {align-items:start;margin-right:0}
 .leaf.paired + .leaf {margin-top:clamp(24px,3vw,52px)}
 .beside {position:relative}
@@ -206,6 +208,7 @@ output{display:block;margin:10px 0;color:#ebd098}
 @media(min-width:761px){
  [data-page=america] .leaf.paired{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,25fr);column-gap:13%;margin-inline:0}
  [data-page=america] .leaf.paired .text{min-width:0}
+ [data-page=america] .leaf.paired:not(.bare) .text{padding-inline:clamp(25px,3vw,56px)}
  [data-page=america] .leaf:nth-child(2){grid-template-columns:minmax(0,24fr) minmax(0,63fr)}
  [data-page=america] .leaf:nth-child(2) .text{grid-column:2;grid-row:1}
  [data-page=america] .set1{grid-column:1;grid-row:1;margin-top:5%}

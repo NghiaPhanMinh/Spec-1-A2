@@ -218,6 +218,10 @@ article h1 {margin:0 -5vw 0 -8vw; text-align:center}   /* centred on the paper, 
 .text .paper {rotate:var(--lean)}
 .copy p {margin:0 0 1em}
 .copy p:last-child {margin-bottom:0}
+.ink-selection .copy .text ::selection {background:transparent;color:inherit}
+.paper-selection {position:fixed;inset:0;z-index:12;pointer-events:none}
+.paper-selection i {position:absolute;background:var(--grain) rgb(210 155 49 / .32);clip-path:polygon(0 11%,22% 6%,57% 10%,84% 4%,100% 13%,99% 89%,68% 95%,31% 89%,0 96%)}
+@media(forced-colors:active){.paper-selection{display:none}}
 .copy h2 {font:normal 1.6em/1.15 var(--title); margin:0 0 .5em; color:var(--brick)}
 .leaf .scrap {flex:0 1 auto; width:min(27vw,400px); min-width:0; margin-top:5vh; rotate:3deg}
 .leaf:nth-child(even) .scrap {rotate:-4deg}
