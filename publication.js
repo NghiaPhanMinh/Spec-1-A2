@@ -83,18 +83,33 @@ function tag(name) {
   a.dataset.tag=slug(name);
   return a;
 }
+// A silver paper clip on the top edge of a sheet: the clip of assets/kit/clip.webp, made silver in style.css.
+function clip() {
+  const el=document.createElement('i');
+  el.className='clip';
+  el.ariaHidden='true';
+  return el;
+}
 // Pictures saved from the p5.js sketch in custom/asset-kit/. They are decoration only.
-function scrap(name,className='') {
+// The ones that are paper get a clip, so they come wrapped: <span class="scrap ..."><img><i class="clip"></span>.
+const paperScraps=['note','torn','photo','journal'];
+function scrap(name) {
   const img=new Image();
   img.src='assets/kit/'+name+'.webp';
   img.alt='';
-  img.className=('scrap '+name+' '+className).trim();
-  return img;
+  img.className='scrap '+name;
+  if(!paperScraps.includes(name)) return img;
+  const wrap=document.createElement('span');
+  wrap.className=img.className+' held-scrap';
+  img.className='';
+  wrap.append(img,clip());
+  return wrap;
 }
+// Decoration beside each sheet of a country's text, in order. A sheet with none is laid out wide.
 const scraps={
-  Afghanistan:['hatching','coffee','brush'],
+  Afghanistan:[],
   India:['marks','torn','coffee'],
-  Vietnam:['clip','coffee','marks'],
+  Vietnam:['marks','coffee'],
   America:['stain','hatching','wash'],
   Iceland:['stamp','journal','photo','coffee']
 };
@@ -150,7 +165,7 @@ function contents() {
     </div>
   </section>`;
   main.querySelector('.introduction').before(scrap('note'));
-  main.querySelector('.map-sheet').append(scrap('clip','clip-only'));
+  main.querySelector('.map-sheet').append(clip());
   main.querySelector('h1').textContent=info.heading;
   main.querySelector('.introduction').textContent=info.introduction;
   main.querySelector('.supporting').textContent=info.supporting;
@@ -166,7 +181,7 @@ function contents() {
   const closeMap=worldMap(main.querySelector('.world-map'));
   return ()=>{closeTitle?.();closeMap?.();closeThread();closeEdge()};
 }
-// The loose sheets: drag one to move it, click it to open it in the dossier.
+// The loose sheets: drag one anywhere on the page, click it to open it large.
 // A sheet stays where it was left until the site is reloaded.
 function collection(desk,country) {
   const {assets}=country;
@@ -186,31 +201,52 @@ function collection(desk,country) {
       img.draggable=false;
       button.append(img);
     }
-    let grip=null, moved=false;
-    button.onpointerdown=e=>{
-      if(e.button) return;
-      moved=false;
-      grip={id:e.pointerId, x:e.clientX, y:e.clientY, rest:asset.rest};
-    };
-    button.onpointermove=e=>{
-      if(grip?.id!==e.pointerId) return;
-      const dx=e.clientX-grip.x, dy=e.clientY-grip.y;
-      if(!moved) {
-        if(Math.hypot(dx,dy)<6) return;      // still a click
-        moved=true;
-        button.setPointerCapture(e.pointerId);
-        button.classList.add('held');
-        button.style.zIndex=asset.level=Math.max(...assets.map(a=>a.level))+1;
-      }
-      const unit=100/desk.clientWidth, [x,y,lean]=grip.rest;
+    button.append(clip());
+    // Positions are kept relative to the desk, but a sheet may go anywhere on the page.
+    let grip=null, moved=false, pointer=null, edge=0;
+    const follow=()=>{
+      const [cx,cy]=pointer, d=desk.getBoundingClientRect(), page=main.getBoundingClientRect();
+      const w=d.width, k=spread(), [x,y,lean]=grip.rest;
+      const middle=d.top+d.height/2, toY=px=>29.5+(px-middle)*100/(w*k);
       asset.rest=[
-        Math.min(96,Math.max(4,x+dx*unit)),
-        Math.min(59,Math.max(0,y+dy*unit/spread())),
+        Math.min((page.right-d.left)/w*100-3,Math.max((page.left-d.left)/w*100+3,x+(cx-grip.x)*100/w)),
+        Math.min(toY(page.bottom)-2,Math.max(toY(page.top)+2,y+(cy+scrollY-grip.y)*100/(w*k))),
         lean
       ];
       place(button,asset);
     };
-    const release=()=>{grip=null;button.classList.remove('held')};
+    const scrolled=()=>{if(moved && grip) follow()};
+    const nearEdge=()=>{                     // carry on scrolling while a sheet is held at the top or bottom
+      const y=pointer[1], zone=70;
+      const speed=y<zone?-(zone-y)/4:y>innerHeight-zone?(y-innerHeight+zone)/4:0;
+      if(speed) scrollBy(0,speed);
+      edge=requestAnimationFrame(nearEdge);
+    };
+    button.onpointerdown=e=>{
+      if(e.button) return;
+      moved=false;
+      grip={id:e.pointerId, x:e.clientX, y:e.clientY+scrollY, rest:asset.rest};
+    };
+    button.onpointermove=e=>{
+      if(grip?.id!==e.pointerId) return;
+      pointer=[e.clientX,e.clientY];
+      if(!moved) {
+        if(Math.hypot(e.clientX-grip.x,e.clientY+scrollY-grip.y)<6) return;      // still a click
+        moved=true;
+        try {button.setPointerCapture(e.pointerId)} catch {}   // the pointer may already be gone
+        button.classList.add('held');
+        button.style.zIndex=asset.level=Math.max(...assets.map(a=>a.level))+1;
+        addEventListener('scroll',scrolled,{passive:true});
+        edge=requestAnimationFrame(nearEdge);
+      }
+      follow();
+    };
+    const release=()=>{
+      grip=null;
+      button.classList.remove('held');
+      cancelAnimationFrame(edge);
+      removeEventListener('scroll',scrolled);
+    };
     button.onpointerup=release;
     button.onpointercancel=()=>{release();moved=false};
     button.onclick=()=>{
@@ -225,13 +261,14 @@ function collection(desk,country) {
     button.style.setProperty('--y',(y-29.5)*spread()*100/height+'%');
     button.style.setProperty('--r',lean+'deg');
   }
-  const viewer=documentViewer(country.name,assets,sheets,scraps[country.name].map(name=>scrap(name)));
+  const viewer=documentViewer(country.name,assets,sheets);
   const arrange=()=>sheets.forEach((button,i)=>place(button,assets[i]));
   arrange();
   const observer=new ResizeObserver(arrange);
   observer.observe(desk);
   return ()=>{observer.disconnect();viewer.remove()};
-}function countryPage(country) {
+}
+function countryPage(country) {
   main.innerHTML='<article><h1></h1><div class="copy"></div></article><div class="desk"></div>';
   main.querySelector('h1').textContent=country.name;
   const copy=main.querySelector('.copy');
@@ -268,6 +305,9 @@ function collection(desk,country) {
     text.prepend(paper);
     sheet.append(text);
     const picture=scraps[country.name][i];
+    if(!picture) sheet.classList.add('wide');            // no decoration: one long sheet across the page
+    else if(i===0) sheet.classList.add('bare');          // the opening text sits on the page itself
+    if(!sheet.matches('.bare')) text.append(clip());
     if(picture) sheet.append(scrap(picture));
     if(picture==='stamp') sheet.append(scrap('postmark'));
     return tornEdge(paper.firstChild,4);
@@ -279,8 +319,17 @@ function collection(desk,country) {
   return ()=>{closeDesk();edges.forEach(close=>close())};
 }
 tornEdge(document.querySelector('.background'),3);
-let cleanup;
-function route() {
+let cleanup, turn=0;
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const fade=(from,to,duration)=>calm.matches?Promise.resolve():Promise.race([
+  main.animate([{opacity:from},{opacity:to}],{duration,easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{}),
+  new Promise(done=>setTimeout(done,duration+80))
+]);
+// Changing page: the open page fades out, the next one fades in.
+async function route() {
+  const mine=++turn;
+  if(main.childElementCount) await fade(1,0,200);
+  if(mine!==turn) return;                // another page was asked for meanwhile
   cleanup?.();
   cleanup=null;
   const name=navigation.find(n=>slug(n)===location.hash.slice(1))||'About';
@@ -295,7 +344,9 @@ function route() {
   }
   cleanup=country?countryPage(country):contents();
   window.scrollTo(0,0);
+  main.getAnimations().forEach(a=>a.cancel());
+  if(mine>1) fade(0,1,320).then(()=>main.getAnimations().forEach(a=>a.cancel()));
 }
-history.scrollRestoration='manual';
+document.querySelector('.document').append(clip());history.scrollRestoration='manual';
 window.addEventListener('hashchange',route);
 route();

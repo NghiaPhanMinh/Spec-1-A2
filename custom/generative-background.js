@@ -12,10 +12,11 @@
    To switch it off: remove this file's <script> tag from index.html.
    ========================================================================= */
 const BACKGROUND = {
-  preset: 'stained',     // 'clean' | 'stained' | 'scratched'
+  preset: 'clean',       // 'clean' | 'stained' | 'scratched'
   seed: null,            // null = a new sheet on every visit, a number = always the same sheet
-  light: [231, 219, 204], dark: [204, 184, 158],   // fresh and aged paper, around Cream Paper #DFD2C2
-  base: '#DFD2C2'        // flat paper colour, shown until the sheet is ready
+  light: [246, 241, 232], dark: [233, 224, 209],   // fresh and aged paper: a light, warm ivory
+  adjust: { mottle: .35, vignette: .18, grain: 11, fiber: 8, specks: 5 },   // laid over the preset: faint marks only
+  base: '#F1EBE0'        // flat paper colour, shown until the sheet is ready
 };
 
 function generativeBackground(host) {
@@ -56,7 +57,7 @@ p.draw = () => {
   if (!job) {
     const i = nextSection();
     if (i < 0) { p.noLoop(); return; }
-    job = startPaper(W, H, { seed, ...PRESETS[BACKGROUND.preset], light: BACKGROUND.light, dark: BACKGROUND.dark }, i);
+    job = startPaper(W, H, { seed, ...PRESETS[BACKGROUND.preset], light: BACKGROUND.light, dark: BACKGROUND.dark, ...BACKGROUND.adjust }, i);
   }
   stepPaper(job);
   if (!job.done) return;

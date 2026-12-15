@@ -104,6 +104,26 @@ nav a:nth-child(3n+2) {rotate:.8deg}
 .generative-title canvas {display:block}
 .static .generative-title {display:none}
 .scrap {display:block; height:auto; pointer-events:none}
+.held-scrap {position:relative}
+.held-scrap > img {display:block; width:100%; height:auto}
+
+/* A silver paper clip on the top edge of every sheet: the clip of assets/kit/clip.webp (128 x 524 of 500 x 635), made silver. */
+.clip {
+  --w:clamp(17px,1.6vw,26px); position:absolute; z-index:3; left:var(--clip-x,10%); top:0; width:var(--w); aspect-ratio:128/524;
+  translate:0 -36%; rotate:var(--clip-turn,-4deg); pointer-events:none;
+  background:url(assets/kit/clip.webp) 0 0/390.6% auto no-repeat;
+  filter:grayscale(1) sepia(.1) hue-rotate(170deg) brightness(1.34) contrast(1.2);
+}
+.note > .clip {--clip-x:68%; --clip-turn:3deg}
+.torn > .clip {--clip-x:24%}
+.photo > .clip {--clip-x:56%; --clip-turn:5deg}
+.journal > .clip {--clip-x:58%}
+.map-sheet > .clip {--clip-x:6%}
+.document > .clip {--clip-x:3.5%; --w:clamp(20px,2vw,30px); translate:0 -30%}
+.text > .clip {--clip-x:7%}
+.leaf:nth-child(even) .text > .clip {--clip-x:86%; --clip-turn:4deg}
+.sheet > .clip {--clip-x:12%}
+.sheet:nth-child(even) > .clip {--clip-x:78%; --clip-turn:5deg}
 .info > .note {grid-column:1/5; width:min(100%,330px); margin:-10px 0 0 -2vw; rotate:-3deg}
 .info > .introduction {grid-column:5/11; margin-top:3vh}
 
@@ -114,7 +134,6 @@ nav a:nth-child(3n+2) {rotate:.8deg}
 .world-map {position:relative; width:100%; aspect-ratio:2/1; background:rgb(239 230 216 / .55)}
 .world-map:empty {display:grid; place-items:center; border:1px dashed rgb(26 13 11 / .4)}
 .world-map:empty::after {content:'World map'; font:normal 26px var(--display); opacity:.65}
-.clip-only {position:absolute; left:7%; top:-58px; width:130px; height:530px; object-fit:none; object-position:0 0; scale:.28; transform-origin:0 0}
 
 /* ---------- iceberg ---------- */
 /* Two rows, air and sea: the text stands in the air, the berg in both. --u is 1/900 of the berg's width. */
@@ -164,8 +183,12 @@ article h1 {margin-left:-.03em}
 .leaf {position:relative; display:flex; align-items:flex-start; gap:3vw}
 .text {position:relative; flex:0 1 44rem; isolation:isolate}
 .leaf:not(:first-child) {margin-top:clamp(24px,4vh,48px)}
-.leaf:not(:first-child) .text {flex-basis:51rem; padding:clamp(30px,3.6vw,62px) clamp(22px,3.5vw,56px)}
-.leaf:first-child .paper {display:none}
+.leaf:not(.bare) .text {flex-basis:51rem; padding:clamp(30px,3.6vw,62px) clamp(22px,3.5vw,56px)}
+.leaf.bare .paper {display:none}
+.leaf.wide, .leaf.wide:nth-child(even) {flex-direction:row; margin-right:0}
+.leaf.wide .text {flex:0 1 62rem; padding:clamp(36px,4.2vw,68px) clamp(28px,4.8vw,76px)}
+.leaf.wide:nth-child(even) {margin-left:5vw}
+.leaf:nth-child(1) {--tone:#F5EFE4; --lean:-.4deg}
 .leaf:nth-child(even) {flex-direction:row-reverse; margin-right:-3vw}
 .leaf:nth-child(2) {--tone:#EFE6D8; --lean:.8deg}
 .leaf:nth-child(3) {--tone:#D8C598; --lean:-.7deg}
@@ -182,7 +205,7 @@ article h1 {margin-left:-.03em}
 .leaf .marks, .leaf .hatching, .leaf .stain, .leaf .wash, .leaf .coffee, .leaf .brush {mix-blend-mode:multiply}
 .leaf .hatching {opacity:.8}
 
-.desk {position:relative; width:min(100%,1500px,155svh); aspect-ratio:1/.59; margin:0 auto; isolation:isolate}
+.desk {position:relative; z-index:3; width:min(100%,1500px,155svh); aspect-ratio:1/.59; margin:0 auto; isolation:isolate}   /* its sheets go over the text when moved there */
 .sheet, .exhibit {background:var(--grain) var(--tone); border-radius:1px}
 .sheet {
   position:absolute; left:50%; top:50%; cursor:grab; touch-action:none; user-select:none;
@@ -205,25 +228,14 @@ html:has(.viewer[open]) {overflow:hidden}
 .viewer {width:100%; max-width:none; height:100dvh; max-height:none; border:0; padding:4vh 4vw 4vh 5.5vw; background:none; color:#EFE6D8; overflow:hidden auto}
 .viewer[open] {display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,21vw); align-items:center; gap:6vw}
 .viewer::backdrop {background:rgb(36 19 14 / .7); -webkit-backdrop-filter:blur(13px); backdrop-filter:blur(13px)}
-.stage {position:relative; width:min(100%,118svh); justify-self:end; perspective:1500px}
-.dossier {
-  position:relative; display:grid; grid-template-columns:1fr 1fr; aspect-ratio:1.45; padding:1.4% 1.6%; border-radius:6px;
-  background:var(--grain) var(--black); transform:rotateY(13deg) rotateX(3deg) rotate(-1.6deg);
-  box-shadow:0 0 0 1px rgb(239 230 216 / .08), 1vw 2vw 4vw rgb(0 0 0 / .55);
-}
-.page {position:relative; background:linear-gradient(90deg,transparent 78%,rgb(26 13 11 / .34)),var(--grain) var(--cream); box-shadow:-3px 3px 0 -1px #cbbba6, -5px 5px 0 -1px #b9a78f}
-.page + .page {background:linear-gradient(270deg,transparent 80%,rgb(26 13 11 / .28)),var(--grain) var(--cream); box-shadow:3px 3px 0 -1px #cbbba6, 5px 5px 0 -1px #b9a78f}
-.page .scrap {position:absolute; right:5%; top:5%; width:46%; rotate:5deg; mix-blend-mode:multiply}
-.page .scrap + .scrap {top:auto; bottom:4%; right:8%; width:52%; rotate:-6deg}
-.exhibit {position:absolute; left:46%; top:50%; translate:-50% -50%; rotate:-2.5deg; box-shadow:0 1px 0 rgb(26 13 11 / .3), 4px 8px 18px rgb(26 13 11 / .45)}
-.exhibit::after {   /* the clip that holds it */
-  content:''; position:absolute; left:9%; top:-9%; width:130px; height:530px; scale:.24; transform-origin:0 0; background:url(assets/kit/clip.webp) no-repeat;
-}
-.turn {position:absolute; top:50%; width:44px; height:64px; display:grid; place-items:center; translate:0 -50%}
-.turn svg {width:24px; fill:#EFE6D8; stroke:var(--black); stroke-width:1.5}
-.previous {right:calc(100% + 20px)}
-.next {left:calc(100% + 10px)}
-.caption h2 {margin:0; font:normal clamp(38px,3.8vw,64px)/1 var(--display)}
+.stage {position:relative; width:min(100%,118svh); aspect-ratio:1.45; justify-self:end}
+.exhibit {position:absolute; left:50%; top:50%; translate:-50% -50%; rotate:-2deg; box-shadow:0 1px 0 rgb(26 13 11 / .3), .6vw 1.2vw 2.4vw rgb(0 0 0 / .45)}
+.exhibit > .clip {--w:clamp(26px,2.6vw,42px)}
+.turn {position:absolute; top:50%; width:84px; height:60px; display:grid; place-items:center; translate:0 -50%}
+.turn svg {width:74px; overflow:visible; fill:none; stroke:#EFE6D8; stroke-width:3; stroke-linecap:round; stroke-linejoin:round}
+.previous svg {scale:-1 1}
+.previous {right:100%}
+.next {left:100%}.caption h2 {margin:0; font:normal clamp(38px,3.8vw,64px)/1 var(--display)}
 .caption p {margin:0; font:var(--text)}
 .caption .which {margin:.4em 0 1.2em; opacity:.75}
 .words:empty {display:grid; place-items:center; min-height:7em; border:1px dashed rgb(239 230 216 / .45)}
@@ -244,7 +256,7 @@ html:has(.viewer[open]) {overflow:hidden}
   .berg {grid-area:2/2/4/3}
   .water {grid-area:3/1/4/3}
   .note-below {grid-area:3/1/4/3}
-  .viewer {padding-left:76px}
+  .viewer {padding-left:70px}
   .leaf .scrap {width:25vw; margin-top:8vh}
   .leaf .stamp {width:17vw; margin-top:0}
   .leaf .postmark {width:17vw; top:17vw; right:-1vw; margin-top:0}
@@ -262,7 +274,6 @@ html:has(.viewer[open]) {overflow:hidden}
   .info > .note {float:none; width:56%; margin:0 0 22px auto; rotate:3deg}
   .map-sheet {margin:54px -14px 0; padding:16px}
   .world-map {aspect-ratio:4/3}
-  .clip-only {scale:.2; top:-36px}
   .iceberg {
     --u:calc((100vw - 27px)/900); margin:44px -22px 0; column-gap:0;
     grid-template-columns:minmax(0,1fr); grid-template-rows:auto calc(292*var(--u) + 104px) calc(608*var(--u) + 84px);
@@ -275,15 +286,15 @@ html:has(.viewer[open]) {overflow:hidden}
   .viewer {padding:26px 22px 30px}
   .viewer[open] {grid-template-columns:minmax(0,1fr); align-content:center; gap:30px}
   .stage {width:100%; margin-bottom:56px}
-  .exhibit::after {scale:.15}
-  .turn {top:calc(100% + 44px)}
+  .turn {top:calc(100% + 34px)}
   .previous {right:auto; left:0}
   .next {left:auto; right:0}
   body:not([data-page=about]) main::before {background:linear-gradient(90deg,transparent 15px,rgb(130 55 48 / .42) 15px 16px,transparent 16px)}
   article {padding:34px 16px 0 30px}
   .leaf, .leaf:nth-child(even) {display:block; margin-right:0}
   .leaf:not(:first-child) {margin:38px -8px 0 -10px}
-  .leaf:not(:first-child) .text {padding:30px 20px}
+  .leaf:not(.bare) .text {padding:30px 20px}
+  .leaf.wide:first-child {margin:0 -8px 0 -10px}
   .leaf .scrap, .leaf:nth-child(even) .scrap {width:56%; margin:22px 0 0 auto}
   .leaf .stamp {width:38%; margin-right:30%}
   .leaf .postmark {top:auto; bottom:-4%; right:0; width:54%}
@@ -317,3 +328,5 @@ html:has(.viewer[open]) {overflow:hidden}
   .sheet, .tag, [data-ink] .stroke {transition:none}
   .loose i, .background canvas, .tag[data-wiggle] i {animation:none}
 }
+
+@media (max-width:600px) {article h1 {font-size:min(64px,14.5vw)}}   /* the longest name fits a phone */
