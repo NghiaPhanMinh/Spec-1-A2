@@ -572,6 +572,7 @@ function countryPage(country) {
   const back=link('About','Back');
   back.className='back';
   main.append(back);
+  const closePainting=usa?notebookIllustration(main,permissionStudio):null;
   let closeDesk=()=>{};
   const desk=main.querySelector('.desk');
   if(usa) america.ready().then(()=>{
@@ -579,7 +580,7 @@ function countryPage(country) {
     closeDesk=collection(desk,{...country,assets:america.bundle(copy)});
   });
   else closeDesk=collection(desk,country);
-  return ()=>{closeDesk();edges.forEach(close=>close())};
+  return ()=>{closePainting?.();closeDesk();edges.forEach(close=>close())};
 }
 tornEdge(document.querySelector('.background'),3);
 let cleanup, turn=0;
