@@ -14,19 +14,22 @@ const papers = [
 ];
 // What is on them, in the same order. image: a file path. caption: shown beside the opened sheet.
 // rest, when given, lays that sheet somewhere other than where papers puts it.
+// at: like rest, but its x is a percentage of the page's width rather than the desk's, so a layout
+// spread across the whole page keeps its shape when the desk is narrower than the page.
 // A sheet past the fifth gives its own width and height. note: a lined notebook page with those words; it is moved, not opened.
+// tone: the colour of the sheet's paper. level: which lies on top where they overlap (higher on top).
 // paint: true makes the sheet the "Paint it yourself" studio (custom/paint-it-yourself/) instead of a picture.
 // lake: true makes the sheet open the living aurora (custom/aurora/) instead of a picture.
 const documents = {
   Afghanistan:[                                       // web copies (2000 px) of the originals in picture/afghanistan/
-    {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', rest:[31,40,6]},
-    {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', rest:[20,19,-5]},
-    {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3]},
-    {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', rest:[83,19,0]},
-    {paint:true, rest:[82,46,-4]},
-    {width:26,height:18, image:'', caption:'', rest:[50,18,2]},       // to be filled in
-    {width:12,height:15.2, note:'no women is free until all women are free!', rest:[50,44,-6]},
-    {width:12,height:15.2, note:'i still thinking about them', rest:[61,41,5]}
+    {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', at:[32.2,41.1,6], tone:'#BE847F'},
+    {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', at:[21.3,29.7,-4]},
+    {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3]},   // beside the closing text, where there is room
+    {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[82.9,27.1,0]},
+    {paint:true, at:[77.3,53.1,-4]},
+    {width:26,height:18, image:'', caption:'', at:[48.2,10.9,2]},       // to be filled in
+    {width:12,height:15.2, note:'no women is free until all women are free!', at:[21.4,47.2,-6]},
+    {width:12,height:15.2, note:'i still thinking about them', at:[91.9,19.6,3], level:2}   // under the fourth picture
   ],
   India:[
     {image:'', caption:''},
@@ -344,6 +347,7 @@ function collection(desk,country) {
     button.style.width=asset.width+'%';
     button.style.aspectRatio=asset.width+'/'+asset.height;
     button.style.zIndex=asset.level??=index;
+    if(asset.tone) button.style.setProperty('--tone',asset.tone);
     if(asset.art) america.decorate(button,asset);
     else if(asset.paint || asset.lake) {          // the studio's (or the lake's) sheet: its name, written on it
       const name=asset.paint?'Paint it yourself':'The lake at night';
@@ -448,6 +452,10 @@ function collection(desk,country) {
   function place(button,asset) {
     if(asset.art && !asset.moved) america.layout(button,asset);
     if(asset.spot && !asset.moved) settle(button,asset);
+    else if(asset.at && !asset.moved) {      // from the page's width to the desk's: the desk is centred on the page
+      const [x,y,lean]=asset.at;
+      asset.rest=[50+(x-50)*desk.parentElement.clientWidth/desk.clientWidth, y, lean];
+    }
     const {width,height,rest:[x,y,lean]}=asset;
     button.style.setProperty('--x',(x-50)*100/width+'%');
     button.style.setProperty('--y',(y-29.5)*spread()*100/height+'%');
