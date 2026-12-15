@@ -44,7 +44,7 @@ const documents = {
     {image:'', caption:''},
     {image:'', caption:''},
     {image:'', caption:''},
-    {image:'assets/vietnam/1-tiles-630164.jpg', live:'vietnam/index.html', title:'Từ cửa đến bếp', which:'From the door to the kitchen. Each press lays a new floor.'}
+    {image:'assets/vietnam/1-tiles-630164.jpg', live:'vietnam/index.html', title:'From the door to the kitchen', which:'Each press lays a new floor.'}
   ],
   America:[],
   Iceland:[                                           // four lakes from custom/aurora/, saved as pictures
