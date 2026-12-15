@@ -510,6 +510,18 @@ function collection(desk,country) {
   return ()=>{observer.disconnect();viewer.remove();studio?.remove();lake?.remove();lives.forEach(l=>l?.remove())};
 }
 function countryPage(country) {
+  // India's full-page p5 sketch has its own typography and global callbacks.
+  if(country.name==='India'){
+    const page=document.createElement('iframe');
+    page.src='india/index.html';
+    page.title='India — journal';
+    page.style.cssText='display:block;width:100%;aspect-ratio:1920/10360;border:0;position:relative';
+    page.setAttribute('scrolling','no');
+    const back=link('About','Back');
+    back.className='back';
+    main.append(page,back);
+    return ()=>page.remove();
+  }
   main.innerHTML='<article><h1></h1><div class="copy"></div></article><div class="desk"></div>';
   main.querySelector('h1').textContent=country.name;
   const copy=main.querySelector('.copy');

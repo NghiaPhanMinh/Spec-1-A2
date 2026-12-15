@@ -1,0 +1,98 @@
+html, body {
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #2a2a2a;
+}
+
+#frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 10360px;
+  background: #ede3cc;
+  overflow: hidden;
+  transform-origin: top left;
+}
+
+#art, #content {
+  position: absolute;
+  inset: 0;
+}
+
+#art {
+  z-index: 1;
+}
+
+#content {
+  z-index: 2;
+  pointer-events: none;
+}
+
+#art canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the title: real text, Google font IM Fell English (loaded in index.html) */
+#title {
+  position: absolute;
+  left: 220px;
+  top: 139px;                 /* puts the baseline near y=330; nudge if needed */
+  margin: 0;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-weight: 400;
+  font-size: 230px;
+  line-height: 1;
+  color: rgb(43, 26, 20);
+}
+
+/* text blocks: same look as the old story paragraph; positions per id */
+.t {
+  position: absolute;
+  margin: 0;
+  font-family: 'Reenie Beanie', cursive;
+  font-size: 48px;
+  line-height: 1.2;
+  color: rgb(43, 26, 20);
+}
+#p1 { left: 220px; top: 450px; width: 800px; }
+#p2 { left: 1140px; top: 1513px; width: 520px; text-align: right; }
+#p3 { left: 777px; top: 3513px; width: 770px; }
+#p4 { left: 235px; top: 4780px; width: 590px; }
+#p5 { left: 417px; top: 5440px; width: 880px; text-align: center; }
+#p6 { left: 509px; top: 6000px; width: 900px; text-align: center; }
+#p7 { left: 900px; top: 6320px; width: 760px; text-align: right; }
+#p8 { left: 235px; top: 6740px; width: 760px; }
+#p9 { left: 442px; top: 8680px; width: 780px; }
+/* notes: box = note centre, rotated like the note (0.15 rad) */
+#n2, #n3 {
+  display: flex; align-items: center; justify-content: center;
+  width: 370px; height: 370px; text-align: center;
+  font-size: 44px; transform: rotate(0.15rad);
+}
+#n2 { left: 562px; top: 1823px; }
+#n3 { left: 1036px; top: 8076px; }
+.lt { position: absolute; overflow: visible; pointer-events: none; }
+.lt path { fill-rule: evenodd; stroke-linecap: round; stroke-linejoin: round; }
+/* the Taj sketch: 1920x1080 canvas scaled to 1400 wide; BAR hides the p5 toolbar */
+#taj { --bar: 42px; --k: 0.72917; position: absolute; left: 260px; top: 9340px; width: 1400px; height: 787px;
+  overflow: hidden; background: #EFE6D8; pointer-events: auto; }
+#taj iframe { position: absolute; left: 0; top: calc(var(--bar) * var(--k) * -1); width: 1920px;
+  height: calc(1080px + var(--bar)); border: 0; transform: scale(var(--k)); transform-origin: 0 0; }
+
+/* the painted last words, under the paragraph (top is set by words.js too) */
+#lastWords {
+  position: absolute;
+  left: 447px;
+  top: 1107px;
+  width: 922px;
+  transform: rotate(-6deg);
+}
+#lastWords svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

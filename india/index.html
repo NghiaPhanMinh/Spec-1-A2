@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.4.2/dist/p5.sound.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Reenie+Beanie&display=swap">
+    <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <meta charset="utf-8" />
+    <title>India: old journal page</title>
+  </head>
+  <body>
+    <!-- one 1920-wide page, scaled to the window width, scrolls down -->
+    <main id="frame">
+      <div id="art"></div>        <!-- p5 canvas: the paper (back layer) -->
+      <div id="content">          <!-- webpage text goes here (front layer) -->
+        <h1 id="title">India</h1>
+        <p class="t" id="p1">In Jodhpur, India, I kept reading old reports about Santadevi while a <span class="mark">wedding band blasted drums and brass past midnight</span>. The woman at the guesthouse mentioned the family court handles annulments as casually as giving directions to a bus stop. Later, I saw a woman in a shop holding a <span class="mark">one-year-old baby</span> with its fist wrapped around her scarf. All I could think was that a baby that small can't even hold a cup,</p>
+        <p class="t" id="p2">In 1997, Santadevi was eleven months old</p>
+        <p class="t" id="n2">when they married her to a nine-year-old boy,</p>
+        <p class="t" id="p3">The worst part is picturing aunts and uncles in their good clothes, not monsters, just relatives going along with a custom like it's nothing. Back home I looked at old photos of myself at nine, and at sixteen, when my biggest problem was hating my hair. When Santadevi found out at sixteen and said no, <span class="mark">he harassed her at school</span>, and the panchayat told her family to hand her over or pay Rs 16 lakh before <span class="mark">boycotting them out of the village</span>.</p>
+        <p class="t" id="p4">A teacher showing her a newspaper clipping led her to Kriti Bharti and a bus to Jodhpur. I took a bus there too, and I keep wondering what that ride was like for her. Bharti funded the case, and in October 2015 a judge cancelled the marriage. "I never imagined this day would come," she said, though even after winning, <span class="mark">she still couldn't go back to her village</span>.</p>
+        <p class="t" id="p5">Next to those notes sits the RG Kar file, and I can't put it down and can't get through it either. She was thirty-one, <span class="mark">a trainee doctor</span> who'd worked <span class="mark">thirty-six hours with no proper rest room</span>, so on 9 August 2024 she lay down in her hospital's seminar room, <span class="mark">the one place she should have been safe enough to close her eyes</span> for a bit.</p>
+        <p class="t" id="p6">Before sharing the post-mortem findings,</p>
+        <p class="t" id="p7">Someone actually looked at what was done to her and chose to feed that word to a mother and a father first. When doctors halted non-urgent work and women marched to Reclaim the Night, I felt that at least something had finally ground to a halt.</p>
+        <p class="t" id="p8">One man got a life sentence, yet her parents believe others were involved, went to the High Court after losing faith in the CBI, and refused the Rs 17 lakh compensation.</p>
+        <p class="t" id="n3">and I honestly don't know what anyone thought money like that was supposed to fix, while they're still asking who else was in that room.</p>
+        <p class="t" id="p9">Looking back over everything I brought home from India, it feels like neither end of a woman's life is ever really left alone. The whole thing just leaves</p>
+        <div id="taj"><iframe title="My generative piece: the Taj Mahal built from a sari" data-src="https://editor.p5js.org/tieu.xay.hanoi/full/ZC1-BdPvM" scrolling="no"></iframe></div>
+        <div id="lastWords"></div>
+      </div>
+    </main>
+    <script src="group-tools.js"></script>  <!-- teammates' paper, stain and note code -->
+    <script src="sketch.js"></script>       <!-- my page: what goes where -->
+    <script src="words.js"></script>        <!-- my words: random marks and painted last words -->
+    <script src="letters.js"></script>      <!-- hand lettering paths and the lazy Taj iframe -->
+  </body>
+</html>
