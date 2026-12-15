@@ -229,7 +229,7 @@ output{display:block;margin:10px 0;color:#ebd098}
 
 .america-heading{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;position:relative}
 .america-heading h1{grid-column:2;margin:0;font-size:clamp(50px,8.7vw,170px)}
-.america-flag-card{grid-column:1;grid-row:1;justify-self:center;position:relative;display:block;width:clamp(42px,10vw,147px);padding:clamp(2px,.45vw,6px);background:var(--grain) #f3eee3;rotate:-8deg;filter:var(--lift);cursor:grab;touch-action:none;user-select:none;z-index:4}
+.america-flag-card{grid-column:1;grid-row:1;justify-self:center;position:relative;display:block;width:clamp(54px,12vw,180px);padding:0;background:var(--grain) #f3eee3;rotate:-8deg;filter:var(--lift);cursor:grab;touch-action:none;user-select:none;z-index:4}
 .america-flag-card.held{cursor:grabbing}
 .america-flag-card .tape{--w:47%;--tape-x:51%;--tape-turn:-7deg}
 .america-flag{position:relative;display:block;aspect-ratio:1.9;background:repeating-linear-gradient(#91433d 0 7.6923%,#efe2ca 7.6923% 15.3846%);border:1px solid #6d594566;overflow:hidden}

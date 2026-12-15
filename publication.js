@@ -1,7 +1,16 @@
 const info = {
   heading:'The central question of gender equality is a question of power.',
-  introduction:'I flew across the world on this trip to study gender equality up close, wanting to understand women better and see what so many of them in different countries have had to endure for years. Out of everywhere I visited, five places stuck with me the most because of the cases I came across. The five respective cases are: Afghanistan, India, Vietnam, America, and Iceland.',
-  supporting:"I've arranged these five entries from the least gender equality to the most, starting in Afghanistan, where women still don't have basic human rights, and ending in Iceland, which sits at the top of the world about gender equality but still, there are issues buried underneath. Now that I'm back home with all my notes in front of me, I'm eager to share what I found and help bring more awareness to what women are still living through."
+  // above the map, one paragraph each
+  introduction:[
+    '“The central question of gender equality is a question of power.” This claim becomes clearer when we look at history. For thousands of years, women have been subjected to oppressive customs, restrictive laws and expectations beyond what any human being should reasonably be asked to bear. A key reason lies in the long-standing view of women as the “weaker sex”: more fragile and more in need of protection. Ironically, this view became the very basis on which men justified their control over women. What began as a difference in physical strength gradually became a deeply rooted mindset, shaping how women were perceived, addressed and treated. Given this biological disadvantage from the outset, resistance came at a far greater cost than silence.',
+    'In contemporary society, however, growing attention to human rights has given women more room than ever to advocate for their rights. Yet one structural reality remains: power is still largely held by men, in parliaments, in corporate boardrooms and in most spaces where decisions are made. Meaningful change therefore depends not only on those seeking entry, but also on those already in positions to open the door. For this reason, the modern feminist movement cannot succeed without the participation of progressive men, men who are willing to step back, share decision-making space and use their influence to amplify women’s voices.',
+    'Gender equality, the central aim of SDG 5, should not be seen as a women’s issue alone. It is a shared responsibility of society as a whole. Hence the call to action: “Pass the mic. Nominate a woman. Change who decides.”'
+  ],
+  // below the map, beside the iceberg
+  supporting:[
+    'With that in mind, I flew across the world on this trip to study gender equality up close, wanting to understand women better and see what so many of them in different countries have had to endure for years. Out of everywhere I visited, five places stuck with me the most because of the cases I came across. The five respective cases are: Afghanistan, India, Vietnam, America, and Iceland. These five entries range from the least gender equality problems to the most, starting in Afghanistan, where women still don’t have basic human rights, and ending in Iceland, which sits at the top of the world in terms of gender equality ratio but still, there are issues buried underneath.',
+    'Now that I’m back home with all my notes in front of me, I’m eager to share what I found and help bring more awareness to what women are still living through.'
+  ]
 };
 // The five sheets on each country's desk. Measurements are percentages of the desk width;
 // rest is where a sheet lies at first: its centre (x, y) and its lean in degrees.
@@ -270,10 +279,10 @@ function thread(berg) {
 function contents() {
   main.innerHTML=`<section class="info">
     <header class="title static"><h1></h1></header>
-    <div class="intro-sheet"><span class="paper"><i></i></span><p class="introduction"></p></div>
+    <div class="intro-sheet introduction"><span class="paper"><i></i></span></div>
     <div class="map-sheet"><span class="paper"><i></i></span><div class="world-map"></div></div>
     <div class="iceberg">
-      <p class="supporting"></p>
+      <div class="supporting"><span class="paper"><i></i></span></div>
       <div class="water" aria-hidden="true"></div>
       <div class="berg">
         <div class="mass" aria-hidden="true"></div>
@@ -283,11 +292,11 @@ function contents() {
       <p class="note-below" aria-hidden="true">harder to notice. still there.</p>
     </div>
   </section>`;
-  main.querySelector('.intro-sheet').before(scrap('note'));
   main.querySelector('.map-sheet').append(clip());
   main.querySelector('h1').textContent=info.heading;
-  main.querySelector('.introduction').textContent=info.introduction;
-  main.querySelector('.supporting').textContent=info.supporting;
+  const paragraphs=(el,texts)=>el.append(...texts.map(t=>{const p=document.createElement('p'); p.textContent=t; return p}));   // each part of the text on its sheet of paper
+  paragraphs(main.querySelector('.introduction'),info.introduction);
+  paragraphs(main.querySelector('.supporting'),info.supporting);
   countries.forEach(({name},i)=>{
     const row=document.createElement('li');
     if(i>1) row.className='under';      // below the waterline
@@ -295,10 +304,10 @@ function contents() {
     main.querySelector('ol').append(row);
   });
   const closeThread=thread(main.querySelector('.berg'));
-  const closeEdge=tornEdge(main.querySelector('.map-sheet i'),5), closeIntro=tornEdge(main.querySelector('.intro-sheet i'),4);
+  const closeEdge=tornEdge(main.querySelector('.map-sheet i'),5), closeIntro=tornEdge(main.querySelector('.intro-sheet i'),4), closeSupport=tornEdge(main.querySelector('.supporting i'),4);
 
   const closeMap=worldMap(main.querySelector('.world-map'));
-  return ()=>{closeMap?.();closeThread();closeEdge();closeIntro()};
+  return ()=>{closeMap?.();closeThread();closeEdge();closeIntro();closeSupport()};
 }
 // The loose sheets: drag one anywhere on the page, click it to open it large.
 // A sheet stays where it was left until the site is reloaded.
@@ -765,6 +774,12 @@ function countryPage(country) {
   }
   main.innerHTML='<article><h1></h1><div class="copy"></div></article><div class="desk"></div>';
   main.querySelector('h1').textContent=country.name;
+  if(['Vietnam','Iceland'].includes(country.name)) {   // the country's flag, painted as on About (custom/world-map.js), beside its name
+    const heading=document.createElement('div'), h1=main.querySelector('h1');
+    heading.className='flag-heading';
+    h1.replaceWith(heading);
+    heading.append(titleFlag(country.name, country.name==='Iceland'?2:3), h1);
+  }
   const copy=main.querySelector('.copy');
   // The text runs down one column, over several sheets of the file: a heading or
   // about a screenful of reading starts the next sheet.

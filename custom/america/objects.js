@@ -65,15 +65,10 @@ function passages([opening,work,ending]){
  return [...opening.split(/ (?=Doctors there)/),work,ending]
 }
 const beside=[['post'],['c'],['a','b']]
-function flagCard(){
- const flag=document.createElement('span')
- flag.className='america-flag-card'
- flag.setAttribute('role','img')
- flag.setAttribute('aria-label','United States flag')
- const stars=Array.from({length:9},(_,row)=>'<span>'+('★'.repeat(row%2?5:6))+'</span>').join('')
- flag.innerHTML='<span class="america-flag" aria-hidden="true"><span class="america-stars">'+stars+'</span></span>'
- flag.append(tape())
- return loose(flag)
+function flagCard(){   // the flag painted for About (custom/world-map.js)
+ const flag=titleFlag('America',1)
+ flag.classList.add('america-flag-card')
+ return flag
 }
 function markings(copy){
  const heading=copy.previousElementSibling

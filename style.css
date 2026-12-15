@@ -142,9 +142,10 @@ nav a:nth-child(3n+2) {rotate:.8deg}
 .sheet:nth-child(odd) > .tape {--tape-x:38%; --tape-turn:4deg}
 .exhibit > .tape {--w:clamp(110px,14vw,230px)}
 .info > .note {grid-column:1/5; width:min(100%,330px); margin:-10px 0 0 -2vw; rotate:-3deg}
-.info > .intro-sheet {grid-column:5/11; margin-top:3vh; position:relative; isolation:isolate; padding:clamp(28px,3vw,56px) clamp(26px,3.4vw,64px)}   /* the introduction, on a sheet of paper */
+.info > .intro-sheet {grid-column:2/12; margin-top:3vh; position:relative; isolation:isolate; padding:clamp(28px,3vw,56px) clamp(26px,3.4vw,64px)}   /* the introduction, on a sheet of paper */
 .intro-sheet .paper {rotate:-.5deg}
-.intro-sheet .introduction {margin:0; font:var(--text)}
+.intro-sheet p, .iceberg > .supporting p {margin:0; font:var(--text)}
+.intro-sheet p + p, .iceberg > .supporting p + p {margin-top:.9em}
 
 .paper {position:absolute; z-index:-1; inset:0; filter:var(--lift)}
 .paper i {position:absolute; inset:0; background:var(--grain) var(--tone,#E9DFCF)}
@@ -162,7 +163,8 @@ nav a:nth-child(3n+2) {rotate:.8deg}
   --u:calc(min(46vw,900px)/900); position:relative; grid-column:1/-1; margin:clamp(40px,8vh,90px) -6vw 0; isolation:isolate; overflow-x:clip;
   display:grid; grid-template-columns:1fr auto; grid-template-rows:minmax(calc(330*var(--u)),auto) calc(640*var(--u)); column-gap:5vw;
 }
-.iceberg > .supporting {grid-area:1/1; margin:0 0 24px 6vw; max-width:34em; font:var(--text)}
+.iceberg > .supporting {grid-area:1/1; margin:0 0 24px 6vw; max-width:34em; position:relative; isolation:isolate; padding:clamp(24px,2.6vw,48px) clamp(24px,3vw,56px)}   /* on a sheet of paper, as the introduction */
+.iceberg > .supporting .paper {rotate:.6deg}
 .berg {position:relative; grid-area:1/2/3/3; align-self:end; width:calc(900*var(--u)); margin:0 5vw calc(32*var(--u)) 0}
 .contents {position:relative; height:calc(900*var(--u)); margin:0; padding:0; list-style:none}
 .contents li {position:absolute; left:50%; width:calc(var(--w)*var(--u)); top:calc(var(--y)*var(--u)); height:calc(116*var(--u)); translate:-50% 0; rotate:var(--turn)}
@@ -342,7 +344,7 @@ html:has(.viewer[open]) {overflow:hidden}
 /* ---------- tablet ---------- */
 @media(max-width:1000px) {
   .info > .note {grid-column:1/5; margin-left:-3vw}
-  .info > .intro-sheet {grid-column:5/-1}
+  .info > .intro-sheet {grid-column:1/-1}
   .map-sheet {grid-column:1/-1; margin-right:-7.5vw}
   .iceberg {--u:calc(62vw/900); grid-template-rows:auto calc(340*var(--u)) calc(640*var(--u))}
   .iceberg > .supporting {grid-area:1/1/2/3; max-width:24em}
@@ -452,3 +454,16 @@ html:has(.viewer[open]) {overflow:hidden}
 }
 @media (max-width:600px) {.studio .stage {aspect-ratio:.72; width:min(100%,62svh)}}/* ---------- The lake at night: custom/aurora/lake-sheet.js ---------- */
 .lake .stage {aspect-ratio:16/9}
+
+/* A country's painted flag beside its name (Vietnam, Iceland, America): custom/world-map.js */
+.title-flag {position:relative; display:block; background:var(--grain) #F3EEE3; filter:var(--lift); cursor:grab; touch-action:none; user-select:none; z-index:4}
+.title-flag.held {cursor:grabbing}
+.title-flag img {display:block; width:100%; aspect-ratio:3/2}
+.title-flag .tape {--w:44%; --tape-x:50%; --tape-turn:-6deg}
+.flag-heading {display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; margin:0 -5vw 0 -8vw}
+.flag-heading h1 {grid-column:2; margin:0}
+.flag-heading .title-flag {grid-column:1; grid-row:1; justify-self:center; width:clamp(64px,11vw,180px); rotate:-6deg}
+@media (max-width:760px) {
+  .flag-heading {margin:0}
+  .flag-heading .title-flag {width:clamp(52px,17vw,90px)}
+}

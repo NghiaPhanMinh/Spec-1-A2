@@ -44,7 +44,7 @@ function worldMap(host) {
   }).catch(() => { worldAtlas = null; host.classList.add('no-map'); });
 
   // the flags, in a moment, so the page is not held up by their painting
-  setTimeout(() => { if (!closed) WORLD.flags.forEach(f => host.append(flagCard(f))); }, 60);
+  setTimeout(() => { if (!closed) WORLD.flags.forEach(f => host.append(mapFlag(f))); }, 60);
   return () => { closed = true; observer?.disconnect(); clearTimeout(timer); };
 }
 
@@ -148,12 +148,23 @@ function paintWorld(canvas, host, shapes) {
 
 // ---------- the flags, painted on a card ----------
 const worldFlags = {};
-function flagCard({ name, at: [left, top], width, lean, tape }) {
+// The painted flag of a country, as a picture (data URL); the same one on About and on the country's page.
+function worldFlag(name) {
+  return worldFlags[name] ??= (name === 'Afghanistan' && typeof afghanPieces !== 'undefined' ? afghanPieces.flag() : paintCountryFlag(name));
+}
+// A flag on its card with a strip of tape, to be moved about: beside a country's name on its page.
+function titleFlag(name, tape = 1) {
+  const card = document.createElement('span');
+  card.className = 'title-flag';
+  card.innerHTML = `<img alt="The flag of ${name}" draggable="false" src="${worldFlag(name)}"><i class="tape" data-hue="${tape}" aria-hidden="true"></i>`;
+  return typeof loose === 'function' ? loose(card) : card;
+}
+function mapFlag({ name, at: [left, top], width, lean, tape }) {
   const card = document.createElement('div');
   card.className = 'map-flag loose-piece';
   card.style.cssText = `left:${left}%; top:${top}%; width:${width}%; rotate:${lean}deg`;
   card.innerHTML = `<div class="flag-card"><img alt="" draggable="false"><i class="tape" data-hue="${tape}" aria-hidden="true"></i></div>`;
-  card.querySelector('img').src = worldFlags[name] ??= (name === 'Afghanistan' && typeof afghanPieces !== 'undefined' ? afghanPieces.flag() : paintCountryFlag(name));
+  card.querySelector('img').src = worldFlag(name);
   card.querySelector('img').alt = 'The flag of ' + name;
   return typeof loose === 'function' ? loose(card) : card;   // to be moved about, as the pieces beside the text
 }
