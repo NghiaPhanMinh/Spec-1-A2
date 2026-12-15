@@ -12,7 +12,7 @@ function generate(id){
  face=sheet('note '+id,note(i,g),i===1?1.4:1)
  sources=[[0],[1,8],[2,3]][i]
  }else if(id==='post'){
- face=sheet('front',street(g),.9)
+ face=sheet('front',greeting(g),.9)
  open=`<div class="reverse">${face}${sheet('verso',back(g),.9)}</div>`
  info='<button id="flip">Turn postcard over ↻</button>'
  }else if(id==='pay'){
@@ -37,37 +37,23 @@ function generate(id){
  info=`<div class="attachment">${memo}<button data-map="${id}" aria-label="Open map, ${evidence.dest[id][0]}">${files.map.thumb}</button></div>${evidence.travel}`
  sources=[5]
  }
- info+=readingCopy(id,kind)
  let foot=sources.map(n=>`<a href="${evidence.sources[n]}" target="_blank" rel="noopener">${evidence.labels[n]} ↗</a>`).join(' ')
  files[id]={face,kind,open:open||face,info:info+(foot?'<footer>'+foot+'</footer>':''),thumb:id==='map'?face.match(/<svg.*?<\/svg>/s)[0]:null}
 }
 function fold(page,cover){
  return `<div class="hinges"><div class="center">${page}</div><div class="panel first" aria-hidden="true">${page}</div><div class="panel last" aria-hidden="true">${page}</div><div class="lid" aria-hidden="true">${cover}</div></div>`
 }
-function readingCopy(id,kind){
- let text=''
- if(kind==='law')text=evidence.law.map(([title,...lines])=>`<b>${title}</b><p>${lines.join(' ')}</p>`).join('')+'Quotation marks indicate statutory text. Other passages summarize the law.'
- if(kind==='map')text=evidence.map.join(' ')+'<br>'+Object.entries(evidence.dest).map(([k,[name,count]])=>`<button data-state="${k}">${name} · ${count}</button>`).join('')
- if(kind==='post')text=evidence.post.join('<br>')
- if(kind==='pass')text=evidence.dest[id][4].replaceAll('|',' ')
- if(kind==='pay')text='Male earnings benchmark $1,000.00<br>Female earnings comparison $840.00<br>$160 less.'
- if(!text)return ''
- return `<details><summary>Read as text</summary><div>${text}</div></details>`
-}
-
-
-// Coordinates are centres in the publication's 100 × 59 desk space.
+// One physical instance of each object. The reading column holds the
+// postcard and taped notes. Only the six loose documents start on the desk.
 const plans={
- post:['Dallas, Texas',1.5,[22,17,33,-6],[32,8,55,-5]],
- law:['Texas Health and Safety Code',2.318,[44,45,36,3],[41,51,62,3]],
- c:['Crossing state lines',.79,[79,19,22,5],[76,26,39,4]],
- map:['Travel from Texas',1.04,[62,26,22,-6],[34,30,42,-6]],
- a:['Maternal health',1.05,[45,15,23,4],[74,12,40,5]],
- b:['Preventable deaths',1.05,[34,26,19,-5],[29,18,36,-6]],
- pay:['Annual earnings',1.19,[19,36,28,-4],[29,40,49,-5]],
- NM:['Dallas to Albuquerque',2.65,[76,32,36,-5],[64,35,62,-4]],
- KS:['Dallas to Wichita',2.65,[75,38,36,-1],[64,40,62,-1]],
- CO:['Dallas to Denver',2.65,[73,44,36,3],[62,45,62,3]]
+ post:['Greetings from Texas',1.5],
+ c:['Crossing state lines'],a:['Maternal health'],b:['Preventable deaths'],
+ map:['Travel from Texas',1.04,[53,23,24,6],[71,12,43,5]],
+ law:['Texas Health and Safety Code',2.318,[44,37,40,4],[46,25,74,3]],
+ pay:['Annual earnings',1.19,[26,24,31,-5],[32,11,51,-5]],
+ NM:['Dallas to Albuquerque',2.65,[72,26,35,-6],[51,36,77,-5]],
+ KS:['Dallas to Wichita',2.65,[73,32,35,-1],[53,42,77,-1]],
+ CO:['Dallas to Denver',2.65,[71,38,35,4],[52,48,77,3]]
 }
 let preparing
 function ready(){
@@ -76,31 +62,33 @@ function ready(){
  })
 }
 function passages([opening,work,ending]){
- return [...opening.split(/ (?=Doctors there|More and more women)/),
-         ...work.split(/ (?=Women who work full time)/),ending]
+ return [...opening.split(/ (?=Doctors there)/),work,ending]
 }
-const beside=[['post'],['law'],['map','c','NM','KS','CO'],['a','b'],['pay'],[]]
+const beside=[['post'],['c'],['a','b']]
 function margin(sheet,i){
- const ids=beside[i]||[]
- if(!ids.length){sheet.classList.add('wide');return}
+ if(!beside[i]){sheet.classList.add('wide');return}
  sheet.classList.add('paired')
- if(i===0||i===2)sheet.classList.add('bare')
+ if(i===0)sheet.classList.add('bare')
  const box=document.createElement('div')
  box.className='us-art beside set'+i
- box.setAttribute('aria-hidden','true')
- box.dataset.pieces=ids.join(' ')
+ for(const id of beside[i]){
+   const slot=document.createElement('div')
+   slot.dataset.slot=id
+   box.append(slot)
+ }
  sheet.append(box)
 }
 function face(id){
  return '<div class="item '+files[id].kind+'">'+files[id].face+'</div>'
 }
-function fill(copy){
- for(const box of copy.querySelectorAll('.beside')){
-   box.innerHTML=box.dataset.pieces.split(' ').map(face).join('')
- }
-}
-function bundle(){
- return Object.keys(plans).map(art=>({art,caption:plans[art][0],width:1,height:1,rest:[0,0,0]}))
+function bundle(copy){
+ return Object.keys(plans).map(art=>{
+   const slot=copy.querySelector('[data-slot="'+art+'"]')
+   const asset={art,caption:plans[art][0],width:1,height:1,rest:[0,0,0]}
+   if(art==='post')asset.spot=slot
+   else if(slot)asset.fixed=slot
+   return asset
+ })
 }
 function decorate(button,asset){
  button.classList.add('us-art')
@@ -109,6 +97,7 @@ function decorate(button,asset){
 }
 function layout(button,asset){
  const plan=plans[asset.art]
+ if(asset.spot){asset.height=asset.width/plan[1];button.style.aspectRatio=plan[1];return}
  const [x,y,w,angle]=plan[matchMedia('(max-width:760px)').matches?3:2]
  asset.width=w
  asset.height=w/plan[1]
@@ -162,5 +151,5 @@ function show(dialog,asset,go){
    exhibit.classList.add('opened')
  })
 }
-return {ready,passages,margin,fill,bundle,decorate,layout,show}
+return {ready,passages,margin,bundle,decorate,layout,show}
 })()
