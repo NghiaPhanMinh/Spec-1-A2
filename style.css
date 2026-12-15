@@ -1,443 +1,98 @@
-@font-face {
-  font-family:'Darker Grotesque';
-  src:url('fonts/DarkerGrotesque.ttf') format('truetype');
-  font-weight:300 900;
-  font-display:swap;
-}
-@font-face {
-  font-family:'Kiya Handwrite';
-  src:url('fonts/Kiya-handwrite/WEB/Kiya%20Handwrite.woff2') format('woff2'),
-      url('fonts/Kiya-handwrite/WEB/Kiya%20Handwrite.woff') format('woff');
-  font-display:swap;
-}
-@font-face {   /* large titles */
-  font-family:'IM Fell English';
-  src:url('https://cdn.jsdelivr.net/npm/@fontsource/im-fell-english@5/files/im-fell-english-latin-400-normal.woff2') format('woff2');
-  font-display:swap;
-}
-@font-face {
-  font-family:'IM Fell English'; font-style:italic;
-  src:url('https://cdn.jsdelivr.net/npm/@fontsource/im-fell-english@5/files/im-fell-english-latin-400-italic.woff2') format('woff2');
-  font-display:swap;
-}
-@font-face {   /* notes, labels and captions: the handwriting of the p5.js asset kit */
-  font-family:'Reenie Beanie';
-  src:url('https://cdn.jsdelivr.net/npm/@fontsource/reenie-beanie@5/files/reenie-beanie-latin-400-normal.woff2') format('woff2');
-  font-display:swap;
-}
-:root {
-  /* neutrals, about 80% of any page */
-  --cream:#DFD2C2; --straw:#CAB277; --earth:#946C52; --wood:#74503D; --brick:#472C23; --black:#1A0D0B;
-  /* accents, one or two to a page */
-  --red:#823730; --plum:#734358; --moss:#505B3F; --gold:#C3AD5D; --pink:#BE847F;
-  --type:'Darker Grotesque', sans-serif;
-  --title:'IM Fell English', Georgia, serif;       /* large titles */
-  --note:'Reenie Beanie', cursive;                 /* notes, labels, captions, journal notes */
-  --display:var(--note);
-  --ease: cubic-bezier(.24,.68,.21,1);
-  --text:500 clamp(21px,1.5vw,23px)/1.48 var(--type);
-  --lift:drop-shadow(0 1px 0 rgb(26 13 11 / .22)) drop-shadow(5px 9px 9px rgb(26 13 11 / .24));
-  /* paper tooth, laid over any flat colour */
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75 .5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .04 .5 .3 0 0 -.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");
-}
-/* Each file has a folder of its own colour. */
-body {--folder:var(--straw)}
-[data-page=afghanistan] {--folder:var(--red)}
-[data-page=india] {--folder:var(--pink)}
-[data-page=vietnam] {--folder:var(--gold)}
-[data-page=america] {--folder:var(--plum)}
-[data-page=iceland] {--folder:var(--moss)}
-
-* {box-sizing:border-box}
-html {background:var(--brick)}
-body {min-height:100svh; margin:0; overflow-x:clip; background:var(--grain) var(--brick); color:var(--black); font:600 18px var(--type)}
-a {color:inherit; text-decoration:none}
-button {font:inherit; color:inherit; padding:0; border:0; cursor:pointer; background:none}
-h1 {font:normal clamp(60px,9vw,170px)/1 var(--title); margin:0; letter-spacing:-.01em}
-
-/* ---------- folder, loose sheets, the unfolded sheet ---------- */
-.folder {
-  display:flow-root; position:relative; width:95.5%; padding:0 2.4vw 4vw 2vw;
-  background:var(--grain) var(--folder); border-radius:0 12px 14px 0;
-  box-shadow:inset -2px 0 0 rgb(255 255 255 / .12), 0 0 0 1px rgb(26 13 11 / .2), 8px 12px 26px rgb(26 13 11 / .5);
-  transition:background-color .6s;
-}
-.document {position:relative; isolation:isolate; filter:drop-shadow(0 2px 5px rgb(26 13 11 / .3))}
-.background {position:absolute; inset:0; overflow:hidden; pointer-events:none}
-.background > canvas {position:absolute; left:0; animation:appear 1.2s ease-out}
-@keyframes appear {from {opacity:0}}
-main {position:relative}
-.loose i {
-  position:absolute; z-index:-1; width:60%; height:min(46%,900px); background:var(--grain) var(--tone);
-  box-shadow:2px 4px 12px rgb(26 13 11 / .35); rotate:var(--turn); animation:slide 1.1s var(--ease) both;
-}
-.loose i:nth-child(1) {--tone:#EFE6D8; --turn:1.1deg; top:-12px; right:-1.5vw}
-.loose i:nth-child(2) {--tone:var(--earth); --turn:-.9deg; top:26%; left:-1.2vw}
-.loose i:nth-child(3) {--tone:var(--straw); --turn:-1.3deg; top:44%; right:-1.3vw}
-.loose i:nth-child(4) {--tone:#EFE6D8; --turn:1.2deg; bottom:-1.6vw; left:-.9vw}
-@keyframes slide {from {rotate:0deg; translate:0 -14px}}
-
-/* ---------- index tags ---------- */
-.tag {
-  --pad:.75em; display:block; width:fit-content; padding:.38em 2.15em .42em var(--pad); border:1px solid transparent;
-  border-image:var(--paper) 0 132 0 14 fill / 0 2em 0 .25em;
-}
-.tag {--paper:url(assets/kit/tag-iceland.webp); color:var(--brick)}
-[data-tag=afghanistan] {--paper:url(assets/kit/tag-afghanistan.webp); color:#EFE6D8}
-[data-tag=india] {--paper:url(assets/kit/tag-india.webp)}
-[data-tag=vietnam] {--paper:url(assets/kit/tag-vietnam.webp)}
-[data-tag=america] {--paper:url(assets/kit/tag-america.webp); color:#EFE6D8}
-nav {
-  position:relative; z-index:1; display:flex; justify-content:center; align-items:center; gap:clamp(8px,1.5vw,28px);
-  padding:20px 0 18px; font:normal clamp(22px,2vw,32px)/1.1 var(--note);
-}
-nav::before {   /* the twine they hang on */
-  content:''; position:absolute; z-index:-1; left:-2vw; right:-2.4vw; top:calc(50% - 1px); height:3px; rotate:.25deg;
-  background:repeating-linear-gradient(115deg,var(--wood) 0 4px,var(--earth) 4px 7px); box-shadow:1px 3px 3px rgb(26 13 11 / .35);
-}
-nav a:nth-child(odd) {rotate:-.9deg}
-nav a:nth-child(3n+2) {rotate:.8deg}
-
-/* ---------- About: one large flat sheet ---------- */
-.info {position:relative; display:grid; grid-template-columns:repeat(12,1fr); column-gap:2vw; padding:clamp(34px,7vh,80px) 6vw 0}
-.info > p {margin:0; font:var(--text)}
-.title {position:relative; grid-column:1/-1; max-width:1080px; margin-bottom:clamp(24px,5vh,56px)}
-.title:not(.static) h1 {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
-.static h1 {font-size:clamp(46px,5.45vw,110px); line-height:1.08}
-.generative-title {min-height:clamp(180px,22vw,320px)}
-.generative-title canvas {display:block}
-.static .generative-title {display:none}
-.scrap {display:block; height:auto; pointer-events:none}
-.held-scrap {position:relative}
-.held-scrap > img {display:block; width:100%; height:auto}
-
-/* A silver paper clip on the top edge of every sheet: the clip of assets/kit/clip.webp (128 x 524 of 500 x 635), made silver. */
-.clip {
-  --w:clamp(17px,1.6vw,26px); position:absolute; z-index:3; left:var(--clip-x,10%); top:0; width:var(--w); aspect-ratio:128/524;
-  translate:0 -36%; rotate:var(--clip-turn,-4deg); pointer-events:none;
-  background:url(assets/kit/clip.webp) 0 0/390.6% auto no-repeat;
-  filter:grayscale(1) sepia(.1) hue-rotate(170deg) brightness(1.34) contrast(1.2);
-}
-.torn > .clip {--clip-x:24%}
-.journal > .clip {--clip-x:58%}
-.map-sheet > .clip {--clip-x:6%}
-.document > .clip {--clip-x:3.5%; --w:clamp(20px,2vw,30px); translate:0 -30%}
-.text > .clip {--clip-x:7%}
-.leaf:nth-child(even) .text > .clip {--clip-x:86%; --clip-turn:4deg}
-.sheet > .clip {--clip-x:12%}
-.sheet:nth-child(even) > .clip {--clip-x:78%; --clip-turn:5deg}
-
-/* Washi tape across the top edge of a desk sheet: translucent, faintly striped, torn at both ends. */
-.tape {
-  --w:clamp(70px,9vw,150px); position:absolute; z-index:3; left:var(--tape-x,50%); top:0; width:var(--w); height:calc(var(--w)*.24);
-  translate:-50% -50%; rotate:var(--tape-turn,-5deg); pointer-events:none; opacity:.78;
-  background:repeating-linear-gradient(90deg,rgb(255 255 255 / .16) 0 6px,transparent 6px 12px),var(--tape-colour);
-  clip-path:polygon(0 8%,4% 0,96% 4%,100% 0,98% 22%,100% 40%,97% 58%,100% 78%,96% 100%,3% 94%,0 100%,2% 76%,0 55%,3% 36%,0 18%);
-  box-shadow:inset 0 0 6px rgb(255 255 255 / .25);
-}
-.tape {--tape-colour:#D9C99B}
-.tape[data-hue="1"] {--tape-colour:#D7B3A8}
-.tape[data-hue="2"] {--tape-colour:#B9C1A4}
-.tape[data-hue="3"] {--tape-colour:#CDB98F}
-.sheet:nth-child(odd) > .tape {--tape-x:38%; --tape-turn:4deg}
-.exhibit > .tape {--w:clamp(110px,14vw,230px)}
-.info > .note {grid-column:1/5; width:min(100%,330px); margin:-10px 0 0 -2vw; rotate:-3deg}
-.info > .introduction {grid-column:5/11; margin-top:3vh}
-
-.paper {position:absolute; z-index:-1; inset:0; filter:var(--lift)}
-.paper i {position:absolute; inset:0; background:var(--grain) var(--tone,#E9DFCF)}
-.map-sheet {--tone:var(--straw); position:relative; z-index:1; grid-column:2/-1; margin:clamp(56px,11vh,120px) -8.5vw 0 0; padding:clamp(18px,2.6vw,44px); isolation:isolate}
-.map-sheet .paper {rotate:.7deg}
-.world-map {position:relative; width:100%; aspect-ratio:2/1; background:rgb(239 230 216 / .55)}
-.world-map:empty {display:grid; place-items:center; border:1px dashed rgb(26 13 11 / .4)}
-.world-map:empty::after {content:'World map'; font:normal 26px var(--display); opacity:.65}
-
-/* ---------- iceberg ---------- */
-/* Two rows, air and sea: the text stands in the air, the berg in both. --u is 1/900 of the berg's width. */
-.iceberg {
-  --u:calc(min(46vw,900px)/900); position:relative; grid-column:1/-1; margin:clamp(40px,8vh,90px) -6vw 0; isolation:isolate; overflow-x:clip;
-  display:grid; grid-template-columns:1fr auto; grid-template-rows:minmax(calc(330*var(--u)),auto) calc(640*var(--u)); column-gap:5vw;
-}
-.iceberg > .supporting {grid-area:1/1; margin:0 0 24px 6vw; max-width:34em; font:var(--text)}
-.berg {position:relative; grid-area:1/2/3/3; align-self:end; width:calc(900*var(--u)); margin:0 5vw calc(32*var(--u)) 0}
-.contents {position:relative; height:calc(900*var(--u)); margin:0; padding:0; list-style:none}
-.contents li {position:absolute; left:50%; width:calc(var(--w)*var(--u)); top:calc(var(--y)*var(--u)); height:calc(116*var(--u)); translate:-50% 0; rotate:var(--turn)}
-.contents li:nth-child(1) {--w:560; --y:84; --turn:-1.4deg}
-.contents li:nth-child(2) {--w:620; --y:204; --turn:1.1deg}
-.contents li:nth-child(3) {--w:760; --y:386; --turn:-.8deg}
-.contents li:nth-child(4) {--w:820; --y:532; --turn:1.3deg}
-.contents li:nth-child(5) {--w:700; --y:680; --turn:-1.5deg}
-.contents .tag {display:flex; align-items:center; width:100%; height:100%; --pad:calc(44*var(--u)); padding:0 calc(90*var(--u)) 0 var(--pad); border-image:none; border:0;
-  background:var(--paper) 0 0/100% 100%; font:normal calc(76*var(--u))/1 var(--note)}
-.under .tag {color:#EFE6D8}
-.under [data-tag=vietnam] {--paper:url(assets/kit/tag-vietnam-under.webp)}
-.under [data-tag=america] {--paper:url(assets/kit/tag-america-under.webp)}
-.under [data-tag=iceland] {--paper:url(assets/kit/tag-iceland-under.webp)}
-.water {z-index:-2; grid-area:2/1/3/3; background:url(assets/kit/water.webp) 0 0/100% 100%}
-.mass {   /* the berg itself, cut from pale paper: a tip, and what is under it */
-  position:absolute; z-index:-1; left:50%; width:calc(1000*var(--u)); top:calc(20*var(--u)); height:calc(860*var(--u)); translate:-50% 0;
-  background:linear-gradient(#EFE6D8 0 35.4%,rgb(239 230 216 / .2) 35.4% 70%,rgb(239 230 216 / .05));
-  clip-path:polygon(44% 1%,50% 0,56% 5%,63% 7%,69% 14%,76% 19%,81% 28%,87% 35.4%,95% 42%,99% 53%,96% 64%,90% 72%,84% 84%,72% 90%,62% 98%,50% 100%,41% 95%,29% 92%,19% 83%,9% 75%,4% 62%,1% 50%,6% 41%,13% 35.4%,17% 27%,24% 22%,29% 13%,37% 9%);
-}
-.note-above, .note-below {margin:0; font:normal clamp(24px,2.5vw,40px)/1 var(--note); color:var(--brick)}
-.note-above {position:absolute; left:0; bottom:calc(100% - 50*var(--u)); rotate:-4deg; max-width:6.5em}
-.note-below {grid-area:2/1; align-self:end; margin:0 0 5vw 6vw; rotate:-3deg; color:#EFE6D8}
-.thread {position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
-.thread path {fill:none; stroke:var(--earth); stroke-width:calc(4.5px*var(--unit)); stroke-linecap:round; filter:drop-shadow(2px 3px 2px rgb(26 13 11 / .35))}
-.thread path + path {stroke:var(--brick); stroke-width:calc(2px*var(--unit)); stroke-dasharray:5 6; opacity:.6; filter:none}
-
-/* ---------- country files ---------- */
-body:not([data-page=about]) main::before {   /* punched holes and a ruled margin */
-  content:''; position:absolute; inset:0; pointer-events:none;
-  background:
-    radial-gradient(circle,var(--folder) 10px,rgb(26 13 11 / .45) 11px,transparent 12.5px) 1.1vw 90px/44px 330px repeat-y,
-    linear-gradient(90deg,transparent calc(5.4vw - 1px),rgb(130 55 48 / .42) calc(5.4vw - 1px) 5.4vw,transparent 5.4vw);
-}
-article {position:relative; padding:clamp(40px,8vh,90px) 5vw 0 8vw}
-h1 {color:var(--red)}
-article h1 {margin:0 -5vw 0 -8vw; text-align:center}   /* centred on the paper, not on the text column */
-.copy {margin:clamp(48px,9vh,120px) 0 clamp(60px,12vh,130px); font:var(--text)}   /* room under the title */
-.leaf {position:relative; display:flex; align-items:flex-start; gap:3vw}
-.text {position:relative; flex:0 1 44rem; isolation:isolate}
-.leaf:not(:first-child) {margin-top:clamp(24px,4vh,48px)}
-.leaf:not(.bare) .text {flex-basis:51rem; padding:clamp(30px,3.6vw,62px) clamp(22px,3.5vw,56px)}
-.leaf.bare .paper {display:none}
-.leaf.wide, .leaf.wide:nth-child(even) {flex-direction:row; margin-right:0; margin-left:0}
-.leaf.wide {--shift:clamp(0px,(100vw - 600px)*.32,24vw)}   /* 0 on a phone, about a quarter of the page on a wide screen */
-.leaf.wide .text {flex:none; width:calc(100% - var(--shift)); padding:clamp(28px,1.2rem + 2.6vw,70px) clamp(22px,.9rem + 3.6vw,80px); font-size:clamp(18px,.95rem + .45vw,23px)}
-.leaf.wide:nth-child(even) .text {margin-left:auto}
-.leaf.wide.left .text {margin-left:0}
-.leaf.wide.right .text {margin-left:auto}
-.leaf.note-sheet {--tone:#F3ECDF; --lean:.5deg}
-.leaf:nth-child(1) {--tone:#F5EFE4; --lean:-.4deg}
-.leaf:nth-child(even) {flex-direction:row-reverse; margin-right:-3vw}
-.leaf:nth-child(2) {--tone:#EFE6D8; --lean:.8deg}
-.leaf:nth-child(3) {--tone:#D8C598; --lean:-.7deg}
-.leaf:nth-child(4) {--tone:#E7DCCB; --lean:.6deg}
-.leaf:nth-child(5) {--tone:#EFE6D8; --lean:-.9deg}
-.text .paper {rotate:var(--lean)}
-.copy p {margin:0 0 1em}
-.copy p:last-child {margin-bottom:0}
-.copy h2 {font:normal 1.6em/1.15 var(--title); margin:0 0 .5em; color:var(--brick)}
-.leaf .scrap {flex:0 1 auto; width:min(27vw,400px); min-width:0; margin-top:5vh; rotate:3deg}
-.leaf:nth-child(even) .scrap {rotate:-4deg}
-.leaf .stamp {width:min(17vw,250px); margin:0 0 0 2vw}
-.leaf .postmark {position:absolute; right:0; top:min(15vw,220px); width:min(21vw,310px); rotate:-8deg; mix-blend-mode:multiply}
-.leaf .marks, .leaf .hatching, .leaf .stain, .leaf .wash, .leaf .coffee, .leaf .brush {mix-blend-mode:multiply}
-.leaf .hatching {opacity:.8}
-.leaf.picture-left {flex-direction:row-reverse; justify-content:flex-end}   /* Vietnam: the kitchen photo left of the opening text */
-.leaf .kitchen {width:min(27vw,400px); margin-top:0; rotate:-3deg}
-
-/* Pinned beside a sheet of text (pinned in publication.js): in the space the wide sheet leaves free. */
-.pinned {position:absolute; inset:0; pointer-events:none}
-.rubber-stamp {position:absolute; display:block; width:clamp(110px,10.5vw,175px); aspect-ratio:1; color:#9E2F26; mix-blend-mode:multiply}
-.rubber-stamp svg {display:block; width:100%; height:100%; overflow:visible}
-.rubber-stamp circle {fill:none; stroke:currentColor; stroke-width:6}
-.rubber-stamp .inner {stroke-width:2.5}
-.rubber-stamp text {fill:currentColor; font:400 23px var(--title); letter-spacing:.12em; text-transform:uppercase; text-anchor:middle}
-.rubber-stamp .middle {font:400 40px/1 var(--note); letter-spacing:0; text-transform:none; dominant-baseline:central}
-.sticky {position:absolute; width:clamp(170px,16vw,250px); aspect-ratio:1; box-sizing:border-box; padding:1.7em .75em .6em .85em; font:normal clamp(26px,2.2vw,38px)/1.05 var(--note); filter:var(--lift); rotate:3deg}
-.sticky::before {content:''; position:absolute; z-index:-1; inset:0; background:var(--grain) #E9D7A1; clip-path:polygon(0 1%,100% 0,99% 97%,100% 100%,2% 99%)}
-.sticky p {margin:0; color:var(--brick)}
-.sticky .tape {--w:clamp(80px,7vw,120px); --tape-x:46%; --tape-turn:-3deg}
-.beside-note .rubber-stamp {right:-.5vw; top:calc(-1*clamp(70px,9vw,150px)); rotate:-14deg}
-.beside-note .sticky {right:calc(var(--shift)*.2); top:calc(-1*clamp(40px,4.5vw,80px))}
-.index-tags {position:absolute; right:calc(100% - var(--shift) - 2.4em); top:clamp(36px,4.5vw,76px); display:grid; justify-items:end; gap:clamp(20px,2.8vw,48px); font:normal clamp(24px,2vw,34px)/1.1 var(--note)}
-.index-tags .tag {filter:drop-shadow(2px 3px 3px rgb(26 13 11 / .25)); rotate:-1.5deg}
-.index-tags .tag:nth-child(2) {margin-right:1.3em; rotate:2deg}
-.postmark-stamp {position:absolute; display:block; width:clamp(200px,18vw,300px); aspect-ratio:1.5; color:#4A2D24; opacity:.9; mix-blend-mode:multiply}
-.postmark-stamp svg {display:block; width:100%; height:100%; overflow:visible}
-.postmark-stamp circle {fill:none; stroke:currentColor; stroke-width:3.5}
-.postmark-stamp .inner {stroke-width:1.6}
-.postmark-stamp .wave {fill:none; stroke:currentColor; stroke-width:3.2; stroke-linecap:round}
-.postmark-stamp text {fill:currentColor; font:400 19px var(--title); letter-spacing:.1em; text-transform:uppercase; text-anchor:middle}
-.postmark-stamp .middle {font-size:22px; letter-spacing:.02em; dominant-baseline:central}
-.beside-tags .postmark-stamp {left:-6.5vw; top:46%; rotate:-10deg}
-.sticky {pointer-events:auto; cursor:grab; touch-action:none; user-select:none; z-index:4}   /* it can be dragged: loose() in publication.js */
-.sticky.held {cursor:grabbing; z-index:30}
-.spot {position:absolute; left:calc(100% - var(--shift) + 1.6vw); right:-5vw; top:48%; pointer-events:none}   /* a desk picture lies here */
-@media (max-width:1100px) {   /* no room beside the sheet: they sit just above or below it instead */
-  .leaf.has-pinned {flex-wrap:wrap}
-  .pinned {position:relative; inset:auto; display:flex; align-items:center; width:100%}
-  .pinned > * {position:relative; inset:auto}
-  .beside-note {order:1; justify-content:flex-end; margin:-34px -1vw 0 0}
-  .beside-note .rubber-stamp {width:min(24vw,150px); margin-right:-4vw; top:auto; right:auto}
-  .beside-note .sticky {width:min(40vw,230px); right:auto; top:auto}
-  .beside-tags {order:-1; z-index:0; gap:5vw; margin-bottom:-18px; padding-left:1vw}
-  .beside-tags .postmark-stamp {width:min(30vw,190px); left:auto; top:auto; rotate:-6deg}
-  .index-tags {position:relative; right:auto; top:auto; display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 16px}
-  .index-tags .tag:nth-child(2) {margin-right:0}
-  .spot {display:none}
-}
-@media (max-width:760px) {
-  main .leaf.has-pinned {display:flex; flex-direction:column; align-items:stretch}
-  .beside-note {margin:-26px -6px 0 0}
-  .beside-tags {gap:4vw; margin-bottom:-14px}
+html, body {
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #2a2a2a;
 }
 
-.desk {position:relative; z-index:3; width:min(100%,1500px,155svh); aspect-ratio:1/.59; margin:0 auto; isolation:isolate}   /* its sheets go over the text when moved there */
-.sheet, .exhibit {background:var(--grain) var(--tone); border-radius:1px}
-.sheet {
-  position:absolute; left:50%; top:50%; cursor:grab; touch-action:none; user-select:none;
-  transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r));
-  box-shadow:0 1px 0 rgb(26 13 11 / .25), 1px 3px 5px rgb(26 13 11 / .2), .45vw .85vw 1.55vw -.32vw rgb(26 13 11 / .34);
-  transition:box-shadow .25s;
-}
-.sheet.held {cursor:grabbing; box-shadow:0 2px 0 rgb(26 13 11 / .2), 1.1vw 2vw 2.8vw -.4vw rgb(26 13 11 / .42)}
-.sheet:focus-visible {outline:3px solid var(--black); outline-offset:4px}
-.sheet img, .exhibit img {display:block; width:100%; height:100%; object-fit:contain}
-.sheet.has-image, .exhibit:has(> img) {padding:2.2%; box-sizing:border-box}   /* a narrow paper margin round each picture, like a print */
-.sheet.has-image img, .exhibit img {object-fit:cover}
-.sheet:nth-child(1) {--tone:var(--straw)}
-.sheet:nth-child(2) {--tone:var(--earth)}
-.sheet:nth-child(3) {--tone:var(--folder)}
-.sheet:nth-child(4) {--tone:#D8C598}
-.sheet:nth-child(5) {--tone:#EFE6D8}
-.sheet:nth-child(6) {--tone:#E7DCCB}
-/* A page torn from a notebook: ruled lines, a red margin, a folded corner, and words in pencil. */
-.sheet.lined-note {
-  --tone:#F2ECE1; container-type:inline-size; padding:0; text-align:left;
-  background:
-    linear-gradient(315deg,#EDE6DA 50%,#DCD0BD 50%) 100% 100%/15% 12% no-repeat,
-    linear-gradient(90deg,transparent 17%,rgb(166 76 64 / .6) 17% calc(17% + 1.5px),transparent 0),
-    linear-gradient(transparent calc(100% - 1px),rgb(110 100 100 / .3) 0) 0 7%/100% 12.6%,
-    radial-gradient(rgb(150 110 90 / .14) .9px,transparent 1.2px) 0 0/7px 7px,
-    var(--grain) var(--tone);
-}
-.lined-note p {margin:0; padding:13cqi 7cqi 0 22cqi; font:normal 13.5cqi/16cqi var(--note); color:var(--brick); pointer-events:none}
-
-/* ---------- an opened sheet: custom/document-viewer.js ---------- */
-html {scrollbar-gutter:stable}
-html:has(.viewer[open]) {overflow:hidden}
-.viewer {width:100%; max-width:none; height:100dvh; max-height:none; border:0; padding:4vh 4vw 4vh 5.5vw; background:none; color:#EFE6D8; overflow:hidden auto}
-.viewer[open] {display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,21vw); align-items:center; gap:6vw}
-.viewer::backdrop {background:rgb(36 19 14 / .7); -webkit-backdrop-filter:blur(13px); backdrop-filter:blur(13px)}
-.stage {position:relative; width:min(100%,118svh); aspect-ratio:1.45; justify-self:end}
-.exhibit {position:absolute; left:50%; top:50%; translate:-50% -50%; rotate:-2deg; box-shadow:0 1px 0 rgb(26 13 11 / .3), .6vw 1.2vw 2.4vw rgb(0 0 0 / .45)}
-.exhibit > .clip {--w:clamp(26px,2.6vw,42px)}
-.exhibit > .tape {--tape-x:30%}
-.turn {position:absolute; top:50%; width:84px; height:60px; display:grid; place-items:center; translate:0 -50%}
-.turn svg {width:74px; overflow:visible; fill:none; stroke:#EFE6D8; stroke-width:3; stroke-linecap:round; stroke-linejoin:round}
-.previous svg {scale:-1 1}
-.previous {right:100%}
-.next {left:100%}.caption h2 {margin:0; font:normal clamp(36px,3.4vw,58px)/1 var(--title)}
-.caption p {margin:0; font:var(--text)}
-.caption .which {margin:.3em 0 1em; font:normal clamp(24px,1.9vw,30px)/1 var(--note); opacity:.8}
-.words:empty {display:grid; place-items:center; min-height:7em; border:1px dashed rgb(239 230 216 / .45)}
-.words:empty::after {content:'Caption'; font:normal 30px var(--note); opacity:.7}
-.close {margin-top:1.4em; font:normal clamp(30px,2.5vw,40px)/1.2 var(--note)}
-.viewer .stroke {filter:invert(1)}
-.viewer button:focus-visible {outline:2px solid #EFE6D8; outline-offset:4px}
-.back {display:block; width:fit-content; margin:3vh 8vw 0; padding-bottom:9vh; font:normal clamp(32px,2.8vw,44px)/1.2 var(--note)}
-.back .stroke {top:1.25em}
-
-/* ---------- tablet ---------- */
-@media(max-width:1000px) {
-  .info > .note {grid-column:1/5; margin-left:-3vw}
-  .info > .introduction {grid-column:5/-1}
-  .map-sheet {grid-column:1/-1; margin-right:-7.5vw}
-  .iceberg {--u:calc(62vw/900); grid-template-rows:auto calc(340*var(--u)) calc(640*var(--u))}
-  .iceberg > .supporting {grid-area:1/1/2/3; max-width:24em}
-  .berg {grid-area:2/2/4/3}
-  .water {grid-area:3/1/4/3}
-  .note-below {grid-area:3/1/4/3}
-  .viewer {padding-left:70px}
-  .leaf .scrap {width:25vw; margin-top:8vh}
-  .leaf .stamp {width:17vw; margin-top:0}
-  .leaf .kitchen {width:30vw; margin-top:0}
-  .leaf .postmark {width:17vw; top:17vw; right:-1vw; margin-top:0}
-  nav {gap:8px; font-size:clamp(19px,2.5vw,24px)}
-  nav .tag {--pad:.55em; padding-right:1.75em; border-image-width:0 1.6em 0 .25em}
-}
-/* ---------- phone ---------- */
-@media(max-width:760px) {
-  .folder {width:calc(100% - 9px); padding:0 10px 22px 8px}
-  nav {display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:10px 4px; padding:14px 0 12px; font-size:clamp(18px,5.2vw,24px)}
-  nav::before {top:calc(27% - 1px)}
-  nav::after {content:''; position:absolute; z-index:-1; left:-8px; right:-10px; top:calc(73% - 1px); height:3px; rotate:-.4deg; background:repeating-linear-gradient(115deg,var(--wood) 0 4px,var(--earth) 4px 7px)}
-  .info {display:block; padding:30px 22px 0}
-  .info > .introduction {margin-top:0}
-  .info > .note {float:none; width:56%; margin:0 0 22px auto; rotate:3deg}
-  .map-sheet {margin:54px -14px 0; padding:16px}
-  .world-map {aspect-ratio:4/3}
-  .iceberg {
-    --u:calc((100vw - 27px)/900); margin:44px -22px 0; column-gap:0;
-    grid-template-columns:minmax(0,1fr); grid-template-rows:auto calc(292*var(--u) + 104px) calc(608*var(--u) + 84px);
-  }
-  .iceberg > .supporting {grid-area:1/1; margin:0 22px; max-width:none}
-  .berg {grid-area:2/1/4/2; margin:0 0 84px}
-  .water {grid-area:3/1/4/2}
-  .note-above {left:5%; bottom:calc(100% + 12px); max-width:none}
-  .note-below {grid-area:3/1/4/2; margin:0 0 30px 7%}
-  .viewer {padding:26px 22px 30px}
-  .viewer[open] {grid-template-columns:minmax(0,1fr); align-content:center; gap:30px}
-  .stage {width:100%; margin-bottom:56px}
-  .turn {top:calc(100% + 34px)}
-  .previous {right:auto; left:0}
-  .next {left:auto; right:0}
-  body:not([data-page=about]) main::before {background:linear-gradient(90deg,transparent 15px,rgb(130 55 48 / .42) 15px 16px,transparent 16px)}
-  article {padding:34px 16px 0 30px}
-  article h1 {margin:0 -16px 0 -30px}
-  .leaf, .leaf:nth-child(even) {display:block; margin-right:0}
-  .leaf:not(:first-child) {margin:38px -8px 0 -10px}
-  .leaf:not(.bare) .text {padding:30px 20px}
-  .leaf.wide:first-child {margin:0 -8px 0 -10px}
-  .leaf .scrap, .leaf:nth-child(even) .scrap {width:56%; margin:22px 0 0 auto}
-  .leaf .stamp {width:38%; margin-right:30%}
-  .leaf.picture-left {display:flex; flex-direction:column-reverse; align-items:flex-start}   /* the photo above the text */
-  .leaf .kitchen, .leaf:nth-child(even) .kitchen {width:64%; margin:0 0 26px}
-  .leaf .postmark {top:auto; bottom:-4%; right:0; width:54%}
-  .desk {aspect-ratio:1/.95}
-  .desk:has(> :nth-child(6)) {aspect-ratio:1/1.3}   /* more on the desk: more room for them */
-  .back {margin-left:30px}
+#frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 10360px;
+  background: #ede3cc;
+  overflow: hidden;
+  transform-origin: top left;
 }
 
-/* ---------- pencil stroke ----------
-   Written from left to right, and leaves the same way;
-   custom/hover-stroke.js switches data-ink and data-wiggle. */
-@property --wiggle {syntax:'<number>'; inherits:true; initial-value:0}
-[data-stroke] {position:relative; isolation:isolate}
-[data-stroke]:focus-visible {outline:none}
-.stroke {position:absolute; left:-4px; top:100%; z-index:-1; margin-top:-6px; pointer-events:none}
-.contents .stroke {margin-top:-3px}
-.stroke {clip-path:inset(-.4em 110% -.4em -.4em)}
-[data-ink=in] .stroke {clip-path:inset(-.4em); transition:clip-path .6s cubic-bezier(.35,.1,.3,1)}
-[data-ink=out] .stroke {clip-path:inset(-.4em -.4em -.4em 110%); transition:clip-path .55s cubic-bezier(.4,.1,.4,1)}
-.label {display:block; white-space:pre}
-.label i {display:inline-block; font-style:normal}
-.tag {--wiggle:0; transform-origin:calc(100% - 1em) 50%; transition:--wiggle .6s ease-out, rotate .6s var(--ease)}   /* it turns on its hole */
-.tag:is(:hover,:focus-visible) {rotate:-1.6deg}
-.tag[data-wiggle=on] {--wiggle:1; transition:--wiggle .9s ease-in .35s, rotate .6s var(--ease)}
-.tag[data-wiggle] i {animation:wiggle 3.6s ease-in-out calc(var(--i)*-.85s) infinite}
-@keyframes wiggle {
-  0%,100% {transform:translateY(calc(var(--wiggle)*-.03em)) rotate(calc(var(--wiggle)*-2deg))}
-  35% {transform:translateY(calc(var(--wiggle)*.035em)) rotate(calc(var(--wiggle)*1.4deg))}
-  70% {transform:translateY(calc(var(--wiggle)*-.01em)) rotate(calc(var(--wiggle)*2.2deg))}
-}
-@media(prefers-reduced-motion:reduce) {
-  .sheet, .tag, [data-ink] .stroke {transition:none}
-  .loose i, .background canvas, .tag[data-wiggle] i {animation:none}
+#art, #content {
+  position: absolute;
+  inset: 0;
 }
 
-@media (max-width:600px) {article h1 {font-size:min(64px,14.5vw)}}   /* the longest name fits a phone */
-
-/* ---------- Paint it yourself: custom/paint-it-yourself/studio.js ---------- */
-.paint-sheet {display:grid; place-items:center; --tone:#F3ECDF}
-.paint-sheet > span {font:normal clamp(30px,4.6vw,84px)/1 var(--note); color:var(--brick); rotate:-3deg; pointer-events:none}
-.studio .stage {aspect-ratio:1.6}
-.easel {position:absolute; inset:0; background:var(--grain) var(--cream); box-shadow:0 1px 0 rgb(26 13 11 / .3), .6vw 1.2vw 2.4vw rgb(0 0 0 / .45); rotate:-.6deg}
-.easel .canvas {position:absolute; inset:clamp(10px,1.4vw,22px)}
-.easel canvas {display:block; width:100% !important; height:100% !important}
-.easel > .clip {--clip-x:8%; --w:clamp(26px,2.6vw,42px)}
-.studio .tools {display:flex; flex-wrap:wrap; gap:.2em 1.6em; margin-top:.4em}
-.studio .tools button {font:normal clamp(30px,2.5vw,40px)/1.2 var(--note); color:#EFE6D8; transition:opacity .3s}
-.studio .tools button:disabled {opacity:.45; cursor:progress}
-.studio .tools button:not(:disabled):hover {opacity:.85}
-.studio .close {margin-top:1em}
-@media (max-width:900px) and (orientation:portrait), (max-width:600px) {   /* tablets and phones held upright: the forest above, the tools below */
-  .studio[open] {grid-template-columns:minmax(0,1fr); align-content:center; gap:30px; padding:26px 22px 30px}
-  .studio .stage {width:100%; justify-self:center; margin-bottom:0}
-  .studio .tools {gap:.2em 1.2em}
+#art {
+  z-index: 1;
 }
-@media (max-width:600px) {.studio .stage {aspect-ratio:.72; width:min(100%,62svh)}}/* ---------- The lake at night: custom/aurora/lake-sheet.js ---------- */
-.lake .stage {aspect-ratio:16/9}
+
+#content {
+  z-index: 2;
+  pointer-events: none;
+}
+
+#art canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the title: real text, Google font IM Fell English (loaded in index.html) */
+#title {
+  position: absolute;
+  left: 220px;
+  top: 139px;                 /* puts the baseline near y=330; nudge if needed */
+  margin: 0;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-weight: 400;
+  font-size: 230px;
+  line-height: 1;
+  color: rgb(43, 26, 20);
+}
+
+/* text blocks: same look as the old story paragraph; positions per id */
+.t {
+  position: absolute;
+  margin: 0;
+  font-family: 'Reenie Beanie', cursive;
+  font-size: 48px;
+  line-height: 1.2;
+  color: rgb(43, 26, 20);
+}
+#p1 { left: 220px; top: 450px; width: 800px; }
+#p2 { left: 1140px; top: 1513px; width: 520px; text-align: right; }
+#p3 { left: 777px; top: 3513px; width: 770px; }
+#p4 { left: 235px; top: 4780px; width: 590px; }
+#p5 { left: 417px; top: 5440px; width: 880px; text-align: center; }
+#p6 { left: 509px; top: 6000px; width: 900px; text-align: center; }
+#p7 { left: 900px; top: 6320px; width: 760px; text-align: right; }
+#p8 { left: 235px; top: 6740px; width: 760px; }
+#p9 { left: 442px; top: 8680px; width: 780px; }
+/* notes: box = note centre, rotated like the note (0.15 rad) */
+#n2, #n3 {
+  display: flex; align-items: center; justify-content: center;
+  width: 370px; height: 370px; text-align: center;
+  font-size: 44px; transform: rotate(0.15rad);
+}
+#n2 { left: 562px; top: 1823px; }
+#n3 { left: 1036px; top: 8076px; }
+.lt { position: absolute; overflow: visible; pointer-events: none; }
+.lt path { fill-rule: evenodd; stroke-linecap: round; stroke-linejoin: round; }
+/* the Taj sketch: 1920x1080 canvas scaled to 1400 wide; BAR hides the p5 toolbar */
+#taj { --bar: 42px; --k: 0.72917; position: absolute; left: 260px; top: 9340px; width: 1400px; height: 787px;
+  overflow: hidden; background: #EFE6D8; pointer-events: auto; }
+#taj iframe { position: absolute; left: 0; top: calc(var(--bar) * var(--k) * -1); width: 1920px;
+  height: calc(1080px + var(--bar)); border: 0; transform: scale(var(--k)); transform-origin: 0 0; }
+
+/* the painted last words, under the paragraph (top is set by words.js too) */
+#lastWords {
+  position: absolute;
+  left: 447px;
+  top: 1107px;
+  width: 922px;
+  transform: rotate(-6deg);
+}
+#lastWords svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
