@@ -78,7 +78,7 @@ const Aurora = (() => {
     const k1 = TWO_PI / (o.foldLen ?? random(380, 900)), fold = o.fold ?? random(.4, 1.2);
     return Object.assign({ kind: 'line', cx: W / 2, cy: H / 2, th: 0, u0: -1500, u1: 1500, back: false, k1, A: fold / k1, C: fold / k1 * random(.25, .7),
       ph: random(TWO_PI), k2: TWO_PI / random(900, 2200), B: random(40, 160), ph2: random(TWO_PI), len: random(260, 520), strength: 1, o: random(1000), gaps: 0,
-      ws: random(.22, .55) * (random() < .5 ? 1 : -1), ws2: random(.04, .12), drift: random(-30, 30) }, o);
+      ws: random(.22, .55) * (random() < .5 ? 1 : -1), ws2: random(.04, .12), drift: random(-30, 30), warm: random() < .55 }, o);
   };
   const LAYOUTS = {
     // 1. the first one: two or three curtains across the lake
@@ -221,7 +221,23 @@ const Aurora = (() => {
   // curtain's lower colour to its top colour and fading out toward its end. Drawn live, hundreds a frame.
   function makeSprites(F) {
     const out = [], g = createGraphics(512, 64); g.pixelDensity(1); g.unit = 1;
-    for (let i = 0; i < 6; i++) {
+    // colour pairs (lower colour -> top colour): the scene's own, plus neighbours from the palette,
+    // so one curtain moves through green, teal, straw-green, with rose, plum or brick-red tops
+    const lows = [F.core, F.core, glow(P.teal, 1.9, .86), glow(m('moss', 'straw', .3), 1.9, .88), glow(P.moss, 2.1, .84)];
+    const highs = [F.top, glow(P.rose, 1.8, .72), glow(P.plum, 2, .66), glow(P.red, 1.7, .62), glow(P.teal, 1.6, .6)];
+    const warm = [[glow(P.rose, 1.8, .78), glow(P.plum, 2, .6)], [glow(P.plum, 2, .7), glow(P.rose, 1.6, .62)], [glow(P.red, 1.8, .7), glow(P.plum, 1.8, .58)]];
+    // each streak runs through 3–4 colours from bottom to top (a mixed combo, like real aurora:
+    // a rosy fringe, a green body, teal, then plum or brick-red high up), different streak to streak
+    const pick = (arr, not) => { let c; for (let k = 0; k < 6; k++) { c = random(arr); if (!not.includes(c)) break; } return c; };
+    const pairs = [];
+    for (let i = 0; i < 11; i++) {
+      const warmOne = i >= 8, a1 = warmOne ? random(warm)[0] : random(lows), a2 = pick(warmOne ? highs : lows, [a1]), h1 = pick(highs, [a2]), h2 = pick(highs, [h1]);
+      const stops = random() < .5 ? [a1, a2, h1] : [a1, a2, h1, h2];
+      if (!warmOne && random() < .35) stops.unshift(glow(P[random(['rose', 'red'])], 1.8, .78));   // the pink lower fringe
+      pairs.push(stops);
+    }
+    for (let i = 0; i < pairs.length; i++) {
+      const stops = pairs[i];
       g.clear();
       for (let k = 0; k < 8; k++) mark(g, 'cloud', '#ffffff', random(100, 360), 32 + random(-6, 6), random(260, 440), random(30, 54), random(-.03, .03), random(.45, .75));
       for (let k = 0; k < 3; k++) mark(g, 'bristle', '#ffffff', random(140, 320), 32, random(220, 360), random(30, 50), 0, random(.25, .45));
@@ -229,7 +245,8 @@ const Aurora = (() => {
       c.drawImage(g.elt, 0, 0);
       c.globalCompositeOperation = 'source-in';
       const gr = c.createLinearGradient(0, 0, 512, 0);
-      gr.addColorStop(0, hex(mixc(F.core, P.paper, .15))); gr.addColorStop(.25, hex(F.core)); gr.addColorStop(.6, hex(mixc(F.body, F.top, .5))); gr.addColorStop(1, hex(F.top));
+      gr.addColorStop(0, hex(mixc(stops[0], P.paper, .12)));
+      stops.forEach((col, k) => gr.addColorStop(k === 0 ? .04 : .1 + .9 * k / (stops.length - 1), hex(col)));
       c.fillStyle = gr; c.fillRect(0, 0, 512, 64);
       c.globalCompositeOperation = 'destination-in';
       const fade = c.createLinearGradient(0, 0, 512, 0);
@@ -243,10 +260,10 @@ const Aurora = (() => {
     rg.addColorStop(0, hex(mixc(F.core, P.paper, .3))); rg.addColorStop(.4, hex(F.core) + '88'); rg.addColorStop(1, hex(F.core) + '00');
     ec.fillStyle = rg; ec.fillRect(0, 0, 128, 128);
     const h = document.createElement('canvas'); h.width = h.height = 128; const hc = h.getContext('2d');
-    const hg = hc.createRadialGradient(64, 64, 0, 64, 64, 64); hg.addColorStop(0, hex(F.edge || F.core) + 'aa'); hg.addColorStop(1, hex(F.edge || F.core) + '00');
+    const hg = hc.createRadialGradient(64, 64, 0, 64, 64, 64); hg.addColorStop(0, hex(glow(P[random(['rose', 'red', 'plum', 'rose'])], 1.9, .8)) + 'cc'); hg.addColorStop(1, hex(F.edge || F.core) + '00');
     hc.fillStyle = hg; hc.fillRect(0, 0, 128, 128);
     g.remove();
-    return { rays: out, edge: e, hem: h };
+    return { rays: out.slice(0, 8), warm: out.slice(8), edge: e, hem: h };
   }
 
   // Draw the curtains as they are at time t: folds travel along the edge, rays flicker and flare upward,
@@ -254,15 +271,24 @@ const Aurora = (() => {
   function liveAurora(o, c, t, lvl, calm) {
     const s = o.scene, V = s.V, sp = s.sprites, K = lvl.length;
     c.clearRect(0, 0, W, H); c.globalCompositeOperation = 'lighter';
+    o.edgePts = [];                                   // where the curtains' edges are this frame (for mending)
+    const threads = [];
     for (const [bi, b] of s.bands.entries()) {
-      const step = b.back ? 13 : 10, scale = b.back ? .75 : 1;
-      let prev = null;
+      const step = b.back ? 13 : 10, scale = b.back ? .75 : 1, M = mendOf(o, bi, b);
+      let prev = null, thread = null;
       for (let u = b.u0; u < b.u1; u += step) {
-        const e = amount(b, u, t); if (e <= .03) { prev = null; continue; }
-        const [x, y] = edgeAt(b, u, t);
-        if (x < -300 || y < -300 || x > W + 300 || y > H + 300) { prev = null; continue; }
+        const e0 = amount(b, u, t), mv = M ? M[Math.max(0, Math.min(M.length - 1, Math.floor((u - b.u0) / MEND_BIN)))] : 0;
+        let [x, y] = edgeAt(b, u, t);
+        if (o.pulls?.length) { const [px, py] = pullAt(o, x, y, t); x += px; y += py; }
+        const onScreen = !(x < -300 || y < -300 || x > W + 300 || y > H + 300);
+        if (onScreen) o.edgePts.push([bi, u, x, y]);
+        // mended light: where the sky leaves a gap, the touched water fills it, a little brighter
+        const e = Math.max(e0, mv * 1.1), mended = Math.max(0, mv - e0);
+        if (mended > .12 && onScreen) { (thread ||= []).push([x, y, mended]); } else if (thread) { threads.push(thread); thread = null; }
+        if (e <= .03) { prev = null; continue; }
+        if (!onScreen) { prev = null; continue; }
         const grp = 1 + Math.min(K - 2, Math.floor(noise(u * .004 + b.o * 3, 77) * (K - 1) * 1.4)), pulse = .6 + .6 * noise(grp * 9.7, t * .25);
-        const lv = lvl[grp] * calm * pulse * (o.sparks ? .08 + .92 * presence(o, bi, u) : 1); if (lv < .02) { prev = [x, y]; continue; }
+        const lv = lvl[grp] * calm * pulse * (o.sparks?.length ? .08 + .92 * presence(o, bi, u) : 1) * (1 + .35 * mended); if (lv < .02) { prev = [x, y]; continue; }
         const ang = Math.atan2(V.y - y, V.x - x);
         let knot = 1;
         if (prev) { const dx = x - prev[0], dy = y - prev[1], across = Math.abs(dx * Math.cos(ang + HALF_PI) + dy * Math.sin(ang + HALF_PI)) / step; knot = Math.min(2.4, .3 / (.12 + across)); }
@@ -271,14 +297,32 @@ const Aurora = (() => {
         const fl = noise(u * .02 - t * .9 * Math.sign(b.ws), t * 1.3 + b.o);
         const L = b.len * (.5 + 1.9 * noise(u * .03 + t * .12, b.o) ** 1.3) * (.6 + .5 * Math.min(1, e)) * (.7 + .7 * fl);
         const a = Math.min(1, (.3 + .8 * fl * Math.min(1.3, e) * (.6 + .4 * knot)) * b.strength * lv);
-        const spr = sp.rays[(Math.floor(u / step) * 7919 & 0x7fffffff) % sp.rays.length], hgt = (26 + 26 * fl) * scale;
+        const set = b.back && b.warm ? sp.warm : sp.rays, zone = noise(u * .0022 + b.o * 2, t * .04), jit = (Math.floor(u / step) * 7919 & 0x7fffffff) % 3;
+        const spr = set[Math.floor(Math.min(.999, Math.max(0, zone * 1.35 - .17)) * set.length)], hgt = (26 + 26 * fl) * scale;
         c.setTransform(Math.cos(ang), Math.sin(ang), -Math.sin(ang), Math.cos(ang), x, y);
         c.globalAlpha = a; c.drawImage(spr, -10, -hgt / 2, L, hgt);
         c.globalAlpha = Math.min(1, .5 * e * knot * b.strength * lv); c.drawImage(sp.edge, -24 * scale, -18 * scale, 48 * scale, 36 * scale);
-        if (e > .3) { c.globalAlpha = .12 * b.strength * lv; c.drawImage(sp.hem, -26 * scale, -6 * scale, 30 * scale, 24 * scale); }
+        if (e > .25) { c.globalAlpha = .26 * b.strength * lv * (.5 + .5 * noise(u * .004 + b.o, 3)); c.drawImage(sp.hem, -30 * scale, -10 * scale, 36 * scale, 28 * scale); }
       }
+      if (thread) threads.push(thread);
     }
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    // the thread that holds a mend: a fine warm line along the mended edge, glinting here and there
+    for (const th of threads) {
+      if (th.length < 2) continue;
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      for (const [w, col] of [[5, 'rgba(195,173,93,'], [1.6, 'rgba(255,246,222,']]) {
+        for (let i = 1; i < th.length; i++) {
+          const a = Math.min(1, th[i][2] * 1.4) * (w > 3 ? .25 : .85);
+          c.strokeStyle = col + a + ')'; c.lineWidth = w;
+          c.beginPath(); c.moveTo(th[i - 1][0], th[i - 1][1] + 3); c.lineTo(th[i][0], th[i][1] + 3); c.stroke();
+        }
+      }
+      for (let i = 0; i < th.length; i += 4) {
+        const g = Math.max(0, Math.sin(t * 3 + i * 1.7)) ** 6 * th[i][2];
+        if (g > .05) { c.fillStyle = `rgba(255,250,236,${g})`; c.beginPath(); c.arc(th[i][0], th[i][1] + 3, 2.4, 0, TWO_PI); c.fill(); }
+      }
+    }
   }
 
   function* surface(s, gg) {
@@ -523,6 +567,66 @@ const Aurora = (() => {
     return status(o);
   }
   const status = o => ({ left: o.left || 0, of: STRIKE_AFTER, stopped: !!o.stopped, strike: !!o.strike });
+
+  // ---------- bending the light ----------
+  // Dragging across the water carries the curtain's reflection with the hand: the line of light bends
+  // toward where it is led, and slowly springs back to the shape the sky gives it when let go.
+  const PULL_R = 170, PULL_LIFE = 3.2;
+  function pull(o, x, y, vx, vy, t) {
+    (o.pulls ||= []).push({ x, y, vx, vy, t0: t });
+    if (o.pulls.length > 90) o.pulls.shift();
+  }
+  function pullAt(o, x, y, t) {
+    let dx = 0, dy = 0;
+    o.pulls = o.pulls.filter(p => t - p.t0 < PULL_LIFE * 2.5);
+    for (const p of o.pulls) {
+      const d2 = (x - p.x) ** 2 + (y - p.y) ** 2; if (d2 > PULL_R * PULL_R * 4) continue;
+      const w = Math.exp(-d2 / (PULL_R * PULL_R)) * Math.exp(-(t - p.t0) / PULL_LIFE) * 1.6;
+      dx += p.vx * w; dy += p.vy * w;
+    }
+    const m = Math.hypot(dx, dy), cap = 260; if (m > cap) { dx *= cap / m; dy *= cap / m; }
+    return [dx, dy];
+  }
+
+  // ---------- mending the light ----------
+  // The sky's aurora has gaps, and its reflection mirrors them. Touching the water near a curtain draws
+  // light into it there; the light spreads a little along the curtain and closes the gap in the water,
+  // held by a thin thread. While people keep touching, the reflection is fuller than the sky. When no one
+  // has touched it for a while, the mends fade and the gaps open again ("we will show up until we no
+  // longer must show up").
+  const MEND_BIN = 20, MEND_RADIUS = 130, MEND_HOLD = 6, MEND_FADE = .035;
+  function mendOf(o, bi, b) {
+    o.mend ||= [];
+    return o.mend[bi] ||= new Float32Array(Math.ceil((b.u1 - b.u0) / MEND_BIN) + 1);
+  }
+  function mendAt(o, x, y, t, amountGiven = .5) {
+    if (!o.edgePts) return false;
+    let hit = false;
+    for (const [bi, u, ex, ey] of o.edgePts) {
+      const d = Math.hypot(ex - x, ey - y); if (d > MEND_RADIUS) continue;
+      const b = o.scene.bands[bi], M = mendOf(o, bi, b), i = Math.floor((u - b.u0) / MEND_BIN), k = (1 - d / MEND_RADIUS) * amountGiven;
+      for (let j = -3; j <= 3; j++) { const q = i + j; if (q >= 0 && q < M.length) M[q] = Math.min(1, M[q] + k * Math.exp(-j * j / 4) * .5); }
+      hit = true;
+    }
+    if (hit) o.lastMend = t;
+    return hit;
+  }
+  // every frame: mends spread along the curtain, and fade once no one has touched for a while
+  function stepMend(o, t, dt) {
+    if (!o.mend) return 0;
+    const idle = t - (o.lastMend ?? -99) > MEND_HOLD;
+    let total = 0, n = 0;
+    for (const M of o.mend) {
+      if (!M) continue;
+      const prev = M.slice();
+      for (let i = 0; i < M.length; i++) {
+        const nb = ((prev[i - 1] ?? prev[i]) + (prev[i + 1] ?? prev[i])) / 2;
+        M[i] = Math.max(0, Math.min(1, prev[i] + (nb - prev[i]) * .6 * dt + (nb > prev[i] && prev[i] > .05 ? .05 * dt : 0) - (idle ? MEND_FADE * dt : 0)));
+        total += M[i]; n++;
+      }
+    }
+    return n ? total / n : 0;
+  }
   // how much of a curtain's light is held up at u: the sparks still at home nearby
   const presence = (o, bi, u) => { let p = 0; for (const sp of o.sparks) if (sp.bi === bi && (sp.state === 'home' || sp.state === 'returning')) p += Math.exp(-(((u - sp.u) / 70) ** 2)); return Math.min(1, p * 1.15); };
   const ease = v => v * v * (3 - 2 * v);
@@ -542,6 +646,7 @@ const Aurora = (() => {
         sp.x = sp.gx + (hx - sp.gx) * e; sp.y = sp.gy + (hy - sp.gy) * e; if (k >= 1) sp.state = 'home';
       }
     }
+    o.mended = stepMend(o, t, Math.min(.1, t - (o.lastT ?? t))); o.lastT = t;
     // when everyone has gone: dark, then they come back
     let calm = 1; o.stopped = false;
     if (o.strike) {
@@ -664,5 +769,5 @@ const Aurora = (() => {
   }
   function remove(o) { [o.back, o.front, o.grain, o.mist, ...o.aur].forEach(g => g?.remove()); }
 
-  return { paint, show, touch, grab, drag, release, status, remove, nearSpark: (o, x, y) => (o.sparks || []).find(sp => sp.state === 'home' && Math.hypot(sp.x - x, sp.y - y) < 46), W, H, FAMILIES, LAYOUTS: Object.keys(LAYOUTS) };
+  return { paint, show, touch, mendAt, pull, grab, drag, release, status, remove, nearSpark: (o, x, y) => (o.sparks || []).find(sp => sp.state === 'home' && Math.hypot(sp.x - x, sp.y - y) < 46), W, H, FAMILIES, LAYOUTS: Object.keys(LAYOUTS) };
 })();

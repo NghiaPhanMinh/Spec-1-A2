@@ -18,7 +18,12 @@ function lakeSheet(sheet) {
     </div>
     <div class="caption">
       <h2>The lake at night</h2>
-      <p class="which">Each visit paints a new lake.</p>
+      <div class="which lake-note" style="font-size:clamp(14px,1.05vw,17px);line-height:1.5;max-height:60vh;overflow:auto">
+        <p>Back at the lake, I couldn’t touch the sky, but I could touch its reflection. From far away the band was unbroken; in the water I could see where it split and left gaps.</p>
+        <p>Drag across the water and the light follows your hand. Touch a gap and the light is drawn in to close it, held by a thin thread. For as long as someone keeps tending it, the reflection is fuller than the sky above. Leave it, and the curtain slips back and the gaps open again.</p>
+        <p>The perfect picture didn’t come by itself in 1975, and it doesn’t stay by itself now. It only holds while people keep showing up.</p>
+        <p class="small" style="opacity:.75">Generative p5.js, painted with our group’s watercolour brush. Every visit paints a new lake.</p>
+      </div>
       <button class="close" data-stroke>Back</button>
     </div>`;
   const holder = dialog.querySelector('.canvas');

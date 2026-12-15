@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aurora on the lake · Iceland</title>
-<meta name="description" content="A generative painting of a dark lake seen from above with the northern lights reflected in it, painted stroke by stroke in watercolour on old postcard paper with halftone print grain. Each seed paints a new lake in one of seven layouts (across the lake, diagonal, corona, great fold, stacked, far and small, broken): aurora colours, curtain shape, pieces of ice and a bare shore of black sand, moss on lava or snow. The curtains move as real aurora does, bubbles rise in the water and grass sways on the banks. Pick a layout, paint a new lake, type a seed or save a PNG.">
+<meta name="description" content="A generative painting of a dark lake seen from above with the northern lights reflected in it, painted stroke by stroke in watercolour on old postcard paper with halftone print grain. Each seed paints a new lake in one of seven layouts (across the lake, diagonal, corona, great fold, stacked, far and small, broken): aurora colours, curtain shape, pieces of ice and a bare shore of black sand, moss on lava or snow. The curtains move as real aurora does, bubbles rise in the water and grass sways on the banks. Dragging on the water bends the reflected curtain along with the hand, and near a curtain it draws light into the gaps and mends them with a thin glowing thread; left alone, the curtain springs back, the mends fade and the gaps open again. Pick a layout, paint a new lake, type a seed or save a PNG.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Reenie+Beanie&display=swap" rel="stylesheet">
 <style>
@@ -16,7 +16,7 @@ h1{font-weight:400;font-size:clamp(28px,4vw,44px);line-height:1;margin:0 0 4px;c
 .sub{font-family:"Reenie Beanie",cursive;font-size:24px;margin:0 0 14px;color:var(--wood)}
 .card{background:var(--card);padding:12px;border:1px solid #c9b79f;box-shadow:0 2px 0 #c9b79f,0 12px 26px -16px rgba(71,44,35,.5)}
 #stage{aspect-ratio:16/9;background:#2a1914}
-#stage{touch-action:manipulation}
+#stage{cursor:pointer;touch-action:none}
 #stage canvas{display:block;width:100%!important;height:auto!important}
 .card{position:relative}
 #caption{position:absolute;left:0;right:0;bottom:8%;margin:0;text-align:center;font-family:"Reenie Beanie",cursive;font-size:clamp(22px,3.4vw,44px);color:#EFE6D8;text-shadow:0 1px 8px rgba(26,13,11,.8);opacity:0;transition:opacity 1.6s;pointer-events:none}
@@ -28,6 +28,11 @@ button:hover{border-color:var(--red);color:var(--red)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 input{width:120px}
 label{font-style:italic;color:var(--wood)}
+main .note{max-width:68ch;margin:22px 0 0}
+main .note h2{font-weight:400;font-size:clamp(24px,3vw,32px);color:var(--red);margin:0 0 8px}
+main .note p{margin:0 0 10px;font-size:18px}
+main .note .small{font-family:"Reenie Beanie",cursive;font-size:22px;color:var(--wood)}
+body.embed .note{display:none}
 #status{font-family:"Reenie Beanie",cursive;font-size:23px;color:var(--wood);margin-left:auto}
 body.embed{background:transparent}body.embed main{max-width:none;padding:0;position:relative}
 body.embed h1,body.embed .sub,body.embed label,body.embed #seed,body.embed #layout{display:none}
@@ -41,8 +46,15 @@ body.embed #status{display:none}
 <script>if (location.search.includes("embed")) document.body.classList.add("embed")</script>
 <main>
 <h1>Aurora on the lake</h1>
-<p class="sub">iceland · the aurora in a lake at night</p>
+<p class="sub">iceland · the sky has gaps · touch the water to move and mend the light</p>
 <div class="card"><div id="stage"></div><p id="caption" aria-live="polite">when they stop, everything stops.</p></div>
+<div class="note">
+<h2>The lake at night</h2>
+<p>Back at the lake, I couldn’t touch the sky, but I could touch its reflection. From far away the band was unbroken; in the water I could see where it split and left gaps.</p>
+<p>Drag across the water and the light follows your hand. Touch a gap and the light is drawn in to close it, held by a thin thread. For as long as someone keeps tending it, the reflection is fuller than the sky above. Leave it, and the curtain slips back and the gaps open again.</p>
+<p>The perfect picture didn’t come by itself in 1975, and it doesn’t stay by itself now. It only holds while people keep showing up.</p>
+<p class="small">Generative p5.js, painted with our group’s watercolour brush. Every visit paints a new lake.</p>
+</div>
 <div class="bar">
   <button id="bNew">New lake</button>
   <label for="layout">Layout</label><select id="layout"><option value="">random</option></select>

@@ -43,6 +43,21 @@ window.addEventListener('DOMContentLoaded', () => {
   $('bNew').onclick = () => begin(freshSeed());
   $('bSave').onclick = savePNG;
   $('layout').onchange = () => begin(seedNow);
+  // touch or drag on the water: a ring spreads, and near a curtain the light is drawn in to mend its gaps
+  let down = false, last = 0, px = 0, py = 0;
+  const at = e => { const r = $('stage').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * Aurora.W, (e.clientY - r.top) / r.height * Aurora.H]; };
+  $('stage').addEventListener('pointerdown', e => {
+    if (!lake?.done) return; down = true; const [x, y] = at(e);
+    Aurora.touch(lake, x, y, clock); Aurora.mendAt(lake, x, y, clock, .7); px = x; py = y;
+    $('stage').setPointerCapture?.(e.pointerId);
+  });
+  $('stage').addEventListener('pointermove', e => {
+    if (!down || !lake?.done) return; const [x, y] = at(e);
+    Aurora.mendAt(lake, x, y, clock, .35);
+    Aurora.pull(lake, x, y, x - px, y - py, clock); px = x; py = y;   // the curtain follows the hand
+    if (clock - last > .15) { last = clock; Aurora.touch(lake, x, y, clock, true); }
+  });
+  addEventListener('pointerup', () => { down = false; });
   $('seed').onchange = e => { const v = parseInt(e.target.value); if (v > 0) begin(v); };
   document.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
