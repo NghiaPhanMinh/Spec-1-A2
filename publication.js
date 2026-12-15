@@ -28,7 +28,7 @@ const documents = {
     {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3]},   // beside the closing text, where there is room
     {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[83.9,15.3,0]},
     {paint:true, at:[80.2,55.5,-4]},
-    {width:26,height:18, grille:true, caption:afghanPieces.captions.grille, at:[54,24.1,1]},   // diamonds cut out: drag it over the pictures
+    {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, at:[54,24.1,1]},   // diamonds cut out: drag it over the pictures
     {width:12,height:15.2, note:'no women is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5]},
     {width:12,height:15.2, note:'i still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2},  // under the fourth picture
     {width:30,height:30*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[22.7,12.1,1], level:0}   // the cover of an A4 page; it unfolds
