@@ -20,6 +20,7 @@ const papers = [
 // tone: the colour of the sheet's paper. level: which lies on top where they overlap (higher on top).
 // paint: true makes the sheet the "Paint it yourself" studio (custom/paint-it-yourself/) instead of a picture.
 // lake: true makes the sheet open the living aurora (custom/aurora/) instead of a picture.
+// live: a page, plays that page's animation when the sheet is pressed (custom/live-sheet.js); image stays on the sheet.
 const documents = {
   Afghanistan:[                                       // web copies (2000 px) of the originals in picture/afghanistan/
     {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', at:[32.2,41.1,6], tone:'#BE847F'},
@@ -43,7 +44,7 @@ const documents = {
     {image:'', caption:''},
     {image:'', caption:''},
     {image:'', caption:''},
-    {image:'assets/vietnam/1-tiles-630164.jpg', caption:''}
+    {image:'assets/vietnam/1-tiles-630164.jpg', live:'vietnam/index.html', title:'Từ cửa đến bếp', which:'From the door to the kitchen. Each press lays a new floor.'}
   ],
   America:[],
   Iceland:[                                           // four lakes from custom/aurora/, saved as pictures
@@ -332,7 +333,7 @@ function loose(el) {
   return el;
 }
 function collection(desk,country) {
-  const {assets}=country, pictures=assets.filter(a=>!a.paint && !a.lake && !a.note);
+  const {assets}=country, pictures=assets.filter(a=>!a.paint && !a.lake && !a.live && !a.note);
   const spread=()=>Math.max(1,desk.clientHeight/desk.clientWidth/.59);   // the taller desk of a phone spreads them out
   // Two of the five are clipped and three taped, or the other way round: a new mix on every visit.
   const clips=Math.random()<.5?2:3;
@@ -444,6 +445,7 @@ function collection(desk,country) {
       else if(asset.note) return;            // a note is only moved
       else if(asset.paint) studio.open();
       else if(asset.lake) lake.open();
+      else if(asset.live) lives[index].open();
       else viewer.open(pictures.indexOf(asset));
     };
     desk.append(button);
@@ -478,13 +480,14 @@ function collection(desk,country) {
   const viewer=documentViewer(country.name,pictures,sheets.filter((_,i)=>pictures.includes(assets[i])));
   const paintAt=assets.findIndex(a=>a.paint), studio=paintAt<0?null:paintStudio(sheets[paintAt]);
   const lakeAt=assets.findIndex(a=>a.lake), lake=lakeAt<0?null:lakeSheet(sheets[lakeAt]);
+  const lives=assets.map((a,i)=>a.live?liveSheet(sheets[i],a):null);   // sheets that play an animation
   const arrange=()=>sheets.forEach((button,i)=>place(button,assets[i]));
   arrange();
   const observer=new ResizeObserver(arrange);
   observer.observe(desk);
   assets.forEach(a=>a.spot && observer.observe(a.spot));
   document.fonts.ready.then(arrange);      // the text above may move once its fonts arrive
-  return ()=>{observer.disconnect();viewer.remove();studio?.remove();lake?.remove()};
+  return ()=>{observer.disconnect();viewer.remove();studio?.remove();lake?.remove();lives.forEach(l=>l?.remove())};
 }
 function countryPage(country) {
   main.innerHTML='<article><h1></h1><div class="copy"></div></article><div class="desk"></div>';
