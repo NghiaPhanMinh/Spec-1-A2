@@ -224,11 +224,27 @@ output{display:block;margin:10px 0;color:#ebd098}
 }
 [data-page=america] .leaf:nth-child(4) .text>.clip{--clip-x:42%}
 
-.america-markings{display:flex;align-items:center;gap:clamp(8px,2vw,30px);margin:clamp(12px,2vw,30px) 0}
-.america-markings .rubber-stamp{position:relative;width:clamp(64px,7vw,112px);flex:none;rotate:-13deg;opacity:.82}
-.america-flag-card{position:relative;display:block;width:clamp(83px,10vw,147px);flex:none;padding:6px;background:var(--grain) #f3eee3;rotate:6deg;filter:var(--lift)}
+.america-heading{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;position:relative}
+.america-heading h1{grid-column:2;margin:0;font-size:clamp(50px,8.7vw,170px)}
+.america-flag-card{grid-column:1;grid-row:1;justify-self:center;position:relative;display:block;width:clamp(42px,10vw,147px);padding:clamp(2px,.45vw,6px);background:var(--grain) #f3eee3;rotate:-8deg;filter:var(--lift);cursor:grab;touch-action:none;user-select:none;z-index:4}
+.america-flag-card.held{cursor:grabbing}
 .america-flag-card .tape{--w:47%;--tape-x:51%;--tape-turn:-7deg}
 .america-flag{position:relative;display:block;aspect-ratio:1.9;background:repeating-linear-gradient(#91433d 0 7.6923%,#efe2ca 7.6923% 15.3846%);border:1px solid #6d594566;overflow:hidden}
 .america-flag::after{position:absolute;inset:0;content:"";background:var(--grain);opacity:.8;mix-blend-mode:multiply}
 .america-stars{position:absolute;inset:0 auto auto 0;width:40%;height:53.846%;display:grid;grid-template-rows:repeat(9,1fr);justify-items:center;background:#404c5d;color:#f3e5d0;font:clamp(2px,.3vw,4px)/.75 Georgia;letter-spacing:.09em;padding:1px 0}
-.america-banned{display:block;padding:.18em .42em;border:.14em double currentColor;border-radius:2px;rotate:-9deg;color:#9e2f26;font:bold clamp(15px,2vw,31px)/1.1 Georgia,serif;letter-spacing:.10em;text-transform:uppercase;mix-blend-mode:multiply;opacity:.82}
+.america-stamp-space{display:grid;grid-template-columns:min(55%,var(--stamp-offset)) max-content;align-items:center;min-height:clamp(75px,9vw,126px);margin-top:.65rem;pointer-events:none}
+.america-stamp-space > *{grid-column:2;rotate:var(--stamp-angle)}
+.america-stamp-space .america-arrival{position:relative;width:clamp(64px,8vw,112px);opacity:.82}
+.america-arrival svg text{font-size:21px;letter-spacing:.08em}
+.america-arrival svg .middle{font-size:37px}
+.america-banned{display:block;width:max-content;padding:.18em .42em;border:.14em double currentColor;border-radius:2px;color:#9e2f26;font:bold clamp(15px,1.6vw,27px)/1.1 Georgia,serif;letter-spacing:.10em;text-transform:uppercase;mix-blend-mode:multiply;opacity:.82}
+[data-page=america] .leaf.wide:has(>.america-stamp-space){flex-wrap:wrap}
+[data-page=america] .leaf.wide>.america-stamp-space{width:100%}
+@media(min-width:761px){
+ [data-page=america] .leaf.wide>.america-stamp-space{position:absolute;left:0;top:16%;width:23%}
+ [data-page=america] .leaf.wide>.america-stamp-space,.beside .america-stamp-space{grid-template-columns:min(3vw,var(--stamp-offset)) max-content}
+}
+@media(max-width:760px){
+ .america-heading h1{font-size:clamp(38px,12vw,68px)}
+ .america-stamp-space{grid-template-columns:min(45%,var(--stamp-offset)) max-content}
+}

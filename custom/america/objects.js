@@ -65,9 +65,7 @@ function passages([opening,work,ending]){
  return [...opening.split(/ (?=Doctors there)/),work,ending]
 }
 const beside=[['post'],['c'],['a','b']]
-function markings(){
- const group=document.createElement('div')
- group.className='america-markings'
+function flagCard(){
  const flag=document.createElement('span')
  flag.className='america-flag-card'
  flag.setAttribute('role','img')
@@ -75,20 +73,41 @@ function markings(){
  const stars=Array.from({length:9},(_,row)=>'<span>'+('★'.repeat(row%2?5:6))+'</span>').join('')
  flag.innerHTML='<span class="america-flag" aria-hidden="true"><span class="america-stars">'+stars+'</span></span>'
  flag.append(tape())
+ return loose(flag)
+}
+function markings(copy){
+ const heading=copy.previousElementSibling
+ const header=document.createElement('div')
+ header.className='america-heading'
+ heading.replaceWith(header)
+ header.append(flagCard(),heading)
+
+ const [opening,travel,,closing]=copy.querySelectorAll('.leaf')
+ // Choose two separate margins so the ink never lands over the article.
+ const margins=[opening.querySelector('.text'),travel.querySelector('.beside'),closing]
+ const arrival=rubberStamp(['United States','America','arrived'])
+ arrival.classList.add('america-arrival')
+ const countryName=arrival.querySelector('textPath')
+ countryName.setAttribute('textLength','188')
+ countryName.setAttribute('lengthAdjust','spacingAndGlyphs')
  const banned=document.createElement('span')
  banned.className='america-banned'
  banned.textContent='Banned'
- group.append(flag,rubberStamp(['United States','America','arrived']),banned)
- return group
+ for(const stamp of [arrival,banned]){
+  const [host]=margins.splice(Math.floor(Math.random()*margins.length),1)
+  const mount=document.createElement('div')
+  mount.className='america-stamp-space'
+  mount.style.setProperty('--stamp-offset',Math.round(12+Math.random()*60)+'%')
+  mount.style.setProperty('--stamp-angle',Math.round(-22+Math.random()*42)+'deg')
+  mount.append(stamp)
+  host.append(mount)
+ }
 }
 function margin(sheet,i){
  if(i>0)movable(sheet.querySelector('.text'),sheet.querySelector('.paper'))
  if(!beside[i]){sheet.classList.add('wide');return}
  sheet.classList.add('paired')
- if(i===0){
-  sheet.classList.add('bare')
-  sheet.querySelector('.text').append(markings())
- }
+ if(i===0)sheet.classList.add('bare')
  const box=document.createElement('div')
  box.className='us-art beside set'+i
  for(const id of beside[i]){
@@ -197,5 +216,5 @@ function show(dialog,asset,go){
    exhibit.classList.add('opened')
  })
 }
-return {ready,passages,margin,bundle,decorate,layout,show}
+return {ready,passages,margin,markings,bundle,decorate,layout,show}
 })()

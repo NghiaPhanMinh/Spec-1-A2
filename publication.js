@@ -823,6 +823,7 @@ function countryPage(country) {
     }
     return tornEdge(paper.firstChild,4);
   });
+  if(usa) america.markings(copy);
   const back=link('About','Back');
   back.className='back';
   main.append(back);

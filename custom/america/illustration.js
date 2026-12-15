@@ -5,7 +5,7 @@ function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
  const describe=n=>'The Architecture of Permission. '+families[n%families.length]+'. A woman-shaped opening reveals the sheet beneath the painted landscape.';
  const section=document.createElement('div');
  section.className='field-illustration';
- section.innerHTML='<canvas width="1536" height="960" role="img" aria-label="The Architecture of Permission" aria-hidden="true"></canvas><button type="button" aria-label="Draw The Architecture of Permission"><i><b></b><em></em><span></span></i></button>';
+ section.innerHTML='<canvas width="1536" height="960" role="img" aria-label="The Architecture of Permission" aria-hidden="true"></canvas><button type="button" aria-label="Click to draw The Architecture of Permission"><i aria-hidden="true"><b></b><em></em><span></span></i><span class="draw-note">Click to draw</span></button>';
  host.append(section);
  const canvas=section.firstChild,pen=section.lastChild,view=canvas.getContext('2d',{willReadFrequently:true});
  let frame,raf,worker,active=false,closed=false;
@@ -38,10 +38,10 @@ function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
    view.restore()
   }
  }
- const edge=tornEdge(section,3);
  function start(n,animate){
   if(active||closed)return;
   active=true;
+  section.classList.add('drawing-started');
   pen.setAttribute('aria-disabled','true');
   canvas.removeAttribute('aria-hidden');
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -193,5 +193,5 @@ function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
   const family=section.dataset.seed?(seed+1)%count:seed%count
   start(family+count*(roll%Math.floor(4294967296/count)),true)
  }
- return ()=>{closed=true;uncut();edge();worker?.terminate();cancelAnimationFrame(raf);cancelAnimationFrame(frame);URL.revokeObjectURL(url);section.remove()}
+ return ()=>{closed=true;uncut();worker?.terminate();cancelAnimationFrame(raf);cancelAnimationFrame(frame);URL.revokeObjectURL(url);section.remove()}
 }

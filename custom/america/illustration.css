@@ -2,8 +2,8 @@
 [data-page=america] .back:has(+.field-illustration){position:relative;z-index:2;padding-bottom:0}
 .field-illustration{position:relative;width:100%;aspect-ratio:8/5;margin-top:-2.3vw;isolation:isolate}
 .field-illustration canvas{display:block;width:100%;height:auto;pointer-events:none}
-.field-illustration button{position:absolute;right:9%;top:clamp(57px,7.3vw,116px);width:clamp(104px,14%,220px);height:44px;transform:rotate(-72deg);touch-action:manipulation}
-.field-illustration button i{display:block;position:absolute;width:100%;aspect-ratio:16;top:50%;transform:translateY(-50%);filter:drop-shadow(0 1px 1px #1a0d0bd9) drop-shadow(2px 4px 3px #1a0d0b91);transition:transform .26s,filter .26s}
+.field-illustration button{position:absolute;right:9%;top:clamp(57px,7.3vw,116px);width:clamp(104px,14%,220px);height:44px;touch-action:manipulation}
+.field-illustration button i{display:block;position:absolute;left:0;width:100%;aspect-ratio:16;top:50%;rotate:-72deg;transform:translateY(-50%);filter:drop-shadow(0 1px 1px #1a0d0bd9) drop-shadow(2px 4px 3px #1a0d0b91);transition:transform .26s,filter .26s}
 .field-illustration button:is(:hover,:focus-visible):not([aria-disabled]) i{transform:translateY(-77%) rotate(1.5deg);filter:drop-shadow(1px 3px 2px #1a0d0b7a) drop-shadow(3px 9px 5px #1a0d0b82)}
 .field-illustration button[aria-disabled]{cursor:progress}
 .field-illustration i>*{position:absolute;display:block}
@@ -14,8 +14,10 @@
 .field-illustration b:after{inset:0 77% 0 22%;background:var(--gold)}
 .field-illustration em{left:0;width:15%;top:21%;height:58%;background:var(--gold);clip-path:polygon(0 50%,59% 0,100% 7%,100% 93%,59% 100%)}
 .field-illustration em:after{left:0;top:45%;width:58%;height:9%;background:#4a311b}
-.field-illustration span{inset:0 0 0 60%;border-radius:2px 11% 11% 2px / 50%;background:var(--lacquer)}
-.field-illustration span:before{inset:0 93% 0 2%;background:var(--gold);border-inline:1px solid #674225}
-.field-illustration span:after{inset:21% 7% 56% 22%;background:var(--gold);border-radius:40% 2px 2px 40%;box-shadow:0 2px 2px #160d0bb3}
+.field-illustration i span{inset:0 0 0 60%;border-radius:2px 11% 11% 2px / 50%;background:var(--lacquer)}
+.field-illustration i span:before{inset:0 93% 0 2%;background:var(--gold);border-inline:1px solid #674225}
+.field-illustration i span:after{inset:21% 7% 56% 22%;background:var(--gold);border-radius:40% 2px 2px 40%;box-shadow:0 2px 2px #160d0bb3}
+.field-illustration .draw-note{position:absolute;right:77%;top:100%;width:max-content;color:#694b3b;font:clamp(24px,3vw,43px)/1 var(--note);rotate:-8deg}
+.field-illustration.drawing-started .draw-note{display:none}
 @media(max-width:600px){.field-illustration{margin-top:0}.field-illustration button{right:4%}}
 @media(prefers-reduced-motion:reduce){.field-illustration button i{transition:none}}
