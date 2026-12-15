@@ -41,7 +41,8 @@ function documentViewer(country, assets, sheets) {
   const exhibit = find('.exhibit'), still = matchMedia('(prefers-reduced-motion: reduce)');
   find('h2').textContent = country;
   document.body.append(dialog);
-  let current = 0, busy = false;
+  let current = 0, busy = false, fit = null;
+  new ResizeObserver(() => fit?.()).observe(exhibit);
 
   // Fades one element (or the dialog and its blurred backdrop) between two opacities.
   function fade(el, from, to, duration, pseudoElement) {
@@ -58,22 +59,39 @@ function documentViewer(country, assets, sheets) {
       america.show(dialog,assets[current],id=>show(assets.findIndex(a=>a.art===id)));
       return;
     }
-    exhibit.classList.remove('page-view');
-    dialog.classList.remove('reading');
+    exhibit.classList.remove('folded-law', 'opened', 'piece-view');
     find('.sources')?.remove();
-    if (assets[current].law) {               // a printed page to read, with where it comes from
-      const { page, sources } = assets[current].law;
+    fit = null;
+    if (assets[current].law) {               // an A4 page folded in thirds, which unfolds as the Texas statute does
+      const { page, face, sources } = assets[current].law;
+      const sheet = `<div class="law-a4">${page}</div>`;
       exhibit.removeAttribute('style');
-      exhibit.classList.add('page-view');
-      dialog.classList.add('reading');
-      exhibit.innerHTML = page;
-      exhibit.append(sheets[current].querySelector('.clip, .tape').cloneNode(true));
+      exhibit.classList.add('folded-law');
+      exhibit.innerHTML = `<div class="fold"><div class="hinges"><div class="center">${sheet}</div>` +
+        `<div class="panel first" aria-hidden="true">${sheet}</div><div class="panel last" aria-hidden="true">${sheet}</div>` +
+        `<div class="lid" aria-hidden="true"><div class="law-cover">${face}</div></div></div></div>`;
       find('.words').textContent = caption;
       const list = document.createElement('p');
       list.className = 'sources';
       list.innerHTML = sources.map(([href, name]) => `<a href="${href}" target="_blank" rel="noopener">${name} ↗</a>`).join(' ');
       find('.close').before(list);
-      dialog.scrollTop = 0;
+      requestAnimationFrame(() => { void exhibit.offsetWidth; exhibit.classList.add('opened'); });
+      return;
+    }
+    if (assets[current].inspect) {           // a loose piece or a note: a copy of it, larger
+      const source = assets[current].inspect === true ? sheets[current] : assets[current].inspect;
+      const w = source.offsetWidth, h = source.offsetHeight, copy = source.cloneNode(true);
+      copy.classList.remove('held');
+      copy.removeAttribute('tabindex');
+      copy.style.cssText = `position:relative;inset:auto;margin:0;translate:none;rotate:none;transform:none;width:${w}px;height:${h}px;max-width:none;z-index:auto;filter:none;pointer-events:none`;
+      exhibit.removeAttribute('style');
+      exhibit.classList.add('piece-view');
+      exhibit.style.aspectRatio = w + '/' + h;
+      exhibit.style.width = Math.min(70, 88 / 1.45 * w / h) + '%';
+      exhibit.replaceChildren(copy);
+      fit = () => { if (exhibit.clientWidth) copy.style.zoom = exhibit.clientWidth / w; };   // the copy keeps its own layout, only larger
+      fit();
+      find('.words').textContent = caption;
       return;
     }
     exhibit.style.setProperty('--tone', getComputedStyle(sheets[current]).getPropertyValue('--tone'));
@@ -95,6 +113,7 @@ function documentViewer(country, assets, sheets) {
     show(index);
     dialog.showModal();
     dialog.scrollTop = 0;                    // a long page starts at its top, wherever focus landed
+    fit?.();
     await both(0, 1, 280);
   }
   async function close() {

@@ -26,7 +26,8 @@
 .squared circle {fill:var(--af-ink)}
 
 /* a polaroid of chadari mesh, beside the sticky note */
-.piece-swatch {right:calc(var(--shift)*.3); top:clamp(170px,15vw,260px); width:clamp(150px,13vw,215px); rotate:4deg}
+.piece-swatch {right:calc(var(--shift)*.36); top:clamp(80px,5.2vw,140px); width:clamp(150px,13vw,215px); rotate:4deg}
+.beside-note .sticky {right:calc(var(--shift)*.12)}   /* as laid out in the reference: the swatch overlaps its lower left */
 .polaroid {padding:6cqi 6cqi 5cqi; background:var(--grain) #F3EEE3}
 .polaroid .mesh {
   aspect-ratio:1/.92; box-shadow:inset 0 0 0 1px rgb(0 0 0 / .18);
@@ -36,8 +37,8 @@
     repeating-linear-gradient(45deg,transparent 0 1.6cqi,rgb(150 185 230 / .35) 1.6cqi 2.2cqi,transparent 2.2cqi 3.3cqi),
     #3E6DA6;
 }
-.polaroid .label {margin:4cqi 0 0; font:400 5.6cqi/1.2 var(--title); letter-spacing:.07em; text-transform:uppercase; color:var(--af-print)}
-.polaroid .thought {margin:1.5cqi 0 0; font:normal 10cqi/1 var(--note); color:var(--af-ink)}
+.polaroid .label {margin:4cqi 0 0; font:400 4.3cqi/1.25 var(--title); letter-spacing:.04em; text-transform:uppercase; color:var(--af-print); text-wrap:balance}
+.polaroid .thought {margin:1.5cqi 0 0; font:normal 9cqi/1.05 var(--note); color:var(--af-ink); white-space:nowrap}
 
 /* the Criminal Procedural Regulations card, on the desk */
 .sheet.law-sheet {--tone:#F1ECE2; container-type:inline-size; padding:0; text-align:left; color:var(--af-print)}
@@ -50,31 +51,50 @@
 .ring {position:relative; white-space:nowrap}
 .ring::after {content:''; position:absolute; inset:-.2em -.35em; border:.12em solid var(--af-ink); border-radius:50%; rotate:-4deg; opacity:.9}
 
-/* opened: the full page, read in the document viewer */
-.viewer.reading[open] {align-items:start; align-content:start}
-.viewer.reading .stage {aspect-ratio:auto; height:auto}
-.exhibit.page-view {
-  position:relative; left:auto; top:auto; translate:none; rotate:-.8deg; width:min(100%,760px); margin:3vh auto;
-  container-type:inline-size; background:var(--grain) #F1ECE2; color:var(--af-print);
-}
-.law-page {padding:7cqi 8cqi 6cqi 9cqi}
+/* opened: an A4 page folded in thirds. The fold is the Texas statute's (custom/america/objects.css,
+   .hinges), the same rules under .folded-law: the cover lifts, then the top and bottom thirds open. */
+.exhibit.folded-law {aspect-ratio:210/297; width:auto; height:97%; background:none; box-shadow:none; rotate:-1deg; filter:drop-shadow(4px 10px 10px rgb(26 13 11 / .5))}
+.folded-law .fold {position:absolute; inset:0; perspective:1700px}
+.folded-law .hinges, .folded-law .hinges > div {position:absolute; inset:0}
+.folded-law .hinges {transform-style:preserve-3d}
+.folded-law .hinges > div {backface-visibility:hidden}
+.folded-law .hinges .center {clip-path:inset(33.3% 0)}
+.folded-law .hinges .panel {transition:transform .45s ease-in-out,filter .4s; filter:brightness(.62); pointer-events:none}
+.folded-law .first {clip-path:inset(0 0 66.65%); transform-origin:50% 33.33%; transform:rotateX(-179deg)}
+.folded-law .last {clip-path:inset(66.65% 0 0); transform-origin:50% 66.66%; transform:rotateX(179deg)}
+.folded-law .hinges .first {transition-delay:.42s}
+.folded-law .hinges .lid {top:33.33%; bottom:33.33%; transform-origin:50% 0; transition:transform .45s ease-in-out .42s}
+.folded-law.opened .hinges .panel {transform:none; filter:none; transition-delay:.3s}
+.folded-law.opened .hinges .last {transition-delay:.72s}
+.folded-law.opened .lid {transform:rotateX(179deg); transition-delay:.3s; pointer-events:none}
+@media (prefers-reduced-motion:reduce) {.folded-law .hinges *, .folded-law .lid {transition:none !important}}
+.law-a4, .law-cover {position:relative; height:100%; box-sizing:border-box; container-type:inline-size; overflow:hidden; background:var(--grain) #F1ECE2; color:var(--af-print)}
+.law-a4::after {content:''; position:absolute; inset:0; pointer-events:none; opacity:.55;   /* the creases where it was folded */
+  background:linear-gradient(transparent 32%,#74503d66 33.3%,#fff7e6 33.6%,transparent 35%,transparent 65%,#74503d55 66.6%,#fff7e6 67%,transparent 69%)}
+.law-page {padding:6.5cqi 8cqi 5cqi 9cqi}
 .law-page h3, .law-page h4, .law-page small {text-align:center}
-.law-page h3 {font-size:4.7cqi}
-.law-page .thought {margin:4.5cqi 0 3.5cqi; text-align:center; font:normal 6.6cqi/1 var(--note); color:var(--af-ink); rotate:-1deg}
-.law-page section {position:relative; margin-top:3.4cqi}
-.law-page b {display:block; font:400 3.4cqi/1.2 var(--title); text-transform:uppercase; -webkit-text-stroke:.02em}
-.law-page p {margin:.9cqi 0 0; font:400 3.15cqi/1.42 var(--title)}
+.law-page h3 {font-size:4.5cqi}
+.law-page .thought {margin:3.2cqi 0 2.4cqi; text-align:center; font:normal 5.8cqi/1 var(--note); color:var(--af-ink); rotate:-1deg}
+.law-page section {position:relative; margin-top:2.3cqi}
+.law-page b {display:block; font:400 3.2cqi/1.2 var(--title); text-transform:uppercase; -webkit-text-stroke:.02em}
+.law-page p {margin:.6cqi 0 0; font:400 2.95cqi/1.3 var(--title)}
+.law-page .marked {margin-top:3.6cqi; margin-bottom:3.6cqi}
 .law-page .marked::before {content:''; position:absolute; inset:-2cqi -3.5cqi -2.2cqi -3cqi; border:.35cqi solid var(--af-ink); border-radius:50%; rotate:-1.2deg; opacity:.85; pointer-events:none}
 .law-page .query {position:absolute; left:-7.5cqi; top:38%; font:normal 9cqi/1 var(--note); color:var(--af-ink); font-style:normal}
 .law-page .under {text-decoration:underline; text-decoration-color:var(--af-ink); text-decoration-thickness:.25cqi; text-underline-offset:.6cqi}
 .law-page mark {background:#E3CF8F; color:inherit; padding:0 .15em}
-.law-page .foot {margin-top:5cqi; font-size:2.3cqi; letter-spacing:.02em; text-transform:none}
+.law-page .foot {margin-top:3.6cqi; font-size:2.1cqi; letter-spacing:.02em; text-transform:none}
+/* a loose piece or a note, opened: a copy of it, larger (document-viewer.js) */
+.exhibit.piece-view {background:none; box-shadow:none; filter:drop-shadow(5px 12px 12px rgb(26 13 11 / .45))}
+.exhibit.piece-view > * {transform-origin:0 0}
+.loose-piece:focus-visible, .sticky:focus-visible {outline:2px solid var(--af-ink); outline-offset:4px}
 .viewer .sources {display:flex; flex-wrap:wrap; gap:.3em 1em; margin:0 0 1.4em; font:normal clamp(20px,1.6vw,26px)/1.2 var(--note)}
 .viewer .sources a {color:inherit}
 
 @media (max-width:1100px) {   /* no room beside the text: the pieces join the row above or below it */
   .beside-note, .beside-tags {flex-wrap:wrap}
   .pinned > .loose-piece {position:relative}
+  .beside-note .sticky {right:auto}
   .piece-swatch {width:min(26vw,170px); right:auto; top:auto; margin-left:-3vw}
   .beside-tags .postmark-stamp {top:auto}
   .piece-walls {order:-1; width:min(62vw,320px); right:auto; top:auto; margin:0 0 26px 3vw}
@@ -84,4 +104,9 @@
   .beside-note {flex-wrap:wrap}
   .piece-swatch {order:3; width:36vw; margin:-34px 0 0 6vw}
   .law-page .query {left:-6cqi}
+}
+@media (max-width:760px) {   /* a phone: the folded page takes the full width, and the viewer scrolls */
+  .viewer[open]:has(.folded-law) {align-content:start}
+  .viewer .stage:has(> .folded-law) {aspect-ratio:210/297}
+  .exhibit.folded-law {height:100%}
 }
