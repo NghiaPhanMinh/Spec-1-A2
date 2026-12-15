@@ -1,0 +1,124 @@
+/* Iceland's keepsakes: custom/iceland/objects.js. Colours and fonts from style.css (the group guideline). */
+.ice-art {container-type:inline-size; user-select:none; -webkit-user-select:none}
+.ice-art img, .ice-art svg {-webkit-user-drag:none; pointer-events:none}
+.sheet.ice-art, .sheet.ice-art.held, .exhibit.ice-art {background:none; box-shadow:none}
+.sheet.ice-art {filter:var(--lift)}
+.sheet.ice-art.held {filter:drop-shadow(4px 10px 12px #472c2366)}
+
+/* ---------- prints: the kit's old-photo frame with a picture in its window ---------- */
+.ice-print {position:relative; margin:0; aspect-ratio:668/870}
+.ice-print .frame {position:absolute; inset:0; width:100%; height:100%}
+.ice-print .shot {position:absolute; left:7.5%; top:5.75%; width:83.8%; height:85.1%; object-fit:cover}
+.sheet.ice-prints .ice-print {position:absolute; width:72%}
+.sheet.ice-prints .ice-print:nth-child(1) {right:0; top:0; rotate:7deg}
+.sheet.ice-prints .ice-print:nth-child(2) {left:0; bottom:0; rotate:-5deg; filter:drop-shadow(2px 4px 4px #1a0d0b55)}
+.ice-print figcaption {position:absolute; left:0; right:0; bottom:-1.25em; text-align:center; font:normal clamp(24px,2vw,34px)/1 var(--note); color:#EFE6D8}
+.exhibit.ice-prints {width:92%}
+.ice-prints .pair {display:flex; gap:7%; justify-content:center; align-items:center; padding-bottom:2.2em}
+.ice-prints .pair .ice-print {width:42%; cursor:pointer}
+.ice-prints .pair .ice-print:nth-child(1) {rotate:-3deg}
+.ice-prints .pair .ice-print:nth-child(2) {rotate:2.5deg; translate:0 4%}
+.ice-prints .pair .ice-print {filter:drop-shadow(3px 8px 8px #1a0d0b66)}
+/* undeveloped: a pale, milky print; pressed, it comes up slowly */
+.ice-prints .pair .shot {filter:sepia(.7) brightness(2.6) contrast(.28) blur(3px); opacity:.85; transition:filter 5.5s cubic-bezier(.3,.1,.3,1), opacity 3s}
+.ice-prints .pair .developed .shot {filter:none; opacity:1}
+
+/* ---------- the clipping ---------- */
+.news {position:relative; background:var(--grain) #E9DFCD; color:var(--black); padding:7cqi 7cqi 6cqi; box-sizing:border-box; height:100%}
+.news .mast {display:flex; justify-content:space-between; margin:0 0 3cqi; padding-bottom:1.6cqi; border-bottom:.5cqi double var(--brick); font:600 4.2cqi/1 var(--type); letter-spacing:.12em; text-transform:uppercase; color:var(--brick)}
+.news h3 {margin:0; font:normal 11cqi/1 var(--title); color:var(--red)}
+.news .deck {margin:2.4cqi 0 3.4cqi; font:italic 5.2cqi/1.2 var(--title); color:var(--brick)}
+.news .cols {display:grid; grid-template-columns:1fr 1fr; gap:5cqi}
+.news .cols i {display:block; height:1.7cqi; margin-bottom:2.3cqi; background:rgb(71 44 35 / .3); border-radius:1px}
+.news .pencil {position:absolute; inset:34% 6% 4% 8%; rotate:-3deg; font:normal 7.6cqi/1.15 var(--note); color:var(--red); text-shadow:0 0 6px #E9DFCD, 0 0 3px #E9DFCD}
+.news .pencil p {margin:0 0 1.5cqi}
+.news .pencil p:first-child {color:var(--brick)}
+.news .pencil .who {font-size:5cqi; color:var(--brick); margin-top:1cqi}
+.news .pencil .it {display:inline-block; margin-top:2cqi; padding:1cqi 4cqi; font-size:10cqi; border:.5cqi solid var(--red); border-radius:50%; rotate:-4deg}
+.sheet.ice-ranking > .clip, .exhibit.ice-ranking > .clip {--clip-x:84%}
+.exhibit.ice-ranking {width:min(46%,36svh); rotate:-1.5deg; cursor:pointer}
+.ice-ranking .fold {position:relative; aspect-ratio:15/12}
+.ice-ranking .flap {position:absolute; z-index:-1; left:0; right:0; top:96%; height:112%; transform-origin:top; scale:1 0; opacity:0; transition:scale 1s var(--ease), opacity .3s}
+.ice-ranking .flap .side {position:absolute; inset:0}
+.ice-ranking .flap .outside {display:none}
+.ice-ranking.opened .flap {scale:1 1; opacity:1}
+.exhibit.ice-ranking {transition:translate 1s var(--ease)}
+.exhibit.ice-ranking.opened {translate:-50% -100%}
+.news .pencil {font-size:6.2cqi}
+
+/* ---------- the sketch map ---------- */
+.map-paper {background:var(--grain) #E4D6BD; padding:3%; height:100%; box-sizing:border-box}
+.ice-map {display:block; width:100%; height:100%; overflow:visible}
+.ice-map * {vector-effect:non-scaling-stroke}
+.ice-map .sea {fill:rgb(148 108 82 / .22)}
+.ice-map .coast {fill:none; stroke:var(--wood); stroke-width:2}
+.ice-map .pond {fill:rgb(80 91 63 / .2); stroke:var(--moss); stroke-width:1.6}
+.ice-map .street {fill:none; stroke:var(--brick); stroke-width:2.4; stroke-linecap:round}
+.ice-map .street.thin {stroke-width:1; opacity:.45}
+.ice-map .hill ellipse {fill:none; stroke:var(--moss); stroke-width:1.2}
+.ice-map .square {fill:rgb(195 173 93 / .45); stroke:var(--wood); stroke-width:1.2}
+.ice-map text {font:normal 22px var(--note); fill:var(--brick)}
+.ice-map .place {font-size:20px; fill:var(--wood)}
+.ice-map .key {font-size:16px; opacity:.7}
+.ice-map .ring {fill:none; stroke:var(--red); stroke-width:2.2; stroke-linecap:round}
+.ice-map .y1975 text, .ice-map .y2025 text {fill:var(--red); font-size:23px}
+.ice-map .crowd circle {fill:var(--plum)}
+.ice-map .y1975 .crowd circle {fill:var(--red)}
+.ice-map .walk {fill:none; stroke:var(--plum); stroke-width:3; stroke-dasharray:7 7; stroke-linecap:round}
+/* on the desk both years are drawn; opened, only the chosen one */
+.exhibit.ice-route {width:min(84%,112svh); rotate:1deg; aspect-ratio:600/420}
+.exhibit.ice-route > .tape {--tape-x:40%}
+.exhibit.ice-route:not([data-year]) :is(.y1975,.y2025),
+.exhibit.ice-route[data-year="1975"] .y2025,
+.exhibit.ice-route[data-year="2025"] .y1975 {display:none}
+.exhibit.ice-route[data-year] .crowd circle {opacity:0; animation:ice-gather .5s var(--ease) forwards; animation-delay:calc(var(--d) + .2s)}
+.exhibit.ice-route[data-year="2025"] .walk {stroke-dasharray:none; stroke-dashoffset:0; animation:ice-walk 2.4s ease-in-out both}
+.exhibit.ice-route[data-year="2025"] .crowd circle {animation-delay:calc(var(--d) + 2.2s)}
+.exhibit.ice-route[data-year] .ring {stroke-dasharray:300; animation:ice-walk 1s ease-out both}
+.exhibit.ice-route[data-year="2025"] .ring {animation-delay:2.6s}
+@keyframes ice-gather {from {opacity:0; scale:.2} to {opacity:.9; scale:1}}
+@keyframes ice-walk {from {stroke-dashoffset:300} to {stroke-dashoffset:0}}
+.ice-map .walk {stroke-dasharray:7 7}
+.exhibit.ice-route[data-year="2025"] .walk {stroke-dasharray:420; animation-name:ice-line}
+@keyframes ice-line {from {stroke-dashoffset:420} to {stroke-dashoffset:0}}
+.ice-view .years {display:flex; gap:.6em; margin:.2em 0 .7em}
+.ice-view .years button {padding:.15em .7em; border:1.5px solid rgb(239 230 216 / .6); border-radius:2px; font:normal clamp(26px,2vw,34px)/1.1 var(--note)}
+.ice-view .years button.chosen {background:#EFE6D8; color:var(--brick)}
+.ice-view output {display:block; min-height:4.2em}
+
+/* ---------- the flyer ---------- */
+.flyer-face {position:absolute; inset:0; padding:9cqi 9cqi; box-sizing:border-box; background:var(--grain) var(--straw); color:var(--brick); text-align:center; backface-visibility:hidden}
+.sheet.ice-flyer .flyer-face {position:relative; height:100%}
+.flyer-face .small {margin:0; font:600 6.4cqi/1 var(--type); letter-spacing:.14em; text-transform:uppercase}
+.flyer-face h3 {margin:5cqi 0 2cqi; font:normal 14cqi/.95 var(--title); color:var(--red); hyphens:manual}
+.flyer-face .mark {width:30%; margin:2cqi auto 1cqi; display:block; fill:none; stroke:var(--red); stroke-width:7; stroke-linecap:round}
+.flyer-face .pencil {margin:1cqi 0 0; font:normal 10cqi/1 var(--note); color:var(--brick); rotate:-3deg}
+.flyer-face .small-note {font-size:7cqi; line-height:1.05; margin-top:4cqi}
+.flyer-face.verso {rotate:y 180deg; background:var(--grain) #E4D6BD; text-align:left; padding:10cqi 9cqi; font:normal 8cqi/1.1 var(--note)}
+.flyer-face.verso p {margin:0 0 5cqi}
+.flyer-face.verso .red {color:var(--red)}
+.exhibit.ice-flyer {width:min(40%,48svh); aspect-ratio:11/15; cursor:pointer; rotate:-2deg}
+.ice-flyer .turnover {position:absolute; inset:0; transform-style:preserve-3d; transition:rotate 1s var(--ease)}
+.ice-flyer.turned .turnover {rotate:y 180deg}
+.exhibit.ice-flyer > .tape {z-index:2}
+
+.ice-view .more {font:500 clamp(18px,1.35vw,22px)/1.3 var(--type); margin-top:.7em}
+.ice-view .more p {margin:0 0 .6em}
+.ice-view .more .hint {font:normal clamp(24px,1.8vw,30px)/1.1 var(--note); opacity:.85}
+.ice-view .more footer {margin-top:1em; font-size:.85em; opacity:.8}
+.ice-view .more footer a {display:block; text-decoration:underline; text-underline-offset:3px}
+.ice-view .words {font-weight:700}
+@media (max-width:760px) {
+  .ice-view .stage {aspect-ratio:auto}
+  .ice-view .stage .exhibit {position:relative; translate:none; left:auto; top:auto; margin:auto}
+  .exhibit.ice-ranking.opened {translate:none; margin-bottom:62%}
+  .exhibit.ice-ranking, .exhibit.ice-flyer {width:70%}
+  .exhibit.ice-route, .exhibit.ice-prints {width:100%}
+}
+@media (prefers-reduced-motion:reduce) {
+  .ice-prints .pair .shot, .ice-ranking .flap, .ice-flyer .turnover {transition:none}
+  .exhibit.ice-route[data-year] * {animation:none !important; opacity:1 !important}
+}
+
+/* ---------- the pen-and-wash drawing after the story: custom/iceland/lakeside.html ---------- */
+.lakeside-art {display:block; width:min(100%,1500px); aspect-ratio:16/10; margin:clamp(10px,3vw,50px) auto 0; border:0; background:transparent; color-scheme:normal; mix-blend-mode:multiply; pointer-events:none}

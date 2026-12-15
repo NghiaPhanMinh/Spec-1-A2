@@ -1,0 +1,297 @@
+/* =========================================================================
+   ICELAND, THINGS ON THE DESK  (beside the four lakes and "The lake at night")
+
+   Four keepsakes from the trip, made in code with the group's kit
+   (assets/kit/photo.webp for the prints, the palette and fonts in style.css):
+     prints   two photos from the harbour; opened, each one develops when pressed
+     ranking  a newspaper clipping, folded; opened, it unfolds to what the ranking leaves out
+     route    a sketch map of central Reykjavík; 1975 and 2025 drawn on the same streets
+     flyer    a flyer for 24 October 1975; opened, it turns over to my notes
+
+   In publication.js a document {ice:'prints'} (or ranking, route, flyer) is one of these.
+   iceland.decorate(button, asset) dresses its sheet on the desk.
+   iceland.show(dialog, asset) opens it in the document viewer (custom/document-viewer.js).
+   ========================================================================= */
+const iceland = (() => {
+  const C = { cream:'#DFD2C2', paper:'#EFE6D8', straw:'#CAB277', earth:'#946C52', wood:'#74503D',
+              brick:'#472C23', black:'#1A0D0B', red:'#823730', plum:'#734358', moss:'#505B3F', gold:'#C3AD5D', pink:'#BE847F' };
+  const sources = {
+    wef:['World Economic Forum · Global Gender Gap','https://www.weforum.org/publications/global-gender-gap-report-2026/'],
+    natgeo:['National Geographic · 1975','https://www.nationalgeographic.com/history/article/icelandic-womens-strike'],
+    city:['Reykjavík City · 2025 route','https://reykjavik.is/en/news/2025/memorial-womens-rights-movement-be-built-municipal-land'],
+    review:['Iceland Review · the strikes','https://www.icelandreview.com/in-focus/in-focus-the-2023-womens-strike/'],
+    statice:['Statistics Iceland · pay gap 2024','https://statice.is/publications/news-archive/social-affairs/unadjusted-gender-pay-gap-2024'],
+    ap:['AP · “It isn’t.”','https://www.courthousenews.com/iceland-closes-gender-gap-but-violence-against-women-remains/']
+  };
+  const foot = keys => '<footer>' + keys.map(k => `<a href="${sources[k][1]}" target="_blank" rel="noopener">${sources[k][0]} ↗</a>`).join(' ') + '</footer>';
+
+  // A seeded random, so a print looks the same on the desk and when opened.
+  function rng(seed) {
+    return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+
+  // ---------- the two photos from the harbour ----------
+  // Drawn once each, then shared as images: night one is the clean band, night two the same sky coming apart.
+  const prints = {};
+  function photo(night) {
+    if (prints[night]) return prints[night];
+    const W = 560, H = 740, cv = document.createElement('canvas'), c = cv.getContext('2d'), R = rng(night * 977 + 31);
+    cv.width = W; cv.height = H;
+    // sky: deep brown at the top, a little warmer near the horizon (no cold blue)
+    let g = c.createLinearGradient(0, 0, 0, H * .62);
+    g.addColorStop(0, '#120a08'); g.addColorStop(.7, '#2a1914'); g.addColorStop(1, '#43302a');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 160; i++) {                      // stars
+      c.fillStyle = `rgba(239,230,216,${.15 + R() * .55})`;
+      c.beginPath(); c.arc(R() * W, R() * H * .55, R() * 1.3 + .3, 0, 7); c.fill();
+    }
+    // the band: a soft arc from left to right; on the second night it folds and breaks into pieces
+    const band = (x) => H * (.36 - .08 * Math.sin(Math.PI * x / W) - .03 * Math.sin(x / 140 + 1) + (night === 2 ? .035 * Math.sin(x / 47) : 0));
+    const gaps = night === 2 ? [[.18, .27], [.46, .53], [.7, .76]] : [];
+    c.globalCompositeOperation = 'lighter';
+    for (let x = -10; x < W + 10; x += 2) {
+      const u = x / W;
+      if (gaps.some(([a, b]) => u > a && u < b)) continue;
+      const edge = gaps.reduce((m, [a, b]) => Math.min(m, Math.abs(u - a), Math.abs(u - b)), 1);
+      const fade = night === 2 ? Math.min(1, edge * 14) : 1;
+      const y = band(x), tall = (night === 2 ? 70 + 50 * Math.sin(x / 31) ** 2 : 95) * (.8 + .2 * Math.sin(x / 19));
+      g = c.createLinearGradient(0, y - tall, 0, y + 14);
+      g.addColorStop(0, 'rgba(115,67,88,0)');
+      g.addColorStop(.45, `rgba(115,67,88,${.12 * fade})`);
+      g.addColorStop(.8, `rgba(160,178,128,${.5 * fade})`);
+      g.addColorStop(.95, `rgba(214,220,168,${.75 * fade})`);
+      g.addColorStop(1, 'rgba(205,214,160,0)');
+      c.fillStyle = g; c.fillRect(x, y - tall, 2.4, tall + 14);
+    }
+    c.globalCompositeOperation = 'source-over';
+    // the far shore and the harbour: low hills, a few roofs and lights, the water below
+    const shore = H * .62;
+    c.fillStyle = '#0f0806';
+    c.beginPath(); c.moveTo(0, shore);
+    for (let x = 0; x <= W; x += 8) c.lineTo(x, shore - 26 - 18 * Math.sin(x / 90 + 1) - 8 * Math.sin(x / 23));
+    c.lineTo(W, shore + 4); c.lineTo(0, shore + 4); c.fill();
+    for (let i = 0; i < 14; i++) {
+      const x = 40 + i * 36 + R() * 14, w = 16 + R() * 14, h = 10 + R() * 16;
+      c.fillRect(x, shore - h, w, h + 2);
+      c.beginPath(); c.moveTo(x - 2, shore - h); c.lineTo(x + w / 2, shore - h - 8); c.lineTo(x + w + 2, shore - h); c.fill();
+      if (R() < .6) { c.fillStyle = 'rgba(202,178,119,.9)'; c.fillRect(x + w * .4, shore - h * .6, 2.4, 2.4); c.fillStyle = '#0f0806'; }
+    }
+    g = c.createLinearGradient(0, shore, 0, H);
+    g.addColorStop(0, '#1c110d'); g.addColorStop(1, '#0d0705');
+    c.fillStyle = g; c.fillRect(0, shore + 4, W, H - shore);
+    // the band again, broken up in the ripples of the harbour
+    c.globalCompositeOperation = 'lighter';
+    for (let y = shore + 10; y < H; y += 4) {
+      const k = (y - shore) / (H - shore);
+      for (let x = 0; x < W; x += 6 + R() * 10) {
+        const u = x / W;
+        if (gaps.some(([a, b]) => u > a && u < b)) continue;
+        c.fillStyle = `rgba(160,178,128,${.16 * (1 - k) * R()})`;
+        c.fillRect(x, y, 4 + R() * 22, 1.4);
+      }
+    }
+    c.globalCompositeOperation = 'source-over';
+    // an old print: warm toning, a soft vignette, and grain
+    c.globalCompositeOperation = 'color';
+    c.fillStyle = 'rgba(148,108,82,.2)'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over';
+    g = c.createRadialGradient(W / 2, H * .45, W * .25, W / 2, H * .45, W * .85);
+    g.addColorStop(0, 'rgba(26,13,11,0)'); g.addColorStop(1, 'rgba(26,13,11,.55)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const img = c.getImageData(0, 0, W, H), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const n = (R() - .5) * 26; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    c.putImageData(img, 0, 0);
+    c.fillStyle = 'rgba(223,210,194,.05)'; c.fillRect(0, 0, W, H);   // faded toward the paper
+    return prints[night] = cv.toDataURL('image/jpeg', .86);
+  }
+  // A print in the kit's photo frame (assets/kit/photo.webp), with the picture laid in its window.
+  const print = (night, words) => `<figure class="ice-print" data-night="${night}">
+      <img class="frame" src="assets/kit/photo.webp" alt="" draggable="false">
+      <img class="shot" src="${photo(night)}" alt="" draggable="false">
+      ${words ? `<figcaption>${words}</figcaption>` : ''}</figure>`;
+
+  // ---------- the clipping ----------
+  // An uneven cut edge, as a clip-path in percentages so it holds at any size.
+  function cut(seed, depth = 1.4) {
+    const R = rng(seed), p = [], n = 22, j = () => (R() * depth).toFixed(2);
+    for (let i = 0; i <= n; i++) p.push(`${(i * 100 / n).toFixed(1)}% ${j()}%`);
+    for (let i = 1; i <= n; i++) p.push(`${(100 - R() * depth * .7).toFixed(2)}% ${(i * 100 / n).toFixed(1)}%`);
+    for (let i = n - 1; i >= 0; i--) p.push(`${(i * 100 / n).toFixed(1)}% ${(100 - R() * depth).toFixed(2)}%`);
+    for (let i = n - 1; i > 0; i--) p.push(`${(R() * depth * .7).toFixed(2)}% ${(i * 100 / n).toFixed(1)}%`);
+    return `clip-path:polygon(${p})`;
+  }
+  const columns = (rows, seed) => { const R = rng(seed);
+    return '<div class="cols">' + [0, 1].map(() => '<div>' + Array.from({ length: rows }, () => `<i style="width:${(70 + R() * 30).toFixed(0)}%"></i>`).join('') + '</div>').join('') + '</div>'; };
+  const ranking = {
+    top: `<div class="news" style="${cut(7)}">
+        <p class="mast"><span>Global Gender Gap</span><span>2026</span></p>
+        <h3>Iceland tops the world again</h3>
+        <p class="deck">First for the 17th year running, with 93% of its gender gap closed.</p>
+        ${columns(7, 3)}</div>`,
+    bottom: `<div class="news under" style="${cut(11)}">
+        ${columns(4, 9)}
+        <div class="pencil">
+          <p>what the ranking leaves out:</p>
+          <p>pay gap 10.4% in 2024 (9.3% in 2023)</p>
+          <p>jobs still split by gender</p>
+          <p>violence against women: not in the index</p>
+          <p class="it">"it isn't."</p>
+          <p class="who">gyða margrét pétursdóttir, gender studies professor</p>
+        </div></div>`
+  };
+
+  // ---------- the sketch map ----------
+  // Not to scale: the harbour at the top, the pond (Tjörnin) below, Lækjargata between them.
+  function map() {
+    return `<svg class="ice-map" viewBox="0 0 600 420" role="img" aria-label="Sketch map of central Reykjavík">
+      <defs><filter id="ice-pen" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
+      <g filter="url(#ice-pen)">
+        <path class="sea" d="M0 0H600V58C520 70 470 52 400 64S270 54 200 68 90 52 0 66Z"/>
+        <path class="coast" d="M0 66C90 52 140 70 200 68S330 54 400 64 520 70 600 58"/>
+        <path class="pond" d="M150 300C140 250 170 226 214 232S270 262 262 300 236 372 200 372 156 342 150 300Z"/>
+        <path class="street" d="M262 238C286 190 300 140 318 66"/>
+        <path class="street thin" d="M120 120H520M110 182H330M262 238C310 250 360 262 470 270M262 300C300 330 330 360 360 410"/>
+        <path class="street thin" d="M200 70L190 232M420 64L410 300"/>
+        <g class="hill"><ellipse cx="372" cy="112" rx="40" ry="26"/><ellipse cx="372" cy="112" rx="24" ry="14"/></g>
+        <rect class="square" x="292" y="120" width="26" height="24" transform="rotate(-6 305 132)"/>
+      </g>
+      <text x="48" y="40">harbour</text>
+      <text x="168" y="306">tjörnin</text>
+      <text x="324" y="214" transform="rotate(-72 324 214)">lækjargata</text>
+      <text class="place" x="214" y="146">lækjartorg</text>
+      <text class="place" x="414" y="96">arnarhóll</text>
+      <text class="place" x="300" y="394">sóleyjargata</text>
+      <g class="y1975"><g class="crowd"></g><path class="ring" d="M276 132C276 104 336 100 338 130S300 166 280 152"/><text x="210" y="178">1975 · about 25,000</text></g>
+      <g class="y2025"><path class="walk" d="M330 392C300 350 262 330 262 300S268 250 280 220 300 160 318 136 350 118 372 112"/><g class="crowd"></g>
+        <path class="ring" d="M330 90C352 74 410 80 414 110S370 144 340 132"/><text x="430" y="150">2025</text></g>
+      <text class="key" x="430" y="400">sketch, not to scale</text>
+    </svg>`;
+  }
+  // People as dots, around a spot.
+  function crowd(svg, sel, cx, cy, rx, ry, n, seed) {
+    const R = rng(seed), g = svg.querySelector(sel);
+    let s = '';
+    for (let i = 0; i < n; i++) { const a = R() * 6.283, r = Math.sqrt(R());
+      s += `<circle cx="${(cx + Math.cos(a) * rx * r).toFixed(1)}" cy="${(cy + Math.sin(a) * ry * r).toFixed(1)}" r="${(1.2 + R() * 1.3).toFixed(1)}" style="--d:${(R() * .9).toFixed(2)}s"/>`; }
+    g.innerHTML = s;
+  }
+  function route(el) {
+    crowd(el, '.y1975 .crowd', 306, 134, 44, 32, 140, 5);
+    crowd(el, '.y2025 .crowd', 372, 112, 52, 36, 190, 8);
+  }
+
+  // ---------- the flyer ----------
+  const flyer = {
+    front: `<div class="flyer-face recto">
+        <p class="small">24. október 1975</p>
+        <h3>Kvenna&shy;frídagurinn</h3>
+        <svg class="mark" viewBox="0 0 100 130" aria-hidden="true"><circle cx="50" cy="46" r="30"/><path d="M50 76V122M30 102H70"/></svg>
+        <p class="pencil">women's day off</p>
+        <p class="pencil small-note">no work, paid or unpaid. not in offices, not in factories, not at home.</p></div>`,
+    back: `<div class="flyer-face verso">
+        <p>90% of the women in iceland stopped working.</p>
+        <p>about 25,000 filled lækjartorg.</p>
+        <p>their signs said "equality at once" and "a day off, and then?"</p>
+        <p>the men took the children to work.</p>
+        <p class="red">they called it "the long friday."</p></div>`
+  };
+
+  // ---------- on the desk ----------
+  const plans = {
+    prints:  { name:'Two photos from the harbour' },
+    ranking: { name:'The ranking' },
+    route:   { name:'The same route' },
+    flyer:   { name:'24 October 1975' }
+  };
+  function decorate(button, asset) {
+    const id = asset.ice;
+    button.classList.add('ice-art', 'ice-' + id);
+    button.setAttribute('aria-label', plans[id].name);
+    if (id === 'prints') button.innerHTML = print(2) + print(1);
+    if (id === 'ranking') { button.innerHTML = ranking.top; button.append(clip()); }
+    if (id === 'route') { button.innerHTML = '<div class="map-paper">' + map() + '</div>'; route(button); button.append(tape()); }
+    if (id === 'flyer') { button.innerHTML = flyer.front; button.append(tape()); }
+  }
+
+  // ---------- opened ----------
+  const say = {
+    prints: `<p>From the shore, the first night looked perfect: one clean band across the whole sky.</p>
+      <p>The second night I watched for longer. The same sky split, slid and left gaps.</p>
+      <p class="hint">Press a print to let it develop.</p>`,
+    ranking: `<p>On paper, Iceland is first. The index scores work, education, health and politics. Unfold the clipping for what it leaves out.</p>`,
+    route: `<div class="years"><button data-year="1975">1975</button><button data-year="2025">2025</button></div>
+      <output aria-live="polite">Pick a year.</output>`,
+    flyer: `<p>Press the flyer to turn it over.</p>`
+  };
+  const years = {
+    1975: '24 October 1975: about 25,000 women filled Lækjartorg, the main square.',
+    2025: '24 October 2025: a walk through the history of the fight began on Sóleyjargata, by the pond, and passed the same square on its way to the rally on Arnarhóll.'
+  };
+  const feet = { prints:'', ranking:foot(['wef','statice','ap']), route:foot(['natgeo','city']), flyer:foot(['natgeo','review']) };
+
+  function show(dialog, asset) {
+    const id = asset.ice, exhibit = dialog.querySelector('.exhibit'), caption = dialog.querySelector('.caption');
+    dialog.classList.add('ice-view');
+    dialog.dataset.ice = id;
+    exhibit.className = 'exhibit ice-art ice-' + id;
+    exhibit.removeAttribute('style');
+    caption.querySelector('.words').textContent = plans[id].name;
+    caption.querySelector('.more')?.remove();
+    const more = document.createElement('div');
+    more.className = 'more';
+    more.innerHTML = say[id] + feet[id];
+    caption.querySelector('.close').before(more);
+
+    if (id === 'prints') {
+      exhibit.innerHTML = '<div class="pair">' + print(1, 'night one') + print(2, 'night two') + '</div>';
+      exhibit.querySelectorAll('.ice-print').forEach(p => p.onclick = () => p.classList.add('developed'));
+    }
+    if (id === 'ranking') {
+      exhibit.innerHTML = `<div class="fold">${ranking.top}<div class="flap"><div class="side">${ranking.bottom}</div><div class="side outside"></div></div></div>`;
+      exhibit.append(clip());
+      exhibit.onclick = () => exhibit.classList.toggle('opened');
+    }
+    if (id === 'route') {
+      exhibit.innerHTML = '<div class="map-paper">' + map() + '</div>';
+      exhibit.append(tape());
+      route(exhibit);
+      const out = more.querySelector('output');
+      more.querySelectorAll('[data-year]').forEach(b => b.onclick = () => {
+        const y = b.dataset.year;
+        exhibit.dataset.year = y;
+        more.querySelectorAll('[data-year]').forEach(o => o.classList.toggle('chosen', o === b));
+        out.textContent = years[y];
+        const walk = exhibit.querySelector('.walk');              // draw the 2025 walk again each time
+        walk.style.animation = 'none'; void walk.offsetWidth; walk.style.animation = '';
+      });
+    }
+    if (id === 'flyer') {
+      exhibit.innerHTML = `<div class="turnover">${flyer.front}${flyer.back}</div>`;
+      exhibit.append(tape());
+      exhibit.onclick = () => exhibit.classList.toggle('turned');
+    }
+  }
+  // Back to a plain picture: take off what show() put on.
+  function reset(dialog) {
+    if (!dialog.classList.contains('ice-view')) return;
+    dialog.classList.remove('ice-view');
+    delete dialog.dataset.ice;
+    const exhibit = dialog.querySelector('.exhibit');
+    exhibit.className = 'exhibit';
+    exhibit.onclick = null;
+    delete exhibit.dataset.year;
+    dialog.querySelector('.caption .more')?.remove();
+  }
+  // After the story: a girl lying by the lake, drawn in pencil and washed in watercolour on the page itself.
+  function lakeside() {
+    const frame = document.createElement('iframe');
+    frame.src = 'custom/iceland/lakeside.html';
+    frame.className = 'lakeside-art';
+    frame.loading = 'lazy';
+    frame.title = 'Watercolour: a girl lying by the lake, watching the aurora';
+    frame.tabIndex = -1;
+    return frame;
+  }
+  return { decorate, show, reset, lakeside };
+})();
