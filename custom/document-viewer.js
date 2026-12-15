@@ -55,6 +55,8 @@ function documentViewer(country, assets, sheets) {
     current = (index + assets.length) % assets.length;
     const { width, height, image, caption } = assets[current];
     find('.which').textContent = `Document ${current + 1} of ${assets.length}`;
+    if (typeof iceland !== 'undefined') iceland.reset(dialog);
+    if (assets[current].ice) { iceland.show(dialog, assets[current]); return; }   // custom/iceland/objects.js
     if(assets[current].art) {
       america.show(dialog,assets[current],id=>show(assets.findIndex(a=>a.art===id)));
       return;
