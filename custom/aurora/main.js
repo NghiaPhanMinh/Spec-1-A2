@@ -68,3 +68,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
 // for testing: paint a seed to the end in one go
 window.__paintNow = (seed, lay = '') => { $('layout').value = lay; begin(seed); while (job) { const r = job.next(); if (r.value) lake = r.value; if (r.done) job = null; } return lake.scene.name; };
+
+// for the Iceland desk (custom/aurora/lake-sheet.js), which shows this page in a frame and keeps the buttons beside it
+window.lakeApi = { fresh: () => begin(freshSeed()), save: savePNG, seed: () => seedNow };
