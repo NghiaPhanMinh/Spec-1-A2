@@ -5,10 +5,10 @@ function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
  const describe=n=>'The Architecture of Permission. '+families[n%families.length]+'. A woman-shaped opening reveals the sheet beneath the painted landscape.';
  const section=document.createElement('div');
  section.className='field-illustration';
- section.innerHTML='<canvas width="1536" height="960" role="img" aria-label="The Architecture of Permission"></canvas><button type="button" aria-label="Draw a new variation of The Architecture of Permission"><i><b></b><em></em><span></span></i></button>';
+ section.innerHTML='<canvas width="1536" height="960" role="img" aria-label="The Architecture of Permission" aria-hidden="true"></canvas><button type="button" aria-label="Draw The Architecture of Permission"><i><b></b><em></em><span></span></i></button>';
  host.append(section);
  const canvas=section.firstChild,pen=section.lastChild,view=canvas.getContext('2d',{willReadFrequently:true});
- let frame,raf,worker,observer,active=false,closed=false;
+ let frame,raf,worker,active=false,closed=false;
  const url=URL.createObjectURL(new Blob(['(',studio.toString(),')()'],{type:'text/javascript'}));
  const backing=host.parentNode.querySelector('.background');
  function uncut(){backing.style.removeProperty('mask');backing.style.removeProperty('mask-composite')}
@@ -43,6 +43,7 @@ function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
   if(active||closed)return;
   active=true;
   pen.setAttribute('aria-disabled','true');
+  canvas.removeAttribute('aria-hidden');
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const begin=performance.now();
   // A quick initial message contains only perspective and arch geometry.
@@ -189,11 +190,8 @@ function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
   if(active||closed)return
   const count=families.length
   const roll=crypto.getRandomValues(new Uint32Array(1))[0]
-  start((seed+1)%count+count*(roll%Math.floor(4294967296/count)),true)
+  const family=section.dataset.seed?(seed+1)%count:seed%count
+  start(family+count*(roll%Math.floor(4294967296/count)),true)
  }
- observer=new IntersectionObserver(entries=>{
-  if(entries.some(e=>e.isIntersecting)){observer.disconnect();start(seed,false)}
- },{rootMargin:'1400px 0px'});
- observer.observe(section);
- return ()=>{closed=true;uncut();observer.disconnect();edge();worker?.terminate();cancelAnimationFrame(raf);cancelAnimationFrame(frame);URL.revokeObjectURL(url);section.remove()}
+ return ()=>{closed=true;uncut();edge();worker?.terminate();cancelAnimationFrame(raf);cancelAnimationFrame(frame);URL.revokeObjectURL(url);section.remove()}
 }

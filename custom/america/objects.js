@@ -48,12 +48,12 @@ function fold(page,cover){
 const plans={
  post:['Greetings from Texas',1.5],
  c:['Crossing state lines'],a:['Maternal health'],b:['Preventable deaths'],
- map:['Travel from Texas',1.04,[49,19,26,5],[75,8,43,6]],
- law:['Texas Health and Safety Code',2.318,[35,41,41,3],[44,21,77,3]],
- pay:['Annual earnings',1.19,[19,19,31,-6],[28,8,52,-6]],
- NM:['Dallas to Albuquerque',2.65,[79,15,32,-6],[56,33,77,-5]],
- KS:['Dallas to Wichita',2.65,[81,29,32,2],[45,44,77,2]],
- CO:['Dallas to Denver',2.65,[76,43,32,-3],[55,55,77,-3]]
+ map:['Travel from Texas',1.04,[47,18,26,5],[75,9,41,6]],
+ law:['Texas Health and Safety Code',2.318,[34,43,42,3],[44,22,77,3]],
+ pay:['Annual earnings',1.19,[17,19,31,-6],[28,9,51,-6]],
+ NM:['Dallas to Albuquerque',2.65,[77,14,32,-6],[56,33,77,-5]],
+ KS:['Dallas to Wichita',2.65,[80,29,32,2],[45,44,77,2]],
+ CO:['Dallas to Denver',2.65,[75,44,32,-3],[55,55,77,-3]]
 }
 let preparing
 function ready(){
@@ -65,11 +65,30 @@ function passages([opening,work,ending]){
  return [...opening.split(/ (?=Doctors there)/),work,ending]
 }
 const beside=[['post'],['c'],['a','b']]
+function markings(){
+ const group=document.createElement('div')
+ group.className='america-markings'
+ const flag=document.createElement('span')
+ flag.className='america-flag-card'
+ flag.setAttribute('role','img')
+ flag.setAttribute('aria-label','United States flag')
+ const stars=Array.from({length:9},(_,row)=>'<span>'+('★'.repeat(row%2?5:6))+'</span>').join('')
+ flag.innerHTML='<span class="america-flag" aria-hidden="true"><span class="america-stars">'+stars+'</span></span>'
+ flag.append(tape())
+ const banned=document.createElement('span')
+ banned.className='america-banned'
+ banned.textContent='Banned'
+ group.append(flag,rubberStamp(['United States','America','arrived']),banned)
+ return group
+}
 function margin(sheet,i){
  if(i>0)movable(sheet.querySelector('.text'),sheet.querySelector('.paper'))
  if(!beside[i]){sheet.classList.add('wide');return}
  sheet.classList.add('paired')
- if(i===0)sheet.classList.add('bare')
+ if(i===0){
+  sheet.classList.add('bare')
+  sheet.querySelector('.text').append(markings())
+ }
  const box=document.createElement('div')
  box.className='us-art beside set'+i
  for(const id of beside[i]){
