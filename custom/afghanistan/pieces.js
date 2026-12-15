@@ -7,6 +7,7 @@
    law     the Criminal Procedural Regulations card (its cover); opened, an A4 page
            that unfolds in thirds, as the Texas statute does on the America page
    flag    the flag, painted the first time the desk needs it (paintFlag below)
+   grille  the plum sheet with diamonds cut out of it, to hold over the pictures
    captions what the viewer says beside each piece when it is opened
 
    No official English text of the 2026 regulations has been published.
@@ -121,13 +122,29 @@ const afghanPieces = (() => {
     walls: 'Since 2021 the restrictions have come one after another: secondary schools closed to girls, then universities, beauty salons, women’s faces and voices in public, and in 2026 a new penal code.',
     free: 'No woman is free while women anywhere are shut out of school, work and public life.',
     still: 'Long after the reading was done, they stayed on my mind.',
-    flag: 'The black, red and green flag of the Islamic Republic of Afghanistan, flown until August 2021 and still carried by Afghans at protests and abroad. Painted in watercolour and pencil.'
+    flag: 'The black, red and green flag of the Islamic Republic of Afghanistan, flown until August 2021 and still carried by Afghans at protests and abroad. Painted in watercolour and pencil.',
+    grille: 'Hold it over the pictures. From inside a chadari, the world comes in only through a grille of small holes like these.'
   };
   let flagImage;
   const flag = () => flagImage ??= paintFlag();
   // the flag on a card of the page's paper, held by a strip of tape
   const flagCard = () => `<div class="flag-card"><img src="${flag()}" alt="" draggable="false"><i class="tape" data-hue="2" aria-hidden="true"></i></div>`;
-  return { walls, swatch, law, captions, flag, flagCard };
+
+  // The grille: a sheet of plum paper with small diamonds cut out of it, cut by hand so no two are
+  // quite the same. It is a mask over the paper (the cut-outs are holes), so whatever lies under it,
+  // dragged over the pictures, shows only through them. In the sheet's own units: 26 by 18.
+  const W = 260, H = 180, cut = { left: 13, right: 13, top: 20, bottom: 26 }, dx = 9, dy = 12;
+  let holes = '';
+  for (let row = 0, y = cut.top + dy / 2; y <= H - cut.bottom - dy / 2; row++, y += dy) {
+    for (let x = cut.left + dx / 2 + (row % 2) * dx / 2; x <= W - cut.right - dx / 2; x += dx) {
+      const hw = 3.6 + r() * .4, hh = 5.2 + r() * .5, cx = x + r() * .5, cy = y + r() * .5;
+      holes += `M${cx.toFixed(1)} ${(cy - hh).toFixed(1)}L${(cx + hw).toFixed(1)} ${cy.toFixed(1)}L${cx.toFixed(1)} ${(cy + hh).toFixed(1)}L${(cx - hw).toFixed(1)} ${cy.toFixed(1)}Z`;
+    }
+  }
+  const cutOut = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path fill-rule="evenodd" d="M0 0H${W}V${H}H0Z${holes}"/></svg>`)}")`;
+  const grille = `<span class="grille" aria-hidden="true" style="-webkit-mask-image:${cutOut.replace(/"/g, '&quot;')};mask-image:${cutOut.replace(/"/g, '&quot;')}"></span><span class="try">try me</span>`;
+
+  return { walls, swatch, law, captions, flag, flagCard, grille };
 })();
 
 /* The flag, painted with the site's watercolour brush (custom/paint-it-yourself/brush.js:

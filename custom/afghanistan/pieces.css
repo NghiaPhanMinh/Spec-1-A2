@@ -113,3 +113,10 @@
   .viewer .stage:has(> .folded-law) {aspect-ratio:210/297}
   .exhibit.folded-law {height:100%}
 }
+
+/* the grille: plum paper with diamonds cut out of it (pieces.js). The paper is masked, so the holes
+   are holes, and the shadow, a filter on the sheet, falls round every one of them. */
+.sheet.grille-sheet, .sheet.grille-sheet.held, .exhibit.piece-view .grille-sheet {background:none; box-shadow:none; container-type:inline-size}
+.sheet.grille-sheet {filter:drop-shadow(0 1px 0 rgb(26 13 11 / .3)) drop-shadow(.35vw .6vw .55vw rgb(26 13 11 / .3))}
+.grille {position:absolute; inset:0; background:var(--grain) #734358; -webkit-mask-size:100% 100%; mask-size:100% 100%; pointer-events:none}
+.grille-sheet .try {position:absolute; right:5cqi; bottom:2.6cqi; font:normal 6cqi/1 var(--note); color:#EFE6D8; opacity:.9; rotate:-4deg; pointer-events:none}

@@ -28,7 +28,7 @@ const documents = {
     {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3]},   // beside the closing text, where there is room
     {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[83.9,15.3,0]},
     {paint:true, at:[80.2,55.5,-4]},
-    {width:26,height:18, image:'', caption:'', at:[54,24.1,1]},       // to be filled in
+    {width:26,height:18, grille:true, caption:afghanPieces.captions.grille, at:[54,24.1,1]},   // diamonds cut out: drag it over the pictures
     {width:12,height:15.2, note:'no women is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5]},
     {width:12,height:15.2, note:'i still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2},  // under the fourth picture
     {width:30,height:30*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[22.7,12.1,1], level:0}   // the cover of an A4 page; it unfolds
@@ -377,7 +377,7 @@ function loose(el,caption) {
 }
 function collection(desk,country) {
   const {assets}=country, pictures=assets.filter(a=>!a.paint && !a.lake && !a.live);
-  pictures.forEach(a=>{if(a.note) a.inspect=true});   // a note opens as a larger copy of itself
+  pictures.forEach(a=>{if(a.note || a.grille) a.inspect=true});   // a note opens as a larger copy of itself
   const spread=()=>Math.max(1,desk.clientHeight/desk.clientWidth/.59);   // the taller desk of a phone spreads them out
   // Two of the five are clipped and three taped, or the other way round: a new mix on every visit.
   const clips=Math.random()<.5?2:3;
@@ -402,6 +402,9 @@ function collection(desk,country) {
       const words=document.createElement('span');
       words.textContent=name;
       button.append(words);
+    } else if(asset.grille) {                // a sheet with diamonds cut out of it, held over the pictures (custom/afghanistan/pieces.js)
+      button.classList.add('grille-sheet');
+      button.innerHTML=afghanPieces.grille;
     } else if(asset.law) {                   // a printed card; the viewer opens its full page
       button.classList.add('law-sheet');
       button.innerHTML=asset.law.face;

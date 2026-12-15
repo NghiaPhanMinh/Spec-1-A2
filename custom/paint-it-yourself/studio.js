@@ -111,6 +111,7 @@ function paintStudio(sheet) {
         if (done) {
           painting = null;
           if (wanted) { wanted = false; setTimeout(save, 0); }   // Take the piece was pressed while it was painting
+          if (!dialog.open) pin();                                // finished after the studio was closed
           p.drawingContext.canvas.setAttribute('aria-label', `A painted forest, ${forest.scene.name}, in ${forest.scene.family} colours. Forest no. ${seedNow}.`);
         }
       }
@@ -163,16 +164,40 @@ function paintStudio(sheet) {
       };
       tick();
     }
+    // The forest as it stands, flattened and seen straight on, small enough for the sheet on the desk.
+    function snapshot() {
+      if (!forest) return null;
+      const [first] = forest.planes, w = Math.min(1000, first.elt.width), c = document.createElement('canvas');
+      c.width = w; c.height = Math.round(w * first.elt.height / first.elt.width);
+      const x = c.getContext('2d');
+      forest.planes.forEach(g => x.drawImage(g.elt, 0, 0, c.width, c.height));
+      return c.toDataURL('image/jpeg', .88);
+    }
     p.studio = {
       fresh: () => begin(freshSeed()),
       save,
+      snapshot,
       painting: () => !!painting,
-      rest: () => { aimX = aimY = 0; p.noLoop(); }
+      rest: () => { aimX = aimY = 0; lookX = lookY = 0; if (!painting) p.noLoop(); }   // an unfinished forest goes on being painted
     };
   }
   // ------------------------------------------------------------
 
   function setBusy(on) { busy = on; make.disabled = take.disabled = on; }
+  // Out of the studio, the sheet on the desk shows the forest just painted; pressed, it opens the studio
+  // again on that same forest, with New and Take the piece as before.
+  function pin() {
+    const shot = sketch?.studio?.snapshot();
+    if (!shot) return;
+    let img = sheet.querySelector('img.painted');
+    if (!img) {
+      img = new Image();
+      img.className = 'painted'; img.alt = ''; img.draggable = false;
+      sheet.prepend(img);
+      sheet.classList.add('has-painting');
+    }
+    img.src = shot;
+  }
   async function fresh() {
     if (busy || !sketch?.studio) return;
     setBusy(true);
@@ -183,6 +208,7 @@ function paintStudio(sheet) {
   }
   async function open() {
     dialog.showModal();
+    sketch?.loop();                          // back on the forest left here
     if (!sketch) loadP5().then(P5 => { sketch = new P5(run, holder); })
       .catch(() => { status.textContent = 'The forest could not be loaded.'; });
     await both(0, 1, 280);
@@ -192,6 +218,7 @@ function paintStudio(sheet) {
     dialog.close();
     dialog.getAnimations({ subtree: true }).forEach(a => a.cancel());
     sketch?.studio?.rest();
+    pin();
     sheet.focus({ preventScroll: true });
   }
   make.onclick = fresh;

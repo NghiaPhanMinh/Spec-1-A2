@@ -424,6 +424,8 @@ html:has(.viewer[open]) {overflow:hidden}
 /* ---------- Paint it yourself: custom/paint-it-yourself/studio.js ---------- */
 .paint-sheet {display:grid; place-items:center; --tone:#F3ECDF}
 .paint-sheet > span {font:normal clamp(30px,4.6vw,84px)/1 var(--note); color:var(--brick); rotate:-3deg; pointer-events:none}
+.paint-sheet img.painted {position:absolute; inset:2.2%; width:95.6%; height:95.6%; object-fit:cover; pointer-events:none}   /* the forest last painted in the studio */
+.paint-sheet.has-painting > span {display:none}
 .studio .stage {aspect-ratio:1.6}
 .easel {position:absolute; inset:0; background:var(--grain) var(--cream); box-shadow:0 1px 0 rgb(26 13 11 / .3), .6vw 1.2vw 2.4vw rgb(0 0 0 / .45); rotate:-.6deg}
 .easel .canvas {position:absolute; inset:clamp(10px,1.4vw,22px)}
