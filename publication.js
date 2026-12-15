@@ -580,8 +580,8 @@ function collection(desk,country) {
       return [b.x+dx*t+dx/l*gap, b.y+dy*t+dy/l*gap];
     };
     const [above,under]=writing.querySelectorAll('p');
-    above.style.cssText=`font-size:${size}px; left:${g.x}px; top:${g.y-g.h/2-size*2.3}px; translate:-50% -100%; rotate:${g.lean}deg`;
-    under.style.cssText=`font-size:${size}px; left:${g.x-g.w/2+g.w*.04}px; top:${g.y+g.h/2-g.h*.075}px; translate:0 -50%; rotate:${g.lean}deg`;
+    above.style.cssText=`font-size:${size*1.8}px; left:${g.x}px; top:${g.y-g.h/2-size*1.6}px; translate:-50% -100%; rotate:${g.lean}deg`;
+    under.style.cssText=`font-size:${size*1.8}px; left:${g.x-g.w/2+g.w*.04}px; top:${g.y+g.h/2-g.h*.075}px; translate:0 -50%; rotate:${g.lean}deg`;
     const gap=W*.012, top=g.y-g.h/2;
     const arrows=grille.arrows.map(({to,bow,from})=>{
       if(to==="up") return {from:[g.x+g.w*from[0], top-size*4.6], to:[g.x+g.w*from[1], Math.max(W*.012, top-g.h*.72)], bow};
