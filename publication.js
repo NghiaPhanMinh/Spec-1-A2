@@ -602,19 +602,20 @@ function collection(desk,country) {
 // Desk pictures that lie beside a sheet of text, in a column where a scrap picture would go:
 // by country, the sheet of text (counted from 0) and the desk pictures (counted from 0) beside it.
 const deskSpots={
-  Vietnam:{0:[{picture:0}], 3:[{picture:1}], 4:[{picture:2}]}
+  Vietnam:{0:[{picture:0}], 3:[{picture:1}], 4:[{picture:2, width:'72%', at:'flex-end'}]}
 };
 // A country whose text goes one paragraph to a sheet, each laid to the left or the right in turn.
-// side: where the sheet lies. sticky: a sticky note instead of a sheet of paper.
+// side: where the sheet lies. look: the paper (lined notebook page, graph paper, index card, kraft).
+// sticky: a sticky note of that colour instead of a sheet; it is tucked up over the edge of the note before it.
 // Beside it, in the space it leaves: its desk pictures (deskSpots), or a scrap picture.
 const noteSheets={
   Vietnam:[
-    {side:'left'},                    // the door: the clean tiles beside it
-    {side:'right', scrap:'coffee'},
-    {side:'left', sticky:true},
-    {side:'right'},                   // the corridor: the broken tiles
-    {side:'left'},                    // the kitchen: the old photo
-    {side:'right', sticky:true}
+    {side:'left', look:'lined'},                   // the door: the clean tiles beside it
+    {side:'right', look:'grid', scrap:'coffee'},
+    {side:'left', sticky:'yellow'},
+    {side:'right', look:'card'},                   // the corridor: the broken tiles
+    {side:'left', look:'kraft'},                   // the kitchen: the old photo
+    {side:'right', sticky:'rose'}
   ]
 };
 let noteStyle=null;
@@ -636,6 +637,33 @@ function noteSheetStyle() {               // kept here with the code that needs 
     .leaf.note-leaf.right .text.sticky-text {rotate:2.5deg}
     .sticky-text::before {content:''; position:absolute; z-index:-1; inset:0; background:var(--grain) #E9D7A1; clip-path:polygon(0 1%,100% 0,99% 97%,100% 100%,2% 99%)}
     .sticky-text > .tape {--w:clamp(80px,7vw,120px); --tape-x:46%; --tape-turn:-3deg}
+    .sticky-text.rose::before {background:var(--grain) #E3BDB3}
+    .sticky-text.rose > .tape {--tape-x:30%; --tape-turn:6deg}
+    .leaf.note-leaf .text {--pad:clamp(30px,3.6vw,62px); padding-top:var(--pad)}
+    .note-leaf.look-lined, .note-leaf.look-grid, .note-leaf.look-card {--lean:0deg}
+    .note-leaf.look-lined .text {rotate:-1deg; padding-left:calc(clamp(22px,3.5vw,56px) + 26px); --tone:#F6F1E6}
+    .note-leaf.look-lined .paper i {background:
+      radial-gradient(circle,rgb(60 40 30 / .28) 0 5.5px,#E9DFCF 6px 7.5px,transparent 8px) 12px 34px/22px 33.3% repeat-y,
+      linear-gradient(90deg,transparent calc(clamp(22px,3.5vw,56px) + 12px),rgb(190 90 80 / .55) 0 calc(clamp(22px,3.5vw,56px) + 13.5px),transparent 0),
+      repeating-linear-gradient(transparent 0 calc(1lh - 1.4px),rgb(110 140 165 / .38) 0 1lh) 0 calc(var(--pad) + .14lh)/100% 1lh,
+      var(--grain) var(--tone)}
+    .note-leaf.look-grid .text {rotate:1.3deg; flex-basis:36rem; --tone:#F3EEE3}
+    .note-leaf.look-grid .paper i {background:
+      repeating-linear-gradient(90deg,rgb(120 150 140 / .22) 0 1px,transparent 1px 22px),
+      repeating-linear-gradient(rgb(120 150 140 / .22) 0 1px,transparent 1px 22px),
+      var(--grain) var(--tone)}
+    .note-leaf.look-grid .text > .tape {--tape-x:50%; --tape-turn:-2deg}
+    .note-leaf.look-card .text {rotate:.9deg; --tone:#F4EFE4}
+    .note-leaf.look-card .paper i {background:
+      linear-gradient(transparent calc(var(--pad) + 1.05lh),rgb(190 90 80 / .55) 0 calc(var(--pad) + 1.05lh + 1.5px),transparent 0),
+      repeating-linear-gradient(transparent 0 calc(1lh - 1.2px),rgb(110 140 165 / .32) 0 1lh) 0 calc(var(--pad) + 2.05lh + .14lh)/100% 1lh,
+      var(--grain) var(--tone)}
+    .note-leaf.look-card .text {padding-top:calc(var(--pad) + 1lh)}
+    .note-leaf.look-card .text > .tape:first-of-type {--tape-x:12%; --tape-turn:-34deg}
+    .note-leaf.look-card .text > .tape:last-of-type {--tape-x:88%; --tape-turn:30deg}
+    .note-leaf.look-kraft {--tone:#CDB08E; --lean:-1.1deg}
+    .note-leaf.look-kraft .paper i {background:linear-gradient(100deg,transparent 48.6%,rgb(255 245 230 / .32) 49.4%,rgb(70 45 30 / .12) 50.3%,transparent 51.2%),var(--grain) var(--tone)}
+    .note-leaf.look-kraft .text {color:#2A1A14}
     @media (max-width:760px) {
       .leaf.note-leaf.left, .leaf.note-leaf.right {flex-direction:column; align-items:flex-start}
       .leaf.note-leaf.right {align-items:flex-end}
@@ -650,14 +678,40 @@ function noteSheetStyle() {               // kept here with the code that needs 
 function noteSheet(sheet,text,paper,note,country,i) {
   noteSheetStyle();
   sheet.classList.add('note-leaf',note.side);
+  if(note.look) sheet.classList.add('look-'+note.look);
   if(note.sticky) {
     paper.remove();
-    text.classList.add('sticky-text');
+    text.classList.add('sticky-text',note.sticky);
     text.append(tape());
-  } else text.append(clip());
+  } else if(note.look==='grid') text.append(tape());
+  else if(note.look==='card') text.append(tape(),tape());
+  else text.append(clip());
   if(deskSpots[country.name]?.[i]) sheet.append(spotColumn(country,i));
   else if(note.scrap) sheet.append(scrap(note.scrap));
   return note.sticky?()=>{}:tornEdge(paper.firstChild,4);
+}
+// Each sticky note is lifted so its top sits over the bottom edge of the note before it,
+// and slid sideways so a corner overlaps that note (side by side on a wide page).
+function tuckStickies(copy) {
+  const run=()=>{
+    for(const leaf of copy.querySelectorAll('.note-leaf')) {
+      const note=leaf.querySelector('.sticky-text'), before=leaf.previousElementSibling?.querySelector('.text');
+      if(!note || !before) continue;
+      leaf.style.marginTop=''; note.style.marginLeft=note.style.marginRight='';
+      const a=before.getBoundingClientRect(), b=note.getBoundingClientRect(), stacked=innerWidth<=760;
+      const over=Math.min(60,a.height*.12);
+      leaf.style.marginTop=(parseFloat(getComputedStyle(leaf).marginTop)-(b.top-(a.bottom-over)))+'px';
+      if(stacked) continue;
+      if(leaf.matches('.left')) note.style.marginLeft=Math.max(0,a.left+50-b.right)+'px';
+      else note.style.marginRight=Math.max(0,b.left-(a.right-50))+'px';
+    }
+  };
+  const later=()=>requestAnimationFrame(run);
+  later();
+  document.fonts.ready.then(later);
+  copy.querySelectorAll('img').forEach(img=>img.addEventListener('load',later));
+  addEventListener('resize',later);
+  return ()=>removeEventListener('resize',later);
 }
 function spotColumn(country,i) {
   const column=document.createElement('div');
@@ -773,7 +827,8 @@ function countryPage(country) {
     closeDesk=collection(desk,{...country,assets:america.bundle(copy)});
   });
   else closeDesk=collection(desk,country);
-  return ()=>{closePainting?.();closeDesk();edges.forEach(close=>close())};
+  const closeTuck=noteSheets[country.name]?tuckStickies(copy):null;
+  return ()=>{closePainting?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
 }
 tornEdge(document.querySelector('.background'),3);
 let cleanup, turn=0;
