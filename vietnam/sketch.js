@@ -1,0 +1,2388 @@
+// noprotect
+/* Từ cửa đến bếp (From the door to the kitchen) — COMM2754 A2, Vietnam piece
+ * Single-file version of the project (all modules combined).
+ * Copyright (C) 2026 Nguyen Hoang Tue Minh, s4183536. GNU GPL v3.0 or later. */
+
+// ================================================================
+// config
+// ================================================================
+/* Từ cửa đến bếp (From the door to the kitchen) — COMM2754 A2, Vietnam piece
+ * Copyright (C) 2026 Nguyen Hoang Tue Minh, s4183536
+ * This program is free software under the GNU GPL v3.0 or later. See LICENSE. */
+
+// ---------- canvas and timing ----------
+const CANVAS_W = 1920;
+const CANVAS_H = 1080;
+const FPS = 30;
+const S = CANVAS_W / 2800;        // the layout was designed on a 2800 px wide page
+const PANEL_DUR = 18;             // frames for one collage panel to drop into place
+
+// ---------- team palette (unified with the group's forest artwork) ----------
+// Warm aged ivory and dirty beige, dusty rose, muted olive, weathered brown, ash grey,
+// deep ink black in several strengths, and faded rust only as a rare accent.
+const IVORY = [217, 198, 181];       // #D9C6B5 aged ivory
+const WARMW = [232, 222, 209];       // #E8DED1 warm white
+const ROSE = [185, 155, 145];        // #B99B91 dusty rose
+const OLIVE = [154, 139, 114];       // #9A8B72 muted olive
+const BROWN = [117, 107, 96];        // #756B60 weathered brown
+const INKB = [41, 39, 36];           // #292724 ink black
+const RUST = [182, 111, 81];         // #B66F51 faded rust (minor accent)
+const ASH = [184, 178, 166];         // #B8B2A6 ash grey
+const MAUVE = [164, 140, 138];       // dusty mauve
+const SAGE = [140, 140, 116];        // sage green
+const DEEPROSE = [150, 112, 104];    // faded pink-brown
+const CHARCOAL = [62, 56, 52];           // charcoal
+const PALETTES = [                   // tile palettes: [ground, main ink, second ink, outline]
+  [WARMW, INKB, BROWN, INKB],                 // warm white / black / brown
+  [IVORY, INKB, DEEPROSE, INKB],              // ivory / black / pink-brown
+  [ASH, INKB, OLIVE, INKB],                   // ash / black / olive
+  [INKB, IVORY, ROSE, [24, 22, 20]],          // black / ivory / rose
+  [ROSE, INKB, WARMW, INKB],                  // dusty rose / black / warm white
+  [IVORY, BROWN, SAGE, INKB],                 // ivory / brown / sage
+  [OLIVE, INKB, WARMW, INKB],                 // olive / black / warm white
+  [CHARCOAL, ASH, MAUVE, [24, 22, 20]],           // charcoal / ash / mauve
+  [IVORY, INKB, RUST, INKB],                  // the one rust accent
+  [MAUVE, INKB, IVORY, INKB],                 // mauve / black / ivory
+];
+
+// ---------- paper stocks and page colours ----------
+const STOCKS = {
+  kraft: [204, 180, 156],  // wrapping paper
+  do: [234, 225, 212],     // giấy dó, handmade mulberry paper
+  news: [216, 206, 192],   // yellowed newsprint
+  card: [232, 216, 196],   // cream card
+  red: [198, 174, 164],    // dusty rose sheet
+  dark: [41, 39, 36],      // black sheet
+};
+
+// ================================================================
+// rng
+// ================================================================
+/* Seeded randomness and fast value noise. GPL-3.0, see LICENSE. */
+
+// Seeded generator (mulberry32). Each part of the piece gets its own Rng,
+// so tiles are reproducible from a seed and never disturb each other.
+class Rng {
+  constructor(seed) { this.s = seed >>> 0; }
+  next() {
+    let t = (this.s += 0x6D2B79F5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  range(a, b) { return a + (b - a) * this.next(); }
+  int(n) { return Math.floor(this.next() * n); }
+  pick(arr) { return arr[this.int(arr.length)]; }
+  chance(p) { return this.next() < p; }
+}
+
+// Run fn(i) for i = 0..n-1. Uses forEach instead of a for-loop, because the p5 web editor's
+// loop guard stops long for-loops (the pixel passes below touch ~2 million pixels).
+function repeat(n, fn) { new Uint8Array(n).forEach((_, i) => fn(i)); }
+
+function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+function easeOut(k) { return 1 - Math.pow(1 - clamp01(k), 3); }
+function smoothFade(t) { return t * t * (3 - 2 * t); }
+
+// Value noise: a coarse random grid, smoothly interpolated, returned as a flat array 0..1.
+function noiseField(w, h, cell, rng) {
+  const gw = Math.ceil(w / cell) + 2, gh = Math.ceil(h / cell) + 2;
+  const grid = new Float32Array(gw * gh);
+  repeat(grid.length, (i) => { grid[i] = rng.next(); });
+  const out = new Float32Array(w * h);
+  repeat(h, (y) => noiseRow(out, grid, gw, w, y, cell));
+  return out;
+}
+
+function noiseRow(out, grid, gw, w, y, cell) {
+  const gy = y / cell, y0 = Math.floor(gy), fy = smoothFade(gy - y0);
+  for (let x = 0; x < w; x++) {
+    const gx = x / cell, x0 = Math.floor(gx), fx = smoothFade(gx - x0), i = y0 * gw + x0;
+    const top = grid[i] + (grid[i + 1] - grid[i]) * fx;
+    const bot = grid[i + gw] + (grid[i + gw + 1] - grid[i + gw]) * fx;
+    out[y * w + x] = top + (bot - top) * fy;
+  }
+}
+
+// A fresh offscreen buffer at pixel density 1 (so pixels[] maps 1:1).
+function makeG(w, h) {
+  const g = createGraphics(w, h);
+  g.pixelDensity(1);
+  return g;
+}
+
+// ================================================================
+// tiles
+// ================================================================
+/* Generative Vietnamese gạch bông tiles. GPL-3.0, see LICENSE.
+ * Motifs: sen (lotus), cúc (chrysanthemum), mây (ruyi cloud), đồng tiền (coin),
+ * hồi văn (key-fret), hoa thị (quatrefoil frame), lá tre (bamboo leaf).
+ * Each tile draws one "octant" of ornament, then mirrors it 8 ways (D4 symmetry),
+ * like a real cement-tile mould. Every seed gives a new combination. */
+
+const TILE_CACHE = new Map();
+const DIAG = -3 * Math.PI / 4;                 // direction from centre to the top-left corner
+let INK = { style: 'solid', line: [0, 0, 0], px: 1 };
+
+// ---------- ink state: how the current tile style fills and strokes shapes ----------
+function setInk(style, P) {
+  const darkGround = (P.g[0] + P.g[1] + P.g[2]) / 3 < 110;
+  INK = { style, line: style === 'line' && darkGround ? P.m : P.ln, px: Math.max(1, P.w * 0.45) };
+}
+
+function ink(g, col) {
+  if (INK.style === 'line') { g.noFill(); g.stroke(INK.line); g.strokeWeight(INK.px); return; }
+  g.fill(col);
+  if (INK.style === 'outlined') { g.stroke(INK.line); g.strokeWeight(INK.px); } else { g.noStroke(); }
+}
+
+function inkStroke(g, col, w) {
+  g.noFill();
+  g.stroke(INK.style === 'line' ? INK.line : col);
+  g.strokeWeight(INK.style === 'line' ? INK.px : w);
+}
+
+// ---------- primitive shapes (tile centre is 0,0) ----------
+function petal(g, a, r0, r1, w, sharp = 0.8, ox = 0, oy = 0) {
+  g.push(); g.translate(ox, oy); g.rotate(a); g.beginShape();
+  for (let i = 0; i <= 20; i++) { g.vertex(r0 + (r1 - r0) * i / 20, w * Math.pow(Math.sin(Math.PI * i / 20), sharp)); }
+  for (let i = 20; i >= 0; i--) { g.vertex(r0 + (r1 - r0) * i / 20, -w * Math.pow(Math.sin(Math.PI * i / 20), sharp)); }
+  g.endShape(CLOSE); g.pop();
+}
+
+function curl(g, cx, cy, r, a0, sweep, w, col) {       // spiral scroll ending in a ball
+  inkStroke(g, col, w); g.beginShape();
+  for (let i = 0; i <= 30; i++) {
+    const t = i / 30, rr = r * (1 - 0.55 * t), a = a0 + sweep * t;
+    g.vertex(cx + rr * Math.cos(a), cy + rr * Math.sin(a));
+  }
+  g.endShape();
+  const a = a0 + sweep;
+  ink(g, col); g.circle(cx + r * 0.45 * Math.cos(a), cy + r * 0.45 * Math.sin(a), w * 1.8);
+}
+
+function cloud(g, bx, by, a, L, m, gr, w) {            // mây: three-lobed ruyi cloud head
+  const hx = bx + L * 0.62 * Math.cos(a), hy = by + L * 0.62 * Math.sin(a);
+  inkStroke(g, m, w * 1.8); g.line(bx, by, bx + L * 0.4 * Math.cos(a), by + L * 0.4 * Math.sin(a));
+  ink(g, m); g.circle(hx, hy, L * 0.52);
+  for (const s of [-1, 1]) { g.circle(hx + L * 0.2 * Math.cos(a + s * 0.9), hy + L * 0.2 * Math.sin(a + s * 0.9), L * 0.36); }
+  curl(g, hx, hy, L * 0.14, a + Math.PI, 4.4, w, gr);
+  curl(g, bx + L * 0.12 * Math.cos(a + 1.4), by + L * 0.12 * Math.sin(a + 1.4), L * 0.12, a - 1.2, 3.8, w, m);
+}
+
+function coin(g, x, y, R, m, gr) {                       // đồng tiền: coin with a square hole
+  ink(g, m); g.circle(x, y, R * 2);
+  inkStroke(g, gr, R * 0.06); g.circle(x, y, R * 1.64);
+  ink(g, gr); g.rectMode(CENTER); g.rect(x, y, R * 0.68, R * 0.68);
+}
+
+function lotus(g, R, m, s2, gr, rings, x = 0, y = 0) {   // sen seen from above
+  for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4 + Math.PI / 8;
+    ink(g, m); petal(g, a, R * 0.25, R, R * 0.32, 0.6, x, y);
+    ink(g, gr); petal(g, a, R * 0.4, R * 0.86, R * 0.06, 0.8, x, y);      // vein
+  }
+  if (rings > 1) { ink(g, s2); for (let k = 0; k < 8; k++) { petal(g, k * Math.PI / 4, R * 0.15, R * 0.68, R * 0.22, 0.6, x, y); } }
+  lotusPod(g, R * 0.24, m, gr, x, y);
+}
+
+function lotusPod(g, pr, m, gr, x, y) {
+  ink(g, m); g.circle(x, y, pr * 2);
+  ink(g, gr); g.circle(x, y, pr * 1.6);
+  ink(g, m); g.circle(x, y, pr * 0.28);
+  for (let k = 0; k < 6; k++) { g.circle(x + pr * 0.48 * Math.cos(k * Math.PI / 3), y + pr * 0.48 * Math.sin(k * Math.PI / 3), pr * 0.28); }
+}
+
+function chrysanthemum(g, R, m, s2, gr, n, x = 0, y = 0) {   // cúc
+  ink(g, m); for (let k = 0; k < n; k++) { petal(g, k * TWO_PI / n, R * 0.2, R, R * 0.07, 0.5, x, y); }
+  ink(g, s2); for (let k = 0; k < n; k++) { petal(g, (k + 0.5) * TWO_PI / n, R * 0.15, R * 0.66, R * 0.05, 0.5, x, y); }
+  ink(g, m); g.circle(x, y, R * 0.4);
+  ink(g, gr); g.circle(x, y, R * 0.2);
+}
+
+function bamboo(g, bx, by, a, L, m) {                       // lá tre sprig
+  ink(g, m);
+  for (const [off, ln] of [[0, 1], [0.5, 0.75], [-0.5, 0.75]]) { petal(g, a + off, 0, L * ln, L * 0.11, 0.9, bx, by); }
+}
+
+const FRET = [[0, 1], [0, 0], [1, 0], [1, 1], [0.25, 1], [0.25, 0.25], [0.75, 0.25], [0.75, 0.75], [0.5, 0.75], [0.5, 0.5]];
+function keyFret(g, x0, y0, u, m, w) {                      // hồi văn squared spiral
+  inkStroke(g, m, w); g.beginShape();
+  for (const [px, py] of FRET) { g.vertex(x0 + px * u, y0 + py * u); }
+  g.endShape();
+}
+
+// ---------- octant designs (drawn once, mirrored 8 ways) ----------
+function polarXY(r, a) { return [r * Math.cos(a), r * Math.sin(a)]; }
+
+function octantSen(g, T, P) {
+  const [x, y] = polarXY(T * 0.25, DIAG);
+  cloud(g, x, y, DIAG, T * 0.32, P.m, P.g, P.w);
+  ink(g, P.s2); g.arc(0, -T / 2, T * 0.2, T * 0.2, 0, Math.PI, PIE);
+}
+
+function octantCuc(g, T, P) {
+  const [x, y] = polarXY(T * 0.26, DIAG);
+  bamboo(g, x, y, DIAG, T * 0.22, P.s2);
+  coin(g, -T / 2, -T / 2, T * 0.15, P.m, P.g);
+  lotus(g, T * 0.1, P.s2, P.m, P.g, 1, 0, -T / 2);
+}
+
+function octantHoaThi(g, T, P) {
+  inkStroke(g, P.m, P.w * 2); g.arc(0, -T * 0.17, T * 0.42, T * 0.42, Math.PI, Math.PI * 1.5);
+  const [x, y] = polarXY(T * 0.33, DIAG);
+  cloud(g, x, y, DIAG, T * 0.2, P.s2, P.g, P.w * 0.8);
+  ink(g, P.m); g.arc(-T / 2, -T / 2, T * 0.24, T * 0.24, 0, HALF_PI, PIE);
+}
+
+function octantTien(g, T, P) {
+  coin(g, 0, -T / 2, T * 0.17, P.m, P.g);
+  ink(g, P.s2); petal(g, DIAG, T * 0.2, T * 0.48, T * 0.06, 0.7);
+}
+
+function octantHoiVan(g, T, P) {
+  const u = T * 0.16, x0 = -T / 2 + T * 0.05;
+  keyFret(g, x0, x0, u, P.m, P.w * 1.6);
+  keyFret(g, x0 + u * 1.15, x0, u * 0.6, P.m, P.w * 1.3);
+  g.line(x0 + u, x0, 0, x0);
+  const [x, y] = polarXY(T * 0.24, DIAG);
+  cloud(g, x, y, DIAG, T * 0.16, P.s2, P.g, P.w * 0.7);
+}
+
+function octantMay(g, T, P) {
+  cloud(g, 0, -T * 0.12, -HALF_PI, T * 0.36, P.m, P.g, P.w);
+  chrysanthemum(g, T * 0.16, P.s2, P.m, P.g, 16, -T / 2, -T / 2);
+}
+
+function octantFrame(g, T, P) {                             // thin double border
+  const b = T * 0.035 - T / 2, b2 = T * 0.066 - T / 2;
+  inkStroke(g, P.m, P.w * 0.8); g.line(b, b, 0, b);
+  inkStroke(g, P.s2, P.w * 0.6); g.line(b2, b2, 0, b2);
+}
+
+const OCTANTS = { sen: octantSen, cuc: octantCuc, hoathi: octantHoaThi, tien: octantTien, hoivan: octantHoiVan, may: octantMay };
+
+function drawCentre(g, kind, T, P, r) {
+  const R = T * r.range(0.17, 0.24);
+  if (['sen', 'hoathi', 'hoivan'].includes(kind)) { return lotus(g, R, P.m, P.s2, P.g, r.pick([1, 2])); }
+  if (kind === 'tien') {
+    coin(g, 0, 0, R * 0.9, P.m, P.g); ink(g, P.s2);
+    for (let k = 0; k < 8; k++) { petal(g, k * Math.PI / 4 + Math.PI / 8, R * 0.95, R * 1.4, R * 0.12, 0.7); }
+    return;
+  }
+  chrysanthemum(g, R, P.m, P.s2, P.g, r.pick([16, 24, 32]));
+}
+
+// Rotate 4x and mirror across the diagonal: 8 copies of one octant.
+function symmetric(g, fn) {
+  for (let k = 0; k < 4; k++) {
+    g.push(); g.rotate(k * HALF_PI); fn();
+    g.applyMatrix(0, 1, 1, 0, 0, 0); fn();
+    g.pop();
+  }
+}
+
+function tilePalette(r, palIdx, T) {
+  const p = PALETTES[palIdx ?? r.int(PALETTES.length)];
+  return { g: p[0], m: p[1], s2: p[2], ln: p[3], w: T * 0.013 };
+}
+
+// Build (or reuse) one tile as a p5.Graphics of size T.
+function makeTile(T, seed, palIdx, style) {
+  const cacheKey = [T, seed, palIdx, style].join('|');
+  if (TILE_CACHE.has(cacheKey)) { return TILE_CACHE.get(cacheKey); }
+  const r = new Rng(seed * 7919 + 13), P = tilePalette(r, palIdx, T);
+  const st = style || r.pick(['solid', 'solid', 'solid', 'outlined', 'outlined', 'line']);
+  const kind = r.pick(Object.keys(OCTANTS)), frame = r.chance(0.55);
+  const g = makeG(T, T);
+  g.background(P.g); g.translate(T / 2, T / 2); g.strokeCap(ROUND); g.strokeJoin(ROUND);
+  setInk(st, P);
+  symmetric(g, () => { OCTANTS[kind](g, T, P); if (frame) { octantFrame(g, T, P); } });
+  drawCentre(g, kind, T, P, r);
+  TILE_CACHE.set(cacheKey, g);
+  return g;
+}
+
+function clearTileCache() {
+  for (const g of TILE_CACHE.values()) { g.remove(); }
+  TILE_CACHE.clear();
+}
+
+// Fill a w x h buffer with tiles (picked from `seeds`), optionally rotated like a diagonal floor.
+function field(w, h, ts, seeds, palIdx, rot = 0, style) {
+  const r = new Rng(seeds[0] * 31 + ts + GEN_SEED), g = makeG(w, h), M = Math.max(w, h);
+  g.push();
+  if (rot) { g.translate(w / 2, h / 2); g.rotate(radians(rot)); g.translate(-M, -M); }
+  const spanW = rot ? 2 * M : w, spanH = rot ? 2 * M : h;
+  repeat(Math.ceil(spanH / ts) * Math.ceil(spanW / ts), (i) => { const nx = Math.ceil(spanW / ts); g.image(makeTile(ts, r.pick(seeds) + GEN_SEED, palIdx, style), (i % nx) * ts, Math.floor(i / nx) * ts); });
+  g.pop();
+  return g;
+}
+
+// ================================================================
+// paper
+// ================================================================
+/* Paper stocks, printing, wear. GPL-3.0, see LICENSE. */
+
+// ---------- paper stocks ----------
+function paperStock(kind, w, h, seed) {
+  const r = new Rng(seed + 101), g = makeG(w, h);
+  g.background(STOCKS[kind]);
+  grainPixels(g, r, kind === 'do' ? 30 : 24);
+  if (kind === 'kraft') { fibres(g, r, w * h / 900, 28, [120, 86, 54], 90, 1); fibres(g, r, w * h / 1500, 20, [210, 176, 136], 70, 1); }
+  if (kind === 'do') { fibres(g, r, w * h / 1200, 80, [250, 246, 236], 120, 1.5); fibres(g, r, w * h / 2500, 55, [190, 170, 140], 60, 1); }
+  if (kind === 'news') { newsprint(g, r); }
+  if (kind === 'red' || kind === 'dark') { fibres(g, r, w * h / 1500, 20, STOCKS[kind].map(c => c * 0.8), 80, 1); }
+  return g;
+}
+
+function stockImage(kind, w, h, seed) {
+  const g = paperStock(kind, w, h, seed), img = g.get();
+  g.remove();
+  return img;
+}
+
+function grainPixels(g, r, amp) {                 // cloudy unevenness + fine grain
+  const w = g.width, h = g.height, cloud = noiseField(w, h, 60, r);
+  g.loadPixels();
+  repeat(w * h, (i) => {
+    const d = (cloud[i] - 0.5) * amp + (r.next() - 0.5) * 10;
+    g.pixels[i * 4] += d; g.pixels[i * 4 + 1] += d; g.pixels[i * 4 + 2] += d;
+  });
+  g.updatePixels();
+}
+
+function fibres(g, r, n, len, col, opacity, wt) {   // short curved paper fibres
+  g.noFill(); g.strokeWeight(wt);
+  for (let i = 0; i < n; i++) {
+    g.stroke(col[0], col[1], col[2], opacity * r.range(0.4, 1));
+    let x = r.range(0, g.width), y = r.range(0, g.height), a = r.range(0, Math.PI);
+    const L = r.range(len * 0.3, len) / 4;
+    g.beginShape(); g.vertex(x, y);
+    for (let k = 0; k < 4; k++) { a += r.range(-0.4, 0.4); x += Math.cos(a) * L; y += Math.sin(a) * L; g.vertex(x, y); }
+    g.endShape();
+  }
+}
+
+function newsprint(g, r) {                         // unreadable columns of "text"
+  g.stroke(150, 142, 130); g.strokeWeight(2.5);
+  for (let cx = 8; cx < g.width; cx += 115) { for (let y = 8; y < g.height; y += 9) { newsLine(g, r, cx, y, 103); } }
+}
+
+function newsLine(g, r, cx, y, colW) {
+  let x = cx;
+  while (x < cx + colW) { const L = r.range(6, 24); g.line(x, y, Math.min(x + L, cx + colW), y); x += L + r.range(3, 6); }
+}
+
+// ---------- the old page everything is pasted onto ----------
+function stainRing(g, r, cx, cy, rad) {            // coffee / water ring
+  const pts = [];
+  for (let a = 0; a < TWO_PI; a += 0.1) { pts.push([cx + Math.cos(a) * rad * r.range(0.9, 1.1), cy + Math.sin(a) * rad * r.range(0.9, 1.1)]); }
+  g.fill(150, 110, 60, 18); g.stroke(150, 100, 60, 70); g.strokeWeight(3);
+  g.beginShape(); for (const [x, y] of pts) { g.vertex(x, y); } g.endShape(CLOSE);
+}
+
+// ---------- printing a tile design onto a stock ----------
+// Ink multiplies into the paper; light ground colours let the paper show through.
+// Printing like a zine: black photocopy ink + spot colours slightly out of register,
+// toner specks, dropouts in solid areas, uneven ink and faint copier streaks.
+// `look` sets how this one print came out, so every element prints differently:
+//   dens  ink density (above 1.3 the black is printed twice, slightly offset)
+//   grain photocopier grain amount   mis  how far the colour layer is out of register
+//   photo high-contrast black-and-white photographic treatment   blur  out of focus (0..1)
+//   ghost a smudged, shifted second impression   fade  washed-out ink
+function printOn(src, stock, seed, fade = 0, look = {}) {
+  const L = Object.assign({ dens: 1, grain: 0.15, mis: 1, photo: false, blur: 0.03, ghost: 0 }, look);
+  const w = src.width, h = src.height, paper = paperStock(stock, w, h, seed), r = new Rng(seed + 3);
+  const out = createImage(w, h), mott = mottle(w, h, r), streak = noiseField(1, h, 6, r), patch = noiseField(w, h, Math.max(12, w / 5), r);
+  const wash = concreteWash(w, h, r);              // soft grey mottling, like the photocopied paper in the references
+  const P = { w, h, dx: Math.round((r.int(5) - 2) * L.mis), dy: Math.round((r.int(4) + 1) * L.mis), seed: seed % 9973, fade, L, patch, wash };
+  if (L.blur > 0) { src = softened(src, L.blur); }
+  src.loadPixels(); paper.loadPixels(); out.loadPixels();
+  repeat(w * h, (i) => zinePixel(src.pixels, paper.pixels, out.pixels, i, mott[i], streak[Math.floor(i / w)], P));
+  out.updatePixels(); paper.remove();
+  return L.ghost > 0 ? ghosted(out, L.ghost, r) : out;
+}
+
+// Out-of-focus copy: shrink and enlarge again (works in every browser, unlike canvas filters).
+function softened(src, amt) {
+  const w = src.width, h = src.height, f = Math.max(1.25, 1 + amt * 10);
+  const small = makeG(Math.ceil(w / f), Math.ceil(h / f)), big = makeG(w, h);
+  small.image(src, 0, 0, small.width, small.height); big.image(small, 0, 0, w, h);
+  const img = big.get(); small.remove(); big.remove();
+  return img;
+}
+
+// Smudge: a blurred second impression, shifted a few pixels, multiplied over the print.
+function ghosted(img, amt, r) {
+  const g = makeG(img.width, img.height), soft = softened(img, 0.5);
+  g.image(img, 0, 0);
+  g.blendMode(MULTIPLY); g.tint(255, 255 * amt); g.image(soft, r.range(-9, 9), r.range(-6, 6)); g.noTint(); g.blendMode(BLEND);
+  const out = g.get(); g.remove();
+  return out;
+}
+
+// Aged colour-photo tone: a little warm sepia mixed in, blacks lifted slightly.
+const SEPIA = [1.0, 0.88, 0.8];        // warm pink-brown, like the forest artwork
+function photoTone(o, j) {
+  const lum = o[j] * 0.3 + o[j + 1] * 0.59 + o[j + 2] * 0.11;
+  for (let ch = 0; ch < 3; ch++) { o[j + ch] = 4 + (o[j + ch] * 0.84 + lum * SEPIA[ch] * 0.16) * 0.98; }
+}
+
+// Multi-scale soft noise: large faint clouds + small blotches, like grey photocopied paper.
+function concreteWash(w, h, r) {
+  const a = noiseField(w, h, Math.max(30, w / 3), r), b = noiseField(w, h, 9, r), c = noiseField(w, h, 3, r);
+  const out = new Float32Array(w * h);
+  repeat(w * h, (i) => { out[i] = a[i] * 0.5 + b[i] * 0.32 + c[i] * 0.18; });
+  return out;
+}
+
+function hash01(i, seed) { return (((i * 2654435761) ^ (seed * 40503)) >>> 0) / 4294967296; }
+
+function inkOf(s, j) {                             // split a pixel into black ink + colour ink
+  const r = s[j], g = s[j + 1], b = s[j + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  const sat = mx > 0 ? (mx - mn) / mx : 0;
+  return { black: clamp01((1 - mx / 255) * 1.15) * (1 - clamp01(sat * 2)), sat: clamp01(sat * 1.8), r, g, b };
+}
+
+function zinePixel(s, p, o, i, mot, band, P) {
+  const j = i * 4, x = i % P.w, y = (i - x) / P.w;
+  const sx = Math.min(P.w - 1, Math.max(0, x + P.dx)), sy = Math.min(P.h - 1, Math.max(0, y + P.dy));
+  const base = inkOf(s, j), col = inkOf(s, (sy * P.w + sx) * 4), hsh = hash01(i, P.seed);
+  const L = P.L, lift = mot * 0.32 + P.fade * 0.45 + (band - 0.5) * 0.12;
+  let k = Math.min(1, base.black * 1.15 * L.dens * (1 - lift * 0.7));
+  if (L.dens > 1.3) {                                             // printed twice: a second, offset black pass
+    const x2 = Math.min(P.w - 1, x + 2), y2 = Math.min(P.h - 1, y + 1);
+    k = Math.max(k, inkOf(s, (y2 * P.w + x2) * 4).black * 0.7);
+  }
+  if (L.photo) { k = 0.08 + clamp01((k - 0.5) * 1.25 + 0.5) * 0.8; }  // soft black-and-white photocopy: lifted blacks, greys kept
+  const gr = L.grain * (0.6 + P.patch[i] * 0.8);
+  if (k > 0.55 && hsh > 0.975) { k *= 0.25; }                     // dropouts in solid black
+  if (hsh < 0.0012) { k = Math.max(k, 0.6); }                     // a few toner specks
+  const c = L.photo ? 0 : col.sat * 0.95 * (1 - lift * 0.8);      // colour layer, shifted
+  for (let ch = 0; ch < 3; ch++) {
+    const ink = [col.r, col.g, col.b][ch] / 255, colMul = 1 - c + c * ink;
+    o[j + ch] = p[j + ch] * colMul * (1 - k * 0.95);
+  }
+  photoTone(o, j);
+  const film = (hash01(i, P.seed + 7) + hash01(i, P.seed + 19) - 1) * (14 + gr * 40);   // fine film grain (soft, two-sample)
+  const tone = (P.wash[i] - 0.5) * 26;                             // photocopy mottling, warm (blue drops most)
+  o[j] += film - tone * 0.75; o[j + 1] += film - tone; o[j + 2] += film - tone * 1.2;
+  o[j + 3] = 255;
+}
+
+function mottle(w, h, r) {                         // uneven ink pressure
+  const a = noiseField(w, h, 11, r), b = noiseField(w, h, 3, r);
+  repeat(a.length, (i) => { a[i] = a[i] * 0.6 + b[i] * 0.4; });
+  return a;
+}
+
+function mixTo(c, t, k) { return [c[0] + (t[0] - c[0]) * k, c[1] + (t[1] - c[1]) * k, c[2] + (t[2] - c[2]) * k]; }
+
+// ================================================================
+// cuts
+// ================================================================
+/* Paper cuts (scissor, stepped, deckle, shapes), tape and shadows. GPL-3.0, see LICENSE. */
+
+// Hand-cut edge: straight-ish lines, slightly crooked corners.
+function scissorPoints(r, w, h, inset) {
+  const j = () => r.range(-inset, inset), pts = [];
+  const c = [[inset + j(), inset + j()], [w - inset + j(), inset + j()], [w - inset + j(), h - inset + j()], [inset + j(), h - inset + j()]];
+  for (let k = 0; k < 4; k++) {
+    const a = c[k], b = c[(k + 1) % 4];
+    for (let t = 0; t < 1; t += 1 / 12) { pts.push([a[0] + (b[0] - a[0]) * t + r.range(-0.6, 0.6), a[1] + (b[1] - a[1]) * t + r.range(-0.6, 0.6)]); }
+  }
+  return pts;
+}
+
+// Soft deckle edge of handmade giấy dó: the edge drifts in and out along the perimeter.
+function deckleRing(r, w, h, inset, amp) {
+  const pts = [], per = 2 * (w + h);
+  let drift = amp / 2;
+  for (let d = 0; d < per; d += 3) {
+    drift = Math.min(amp, Math.max(0, drift + r.range(-amp * 0.35, amp * 0.35)));
+    pts.push(perimeterPoint(d, w, h, inset + drift));
+  }
+  return pts;
+}
+
+function perimeterPoint(d, w, h, ins) {
+  if (d < w) { return [d, ins]; }
+  if (d < w + h) { return [w - ins, d - w]; }
+  if (d < 2 * w + h) { return [w - (d - w - h), h - ins]; }
+  return [ins, h - (d - 2 * w - h)];
+}
+
+function drawPoly(g, pts) {
+  g.beginShape(); for (const [x, y] of pts) { g.vertex(x, y); } g.endShape(CLOSE);
+}
+
+// Hand-torn outline: a rough quadrilateral (sometimes with a corner torn away) whose edges are
+// broken up again and again (recursive midpoint displacement), so the tear is ragged at every scale.
+function tornPoints(r, w, h) {
+  const ins = Math.min(w, h) * 0.05 + 5, j = () => r.range(0, ins * 1.5);
+  let pts = [[j(), j()], [w - j(), j()], [w - j(), h - j()], [j(), h - j()]];
+  if (r.chance(0.4)) {                              // a corner torn off diagonally
+    const k = r.int(4), a = pts[k], b = pts[(k + 1) % 4], c = pts[(k + 3) % 4], f = r.range(0.2, 0.45);
+    pts.splice(k, 1, [a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f], [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+  }
+  pts = deformPoly(pts, r, 5, 0.03);
+  return pts.map(([x, y]) => [Math.min(w - 1, Math.max(1, x)), Math.min(h - 1, Math.max(1, y))]);
+}
+
+// Recursive midpoint displacement: every edge gets a new point pushed off its middle.
+function deformPoly(pts, r, depth, vari) {
+  if (depth <= 0) { return pts; }
+  const out = [];
+  pts.forEach((a, i) => {
+    const b = pts[(i + 1) % pts.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = r.range(0, TWO_PI), d = gauss(r, len * vari);
+    out.push(a, [(a[0] + b[0]) / 2 + Math.cos(ang) * d, (a[1] + b[1]) / 2 + Math.sin(ang) * d]);
+  });
+  return deformPoly(out, r, depth - 1, vari);
+}
+
+// The white fibrous core of the paper shows along a tear.
+function tornRim(img, pts, r) {
+  const g = makeG(img.width, img.height);
+  g.image(img, 0, 0); g.noFill();
+  g.stroke(WARMW[0], WARMW[1], WARMW[2], 215); g.strokeWeight(r.range(3, 6)); drawPoly(g, pts);
+  g.stroke(200, 186, 170, 120); g.strokeWeight(1); drawPoly(g, pts.map(([x, y]) => [x + r.range(-1.5, 1.5), y + r.range(-1.5, 1.5)]));
+  const out = g.get(); g.remove();
+  return out;
+}
+
+// Partly erased print: blotchy noise (plus a fade from one side) removes or thins the ink.
+function erodeMask(m, amt, r) {
+  const w = m.width, h = m.height, big = noiseField(w, h, Math.max(16, Math.min(w, h) / 3), r), mid = noiseField(w, h, 9, r);
+  const ax = r.range(-1, 1), ay = r.range(-1, 1);
+  m.loadPixels();
+  repeat(w * h, (i) => {
+    const x = i % w, y = (i - x) / w, dir = ((x / w - 0.5) * ax + (y / h - 0.5) * ay) * 0.5;
+    const n = big[i] * 0.62 + mid[i] * 0.26 + hash01(i, 5) * 0.12 + dir;
+    const keep = clamp01((n - amt) / 0.14 + 0.5) * (1 - amt * 0.5 * (1 - mid[i]));
+    m.pixels[i * 4 + 3] *= keep;
+  });
+  m.updatePixels();
+}
+
+// Alpha mask (white = keep) for a panel cut.
+function cutMaskImage(kind, w, h, r, ts, torn) {
+  const m = makeG(w, h);
+  m.noStroke(); m.fill(255);
+  if (kind === 'torn') { drawPoly(m, torn || tornPoints(r, w, h)); }
+  else if (kind === 'circle') { m.ellipse(w / 2, h / 2, w - 2, h - 2); }
+  else if (kind === 'arch') { m.rect(0, w / 2, w, h - w / 2); m.ellipse(w / 2, w / 2, w - 1, w - 1); }
+  else if (kind === 'deckle') { m.fill(255, 110); drawPoly(m, deckleRing(r, w, h, 2, 9)); m.fill(255); drawPoly(m, deckleRing(r, w, h, 6, 9)); }
+  else { drawPoly(m, scissorPoints(r, w, h, 3)); }
+  if (kind === 'stepped') { stepCuts(m, r, w, h, ts); }
+  const img = m.get(); m.remove();
+  return img;
+}
+
+// Remove whole tiles in steps along two random edges (like a stencil cut along the grid).
+function stepCuts(m, r, w, h, ts) {
+  const sides = ['l', 'r', 't', 'b'], sideA = sides.splice(r.int(4), 1)[0], sideB = sides[r.int(3)];
+  m.erase();
+  for (const side of [sideA, sideB]) {
+    let depth = 0;
+    const n = Math.ceil((side === 't' || side === 'b' ? w : h) / ts);
+    for (let k = 0; k < n; k++) {
+      depth = Math.min(3, Math.max(0, depth + r.pick([-1, 0, 1])));
+      for (let q = 0; q < depth; q++) { eraseCell(m, side, k, q, ts, w, h); }
+    }
+  }
+  m.noErase();
+}
+
+function eraseCell(m, side, k, q, ts, w, h) {
+  const xy = { l: [q * ts, k * ts], r: [w - (q + 1) * ts, k * ts], t: [k * ts, q * ts], b: [k * ts, h - (q + 1) * ts] }[side];
+  m.rect(xy[0], xy[1], ts, ts);
+}
+
+// ---------- canvas helpers ----------
+function setShadow(ctx, a) {
+  ctx.shadowColor = `rgba(30,16,8,${a})`;
+  ctx.shadowBlur = 10; ctx.shadowOffsetX = 5; ctx.shadowOffsetY = 7;
+}
+
+function tracePath(ctx, pts, ox, oy) {
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x + ox, y + oy) : ctx.moveTo(x + ox, y + oy)));
+  ctx.closePath();
+}
+
+// ================================================================
+// collage
+// ================================================================
+/* The collage: torn papers, printed scraps and loose tile pieces over the floor; the overlay.
+ * Positions are in the 2800 px design space and scaled by S. GPL-3.0, see LICENSE. */
+
+// How one print came out: mostly normal, sometimes heavy black, faded, photographic or smudged.
+function randomLook(r) {
+  const pick = r.next();
+  if (pick < 0.18) { return { dens: r.range(1.4, 1.8), grain: r.range(0.25, 0.45) }; }            // over-inked, double printed
+  if (pick < 0.32) { return { dens: 0.7, grain: 0.1, fade: r.range(0.3, 0.55) }; }               // washed out
+  if (pick < 0.46) { return { photo: true, grain: r.range(0.3, 0.6), blur: r.range(0, 0.4) }; }   // B/W photocopy of a photo
+  if (pick < 0.58) { return { ghost: r.range(0.35, 0.6), mis: 2 }; }                              // smudged, misregistered
+  return { dens: r.range(0.95, 1.2), grain: r.range(0.1, 0.25), mis: r.range(0.8, 1.6) };
+}
+
+// ---------- loose fragments: irregular crops at very different scales ----------
+// macro: one motif blown up and cropped; micro: a strip of tiny tiles; dark: a near-black
+// photographic fragment; faded: a washed-out scrap. Positions avoid the kitchen columns.
+// ---------- collage over the floor ----------
+// Independent objects, each with its own size, place, tilt, opacity and outline, landing at
+// different times so they interleave with the paint (some strokes end up under them, some over):
+//   ghost prints   faded impressions of the floor pattern, laid down elsewhere
+//   papers         translucent torn sheets at odd angles
+//   chunks         pieces of floor 1-2.5 tiles across, torn out and re-laid crooked
+//   repairs        paper patches stuck over tiles that are being mended (some carry a faint print)
+//   fragments      small broken pieces that came loose, a few isolated far from the rest
+function buildCollage(r, sc, T) {
+  const items = [], before = () => r.range(90, T.wear), during = () => T.wear + r.range(0.05, 0.95) * T.wearDur;
+  repeat(2 + r.int(2), () => items.push(Object.assign(ghostPrint(r, sc), { start: before() })));
+  repeat(1 + r.int(3), () => items.push(Object.assign(sheetPiece(r), { start: r.chance(0.5) ? before() : during() })));
+  repeat(3 + r.int(3), () => items.push(Object.assign(floorChunk(r, sc), { start: r.chance(0.3) ? before() : during() })));
+  for (const c of sc.floor.cells) {
+    if (c.props.repair > 0.5 && r.chance(0.25)) { items.push(Object.assign(repairPatch(r, sc, c), { start: (c.steps && c.steps[1] ? c.steps[1].t : T.wear) + r.range(10, 60) })); }
+  }
+  repeat(2 + r.int(3), () => { const p = tileFragment(r, sc); if (p) { items.push(Object.assign(p, { start: during() })); } });
+  repeat(1 + r.int(2), () => { const p = tileFragment(r, sc); if (p) { items.push(Object.assign(p, { x: r.range(0.72, 0.95) * CANVAS_W, y: (r.chance(0.5) ? r.range(0.02, 0.12) : r.range(0.8, 0.9)) * CANVAS_H, start: during() })); } });
+  return items.map((p) => Object.assign(p, { start: Math.round(p.start) }));
+}
+
+function sheetPiece(r) {
+  const w = Math.round(r.range(110, 340)), h = Math.round(r.range(90, 280)), pts = tornPoints(r, w, h);
+  const img = tornRim(stockImage(r.pick(['kraft', 'card', 'do', 'do']), w, h, r.int(1e6)), pts, r), mask = cutMaskImage('torn', w, h, r, 10, pts);
+  erodeMask(mask, r.range(0, 0.22), r);
+  img.mask(mask);
+  return { img, x: r.range(0.25, 1) * CANVAS_W - w / 2, y: r.range(-0.08, 0.92) * CANVAS_H, rot: gauss(r, 16), blend: 'normal', op: r.range(0.25, 0.5), landed: false };
+}
+
+// A rectangle cut from one stage of the painted floor.
+function floorCrop(sc, stage, x, y, w, h) {
+  const fx = Math.max(0, Math.min(CANVAS_W - w, Math.round(x))), fy = Math.max(0, Math.min(CANVAS_H - h, Math.round(y)));
+  return sc.stages[stage].get(fx, fy, w, h);
+}
+
+function floorChunk(r, sc) {
+  const ts = sc.floor.ts, w = Math.round(ts * r.range(1, 2.4)), h = Math.round(ts * r.range(0.8, 2)), src = r.range(0.12, 0.55) * CANVAS_W;
+  const img = floorCrop(sc, r.chance(0.6) ? 0 : 1, src, r.range(0, CANVAS_H - h), w, h), pts = tornPoints(r, w, h), rim = tornRim(img, pts, r);
+  const mask = cutMaskImage('torn', w, h, r, 10, pts);
+  erodeMask(mask, r.range(0.05, 0.35), r);
+  rim.mask(mask);
+  return { img: rim, x: src + r.range(0.1, 0.45) * CANVAS_W, y: r.range(-0.1, 0.9) * CANVAS_H, rot: gauss(r, 10), blend: 'normal', op: r.range(0.8, 1), landed: false };
+}
+
+// Only the pattern survives, as a faint one-colour impression with uneven coverage.
+function ghostPrint(r, sc) {
+  const ts = sc.floor.ts, w = Math.round(ts * r.range(1.5, 2.8)), h = Math.round(ts * r.range(1.2, 2.2));
+  const src = floorCrop(sc, 0, r.range(0, 0.4) * CANVAS_W, r.range(0, CANVAS_H - h), w, h), out = createImage(w, h), col = r.pick([DUSTYROSE, AOLIVE, TERRACOTTA, CHARGREY]), cov = noiseField(w, h, 14, r);
+  src.loadPixels(); out.loadPixels();
+  repeat(w * h, (i) => {
+    const j = i * 4, lum = src.pixels[j] * 0.3 + src.pixels[j + 1] * 0.59 + src.pixels[j + 2] * 0.11;
+    out.pixels[j] = col[0]; out.pixels[j + 1] = col[1]; out.pixels[j + 2] = col[2];
+    out.pixels[j + 3] = clamp01((215 - lum) / 120) * clamp01(cov[i] * 1.6 - 0.25) * 150;
+  });
+  out.updatePixels();
+  out.mask(cutMaskImage('torn', w, h, r, 10, tornPoints(r, w, h)));
+  return { img: out, x: r.range(0.2, 0.95) * CANVAS_W - w / 2, y: r.range(-0.1, 0.9) * CANVAS_H, rot: gauss(r, 14), blend: 'normal', op: 1, landed: false };
+}
+
+// A patch of paper over a tile, sometimes printed with a faint copy of the pattern it covers.
+function repairPatch(r, sc, c) {
+  const w = Math.round(c.sz * r.range(0.4, 0.8)), h = Math.round(c.sz * r.range(0.35, 0.7)), g = makeG(w, h);
+  g.image(stockImage(r.pick(['kraft', 'card', 'do']), w, h, r.int(1e6)), 0, 0);
+  if (r.chance(0.45)) { g.blendMode(MULTIPLY); g.tint(255, 110); g.image(floorCrop(sc, 0, c.x + r.range(0, c.sz - w), c.y + r.range(0, c.sz - h), w, h), 0, 0); g.noTint(); g.blendMode(BLEND); }
+  const pts = tornPoints(r, w, h), img = tornRim(g.get(), pts, r);
+  g.remove();
+  img.mask(cutMaskImage('torn', w, h, r, 10, pts));
+  return { img, x: c.x + c.sz / 2 - w / 2 + gauss(r, 18), y: c.y + c.sz / 2 - h / 2 + gauss(r, 18), rot: gauss(r, 12), blend: 'normal', op: r.range(0.75, 0.95), landed: false };
+}
+
+// A broken piece of a damaged tile (taken from the half-worn floor), displaced and tilted.
+function tileFragment(r, sc) {
+  const pool = sc.floor.cells.filter((c) => c.dmg > 0.45 && c.x > 0 && c.y > 0 && c.x < CANVAS_W - c.sz && c.y < CANVAS_H - c.sz);
+  if (!pool.length) { return null; }
+  const c = r.pick(pool), fw = Math.round(c.sz * r.range(0.35, 0.8)), fh = Math.round(c.sz * r.range(0.35, 0.8));
+  const fx = Math.max(0, Math.min(CANVAS_W - fw, Math.round(c.x + r.range(0, c.sz - fw)))), fy = Math.max(0, Math.min(CANVAS_H - fh, Math.round(c.y + r.range(0, c.sz - fh))));
+  const img = sc.stages[1].get(fx, fy, fw, fh);
+  img.mask(fragmentMask(r, fw, fh));
+  return { img, x: fx + gauss(r, 55), y: fy + gauss(r, 45), rot: gauss(r, 20), blend: 'normal', op: 1, landed: false };
+}
+
+const FRAG_TYPES = ['macro', 'macro', 'micro', 'micro', 'dark', 'dark', 'faded'];
+function buildFragment(r, i, centres) {
+  const type = FRAG_TYPES[i % FRAG_TYPES.length], big = type === 'macro';
+  const w = Math.round(r.range(big ? 260 : 90, big ? 420 : 260)), h = Math.round(type === 'micro' ? r.range(40, 110) : r.range(big ? 220 : 90, big ? 380 : 230));
+  const c = r.pick(centres), x = c[0] + gauss(r, 230) - w / 2, y = c[1] + gauss(r, 200) - h / 2, u = clamp01((x + w / 2) / CANVAS_W);
+  const img = fragmentImage(type, w, h, r), mask = fragmentMask(r, w, h);
+  erodeMask(mask, clamp01(u * 0.75 - 0.1 + r.range(-0.1, 0.15)) * 0.6, r);
+  img.mask(mask);
+  return { img, x, y, rot: gauss(r, 4 + 10 * u), blend: type === 'faded' ? 'multiply' : 'normal', op: type === 'faded' ? 0.85 : 1, layer: type === 'faded' ? 0.4 : r.range(1, 2), landed: false };
+}
+
+function fragmentImage(type, w, h, r) {
+  const seed = r.int(400), pal = r.int(PALETTES.length), stock = r.pick(['do', 'news', 'card', 'kraft']);
+  if (type === 'macro') {                        // a single tile enlarged far beyond the crop
+    const T = Math.round(Math.max(w, h) * r.range(1.4, 2.4)), g = makeG(w, h), tile = makeTile(T, seed + GEN_SEED, pal);
+    g.image(tile, -r.range(0, T - w), -r.range(0, T - h));
+    const out = printOn(g, stock, r.int(1e6), 0, r.chance(0.6) ? { photo: true, grain: 0.45, blur: r.range(0.1, 0.5) } : randomLook(r));
+    g.remove();
+    return out;
+  }
+  const ts = type === 'micro' ? Math.round(r.range(26, 46)) : Math.round(r.range(50, 110));
+  const f = field(w, h, ts, [seed, seed + 1, seed + 2], type === 'dark' ? r.pick([3, 7]) : pal, r.chance(0.3) ? 45 : 0);
+  const look = type === 'dark' ? { dens: 1.8, photo: true, grain: 0.6, blur: r.range(0, 0.3) } : type === 'faded' ? { dens: 0.6, fade: 0.5, grain: 0.1 } : { dens: 1.3, grain: 0.3, mis: 1.5 };
+  const out = printOn(f, type === 'dark' ? 'news' : stock, r.int(1e6), look.fade || 0, look);
+  f.remove();
+  return out;
+}
+
+function fragmentMask(r, w, h) {                 // irregular polygon crop with rough scissor edges
+  const m = makeG(w, h), n = 4 + r.int(3), pts = [];
+  for (let k = 0; k < n; k++) {
+    const a = k / n * TWO_PI + r.range(-0.3, 0.3);
+    pts.push([w / 2 + Math.cos(a) * w * r.range(0.5, 0.75), h / 2 + Math.sin(a) * h * r.range(0.5, 0.75)]);
+  }
+  m.noStroke(); m.fill(255); drawPoly(m, pts);
+  m.erase(); for (let k = 0; k < 6; k++) { m.circle(r.range(0, w), r.chance(0.5) ? 0 : h, r.range(3, 10)); } m.noErase();  // nicks in the cut
+  const img = m.get(); m.remove();
+  return img;
+}
+
+// Draw a panel dropping into place (k: 0..1). pg is a p5.Graphics, or window for the main canvas.
+function drawPanel(pg, p, k) {
+  const e = easeOut(k), ctx = pg.drawingContext;
+  pg.push();
+  pg.translate(p.x + p.img.width / 2, p.y + p.img.height / 2 - (1 - e) * 30);
+  pg.rotate(radians(p.rot)); pg.scale(1 + (1 - e) * 0.05);
+  ctx.globalAlpha = e * p.op;
+  pg.imageMode(CENTER);
+  if (p.echo) {                                   // the ghost impressions sit under the print
+    pg.blendMode(MULTIPLY);
+    for (const ec of p.echo) { ctx.globalAlpha = e * ec.op; pg.push(); pg.translate(ec.dx, ec.dy); pg.rotate(radians(ec.rot)); pg.image(p.img, 0, 0); pg.pop(); }
+    pg.blendMode(BLEND); ctx.globalAlpha = e * p.op;
+  }
+  if (p.blend === 'multiply') { pg.blendMode(MULTIPLY); } else { setShadow(ctx, 0.38 * e); }
+  pg.image(p.img, 0, 0);
+  pg.pop(); pg.blendMode(BLEND);
+}
+
+// Panels land one by one; landed panels are baked into the base layer (cheap to redraw).
+function updatePanels(sc, t) {
+  for (const p of sc.panels) {
+    if (p.landed || t < p.start) { continue; }
+    const k = (t - p.start) / PANEL_DUR;
+    // On the landing frame the page was already drawn this frame, so draw the panel once more on
+    // screen as well as baking it in; otherwise it vanishes for one frame (the flash).
+    if (k >= 1) { drawPanel(sc.top, p, 1); drawPanel(window, p, 1); p.landed = true; } else { drawPanel(window, p, k); }
+  }
+}
+
+// ---------- overlay: print grain, fold lines, torn corner ----------
+function buildOverlay(r) {
+  const g = makeG(CANVAS_W, CANVAS_H);
+  grainLayer(g, r); folds(g, r); creases(g, r);
+  return g;
+}
+
+// Grain is uneven: light over most of the page, heavy black grain in a few patches.
+// Overlay, composited per pixel: crinkled-paper shading (light from the upper left on a ridged
+// height map), photocopy grain, and a soft rose-white haze that lifts the blacks in places.
+function grainLayer(g, r) {
+  const w = g.width, h = g.height, mott = noiseField(w, h, 160, r), fine = noiseField(w, h, 6, r), haze = noiseField(w, h, 300, r);
+  const c1 = noiseField(w, h, 16, r), c2 = noiseField(w, h, 55, r), hgt = new Float32Array(w * h);
+  repeat(w * h, (i) => { hgt[i] = c2[i] + 0.35 * c1[i]; });
+  g.loadPixels();
+  repeat(w * h, (i) => {
+    const x = i % w, inside = x > 0 && x < w - 1 && i >= w && i < w * h - w;
+    const sh = inside ? (hgt[i - 1] - hgt[i + 1]) + (hgt[i - w] - hgt[i + w]) * 0.8 : 0;
+    const m = mott[i] * 0.65 + fine[i] * 0.35, dark = r.next() < 0.5;
+    const layers = [
+      [sh > 0 ? 255 : 30, clamp01(Math.abs(sh) * 6) * 0.1],
+      [dark ? 30 : 255, (r.next() * 10 + (dark ? clamp01(m - 0.45) * 46 : 0)) / 255],
+    ];
+    let R = 0, A = 0;
+    for (const [v, a] of layers) { const ao = a + A * (1 - a); if (ao > 0) { R = (v * a + R * A * (1 - a)) / ao; A = ao; } }
+    const hz = clamp01((haze[i] - 0.45) * 2.2) * 0.07, ao = hz + A * (1 - hz), j = i * 4;
+    g.pixels[j] = ao > 0 ? (238 * hz + R * A * (1 - hz)) / ao : 0;
+    g.pixels[j + 1] = ao > 0 ? (226 * hz + R * A * (1 - hz)) / ao : 0;
+    g.pixels[j + 2] = ao > 0 ? (218 * hz + R * A * (1 - hz)) / ao : 0;
+    g.pixels[j + 3] = ao * 255;
+  });
+  g.updatePixels();
+  dust(g, r);
+}
+
+function dust(g, r) {                          // soft photocopier dust: small grey flecks and hairs
+  g.noStroke();
+  for (let k = 0; k < 260; k++) {
+    const x = r.range(0, g.width), y = r.range(0, g.height), d = r.range(1, 3.5);
+    g.fill(40, 36, 34, r.range(40, 120)); g.ellipse(x, y, d * r.range(0.6, 1.6), d);
+  }
+  for (let k = 0; k < 18; k++) {
+    const x = r.range(0, g.width), y = r.range(0, g.height), a = r.range(0, TWO_PI), L = r.range(6, 22);
+    g.stroke(40, 36, 34, 90); g.strokeWeight(0.8); g.noFill();
+    g.bezier(x, y, x + Math.cos(a) * L * 0.4 + r.range(-4, 4), y + Math.sin(a) * L * 0.4, x + Math.cos(a) * L * 0.7, y + Math.sin(a) * L * 0.7 + r.range(-4, 4), x + Math.cos(a) * L, y + Math.sin(a) * L);
+    g.noStroke();
+  }
+}
+
+function creases(g, r) {                            // a few soft diagonal creases
+  g.noFill();
+  for (let c = 0; c < 2; c++) {
+    const x0 = r.range(0, g.width), y0 = 0, x1 = x0 + r.range(-500, 500), pts = [];
+    for (let t = 0; t <= 1; t += 0.02) { pts.push([x0 + (x1 - x0) * t + r.range(-1, 1), y0 + g.height * t]); }
+    g.strokeWeight(1.5); g.stroke(70, 50, 30, 50); g.beginShape(); for (const [x, y] of pts) { g.vertex(x, y); } g.endShape();
+    g.stroke(255, 246, 228, 60); g.beginShape(); for (const [x, y] of pts) { g.vertex(x + 1.5, y); } g.endShape();
+  }
+}
+
+// ---------- black ink weight: blots, smudges, scratches, stains (baked onto the page later) ----------
+function buildInkMarks(r) {
+  const g = makeG(CANVAS_W, CANVAS_H);
+  const spot = () => [(0.4 + 0.6 * Math.sqrt(r.next())) * CANVAS_W, r.range(0, CANVAS_H)];   // towards the kitchen only
+  for (let i = 0; i < 2 + r.int(3); i++) { const [x, y] = spot(); inkBlot(g, r, x, y, r.range(10, i < 2 ? 34 : 18)); }
+  for (let i = 0; i < 4; i++) { const [x, y] = spot(); smudge(g, r, x, y); }
+  for (let i = 0; i < 14; i++) { scratch(g, r); }
+  for (let i = 0; i < 2; i++) { stainRing(g, r, r.range(0, CANVAS_W), r.range(0, CANVAS_H), r.range(30, 80)); }
+  return g;
+}
+
+function inkBlot(g, r, cx, cy, rad) {              // soft oval ink smear, like a smudged marker blot
+  g.noStroke();
+  const ang = r.range(-0.6, 0.6), w = rad * r.range(1.4, 2.2), h = rad * r.range(0.6, 0.9);
+  for (let k = 0; k < 7; k++) {
+    g.push(); g.translate(cx + r.range(-3, 3), cy + r.range(-2, 2)); g.rotate(ang);
+    g.fill(20, 16, 14, 34); g.ellipse(0, 0, w * (1 - k * 0.06), h * (1 - k * 0.06)); g.pop();
+  }
+}
+
+function smudge(g, r, cx, cy) {                     // soft grey thumb-smudge of wet ink
+  g.noStroke();
+  for (let k = 0; k < 18; k++) { g.fill(20, 16, 14, 10); g.ellipse(cx + r.range(-14, 14), cy + r.range(-10, 10), r.range(30, 70), r.range(20, 45)); }
+}
+
+function scratch(g, r) {                            // thin dark or light scratches
+  const x = r.range(0, CANVAS_W), y = r.range(0, CANVAS_H), a = r.range(0, TWO_PI), len = r.range(20, 120), pts = [];
+  for (let t = 0; t <= 1; t += 0.1) { pts.push([x + Math.cos(a) * len * t + r.range(-1, 1), y + Math.sin(a) * len * t + r.range(-1, 1)]); }
+  g.noFill(); g.strokeWeight(r.range(0.6, 1.4)); g.stroke(r.chance(0.6) ? color(20, 16, 14, 150) : color(255, 248, 232, 170));
+  g.beginShape(); for (const [px, py] of pts) { g.vertex(px, py); } g.endShape();
+}
+
+function drawInkMarks(sc, t) {                       // marks appear once the collage is down, then are baked in
+  if (sc.inkBaked) { return; }
+  const k = clamp01((t - sc.timeline.wear) / 20);
+  if (k <= 0) { return; }
+  if (k >= 1) { sc.top.image(sc.ink, 0, 0); image(sc.ink, 0, 0); sc.inkBaked = true; return; }
+  push(); drawingContext.globalAlpha = k; image(sc.ink, 0, 0); pop();
+}
+
+function folds(g, r) {
+  for (const [horiz, pos] of [[true, CANVAS_H * 0.52], [false, CANVAS_W * 0.5]]) {
+    const pts = [];
+    let o = pos;
+    for (let t = 0; t < (horiz ? CANVAS_W : CANVAS_H); t += 8) { o += r.range(-0.6, 0.6); pts.push(horiz ? [t, o] : [o, t]); }
+    g.noFill(); g.strokeWeight(2);
+    g.stroke(120, 80, 60, 70); g.beginShape(); for (const [x, y] of pts) { g.vertex(x, y); } g.endShape();
+    g.stroke(255, 240, 225, 60); g.beginShape(); for (const [x, y] of pts) { g.vertex(x + (horiz ? 0 : 2), y + (horiz ? 2 : 0)); } g.endShape();
+  }
+}
+
+// A gentle warm/red grade over everything.
+function finalGrade() {
+  noStroke();
+  blendMode(BLEND); fill(234, 208, 194, 7); rect(0, 0, width, height);   // a faint warm pink-beige haze, like the forest piece
+}
+
+// ================================================================
+// tile designs, element by element
+// ================================================================
+/* Each floor tile is built from separate elements (petals, scrolls, coins, rosettes, border
+ * segments) in 8 symmetric copies, so it can lose them one at a time as it wears:
+ * the central flower goes first, then single petals and ornaments, the borders last.
+ * GPL-3.0, see LICENSE. */
+
+const UNIT_KINDS = ['sen', 'cuc', 'hoathi', 'tien', 'hoivan', 'may'];
+
+function setInkUnit(style, P) {                    // stroke sizes in unit space (tile = 1)
+  INK = { style, line: P.ln, px: 0.006 };
+}
+
+// Ornament parts per design: [role, onAxis, draw]. onAxis parts sit on a mirror line (4 copies, not 8).
+function unitParts(kind, P) {
+  const w = 0.013, [dx, dy] = polarXY(0.25, DIAG), [ex, ey] = polarXY(0.33, DIAG), u = 0.16, x0 = -0.45;
+  const table = {
+    sen: [['motif', true, (g) => cloud(g, dx, dy, DIAG, 0.32, P.m, P.g, w)],
+      ['edge', true, (g) => { ink(g, P.s2); g.arc(0, -0.5, 0.2, 0.2, 0, Math.PI, PIE); }]],
+    cuc: [['motif', true, (g) => bamboo(g, dx, dy, DIAG, 0.22, P.s2)],
+      ['corner', true, (g) => coin(g, -0.5, -0.5, 0.15, P.m, P.g)],
+      ['edge', true, (g) => { ink(g, P.s2); g.arc(0, -0.5, 0.18, 0.18, 0, Math.PI, PIE); }]],
+    hoathi: [['border', false, (g) => { inkStroke(g, P.m, w * 2); g.arc(0, -0.17, 0.42, 0.42, Math.PI, Math.PI * 1.5); }],
+      ['motif', true, (g) => cloud(g, ex, ey, DIAG, 0.2, P.s2, P.g, w * 0.8)],
+      ['corner', true, (g) => { ink(g, P.m); g.arc(-0.5, -0.5, 0.24, 0.24, 0, HALF_PI, PIE); }]],
+    tien: [['edge', true, (g) => coin(g, 0, -0.5, 0.17, P.m, P.g)],
+      ['motif', true, (g) => { ink(g, P.s2); petal(g, DIAG, 0.2, 0.48, 0.06, 0.7); }]],
+    hoivan: [['border', false, (g) => keyFret(g, x0, x0, u, P.m, w * 1.6)],
+      ['border', false, (g) => { keyFret(g, x0 + u * 1.15, x0, u * 0.6, P.m, w * 1.3); g.line(x0 + u, x0, 0, x0); }],
+      ['motif', true, (g) => cloud(g, dx * 0.96, dy * 0.96, DIAG, 0.16, P.s2, P.g, w * 0.7)]],
+    may: [['motif', true, (g) => cloud(g, 0, -0.12, -HALF_PI, 0.36, P.m, P.g, w)],
+      ['corner', true, (g) => { ink(g, P.s2); g.circle(-0.5, -0.5, 0.3); ink(g, P.m); g.circle(-0.5, -0.5, 0.12); }]],
+  };
+  return table[kind];
+}
+
+function unitFrame(P) {                            // double border in half-edge segments
+  const b = 0.035 - 0.5, b2 = 0.066 - 0.5;
+  return [['border', false, (g) => { inkStroke(g, P.m, 0.01); g.line(b, b, 0, b); }],
+    ['border', false, (g) => { inkStroke(g, P.s2, 0.008); g.line(b2, b2, 0, b2); }]];
+}
+
+function unitCentre(kind, P, r) {                  // every centre petal is its own element
+  const R = r.range(0.17, 0.23), out = [];
+  if (kind === 'tien') {
+    for (let k = 0; k < 8; k++) { out.push(['centre', (g) => { ink(g, P.s2); petal(g, k * Math.PI / 4 + Math.PI / 8, R * 0.95, R * 1.4, R * 0.12, 0.7); }]); }
+    out.push(['core', (g) => coin(g, 0, 0, R * 0.9, P.m, P.g)]);
+  } else if (kind === 'cuc' || kind === 'may') {
+    const n = r.pick([16, 20, 24]);
+    for (let k = 0; k < n; k++) { out.push(['centre', (g) => unitChrysPetal(g, k * TWO_PI / n, R, n, P)]); }
+    out.push(['core', (g) => { ink(g, P.m); g.circle(0, 0, R * 0.4); ink(g, P.g); g.circle(0, 0, R * 0.2); }]);
+  } else {
+    for (let k = 0; k < 8; k++) { out.push(['centre', (g) => unitLotusPetal(g, k * Math.PI / 4 + Math.PI / 8, R, P)]); }
+    out.push(['core', (g) => unitPod(g, R * 0.24, P)]);
+  }
+  return out;
+}
+
+function unitChrysPetal(g, a, R, n, P) {
+  ink(g, P.m); petal(g, a, R * 0.2, R, R * 0.07, 0.5);
+  ink(g, P.s2); petal(g, a + Math.PI / n, R * 0.15, R * 0.66, R * 0.05, 0.5);
+}
+
+function unitLotusPetal(g, a, R, P) {
+  ink(g, P.m); petal(g, a, R * 0.25, R, R * 0.32, 0.6);
+  ink(g, P.g); petal(g, a, R * 0.4, R * 0.86, R * 0.06, 0.8);
+}
+
+function unitPod(g, pr, P) {
+  ink(g, P.m); g.circle(0, 0, pr * 2);
+  ink(g, P.g); g.circle(0, 0, pr * 1.6);
+  ink(g, P.m);
+  for (let k = 0; k < 7; k++) { const [x, y] = k ? polarXY(pr * 0.48, k * Math.PI / 3) : [0, 0]; g.circle(x, y, pr * 0.28); }
+}
+
+// Floor tiles: some borders, corners and stray ornaments outlast even full damage, so remnants stay readable.
+const FLOOR_LIFE = { core: [0.05, 0.4], centre: [0.1, 0.85], motif: [0.25, 1.15], edge: [0.3, 1.25], corner: [0.3, 1.25], border: [0.4, 1.35] };
+
+function applyCopy(g, k) {
+  if (k < 0) { return; }
+  g.rotate(Math.floor(k / 2) * HALF_PI);
+  if (k % 2) { g.applyMatrix(0, 1, 1, 0, 0, 0); }      // mirror across the diagonal
+}
+
+// ================================================================
+// floor: the painted gạch bông floor, worn away from the door to the kitchen
+// ================================================================
+/* The floor is a collection of physical pieces (see buildFloor): a broken slab of floor by the
+ * door, then clusters of loose slabs, single tiles, shards and a huge ornament fragment.
+ * Every tile is painted by hand (PaintPen) and every piece is painted onto its own paper
+ * (piecePixel) at three stages of wear (FLOOR_STAGES). How a tile wears is split into separate
+ * properties with their own curves (cellProps): motifs lost, cracks, drift, shards breaking
+ * away, peeling, repairs and ink build-up. Damage grows from left (front door: whole, readable
+ * tiles) to right (kitchen: fragments, stains, erased motifs), with organic noise so there are
+ * no hard bands. During the animation each piece cross-fades to its next stage, the most
+ * damaged first. GPL-3.0, see LICENSE. */
+
+// Aged pigments: dusty rose, antique pink, faded blush, muted terracotta, warm peach-beige,
+// antique olive, grey-green, warm taupe, charcoal brown, on warm ivory and aged cream.
+const DUSTYROSE = [190, 140, 132], BLUSH = [214, 180, 168], ANTIQUEPINK = [184, 124, 120], PEACH = [222, 196, 172];
+const TERRACOTTA = [176, 104, 80], SOFTMAUVE = [160, 128, 130], PINKIVORY = [238, 226, 206], CHARGREY = [78, 64, 56];
+const AOLIVE = [112, 112, 72], GREYGREEN = [120, 126, 104], TAUPE = [176, 158, 140], CREAM = [236, 222, 200];
+const PINKBEIGE = PEACH;
+// [ground, main, second, line, accent]
+const FLOOR_PALS = [
+  [CREAM, AOLIVE, TERRACOTTA, CHARGREY, DUSTYROSE],
+  [[232, 214, 196], ANTIQUEPINK, AOLIVE, [82, 66, 60], TERRACOTTA],
+  [CREAM, [88, 72, 64], DUSTYROSE, [70, 58, 52], GREYGREEN],
+  [[228, 206, 192], [150, 96, 90], [118, 120, 86], [80, 64, 58], BLUSH],
+  [[236, 224, 204], GREYGREEN, TERRACOTTA, [76, 66, 58], DUSTYROSE],
+  [PEACH, [96, 80, 70], DUSTYROSE, [70, 58, 52], [140, 134, 96]],
+  [CREAM, TERRACOTTA, GREYGREEN, [80, 64, 58], ANTIQUEPINK],
+  [[230, 212, 200], ANTIQUEPINK, [88, 72, 64], [74, 62, 56], [150, 150, 120]],
+];
+// tones of the old plaster skin between and under the tiles
+const PLASTER_TONES = [[222, 204, 180], [212, 184, 160], [204, 178, 162], [216, 194, 176], DUSTYROSE, [204, 166, 154], [176, 116, 94], [140, 140, 116], [130, 124, 88], TAUPE, [160, 140, 122], [214, 190, 166]];
+const FLOOR_STAGES = [0.12, 0.6, 1];               // how much of each tile's full damage shows at each stage
+
+// Extra ornament layers so the designs read as intricate cement tiles.
+function floorExtras(r, P) {
+  const out = [], q = -5 * Math.PI / 8;            // the middle of the base octant
+  if (r.chance(0.6)) {                             // quarter rosettes: whole flowers form where four tiles meet
+    out.push(['corner', true, (g) => { ink(g, P.m); repeat(4, (k) => petal(g, (k + 0.5) * Math.PI / 8, 0.03, 0.19, 0.045, 0.7, -0.5, -0.5)); ink(g, P.ac); g.arc(-0.5, -0.5, 0.13, 0.13, 0, HALF_PI, PIE); }]);
+  }
+  if (r.chance(0.65)) { out.push(['motif', false, (g) => { ink(g, P.ac); petal(g, q, 0.24, 0.42, 0.055, 0.6); }]); }                       // leaves around the flower
+  if (r.chance(0.6)) { out.push(['motif', false, (g) => { const [x, y] = polarXY(0.33, q - 0.12); ink(g, P.s2); g.circle(x, y, 0.035); }]); }   // ring of accent dots
+  if (r.chance(0.45)) { out.push(['border', false, (g) => { inkStroke(g, P.ln, 0.008); g.line(-0.38, -0.38, 0, -0.38); }]); }            // inner square band
+  if (r.chance(0.5)) { out.push(['edge', true, (g) => { ink(g, P.s2); g.arc(0, -0.5, 0.12, 0.12, 0, Math.PI, PIE); ink(g, P.m); g.arc(0, -0.5, 0.05, 0.05, 0, Math.PI, PIE); }]); }
+  return out;
+}
+
+function buildFloorDesign(r, palIdx) {
+  const p = FLOOR_PALS[palIdx], P = { g: p[0], m: p[1], s2: p[2], ln: p[3], ac: p[4] };
+  const kind = r.pick(UNIT_KINDS), parts = unitParts(kind, P).concat(r.chance(0.6) ? unitFrame(P) : [], floorExtras(r, P));
+  const els = [];
+  for (let k = 0; k < 8; k++) {
+    for (const [role, onAxis, fn] of parts) { if (!(onAxis && k % 2)) { els.push({ role, k, fn }); } }
+  }
+  if (r.chance(0.6)) {                             // a second ring of petals behind the centre flower
+    const n = r.pick([8, 12, 16]), R = r.range(0.27, 0.33);
+    for (let k = 0; k < n; k++) { els.push({ role: 'centre', k: -1, fn: (g) => { ink(g, P.s2); petal(g, (k + 0.5) * TWO_PI / n, R * 0.5, R, R * 0.13, 0.6); } }); }
+  }
+  for (const [role, fn] of unitCentre(kind, P, r)) { els.push({ role, k: -1, fn }); }
+  return { P, els, style: r.pick(['solid', 'solid', 'solid', 'outlined']) };
+}
+
+// ---------- the paint pen: draws the same motif code by hand ----------
+/* Stands in for a p5.Graphics while a tile's motifs are drawn. Shapes are collected as point
+ * lists and repainted: each shape is nudged out of symmetry (its own small stretch and twist),
+ * laid down in 2-3 translucent passes whose edges wobble differently, gets a darker wet edge
+ * where pigment pools, and larger shapes get directional brush hairs inside. Outlines are
+ * broken into short runs of varying width with gaps. Transforms pass straight through. */
+class PaintPen {
+  constructor(g) { this.g = g; this.ctx = g.drawingContext; this.r = new Rng(1); this.f = null; this.s = null; this.sw = 0.01; this.rm = 'corner'; this.pts = []; }
+  fill(c) { this.f = c; }
+  noFill() { this.f = null; }
+  stroke(c) { this.s = c; }
+  noStroke() { this.s = null; }
+  strokeWeight(w) { this.sw = w; }
+  strokeCap() { }
+  strokeJoin() { }
+  rectMode(m) { this.rm = m; }
+  push() { this.g.push(); }
+  pop() { this.g.pop(); }
+  translate(x, y) { this.g.translate(x, y); }
+  rotate(a) { this.g.rotate(a); }
+  scale(k) { this.g.scale(k); }
+  applyMatrix(a, b, c, d, e, f) { this.g.applyMatrix(a, b, c, d, e, f); }
+  beginShape() { this.pts = []; }
+  vertex(x, y) { this.pts.push([x, y]); }
+  endShape(mode) { this.shape(this.pts, mode === CLOSE); }
+  circle(x, y, d) { this.ellipse(x, y, d, d); }
+  ellipse(x, y, w, h) {
+    const pts = [];
+    for (let k = 0; k < 16; k++) { const a = k / 16 * TWO_PI; pts.push([x + Math.cos(a) * w / 2, y + Math.sin(a) * h / 2]); }
+    this.shape(pts, true);
+  }
+  arc(x, y, w, h, a0, a1, mode) {
+    const pts = [];
+    for (let k = 0; k <= 12; k++) { const a = a0 + (a1 - a0) * k / 12; pts.push([x + Math.cos(a) * w / 2, y + Math.sin(a) * h / 2]); }
+    if (mode === PIE) { pts.push([x, y]); }
+    this.shape(pts, mode === PIE);
+  }
+  line(x1, y1, x2, y2) {
+    const pts = [];
+    for (let k = 0; k <= 6; k++) { pts.push([x1 + (x2 - x1) * k / 6, y1 + (y2 - y1) * k / 6]); }
+    this.strokePath(pts, false);
+  }
+  rect(x, y, w, h) {
+    const x0 = this.rm === CENTER ? x - w / 2 : x, y0 = this.rm === CENTER ? y - h / 2 : y;
+    this.shape([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], true);
+  }
+  shape(pts, closed) {
+    if (this.f && pts.length > 2) { this.wash(pts); }
+    if (this.s) { this.strokePath(pts, closed); }
+  }
+  wash(pts) {
+    const r = this.r, ctx = this.ctx, n = pts.length, col = this.f.map((v) => v * r.range(0.93, 1.07));   // every motif mixed slightly differently
+    let cx = 0, cy = 0, far = 0, fa = 0;
+    pts.forEach(([x, y]) => { cx += x / n; cy += y / n; });
+    pts.forEach(([x, y]) => { const d = Math.hypot(x - cx, y - cy); if (d > far) { far = d; fa = Math.atan2(y - cy, x - cx); } });
+    const j = Math.max(0.003, far * 0.08), sx = 1 + r.range(-0.12, 0.12), sy = 1 + r.range(-0.12, 0.12), tw = r.range(-0.09, 0.09);
+    const base = pts.map(([x, y]) => { const dx = (x - cx) * sx, dy = (y - cy) * sy; return [cx + dx * Math.cos(tw) - dy * Math.sin(tw), cy + dx * Math.sin(tw) + dy * Math.cos(tw)]; });
+    const op = r.chance(0.1) ? r.range(0.22, 0.4) : r.range(0.7, 0.95), passes = r.chance(0.4) ? 3 : 2;
+    repeat(passes, (p) => {
+      const ox = r.range(-j, j) * 0.6, oy = r.range(-j, j) * 0.6, wob = randArr(r, 9);
+      ctx.beginPath();
+      base.forEach(([x, y], i) => { const k = (smooth1(wob, i / n * 7.9) - 0.5) * 2 * j, nx = x - cx, ny = y - cy, L = Math.hypot(nx, ny) || 1; ctx.lineTo(x + nx / L * k + ox, y + ny / L * k + oy); });
+      ctx.closePath();
+      ctx.fillStyle = rgba(col, op * (p ? 0.55 : 1)); ctx.fill();
+    });
+    ctx.strokeStyle = rgba(col.map((v) => v * 0.72), op * 0.4); ctx.lineWidth = Math.max(0.002, far * 0.045); ctx.stroke();   // pigment pools at the wet edge
+    if (far > 0.03) { this.gouache(base, cx, cy, far, fa, col, op); this.hairs(cx, cy, far, fa, col, op); }
+  }
+  gouache(base, cx, cy, far, fa, col, op) {        // layered brush marks inside the shape: lighter and darker drags
+    const r = this.r, ctx = this.ctx, nx = -Math.sin(fa), ny = Math.cos(fa);
+    ctx.save(); ctx.beginPath(); base.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath(); ctx.clip();
+    ctx.lineCap = 'round';
+    repeat(5 + r.int(5), () => {
+      const t = r.range(-1, 1) * far, a = fa + r.range(-0.25, 0.25), L = far * r.range(0.8, 1.6), ox = cx + nx * t, oy = cy + ny * t;
+      ctx.beginPath(); ctx.moveTo(ox - Math.cos(a) * L, oy - Math.sin(a) * L); ctx.lineTo(ox + Math.cos(a) * L, oy + Math.sin(a) * L);
+      ctx.strokeStyle = rgba(col.map((v) => v * (r.chance(0.5) ? r.range(0.75, 0.9) : r.range(1.08, 1.2))), op * r.range(0.12, 0.3));
+      ctx.lineWidth = far * r.range(0.08, 0.25); ctx.stroke();
+    });
+    ctx.restore();
+  }
+  hairs(cx, cy, far, fa, col, op) {                // directional brush marks inside larger shapes
+    const r = this.r, ctx = this.ctx, tone = col.map((v) => v * (r.chance(0.5) ? 0.7 : 1.15));
+    ctx.lineCap = 'round';
+    repeat(2 + r.int(4), () => {
+      const t = r.range(-0.3, 0.3) * far, a = fa + r.range(-0.15, 0.15), nx = -Math.sin(fa) * t, ny = Math.cos(fa) * t, L = far * r.range(0.4, 0.75);
+      ctx.beginPath(); ctx.moveTo(cx + nx - Math.cos(a) * L, cy + ny - Math.sin(a) * L);
+      ctx.quadraticCurveTo(cx + nx + r.range(-1, 1) * far * 0.15, cy + ny + r.range(-1, 1) * far * 0.15, cx + nx + Math.cos(a) * L, cy + ny + Math.sin(a) * L);
+      ctx.strokeStyle = rgba(tone, op * 0.4); ctx.lineWidth = far * r.range(0.04, 0.1); ctx.stroke();
+    });
+  }
+  strokePath(pts, closed) {                         // broken, uneven outline
+    const r = this.r, ctx = this.ctx, P = closed ? pts.concat([pts[0]]) : pts, jw = this.sw * 0.4;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    let i = 0;
+    while (i < P.length - 1) {
+      const run = 2 + r.int(5);
+      if (r.chance(0.14)) { i += 1 + r.int(2); continue; }
+      ctx.beginPath(); ctx.moveTo(P[i][0] + r.range(-jw, jw), P[i][1] + r.range(-jw, jw));
+      for (let k = 1; k <= run && i + k < P.length; k++) { ctx.lineTo(P[i + k][0] + r.range(-jw, jw), P[i + k][1] + r.range(-jw, jw)); }
+      ctx.strokeStyle = rgba(this.s, r.range(0.3, 0.65)); ctx.lineWidth = this.sw * r.range(0.5, 1.2); ctx.stroke();   // soft, broken outlines
+      i += run;
+    }
+  }
+}
+
+// Paint one tile: an uneven ground wash, then every surviving element with the pen. Each element
+// has its own random seed, so it is painted identically at every stage of wear.
+function renderFloorTile(g, design, sz, alive, seed) {
+  const P = design.P, pen = new PaintPen(g), ctx = g.drawingContext, r = new Rng(seed);
+  g.clear(); g.push(); g.scale(sz);
+  ctx.fillStyle = rgba(P.g, 0.78); ctx.fillRect(0, 0, 1, 1);
+  repeat(3, () => { ctx.beginPath(); deformPoly([[r.range(-0.2, 0.5), r.range(-0.2, 0.5)], [r.range(0.5, 1.2), r.range(-0.2, 0.5)], [r.range(0.5, 1.2), r.range(0.5, 1.2)], [r.range(-0.2, 0.5), r.range(0.5, 1.2)]], r, 3, 0.15).forEach(([x, y]) => ctx.lineTo(x, y)); ctx.fillStyle = rgba(P.g.map((v) => v * r.range(0.86, 0.97)), 0.25); ctx.fill(); });
+  g.translate(0.5, 0.5); setInkUnit(design.style, P);
+  design.els.forEach((e, i) => { if (alive[i]) { pen.r = new Rng(seed * 31 + i * 7919); pen.push(); applyCopy(pen, e.k); e.fn(pen); pen.pop(); } });
+  pen.r = new Rng(seed + 5); pen.s = mixTo(P.ln, P.g, 0.45); pen.sw = 0.005;                                   // the tile's edge, hand-drawn
+  pen.strokePath([[-0.5, -0.5], [-0.17, -0.5], [0.17, -0.5], [0.5, -0.5], [0.5, -0.17], [0.5, 0.17], [0.5, 0.5], [0.17, 0.5], [-0.17, 0.5], [-0.5, 0.5], [-0.5, 0.17], [-0.5, -0.17]], true);
+  g.pop();
+}
+
+// ---------- layout and wear ----------
+// Damage 0..1 across the page: none in the left ~30 %, rising steadily through the middle, full on the right.
+function damageField(r) {
+  const w = CANVAS_W / 2, h = CANVAS_H / 2, a = noiseField(w, h, 60, r), b = noiseField(w, h, 15, r), out = new Float32Array(w * h);
+  repeat(w * h, (i) => {
+    const u = (i % w) / w;
+    out[i] = Math.pow(clamp01((u - 0.3 + (a[i] - 0.5) * 0.22 + (b[i] - 0.5) * 0.07) / 0.45), 0.8);   // 0 until ~30 %, ~0.7 at 60 %, 1 by ~75 %
+  });
+  return out;
+}
+
+function damageAt(sc, x, y) {
+  const w = CANVAS_W / 2;
+  return sc.dmg[Math.min(CANVAS_H / 2 - 1, Math.max(0, y >> 1)) * w + Math.min(w - 1, Math.max(0, x >> 1))];
+}
+
+function ramp(x, a, b) { return clamp01((x - a) / (b - a)); }
+function bump(x, c, w) { return Math.exp(-((x - c) / w) * ((x - c) / w)); }
+
+// Each kind of wear follows its own curve of the damage, with its own variation per tile:
+//   motif  petals and ornaments lost      crack  cracks (start early, saturate)
+//   shift  tiles drifting out of line     frag   breaking into shards (kitchen only)
+//   peel   surface peeled back (middle)   repair paper patches (middle-right)
+//   ink    charcoal and ink build-up (kitchen)
+function cellProps(r, dmg) {
+  const v = (k) => r.range(-k, k);
+  return {
+    motif: clamp01(ramp(dmg, 0.08, 1.1) * 0.85 + v(0.1)),   // never quite everything: remnants stay
+    crack: clamp01(ramp(dmg, 0.02, 0.5) + v(0.12)),
+    shift: clamp01(Math.pow(ramp(dmg, 0.25, 1), 1.2) + v(0.1)),
+    frag: clamp01(Math.pow(ramp(dmg, 0.42, 1), 1.3) + v(0.1)),
+    peel: clamp01(bump(dmg, 0.45, 0.22) * r.range(0.5, 1.1)),
+    repair: clamp01(bump(dmg, 0.62, 0.2) * r.range(0.4, 1.1)),
+    ink: clamp01(Math.pow(ramp(dmg, 0.55, 1), 1.6) + v(0.1)),
+  };
+}
+
+// ---------- the floor as collected pieces ----------
+/* No grid across the page. The floor is a set of independent pieces, each with its own
+ * position, rotation, tile scale, irregular outline, opacity, designs, damage and layer:
+ *   slab   the front-door floor: aligned tiles with a broken, stepped right edge
+ *   loose  small slabs (1-3 x 1-3 tiles), single tiles and broken shards, in clusters
+ *   motif  one or two huge ornaments: a tile far larger than the rest, cropped to a fragment
+ * Pieces gather in loose clusters with bare paper between them, overlap and run off the canvas;
+ * the further right, the smaller, more broken and more crooked they get. */
+function buildFloor(r, sc) {
+  const designs = [], W = CANVAS_W, H = CANVAS_H;
+  repeat(8, () => designs.push(buildFloorDesign(r, r.int(FLOOR_PALS.length))));
+  const pieces = doorSlab(r, sc, designs);
+  const clusters = [
+    { u: r.range(0.33, 0.44), n: 8 + r.int(4), sd: 140 }, { u: r.range(0.48, 0.6), n: 10 + r.int(4), sd: 160 },
+    { u: r.range(0.64, 0.78), n: 11 + r.int(4), sd: 170 }, { u: r.range(0.82, 0.97), n: 9 + r.int(4), sd: 150 },
+  ];
+  for (const cl of clusters) {                     // each cluster has two dense spots at different heights
+    const cys = [r.range(0.1, 0.45) * H, r.range(0.55, 0.9) * H];
+    repeat(cl.n, (i) => pieces.push(loosePiece(r, sc, designs, cl.u * W + gauss(r, cl.sd), cys[i % 2] + gauss(r, cl.sd * 1.1))));
+  }
+  repeat(3 + r.int(3), () => pieces.push(loosePiece(r, sc, designs, r.range(0.35, 1.02) * W, r.range(-0.05, 1.05) * H)));   // strays, far from the rest
+  repeat(1 + r.int(2), () => pieces.push(motifPiece(r, sc, designs)));
+  pieces.forEach((p, i) => finishPiece(r, p, i));
+  pieces.sort((a, b) => a.layer - b.layer);
+  return { pieces, cells: pieces.flatMap((p) => p.tiles.map((t) => t.cell)), ts: 150 };
+}
+
+function toWorld(p, lx, ly) { return [p.x + lx * Math.cos(p.rot) - ly * Math.sin(p.rot), p.y + lx * Math.sin(p.rot) + ly * Math.cos(p.rot)]; }
+
+// A tile inside a piece: local top-left (lx, ly), damage read where it actually lies on the page.
+function addTile(r, sc, p, design, lx, ly, ts) {
+  const [wx, wy] = toWorld(p, lx + ts / 2, ly + ts / 2), c = buildCell(r, design, lx, ly, ts, damageAt(sc, Math.round(wx), Math.round(wy)));
+  Object.assign(c, { x: wx - ts / 2, y: wy - ts / 2, piece: p });
+  p.tiles.push({ cell: c });
+}
+
+// The front-door floor: aligned tiles in patches of one design, with a broken right edge.
+// Every tile is its own piece (same rotation, edge to edge), so they can be laid one by one.
+function doorSlab(r, sc, designs) {
+  const ts = Math.round(r.range(135, 160)), cols = Math.ceil((r.range(0.27, 0.33) * CANVAS_W + ts) / ts), rows = Math.ceil(CANVAS_H / ts) + 1;
+  const hw = cols * ts / 2, hh = rows * ts / 2, ox = -r.range(0.25, 0.6) * ts, oy = -r.range(0.25, 0.6) * ts;
+  const slab = { x: ox + hw, y: oy + hh, rot: radians(r.range(-1, 1)) }, bw = 2 + r.int(2), bh = 2 + r.int(2), seedB = r.int(1e6), out = [];
+  repeat(rows, (row) => {
+    const reach = Math.max(1, cols - r.int(3) - (r.chance(0.35) ? 1 : 0)), xr = -hw + reach * ts - r.range(0, ts * 0.4);
+    repeat(reach, (c) => {
+      if ((c === reach - 1 && r.chance(0.35)) || (c === reach - 2 && r.chance(0.15))) { return; }   // missing tiles near the broken edge
+      const d = r.chance(0.1) ? r.pick(designs) : designs[Math.floor(hash01(Math.floor(c / bw) * 31 + Math.floor(row / bh) * 977, seedB) * 3)];
+      const lx = -hw + c * ts + ts / 2, ly = -hh + row * ts + ts / 2, [wx, wy] = toWorld(slab, lx, ly);
+      const p = { kind: 'door', x: wx, y: wy, rot: slab.rot, tiles: [], op: 1, layer: r.range(0, 0.01), pad: 22 };
+      addTile(r, sc, p, d, -ts / 2, -ts / 2, ts);
+      let poly = [[-ts / 2, -ts / 2], [ts / 2, -ts / 2], [ts / 2, ts / 2], [-ts / 2, ts / 2]];
+      const cut = xr - lx;
+      if (cut < ts / 2) {                              // the last tile of a row is broken off along the edge
+        const [A, B] = splitPoly(poly, cut, 0, HALF_PI + gauss(r, 0.15)), left = polyCentre(A)[0] < polyCentre(B)[0] ? A : B;
+        if (left.length > 2) { poly = deformPoly(left, r, 2, 0.02); }
+      }
+      p.outline = poly;
+      out.push(p);
+    });
+  });
+  return out;
+}
+
+// A loose piece: a small slab, a single tile or a broken shard; smaller and more broken to the right.
+function loosePiece(r, sc, designs, x, y) {
+  const u = clamp01(x / CANVAS_W), pk = r.next(), kind = pk < 0.3 - 0.1 * u ? 'slab' : pk < 0.68 - 0.15 * u ? 'single' : 'shard';
+  const ts = Math.round(kind === 'slab' ? r.range(90, 160) : kind === 'single' ? r.range(80, 210) * (1.1 - 0.4 * u) : r.range(70, 160));
+  const cols = kind === 'slab' ? 1 + r.int(3) : 1, rows = kind === 'slab' ? (cols === 1 ? 2 : 1 + r.int(3)) : 1, hw = cols * ts / 2, hh = rows * ts / 2;
+  const p = { kind, x, y, rot: radians(gauss(r, 3 + 22 * u)), tiles: [], op: r.chance(0.2) ? r.range(0.6, 0.85) : 1, layer: r.range(1, 3) };
+  const one = r.pick(designs), mixed = r.chance(0.4);
+  repeat(cols * rows, (i) => addTile(r, sc, p, mixed ? r.pick(designs) : one, -hw + (i % cols) * ts, -hh + Math.floor(i / cols) * ts, ts));
+  let poly = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]];
+  const cuts = kind === 'shard' ? 2 + r.int(2) : kind === 'single' ? (r.chance(0.5) ? 1 : 0) : (r.chance(0.6) ? 1 : 0);
+  repeat(cuts, () => {                              // break it: keep the bigger side of a random cut
+    const c = polyCentre(poly), [A, B] = splitPoly(poly, c[0] + gauss(r, hw * 0.4), c[1] + gauss(r, hh * 0.4), r.range(0, Math.PI));
+    const keep = polyArea(A) > polyArea(B) ? A : B;
+    if (keep.length > 2) { poly = keep; }
+  });
+  p.outline = deformPoly(poly, r, 3, 0.02);
+  return p;
+}
+
+// A huge ornament: one tile at 3-4x the usual size, of which only an irregular piece survives.
+function motifPiece(r, sc, designs) {
+  const ts = Math.round(r.range(400, 580)), x = r.range(0.25, 0.45) * CANVAS_W, y = r.range(0.2, 0.8) * CANVAS_H;
+  const p = { kind: 'motif', x, y, rot: radians(gauss(r, 10)), tiles: [], op: 1, layer: r.range(1.5, 3) };
+  addTile(r, sc, p, r.pick(designs), -ts / 2, -ts / 2, ts);
+  p.outline = deformPoly(blobPts(r, r.range(-0.1, 0.1) * ts, r.range(-0.1, 0.1) * ts, ts * r.range(0.3, 0.42)), r, 1, 0.08);
+  return p;
+}
+
+// World bounding box (padded for drift and shadow), paper tone, damage and print order.
+function finishPiece(r, p, i) {
+  const pts = p.outline.map(([x, y]) => toWorld(p, x, y)), pad = p.pad || 34;
+  p.bx = Math.floor(Math.min(...pts.map((q) => q[0])) - pad); p.by = Math.floor(Math.min(...pts.map((q) => q[1])) - pad);
+  p.bw = Math.ceil(Math.max(...pts.map((q) => q[0])) + pad) - p.bx; p.bh = Math.ceil(Math.max(...pts.map((q) => q[1])) + pad) - p.by;
+  p.id = i; p.paper = r.pick([[238, 226, 206], [234, 218, 198], [240, 228, 210], [230, 212, 196]]);   // aged cream papers
+  p.dmg = Math.max(...p.tiles.map((t) => t.cell.dmg));
+  p.order = clamp01((p.x + p.y * 0.25) / CANVAS_W) * 0.95 + r.range(0, 0.06);   // laid one by one, from the door towards the kitchen
+}
+
+function buildCell(r, design, lx, ly, sz, dmg) {
+  const cracks = [], peels = [], smudges = [];
+  repeat(2 + r.int(4), () => cracks.push(crackPath(r, sz)));
+  repeat(1 + r.int(3), () => peels.push({ pts: blobPts(r, r.range(0.15, 0.85) * sz, r.range(0.15, 0.85) * sz, sz * r.range(0.12, 0.3)), th: r.range(0.25, 0.9) }));
+  repeat(1 + r.int(3), () => smudges.push({ pts: blobPts(r, r.range(0, 1) * sz, r.range(0, 1) * sz, sz * r.range(0.15, 0.45)), th: r.range(0.2, 0.9), a: r.range(0.35, 0.8) }));
+  return {
+    design, lx, ly, sz, dmg, props: cellProps(r, dmg), seed: r.int(1e8),
+    life: design.els.map((e) => r.range(FLOOR_LIFE[e.role][0], FLOOR_LIFE[e.role][1])),
+    jx: r.range(-1, 1), jy: r.range(-1, 1), jr: r.range(-1, 1), shards: shardsFor(r, sz), cracks, peels, smudges,
+  };
+}
+
+function blobPts(r, cx, cy, rad) {
+  const pts = [];
+  for (let k = 0; k < 8; k++) { const a = k / 8 * TWO_PI; pts.push([cx + Math.cos(a) * rad * r.range(0.5, 1.2), cy + Math.sin(a) * rad * r.range(0.5, 1.2)]); }
+  return deformPoly(pts, r, 2, 0.2);
+}
+
+// Break the tile into angular shards by cutting the largest piece again and again.
+function shardsFor(r, sz) {
+  let polys = [[[0, 0], [sz, 0], [sz, sz], [0, sz]]];
+  repeat(4 + r.int(5), () => {
+    polys.sort((a, b) => polyArea(b) - polyArea(a));
+    const big = polys.shift(), c = polyCentre(big), [A, B] = splitPoly(big, c[0] + r.range(-0.2, 0.2) * sz * 0.5, c[1] + r.range(-0.2, 0.2) * sz * 0.5, r.range(0, Math.PI));
+    polys = polys.concat([A, B].filter((p) => p.length > 2));
+  });
+  return polys.map((pts) => { const [cx, cy] = polyCentre(pts), a = r.range(0, TWO_PI); return { pts, cx, cy, th: r.range(0.4, 1.6), m: r.range(0.3, 1), dx: Math.cos(a), dy: Math.sin(a), rot: r.range(-0.25, 0.25), ct: r.range(0.15, 0.8) }; });
+}
+
+function splitPoly(pts, px, py, a) {
+  const nx = -Math.sin(a), ny = Math.cos(a), side = ([x, y]) => (x - px) * nx + (y - py) * ny, A = [], B = [];
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % pts.length], sp = side(p), sq = side(q);
+    if (sp >= 0) { A.push(p); } else { B.push(p); }
+    if ((sp >= 0) !== (sq >= 0)) { const t = sp / (sp - sq), m = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; A.push(m); B.push(m); }
+  });
+  return [A, B];
+}
+
+function polyArea(pts) { return Math.abs(pts.reduce((s, [x, y], i) => { const [x2, y2] = pts[(i + 1) % pts.length]; return s + x * y2 - x2 * y; }, 0)) / 2; }
+function polyCentre(pts) { return [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length]; }
+
+// A hairline crack: starts at an edge and wanders inwards.
+function crackPath(r, sz) {
+  const side = r.int(4), t = r.range(0.15, 0.85), pts = [];
+  let [x, y] = [[t * sz, 0], [sz, t * sz], [t * sz, sz], [0, t * sz]][side], a = [HALF_PI, Math.PI, -HALF_PI, 0][side] + r.range(-0.5, 0.5);
+  const n = 6 + r.int(8);
+  for (let k = 0; k < n; k++) { pts.push([x, y]); a += r.range(-0.6, 0.6); x += Math.cos(a) * sz * 0.07; y += Math.sin(a) * sz * 0.07; }
+  return { pts, th: r.range(0.1, 0.9), w: r.range(0.6, 1.4) };
+}
+
+// The painted tile for a given motif loss; only repainted when an element has gone.
+function cellImage(c, motif) {
+  const alive = c.life.map((th) => motif < th), sig = alive.map(Number).join('');
+  if (!c.g) { c.g = makeG(c.sz, c.sz); }
+  if (c.sig !== sig) { renderFloorTile(c.g, c.design, c.sz, alive, c.seed); c.sig = sig; }
+  return c.g;
+}
+
+function layCell(F, c, stage) {
+  const k = FLOOR_STAGES[stage], q = {};
+  Object.keys(c.props).forEach((key) => { q[key] = c.props[key] * k; });
+  const img = cellImage(c, q.motif), s = c.sz, h = s / 2, ctx = F.drawingContext;
+  F.push();
+  F.translate(c.lx + h + c.jx * q.shift * 16, c.ly + h + c.jy * q.shift * 14); F.rotate(c.jr * q.shift * 0.12);   // drifting out of line
+  for (const sh of c.shards) {
+    if (q.frag > sh.th) { continue; }                                     // this piece has broken away
+    const loose = q.frag * sh.m;
+    ctx.save();
+    ctx.translate(sh.dx * loose * 16 + sh.cx - h, sh.dy * loose * 16 + sh.cy - h); ctx.rotate(sh.rot * loose); ctx.translate(h - sh.cx, h - sh.cy);
+    tracePath(ctx, sh.pts, -h, -h); ctx.clip();
+    F.image(img, -h, -h);
+    shardWear(ctx, c, q, h);
+    if (q.crack > sh.ct) { tracePath(ctx, sh.pts, -h, -h); ctx.strokeStyle = rgba([60, 52, 48], 0.25 + 0.35 * q.crack); ctx.lineWidth = 0.8 + q.crack; ctx.stroke(); }   // the crack along this piece
+    ctx.restore();
+  }
+  drawCracks(F, c, q.crack);
+  F.pop();
+}
+
+// Inside one shard: peeled patches (paper shows, with a lifted edge) and charcoal/ink build-up.
+function shardWear(ctx, c, q, h) {
+  for (const p of c.peels) {
+    if (q.peel < p.th) { continue; }
+    tracePath(ctx, p.pts, -h, -h); ctx.fillStyle = 'rgba(250,246,238,0.62)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(120,100,84,0.45)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  for (const m of c.smudges) {
+    if (q.ink < m.th) { continue; }
+    [0, 1, 2].forEach((p) => { tracePath(ctx, m.pts, -h + p * 2, -h - p); ctx.fillStyle = rgba([44, 40, 38], m.a * 0.4); ctx.fill(); });
+  }
+}
+
+function drawCracks(F, c, lv) {
+  const o = -c.sz / 2;
+  F.noFill();
+  for (const cr of c.cracks) {
+    if (lv < cr.th) { continue; }
+    F.stroke(250, 246, 238); F.strokeWeight(cr.w + 1.4); F.beginShape(); cr.pts.forEach(([x, y]) => F.vertex(x + o + 0.8, y + o + 0.8)); F.endShape();   // the split shows paper
+    F.stroke(46, 42, 40); F.strokeWeight(cr.w); F.beginShape(); cr.pts.forEach(([x, y]) => F.vertex(x + o, y + o)); F.endShape();
+  }
+}
+
+// ---------- painting a stage onto the paper ----------
+// Shared noise (half resolution, it is all soft) used by every stage so the stages line up.
+function floorFields(r) {
+  const w = CANVAS_W / 2, h = CANVAS_H / 2;
+  return {
+    wx: noiseField(w, h, 5, r), wy: noiseField(w, h, 5, r),            // outline wobble
+    pig: noiseField(w, h, 9, r), pig2: noiseField(w, h, 40, r),        // uneven pigment
+    streak: noiseField(Math.ceil(CANVAS_W / 6), h, 3, r),              // horizontal brush streaks (stretched 6x)
+    big: noiseField(w, h, 30, r), mid: noiseField(w, h, 8, r),         // erosion
+    stain: noiseField(w, h, 45, r), grime: noiseField(w, h, 70, r),
+  };
+}
+
+// One stage of one piece: its tiles laid inside its outline, then painted pixel by pixel on its
+// own paper (so pieces cover each other like real fragments), with a soft shadow underneath.
+function pieceImage(sc, p, stage) {
+  const M = makeG(p.bw, p.bh), ctx = M.drawingContext;
+  M.push(); M.translate(p.x - p.bx, p.y - p.by); M.rotate(p.rot);
+  ctx.save(); tracePath(ctx, p.outline, 0, 0); ctx.clip();
+  for (const t of p.tiles) { layCell(M, t.cell, stage); }
+  ctx.restore(); M.pop();
+  const src = M.get(), blur = softened(src, 0.22), out = createImage(p.bw, p.bh);
+  M.remove();
+  src.loadPixels(); blur.loadPixels(); out.loadPixels();
+  const c = { f: src.pixels, fb: blur.pixels, o: out.pixels, fl: sc.fields, dmg: sc.dmg, sL: FLOOR_STAGES[stage], seed: (sc.seed + p.id * 131) % 9973, w: p.bw, h: p.bh, bx: p.bx, by: p.by, paper: p.paper };
+  repeat(p.bw * p.bh, (i) => piecePixel(c, i));
+  out.updatePixels();
+  const G = makeG(p.bw, p.bh);
+  setShadow(G.drawingContext, 0.13); G.image(out, 0, 0);   // embedded in the surface: only a slight lift
+  const img = G.get(); G.remove();
+  return img;
+}
+
+// Painting a piece: wobbling outlines, bleeding and pooling ink, uneven pigment with brush
+// streaks, then the wear (blotchy erasure, fading, stains). Transparent where nothing was laid.
+function piecePixel(c, i) {
+  const k = i * 4, A = c.f[k + 3];
+  if (A === 0) { c.o[k + 3] = 0; return; }
+  const w = c.w, x = i % w, y = (i - x) / w, wx = Math.min(CANVAS_W - 1, Math.max(0, c.bx + x)), wy = Math.min(CANVAS_H - 1, Math.max(0, c.by + y));
+  const hi = (wy >> 1) * (CANVAS_W / 2) + (wx >> 1), fl = c.fl, d = c.dmg[hi] * c.sL, amp = 2.6 + d * 3.5;
+  const sx = Math.min(w - 1, Math.max(0, Math.round(x + (fl.wx[hi] - 0.5) * 2 * amp))), sy = Math.min(c.h - 1, Math.max(0, Math.round(y + (fl.wy[hi] - 0.5) * 2 * amp)));
+  const j = (sy * w + sx) * 4, hs = hash01(wy * CANVAS_W + wx, c.seed);
+  const pig = clamp01(0.5 + 0.55 * fl.pig[hi] + 0.3 * fl.pig2[hi] + (hs - 0.5) * 0.28 + (fl.streak[(wy >> 1) * Math.ceil(CANVAS_W / 6) + Math.floor(wx / 6)] - 0.5) * 0.42);
+  const e = fl.big[hi] * 0.55 + fl.mid[hi] * 0.3 + hash01(wy * CANVAS_W + wx, c.seed + 3) * 0.15;
+  const keep = clamp01((e - (d * 0.32 - 0.06)) / 0.16), a = pig * keep * (1 - 0.25 * d), bl = 0.32 + 0.22 * d;
+  let mean = 0;
+  const inks = [0, 1, 2].map((ch) => {
+    const ink = (1 - c.f[j + ch] / 255) * (c.f[j + 3] / 255), inkB = (1 - c.fb[k + ch] / 255) * (c.fb[k + 3] / 255);
+    const v = (ink * (1 - bl) + inkB * bl + Math.max(0, ink - inkB) * 1.1) * a;   // bleed + pigment pooling at the edges
+    mean += v / 3;
+    return v;
+  });
+  const stain = clamp01((fl.stain[hi] - 0.6) * 3) * d * 0.8, grime = clamp01((fl.grime[hi] - 0.55) * 2) * d * 0.1, STAIN = [0.93, 0.85, 0.74], tone = 0.94 + 0.08 * fl.pig2[hi];
+  for (let ch = 0; ch < 3; ch++) {
+    const v = inks[ch] + (mean - inks[ch]) * d * 0.35;                 // worn ink turns greyer
+    c.o[k + ch] = c.paper[ch] * tone * (1 - Math.min(0.95, v)) * (1 - stain * (1 - STAIN[ch])) * (1 - grime) + (hs - 0.5) * 8;
+  }
+  c.o[k + 3] = Math.min(255, A * 1.6);
+}
+
+// The whole floor at one stage over the paper (only used to cut collage pieces from).
+function floorComposite(sc, stage) {
+  const g = makeG(CANVAS_W, CANVAS_H);
+  g.image(sc.ground, 0, 0);
+  for (const p of sc.floor.pieces) { g.drawingContext.globalAlpha = p.op; g.image(p.imgs[stage], p.bx, p.by); }
+  const img = g.get(); g.remove();
+  return img;
+}
+
+// ---------- animation: print the pieces, then wear them ----------
+// Each piece has a timeline: laid down (stage 0), then later stage 1 and stage 2 if it is damaged.
+function floorTimeline(r, sc, T) {
+  for (const p of sc.floor.pieces) {
+    p.cur = -1; p.step = 0;
+    p.steps = [{ t: 12 + p.order * 175, stage: 0 }];
+    if (p.dmg > 0.04) {
+      const t1 = T.wear + (0.04 + 0.42 * (1 - p.dmg) + r.range(0, 0.12)) * T.wearDur;
+      p.steps.push({ t: t1, stage: 1 });
+      if (p.dmg > 0.2) { p.steps.push({ t: t1 + (0.2 + r.range(0, 0.25)) * T.wearDur, stage: 2 }); }
+    }
+    p.tiles.forEach((tl) => { tl.cell.steps = p.steps; });
+  }
+}
+
+// Redraw the floor layer inside one rectangle, every piece in its layer order. A piece that is
+// being laid or is wearing right now is drawn at its own place in that order (its next stage
+// faded in over its current one), so it never covers the pieces that lie on top of it.
+function recompose(sc, x, y, w, h) {
+  const g = sc.floorLayer, ctx = g.drawingContext;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.clearRect(x, y, w, h);
+  for (const p of sc.floor.pieces) {
+    if ((p.cur < 0 && p.fadeK === undefined) || p.bx > x + w || p.bx + p.bw < x || p.by > y + h || p.by + p.bh < y) { continue; }
+    if (p.cur >= 0) { ctx.globalAlpha = p.op; g.image(p.imgs[p.cur], p.bx, p.by); }
+    if (p.fadeK !== undefined) { ctx.globalAlpha = p.op * smoothFade(clamp01(p.fadeK)); g.image(p.imgs[p.fadeStage], p.bx, p.by); }
+  }
+  ctx.restore();
+}
+
+const FLOOR_FADE = 18;
+function updateFloor(sc, t) {
+  for (const p of sc.floor.pieces) {
+    const st = p.steps[p.step];
+    if (!st || t < st.t) { continue; }
+    const k = (t - st.t) / (st.stage ? FLOOR_FADE : 10);
+    if (k >= 1) {
+      p.cur = st.stage; p.step++; p.fadeK = undefined;
+      if (st.stage === 2 && p.id % 3 === 0) { playSfx('tape', 0.35); }
+    } else { p.fadeK = k; p.fadeStage = st.stage; }
+    recompose(sc, p.bx, p.by, p.bw, p.bh);            // before the page is drawn this frame: no flash
+  }
+}
+
+// ================================================================
+// handwritten entry: "loose marker" hand (ported from the generative handwriting tool)
+// ================================================================
+/* Every letter is a font glyph re-drawn three times with a small drag offset (marker build-up),
+ * with its own size, squash, tilt and baseline wobble, then dry-marker streaks are erased out.
+ * Reenie Beanie draws the Latin letters; Patrick Hand fills in the Vietnamese ones. */
+const HAND_TEXT = 'The first thing I noticed was the floor. Patterned cement tiles, still bright at the door, reds and greens clean. This is where the men sit: tea table, altar wall behind them, guests welcomed here. "Đàn ông xây nhà" — men build the house.';
+const HANDW = { stack: '"Reenie Beanie", "Patrick Hand", cursive', size: 32, mess: 0.72, thick: 0.32, dry: 0.3, ink: 'rgb(20,18,16)',
+  box: { x: 56, y: 700, w: 500 } };
+
+(function loadHandFonts() {                       // same font files the handwriting tool uses
+  const css = document.createElement('style');
+  const f = (fam, file, range) => `@font-face{font-family:"${fam}";font-display:block;src:url("https://cdn.jsdelivr.net/npm/@fontsource/${file}") format("woff2");${range ? 'unicode-range:' + range + ';' : ''}}`;
+  css.textContent = f('Reenie Beanie', 'reenie-beanie@5/files/reenie-beanie-latin-400-normal.woff2')
+    + f('Patrick Hand', 'patrick-hand@5/files/patrick-hand-latin-400-normal.woff2', 'U+0000-00FF,U+2000-206F')
+    + f('Patrick Hand', 'patrick-hand@5/files/patrick-hand-vietnamese-400-normal.woff2', 'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB');
+  document.head.appendChild(css);
+  if (document.fonts) { ['Reenie Beanie', 'Patrick Hand'].forEach((fam) => document.fonts.load(`40px "${fam}"`, 'Abc ệ').catch(() => {})); }
+})();
+
+function gauss(r, sd) { return (r.next() + r.next() + r.next() - 1.5) * sd * 1.15; }
+
+function handWrap(words, widthOf, gap, maxW) {
+  const lines = [];
+  let cur = [], curW = 0;
+  for (const w of words) {
+    const ww = widthOf(w), add = (cur.length ? gap : 0) + ww;
+    if (cur.length && curW + add > maxW) { lines.push(cur); cur = [w]; curW = ww; } else { cur.push(w); curW += add; }
+  }
+  if (cur.length) { lines.push(cur); }
+  return lines;
+}
+
+// Text -> list of glyphs with position, size, tilt and a start time (seconds).
+function layoutHand(r) {
+  const m = HANDW.mess, s = HANDW.size, B = HANDW.box, out = [];
+  const ctx = document.createElement('canvas').getContext('2d');
+  const mw = (str, size) => { ctx.font = `${size}px ${HANDW.stack}`; return ctx.measureText(str).width; };
+  const lines = handWrap(HAND_TEXT.normalize('NFC').split(/\s+/), (w) => mw(w, s) + [...w].length * s * 0.05, s * 0.4, B.w - 50);
+  let y = B.y + s * 0.85, t = 0, gi = 0;
+  lines.forEach((words, li) => {
+    const slope = r.range(-0.035, 0.035) * m, x0 = B.x + r.range(0, s * 0.35) * m, lineLean = r.range(0.02, 0.16) * m;
+    let x = x0;
+    words.forEach((word) => {
+      const wordLean = lineLean + r.range(-0.08, 0.1) * m, wordSize = 1 + r.range(-0.08, 0.1) * m, wordLift = r.range(-1, 1) * s * 0.06 * m;
+      for (const ch of [...word]) {
+        const size = s * wordSize * (1 + r.range(-0.14, 0.2) * (0.3 + m));
+        const sx = 1 + r.range(-0.16, 0.18) * m, sy = 1 + r.range(-0.1, 0.16) * m, w = mw(ch, size) * sx;
+        const dy = (noise(gi * 0.25, li * 9.1) - 0.5) * s * 0.32 * m + r.range(-1, 1) * s * 0.045 * m + wordLift;
+        const dur = 0.04 + 0.06 * (w / s);
+        out.push({ ch, x, y: y + dy + (x - x0) * slope, size, w, sx, sy, lean: wordLean + r.range(-0.06, 0.06) * m, rot: gauss(r, 0.1 * m),
+          weight: s * (0.006 + HANDW.thick * 0.05) * r.range(0.65, 1.4), gseed: r.int(1e9), t0: t });
+        t += dur; gi++;
+        x += w + s * (0.035 + r.range(-0.02, 0.11) * m) + (r.chance(0.08 * m) ? s * r.range(0.05, 0.15) : 0);
+      }
+      x += s * 0.34 * r.range(0.85, 1.35 + m * 0.3); t += 0.1;
+    });
+    t += 0.2;
+    y += s * r.range(1, 1.12 + m * 0.12);
+  });
+  return { glyphs: out, total: t, bottom: y - s * 0.6 };
+}
+
+// One marker letter: three slightly dragged passes, then dry streaks erased out of the ink.
+function drawHandGlyph(ctx, gl) {
+  const rng = new Rng(gl.gseed);
+  ctx.save();
+  ctx.translate(gl.x, gl.y); ctx.rotate(gl.rot);
+  ctx.transform(gl.sx, 0, -gl.lean * gl.sx, gl.sy, 0, 0);
+  ctx.font = `${gl.size}px ${HANDW.stack}`;
+  ctx.fillStyle = ctx.strokeStyle = HANDW.ink; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const dragA = rng.next() * TWO_PI;
+  for (let p = 0; p < 3; p++) {
+    const d = (rng.next() - 0.3) * gl.weight * 0.9;
+    const ox = Math.cos(dragA) * d + (rng.next() - 0.5) * gl.weight * 0.3, oy = Math.sin(dragA) * d + (rng.next() - 0.5) * gl.weight * 0.3;
+    ctx.lineWidth = gl.weight * (0.55 + rng.next() * 0.5);
+    ctx.fillText(gl.ch, ox, oy); ctx.strokeText(gl.ch, ox, oy);
+  }
+  ctx.globalCompositeOperation = 'destination-out';
+  const n = Math.floor(gl.w * gl.size * 0.025 * HANDW.dry), a0 = rng.next() * Math.PI;
+  for (let k = 0; k < n; k++) {
+    const px = rng.next() * (gl.w + gl.weight) - gl.weight * 0.5, py = -rng.next() * gl.size * 0.95 + gl.size * 0.28;
+    const len = 1 + rng.next() * gl.size * 0.07, ang = a0 + (rng.next() - 0.5) * 0.5;
+    ctx.lineWidth = 0.3 + rng.next() * gl.weight * 0.22;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Glyphs are written on one by one and baked into a transparent layer as they appear.
+function drawHand(sc, t) {
+  const T = sc.timeline, start = T.wear;
+  if (t < start) { return; }
+  if (!sc.hand) {
+    const r = new Rng(GEN_SEED + 5);
+    sc.hand = Object.assign(layoutHand(r), { g: makeG(CANVAS_W, CANVAS_H), next: 0 });
+  }
+  const H = sc.hand, sec = (t - start) / FPS * 1.6;        // writing speed
+  while (H.next < H.glyphs.length && H.glyphs[H.next].t0 <= sec) { drawHandGlyph(H.g.drawingContext, H.glyphs[H.next++]); }
+  image(H.g, 0, 0);
+}
+
+// ================================================================
+// generative aged paper (background) — method from the "generative paper texture" sketch
+// ================================================================
+/* Built per pixel in layers, as in that sketch:
+ *  1  base: large soft blotches + medium mottle, yellowing toward the edges (vignette),
+ *     per-pixel grain and fine stretched fibres, mixed between a fresh and an aged colour
+ *  2  coffee / water stains with a darker tide-line rim, a faint inner ring and drops
+ *  3  scratches (mostly vertical), one corner crease, small dark specks
+ * Noise comes from precomputed fields (noiseField) instead of p5 noise(), so the full
+ * 1920x1080 sheet builds in a fraction of a second. */
+const PAPER = {
+  light: [228, 210, 186], dark: [192, 164, 138],      // aged cream / warm taupe
+  mottle: 0.8, vignette: 0.35, grain: 14, fiber: 10,
+  stains: 3, scratches: 80, specks: 40, crease: true,
+};
+
+function agedPaper(g, r) {
+  const w = g.width, h = g.height, sc = w / 600, o = PAPER;
+  const m1 = noiseField(w, h, Math.round(200 * sc), r), m2 = noiseField(w, h, Math.round(45 * sc), r);
+  const fh = Math.ceil(h / 2.9), fib = noiseField(w, fh, 3, r);             // fibres: stretched vertically
+  g.loadPixels();
+  const px = g.pixels;
+  repeat(w * h, (i) => paperPixel(px, i, w, h, o, m1[i], m2[i], fib[Math.floor(i / w / 2.9) * w + (i % w)], r));
+  repeat(o.stains, (s) => paperStain(px, w, h, sc, r, s));   // forEach-based: the editor's loop guard stops long for-loops
+  g.updatePixels();
+  paperMarks(g, r, sc);
+}
+
+function paperPixel(px, i, w, h, o, m, m2, fb, r) {
+  const x = i % w, y = (i - x) / w, dx = (x / w - 0.5) * 2, dy = (y / h - 0.5) * 2;
+  const e = Math.min(1, Math.max(dx * dx, dy * dy) * 0.6 + (dx * dx + dy * dy) * 0.22);
+  const t = clamp01(0.28 + (m - 0.5) * 1.3 * o.mottle + (m2 - 0.5) * 0.35 * o.mottle + Math.pow(e, 1.7) * o.vignette);
+  const gr = (r.next() - 0.5) * o.grain, f = (fb - 0.5) * o.fiber, L = o.light, D = o.dark, j = i * 4;
+  px[j] = L[0] + (D[0] - L[0]) * t + gr + f;
+  px[j + 1] = L[1] + (D[1] - L[1]) * t + gr + f;
+  px[j + 2] = L[2] + (D[2] - L[2]) * t + gr * 1.1 + f;
+  px[j + 3] = 255;
+}
+
+// One stain near an edge, plus a few drops around it.
+function paperStain(px, w, h, sc, r, s) {
+  let cx = r.range(0, w), cy = r.range(0, h);
+  const side = r.int(4);
+  if (side === 0) { cy = r.range(-0.05, 0.2) * h; } else if (side === 1) { cx = r.range(0.75, 1.05) * w; } else if (side === 2) { cy = r.range(0.8, 1.05) * h; } else { cx = r.range(-0.05, 0.25) * w; }
+  const R = r.range(30, 100) * sc;
+  stainBlot(px, w, h, cx, cy, R, r.range(0.5, 0.9), r);
+  const drops = 2 + r.int(6);
+  repeat(drops, () => {
+    const a = r.range(0, TWO_PI), rr = R * r.range(0.9, 1.8);
+    stainBlot(px, w, h, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, r.range(3, 14) * sc, r.range(0.4, 0.8), r);
+  });
+}
+
+// Irregular stain: soft fill, darker tide-line rim, faint inner ring (multiplies toward brown).
+function stainBlot(px, w, h, cx, cy, R, amt, r) {
+  const x0 = Math.max(0, Math.floor(cx - R * 1.8)), x1 = Math.min(w - 1, Math.ceil(cx + R * 1.8));
+  const y0 = Math.max(0, Math.floor(cy - R * 1.8)), y1 = Math.min(h - 1, Math.ceil(cy + R * 1.8));
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+  if (bw <= 0 || bh <= 0) { return; }
+  const n = noiseField(bw, bh, 80, r), n2 = noiseField(bw, bh, 20, r), blot = noiseField(bw, bh, 50, r);
+  repeat(bw * bh, (k) => {
+    const lx = k % bw, ly = (k - lx) / bw, x = x0 + lx, y = y0 + ly;
+    const dx = (x - cx) / R, dy = (y - cy) / R;
+    const d = Math.sqrt(dx * dx + dy * dy) + (n[k] - 0.5) * 1.3 + (n2[k] - 0.5) * 0.2;
+    if (d > 1.2) { return; }
+    const rim = Math.exp(-Math.pow((1 - d) / 0.07, 2)), ring = Math.exp(-Math.pow((0.55 - d) / 0.07, 2)) * 0.25;
+    const a = amt * ((d < 1 ? 1 : 0) * (0.1 + 0.45 * blot[k] * blot[k] + ring) + rim * 0.45), i = 4 * (y * w + x);
+    px[i] *= 1 - 0.09 * a; px[i + 1] *= 1 - 0.17 * a; px[i + 2] *= 1 - 0.33 * a;
+  });
+}
+
+// Scratches (mostly vertical, some light), a corner crease and small dark specks.
+function paperMarks(g, r, sc) {
+  const w = g.width, h = g.height, o = PAPER;
+  g.noFill();
+  for (let s = 0; s < o.scratches; s++) {
+    const ang = r.chance(0.6) ? HALF_PI + r.range(-0.3, 0.3) : r.chance(0.5) ? r.range(-0.35, 0.35) : r.range(0, TWO_PI);
+    g.stroke(r.chance(0.75) ? color(115, 88, 55, r.range(12, 42)) : color(255, 252, 240, r.range(30, 75)));
+    g.strokeWeight(r.range(0.4, 1.1));
+    paperScratch(g, r, r.range(0, w), r.range(0, h), ang, r.range(12, 150) * sc);
+  }
+  if (o.crease) {
+    const ax = w * r.range(0.72, 0.88), by = h * r.range(0.86, 0.94);
+    for (const [off, c] of [[0, color(120, 95, 60, 40)], [1.2, color(255, 252, 240, 70)]]) {
+      g.stroke(c); g.strokeWeight(1); g.beginShape();
+      for (let t = 0; t <= 1; t += 0.05) { g.vertex(ax + (w - ax) * t + off + r.range(-0.6, 0.6), h + (by - h) * t + off + r.range(-0.6, 0.6)); }
+      g.endShape();
+    }
+  }
+  g.noStroke();
+  for (let s = 0; s < o.specks; s++) {
+    g.fill(85, 62, 38, r.range(70, 200));
+    const d = r.chance(0.9) ? r.range(0.8, 2.2) : r.range(2.5, 4.5);
+    g.ellipse(r.range(0, w), r.range(0, h), d * r.range(0.7, 1.3), d * r.range(0.7, 1.3));
+  }
+}
+
+function paperScratch(g, r, x, y, ang, len) {
+  g.beginShape();
+  for (let d = 0; d <= len; d += 5) { g.vertex(x, y); ang += r.range(-0.06, 0.06); x += Math.cos(ang) * 5; y += Math.sin(ang) * 5; }
+  g.endShape();
+}
+
+// ================================================================
+// watercolour: translucent washes soaked into the paper (layer A)
+// ================================================================
+/* Each wash is a blob deformed again and again (deformPoly), then filled 16 times at very low
+ * opacity with a fresh small deformation each time, so the edge blurs and the pigment pools
+ * in a darker tide line, like wet watercolour. Drawn at half size (washes are soft anyway)
+ * and multiplied into the page. GPL-3.0, see LICENSE. */
+const WASH_COLS = [DUSTYROSE, BLUSH, ANTIQUEPINK, DUSTYROSE, TERRACOTTA, PEACH, AOLIVE, TAUPE];
+
+function watercolour(r) {
+  const g = makeG(CANVAS_W / 2, CANVAS_H / 2);
+  g.noStroke();
+  repeat(6 + r.int(4), () => washBlob(g, r, r.pick(WASH_COLS)));
+  granulate(g, r);
+  return g;
+}
+
+// Pigment settles unevenly: thin the wash in blotches and speckle it (like granulating watercolour).
+function granulate(g, r) {
+  const w = g.width, h = g.height, a = noiseField(w, h, 40, r), b = noiseField(w, h, 6, r);
+  g.loadPixels();
+  repeat(w * h, (i) => { g.pixels[i * 4 + 3] *= clamp01(0.25 + a[i] * 0.9 + (b[i] - 0.5) * 0.6 + (r.next() - 0.5) * 0.25); });
+  g.updatePixels();
+}
+
+function washBlob(g, r, col) {
+  const cx = r.range(-0.05, 1.05) * g.width, cy = r.range(-0.05, 1.05) * g.height, rad = r.range(30, 200) * (r.chance(0.3) ? 0.4 : 1), pts = [];
+  for (let k = 0; k < 9; k++) { const a = k / 9 * TWO_PI; pts.push([cx + Math.cos(a) * rad * r.range(0.6, 1.3), cy + Math.sin(a) * rad * r.range(0.45, 1.1)]); }
+  const shape = deformPoly(pts, r, 3, 0.35), op = r.range(2.5, 5.5);   // light enough that warm ivory paper still shows
+  repeat(18, () => {
+    const poly = deformPoly(shape, r, 2, 0.22), ctx = g.drawingContext;
+    ctx.beginPath(); poly.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath();
+    ctx.fillStyle = rgba(col, op / 255); ctx.fill();
+    ctx.strokeStyle = rgba(col.map((c) => c * 0.7), op / 255); ctx.lineWidth = 1; ctx.stroke();   // pigment pools at the edge
+  });
+}
+
+// ================================================================
+// plaster: the one continuous, cracked painted skin under and between the tiles
+// ================================================================
+/* The whole page is first covered by an old plaster/paint surface broken into irregular shards
+ * (the canvas cut again and again; smaller pieces towards the kitchen). Each shard is painted:
+ * a tone, often a faded remnant of a tile motif (painted with the same pen as the tiles,
+ * rotated and scaled), translucent patches that wash it out, the grain of the plaster, a stain;
+ * its edges are cracks with a dark split and a light lip. The tile pieces are laid on this, so
+ * everything reads as one worn surface rather than tiles floating on paper. GPL-3.0, see LICENSE. */
+function plasterSurface(r, g) {
+  const designs = [];
+  repeat(5, () => designs.push(buildFloorDesign(r, r.int(FLOOR_PALS.length))));
+  const W = CANVAS_W, H = CANVAS_H, ghosts = designs.map((d, i) => { const gg = makeG(220, 220); renderFloorTile(gg, d, 220, d.els.map(() => true), 900 + i); return gg; });
+  let polys = [[[-20, -20], [W + 20, -20], [W + 20, H + 20], [-20, H + 20]]];
+  repeat(210, () => {
+    let best = 0, bi = 0;
+    polys.forEach((q, i) => { const c = polyCentre(q), v = polyArea(q) * (0.6 + 1.4 * clamp01(c[0] / W)) * r.range(0.7, 1.3); if (v > best) { best = v; bi = i; } });
+    const big = polys.splice(bi, 1)[0], c = polyCentre(big), xs = big.map((v) => v[0]), ys = big.map((v) => v[1]);
+    const wide = Math.max(...xs) - Math.min(...xs) > Math.max(...ys) - Math.min(...ys), [A, B] = splitPoly(big, c[0] + gauss(r, 20), c[1] + gauss(r, 20), (wide ? HALF_PI : 0) + gauss(r, 0.35));   // cut across the long side: blocky chips, no slivers
+    polys = polys.concat([A, B].filter((q) => q.length > 2));
+  });
+  for (const q of polys) {
+    const c = polyCentre(q), inset = q.map(([x, y]) => { const d = Math.hypot(x - c[0], y - c[1]) || 1; return [x - (x - c[0]) / d * 1.6, y - (y - c[1]) / d * 1.6]; });
+    plasterShard(r, g.drawingContext, deformPoly(inset, r, 2, 0.015), ghosts);   // rough edges, hairline gaps between chips
+  }
+  ghosts.forEach((gg) => gg.remove());
+}
+
+function plasterShard(r, ctx, q, ghosts) {
+  const c = polyCentre(q), u = clamp01(c[0] / CANVAS_W), tone = mixTo(r.pick(PLASTER_TONES), TAUPE, u * r.range(0, 0.35));
+  ctx.save(); tracePath(ctx, q, 0, 0); ctx.clip();
+  ctx.fillStyle = rgba(tone, r.range(0.72, 0.92)); ctx.fill();
+  if (r.chance(0.8 - 0.25 * u)) {                    // a faded remnant of an old tile motif
+    const gi = r.pick(ghosts), k = r.range(0.6, 1.8);
+    ctx.save(); ctx.globalAlpha = r.range(0.25, 0.6) * (1 - 0.45 * u);
+    ctx.translate(c[0] + gauss(r, 30), c[1] + gauss(r, 30)); ctx.rotate(r.int(4) * HALF_PI + gauss(r, 0.08));
+    ctx.drawImage(gi.elt, -110 * k, -110 * k, 220 * k, 220 * k); ctx.restore();
+  }
+  repeat(2 + r.int(3), () => {                       // washed-out patches over it
+    ctx.beginPath(); blobPts(r, c[0] + gauss(r, 50), c[1] + gauss(r, 50), r.range(15, 70)).forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.fillStyle = rgba(r.chance(0.6) ? tone : r.pick(PLASTER_TONES), r.range(0.12, 0.3)); ctx.fill();
+  });
+  if (r.chance(u * 0.35)) {                         // grime and old charcoal towards the kitchen
+    ctx.beginPath(); blobPts(r, c[0] + gauss(r, 30), c[1] + gauss(r, 30), r.range(15, 60)).forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.fillStyle = rgba([66, 54, 46], r.range(0.12, 0.3)); ctx.fill();
+  }
+  tracePath(ctx, q, 0, 0); ctx.globalAlpha = 0.08 + 0.14 * u; ctx.fillStyle = toothPattern(ctx); ctx.fill();   // plaster grain
+  ctx.restore();
+  const a = r.chance(0.3) ? r.range(0.08, 0.2) : r.range(0.25, 0.45) + 0.3 * u;   // the shard's edge: a crack
+  tracePath(ctx, q, 0.8, 0.8); ctx.strokeStyle = rgba([248, 236, 218], a * 0.6); ctx.lineWidth = 1; ctx.stroke();
+  tracePath(ctx, q, 0, 0); ctx.strokeStyle = rgba([58, 46, 40], a); ctx.lineWidth = r.range(0.6, 1.4) + u; ctx.stroke();
+}
+
+// ---------- cracks that split the finished surface (drawn over tiles, plaster and paper) ----------
+// Like real cracks in old plaster: hairline, running in short straight stretches that break at
+// sharp angles (never smooth wiggles), slightly ragged, tapering at the tips, branching off at an
+// angle; where they branch the surface sometimes chips. Each is a dark split with a light lip
+// on one side, as if the two edges sit at slightly different heights.
+function crackMarks(r, x, y, ang, len, w, start, depth, out) {
+  const pts = [], wob = randArr(r, 12);
+  let a = ang, run = 0;
+  while (run < len) {                               // straight stretches of 6-28 px, each turning sharply
+    const seg = r.range(6, 28), steps = Math.max(1, Math.round(seg / 3));
+    a += gauss(r, 0.45);
+    repeat(steps, () => { pts.push([x, y, a]); x += Math.cos(a) * 3 + r.range(-0.35, 0.35); y += Math.sin(a) * 3 + r.range(-0.35, 0.35); });
+    run += seg;
+  }
+  pts.push([x, y, a]);
+  const n = pts.length - 1, ws = new Float32Array(n + 1);
+  for (let i = 0; i <= n; i++) { ws[i] = w * (0.6 + 0.6 * smooth1(wob, i * 0.12)) * Math.min(1, i / 4 + 0.3, (n - i) / 8 + 0.1); }
+  const m = { render: 'crack', pts, n, ws, alpha: r.chance(0.3) ? r.range(0.4, 0.55) : r.range(0.78, 0.95), lip: r.chance(0.5) ? 1 : -1, dur: Math.max(4, Math.round(n / 12)), start: Math.round(start), top: true, drawn: 0 };
+  out.push(m);
+  if (depth < 2) {
+    repeat(r.int(3), () => {
+      const i = Math.floor(r.range(0.2, 0.85) * n), p = pts[i], t = start + m.dur * i / n;
+      if (r.chance(0.3)) { out.push(chipMark(r, p[0], p[1], t)); }
+      crackMarks(r, p[0], p[1], p[2] + (r.chance(0.5) ? 1 : -1) * r.range(0.6, 1.3), len * r.range(0.25, 0.55), w * 0.7, t, depth + 1, out);
+    });
+  }
+}
+
+function renderCrack(ctx, m, i0, i1) {
+  ctx.lineCap = 'round';
+  for (let i = i0; i < i1; i++) {
+    const p = m.pts[i], q = m.pts[i + 1], nx = -Math.sin(p[2]) * m.lip * 0.9, ny = Math.cos(p[2]) * m.lip * 0.9;
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
+    ctx.strokeStyle = rgba([60, 44, 36], m.alpha * 0.16); ctx.lineWidth = m.ws[i] * 3.2; ctx.stroke();       // shadowed groove
+    ctx.beginPath(); ctx.moveTo(p[0] + nx, p[1] + ny); ctx.lineTo(q[0] + nx, q[1] + ny);
+    ctx.strokeStyle = rgba([252, 242, 226], m.alpha * 0.75); ctx.lineWidth = Math.max(0.8, m.ws[i] * 0.7); ctx.stroke();   // the lip
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
+    ctx.strokeStyle = rgba([36, 26, 22], m.alpha); ctx.lineWidth = m.ws[i]; ctx.stroke();                     // the split
+  }
+}
+
+function chipMark(r, x, y, start) {
+  return { render: 'chip', pts: deformPoly(blobPts(r, x, y, r.range(2.5, 7)), r, 1, 0.3), n: 1, dur: 1, start: Math.round(start), top: true, drawn: 0 };
+}
+
+function renderChip(ctx, m) {
+  tracePath(ctx, m.pts, 0, 0); ctx.fillStyle = rgba([222, 204, 180], 0.85); ctx.fill();
+  ctx.strokeStyle = rgba([60, 48, 40], 0.5); ctx.lineWidth = 0.8; ctx.stroke();
+}
+
+// ---------- peeling: the paint gone in a patch, showing an older layer and the plaster ----------
+function peelMark(r, x, y, rad, start) {
+  const pts = deformPoly(blobPts(r, x, y, rad), r, 2, 0.28);
+  return { render: 'peel', pts, n: 1, dur: 1, start: Math.round(start), top: true, drawn: 0, tone: r.pick([[226, 208, 184], [214, 190, 166], [220, 198, 182], [204, 184, 160]]), older: r.chance(0.45) ? r.pick(PLASTER_TONES) : null, inner: r.range(0.45, 0.75) };
+}
+
+function renderPeel(ctx, m) {
+  tracePath(ctx, m.pts, 0, 0); ctx.fillStyle = rgba(m.tone, 0.78); ctx.fill();
+  if (m.older) {                                     // an older coat of paint still clinging in the middle
+    const [cx, cy] = polyCentre(m.pts);
+    ctx.beginPath(); m.pts.forEach(([x, y]) => ctx.lineTo(cx + (x - cx) * m.inner, cy + (y - cy) * m.inner)); ctx.closePath();
+    ctx.fillStyle = rgba(m.older, 0.4); ctx.fill();
+  }
+  tracePath(ctx, m.pts, 0, 0); ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = toothPattern(ctx); ctx.fill(); ctx.restore();
+  tracePath(ctx, m.pts, 1, 1); ctx.strokeStyle = rgba([60, 48, 40], 0.4); ctx.lineWidth = 1.2; ctx.stroke();   // the lifted edge casts a hairline
+  tracePath(ctx, m.pts, 0, 0); ctx.strokeStyle = rgba([250, 240, 224], 0.6); ctx.lineWidth = 0.8; ctx.stroke();
+}
+
+// Cracks and peeling spread over time: a few faint ones near the door early on, then mostly
+// during the wear, the kitchen side first and densest.
+function planWear(r, T) {
+  const out = [], W = CANVAS_W, H = CANVAS_H;
+  const when = (u) => T.wear + ((1 - u) * 0.5 + r.range(0, 0.42)) * T.wearDur;   // only after every tile is laid, the kitchen side first
+  repeat(34 + r.int(12), () => {
+    const x = W * Math.pow(r.next(), 0.55), u = x / W;
+    crackMarks(r, x, r.range(0, H), r.range(0, TWO_PI), r.range(90, 480), r.range(1, 1.6) + u * 0.9, when(u), u < 0.3 ? 1 : 0, out);   // fine but clear, a little wider towards the kitchen
+  });
+  repeat(13 + r.int(8), () => {
+    const x = W * Math.pow(r.next(), 0.5), u = x / W;
+    out.push(peelMark(r, x, r.range(0, H), r.range(8, 45) * (0.5 + u * 1.3), when(u)));
+  });
+  return out;
+}
+
+// ================================================================
+// paint: gestural brushwork, charcoal, scribbles, washes, splatter (layer B)
+// ================================================================
+/* Every mark is planned once per run (planPaint) and then painted in over a few frames,
+ * straight into the page buffer, so collage pieces that land later cover it, or into the
+ * top layer, so it crosses the kitchen tiles. Nothing is redrawn, so nothing flickers.
+ *
+ * A brush mark is a wobbly spine (two slow waves of random phase plus a hooked end) with a
+ * width that presses in, swells and tapers. It is drawn as a solid body plus many thin
+ * "bristle" lines across the width. Each bristle runs out of paint at its own rate (noise
+ * along its length vs. a dryness that grows towards the tail and the edges), so the edges
+ * break up and the end of the stroke turns into dry-brush streaks. GPL-3.0, see LICENSE. */
+
+const PAINT = {
+  black: [30, 24, 20], ink: [46, 38, 32], char: [68, 58, 50], brownBlack: [62, 47, 38], greyBlack: [92, 80, 70],   // warm charcoal browns, no cold black
+  rose: ANTIQUEPINK, blush: BLUSH, terra: TERRACOTTA, mauve: SOFTMAUVE, olive: AOLIVE, white: PINKIVORY, ivory: IVORY, ash: ASH,
+};
+
+// Per material: colours, opacity, dryness at the start and how fast it dries, width per bristle,
+// bristle opacity, translucent passes (pigment build-up), soft ink bleed, and how much of the
+// paper's tooth bites through the paint.
+const MARK_SPEC = {
+  heavy: { cols: ['char', 'ink', 'ink', 'brownBlack'], a: [0.6, 0.88], dry: [-0.05, 0.12], gain: [0.35, 0.8], per: 1.4, ba: [0.3, 0.6], passes: [2, 4], bleed: 0.7, bite: [0.25, 0.5] },   // loaded ink brush
+  dry: { cols: ['char', 'greyBlack', 'brownBlack', 'greyBlack'], a: [0.4, 0.75], dry: [0.25, 0.42], gain: [0.3, 0.6], per: 2.2, ba: [0.4, 0.9], passes: [1, 2], bleed: 0, bite: [0.55, 0.85] },
+  tint: { cols: ['rose', 'blush', 'mauve', 'terra', 'olive'], a: [0.35, 0.6], dry: [0.05, 0.25], gain: [0.3, 0.6], per: 2, ba: [0.25, 0.6], passes: [2, 3], bleed: 0.5, bite: [0.3, 0.5] },
+  gesso: { cols: ['white', 'ivory', 'ash'], a: [0.5, 0.85], dry: [0, 0.18], gain: [0.4, 0.7], per: 1.8, ba: [0.3, 0.6], passes: [2, 3], bleed: 0, bite: [0.3, 0.5] },
+  scrape: { cols: ['white', 'ash', 'char'], a: [0.45, 0.85], dry: [0.2, 0.4], gain: [0.15, 0.35], per: 4, ba: [0.5, 1], passes: [1, 2], bleed: 0, bite: [0.4, 0.7] },   // few, thick, parallel streaks
+  sumi: { cols: ['ink', 'ink', 'brownBlack', 'char'], a: [0.8, 0.98], dry: [-0.06, 0.1], gain: [0.45, 0.85], per: 1.1, ba: [0.65, 0.95], passes: [2, 3], bleed: 0.45, bite: [0.22, 0.42] },   // broad dry ink brush, dragged
+  sweep: { cols: ['rose', 'mauve', 'rose', 'terra'], a: [0.45, 0.7], dry: [0, 0.12], gain: [0.4, 0.8], per: 1.6, ba: [0.35, 0.6], passes: [2, 3], bleed: 0.6, bite: [0.2, 0.35] },   // broad translucent pink sweep
+  mass: { cols: ['char', 'greyBlack', 'char', 'brownBlack'], a: [0.4, 0.65], dry: [-0.05, 0.15], gain: [0.15, 0.4], per: 1.5, ba: [0.35, 0.65], passes: [2, 3], bleed: 0.3, bite: [0.45, 0.75] },   // broad dry block
+};
+
+function randArr(r, n) {
+  const a = new Float32Array(n);
+  for (let k = 0; k < n; k++) { a[k] = r.next(); }
+  return a;
+}
+
+function smooth1(a, t) {                           // smooth 1D noise read from a random array (t >= 0)
+  const x = t % (a.length - 1), i = Math.floor(x), f = smoothFade(x - i);
+  return a[i] + (a[i + 1] - a[i]) * f;
+}
+
+function rgba(c, a) { return `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`; }
+
+// Spine points [x, y, angle], 3 px apart. The angle drifts so no stroke is straight or evenly curved.
+function brushSpine(r, x, y, ang, len, bend) {
+  const n = Math.max(6, Math.round(len / 3)), pts = [];
+  const f1 = r.range(0.4, 1.4), f2 = r.range(1.5, 4), p1 = r.range(0, TWO_PI), p2 = r.range(0, TWO_PI);
+  const b2 = bend * r.range(0.1, 0.35), hook = r.range(-1.2, 1.2) * bend;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, a = ang + bend * (Math.sin(f1 * Math.PI * t + p1) - Math.sin(p1)) + b2 * Math.sin(f2 * TWO_PI * t + p2) + hook * t * t * t * t;
+    pts.push([x, y, a]);
+    x += Math.cos(a) * 3; y += Math.sin(a) * 3;
+  }
+  return pts;
+}
+
+// Width along the stroke: quick press, wobbling swell, long taper.
+function brushWidths(r, n, W) {
+  const ws = new Float32Array(n + 1), wob = randArr(r, 12), jit = randArr(r, 40), atk = r.range(0.01, 0.06), rel = r.range(0.08, 0.4), sh = r.range(0.2, 0.7);
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, press = Math.pow(clamp01(t / atk), 0.3) * Math.pow(clamp01((1 - t) / rel), sh);   // blunt start, short lift
+    ws[i] = W * press * (0.7 + 0.45 * smooth1(wob, t * 6) + 0.06 * (jit[i % 40] - 0.5));
+  }
+  return ws;
+}
+
+// A broad flat brush: nearly constant width, so the ends are cut off and frayed rather than round.
+function blockWidths(r, n, W) {
+  const ws = new Float32Array(n + 1), wob = randArr(r, 12);
+  for (let i = 0; i <= n; i++) { ws[i] = W * (0.85 + 0.25 * smooth1(wob, i / n * 5)); }
+  return ws;
+}
+
+function brushMark(r, kind, x, y, ang, len, W, bend) {
+  const sp = MARK_SPEC[kind], pts = brushSpine(r, x, y, ang, len, bend), n = pts.length - 1;
+  const N = Math.round(Math.max(4, Math.min(96, W / sp.per))), bristles = [];
+  for (let b = 0; b < N; b++) {
+    const fray = kind === 'mass' || kind === 'scrape' || kind === 'sumi' ? 0.12 : 0.06;   // each bristle touches down and lifts off at its own point
+    bristles.push({ off: (b / (N - 1)) * 2 - 1 + r.range(-1, 1) / N, lw: Math.max(0.7, (W / N) * r.range(1.1, 2.4)), load: r.next(), a: r.range(sp.ba[0], sp.ba[1]), gaps: randArr(r, 48), ph: r.range(0, 6), t0: r.range(0, fray), t1: 1 - r.range(0, fray * 1.6) });
+  }
+  return {
+    render: 'brush', pts, n, W, ws: kind === 'mass' ? blockWidths(r, n, W) : brushWidths(r, n, W), bristles, col: PAINT[r.pick(sp.cols)], alpha: r.range(sp.a[0], sp.a[1]) * (r.chance(0.18) ? 0.35 : 1),   // some marks are almost invisible
+    passes: sp.passes[0] + r.int(sp.passes[1] - sp.passes[0] + 1), bleed: r.chance(sp.bleed), bite: r.range(sp.bite[0], sp.bite[1]), seed: r.int(1e6), dry0: r.range(sp.dry[0], sp.dry[1]), gain: r.range(sp.gain[0], sp.gain[1]),
+    gapF: kind === 'scrape' || kind === 'mass' ? r.range(0.012, 0.035) : kind === 'sumi' || kind === 'sweep' ? r.range(0.015, 0.04) : r.range(0.04, 0.12), edge: randArr(r, 24), dryGrid: randArr(r, 8 * 48), erase: false, dur: Math.round(Math.max(5, Math.min(34, len / r.range(45, 85)))),   // broad brushes get long dry streaks
+  };
+}
+
+function lineMark(pts, ws, col, dur) { return { render: 'line', pts, n: pts.length - 1, ws, col, dur }; }
+
+function washMark(r, x, y, ang, len, W, col) {
+  const pts = brushSpine(r, x, y, ang, len, r.range(0.2, 0.6)), np = pts.length - 1;
+  return { render: 'wash', pts, np, ws: brushWidths(r, np, W), col, alpha: r.range(0.05, 0.09), rng: new Rng(r.int(1e9)), n: 8, dur: 18 };
+}
+
+function splatMark(r, x, y, spread, col) {
+  const dots = [];
+  repeat(8 + r.int(30), () => {
+    const a = r.range(0, TWO_PI), d = spread * Math.pow(r.next(), 0.7), rad = 0.6 + 7 * Math.pow(r.next(), 3);
+    dots.push([x + Math.cos(a) * d, y + Math.sin(a) * d, rad, a, 1 + r.next() * 1.5 * (d / spread)]);
+  });
+  return { render: 'splat', dots, col, alpha: r.range(0.75, 1), n: 1, dur: 1 };
+}
+
+function dripMark(r, x, y, W, col) {
+  const len = r.range(25, 160), n = Math.round(len / 3), pts = [], ws = new Float32Array(n + 1);
+  let px = x;
+  for (let i = 0; i <= n; i++) { px += r.range(-0.3, 0.3); pts.push([px, y + i * 3, Math.PI / 2]); ws[i] = W * (1 - 0.45 * i / n); }
+  return Object.assign(lineMark(pts, ws, col, Math.round(r.range(10, 30))), { bulb: W * r.range(0.6, 1.1) });
+}
+
+// ---------- the plan for one run ----------
+// Brushwork lives only on the kitchen side: a mark that would reach further left is slid right.
+const BRUSH_MIN_X = 0.6;
+function keepRight(m) {
+  const minX = BRUSH_MIN_X * CANVAS_W, xs = m.dots ? m.dots.map((d) => d[0]) : m.pts ? m.pts.map((p) => p[0]) : null;
+  if (!xs) { return m; }
+  const dx = Math.max(0, minX - Math.min(...xs));
+  if (dx > 0) { (m.dots || m.pts).forEach((p) => { p[0] += dx; }); }
+  return m;
+}
+
+// Painters mostly drag up/down or across; only some strokes go any which way.
+function gestureAngle(r) {
+  const p = r.next();
+  return p < 0.4 ? HALF_PI * (r.chance(0.5) ? 1 : -1) + r.range(-0.35, 0.35) : p < 0.7 ? (r.chance(0.5) ? 0 : Math.PI) + r.range(-0.35, 0.35) : r.range(0, TWO_PI);
+}
+
+function planPaint(r, T) {
+  const marks = [], W = CANVAS_W, H = CANVAS_H;
+  const add = (m, start) => { keepRight(m); marks.push(Object.assign(m, { start: Math.max(T.wear, Math.round(start)), top: true, drawn: 0 })); return m; };   // all painted live, over the tiles
+  const early = () => r.range(T.wear, T.wear + T.wearDur * 0.4), late = () => r.range(T.wear + 20, T.wear + T.wearDur * 0.95);   // brushwork waits until every tile is laid
+  // Brushwork supports the wear; it never replaces the tiles. A few BROAD dry-ink strokes, dragged
+  // mostly across the page, gathered towards the kitchen and the lower-left corner; wide translucent
+  // pink sweeps; splatters around the ink. About a third of the marks lie behind the tile pieces.
+  const over = () => true;
+  const kx = () => r.range(0.6, 1.02) * W, ky = () => r.range(-0.02, 1.02) * H, flat = () => r.range(-0.45, 0.25) + (r.chance(0.5) ? 0 : Math.PI);
+  // 1. broad dry-ink strokes (the reference's main brushwork)
+  repeat(3 + r.int(2), () => {
+    const m = add(brushMark(r, 'sumi', kx(), ky(), flat(), r.range(260, 700), r.range(55, 130), r.range(0.05, 0.25)), r.chance(0.3) ? early() : late());
+    dripsFrom(r, m, add);
+    if (r.chance(0.6)) { const e = m.pts[Math.floor(m.n * r.range(0.3, 1))]; add(splatMark(r, e[0], e[1], r.range(40, 110), m.col), m.start + m.dur, m.top); }
+  });
+  repeat(1 + r.int(2), () => add(brushMark(r, 'sumi', kx(), r.range(0, 0.45) * H, HALF_PI + gauss(r, 0.15), r.range(120, 260), r.range(45, 90), 0.08), late(), over()));   // short vertical drags with drips
+  // 2. broad translucent pink sweeps
+  repeat(2 + r.int(2), () => add(brushMark(r, 'sweep', r.range(0.6, 0.95) * W, r.range(0, 1) * H, flat(), r.range(250, 550), r.range(60, 130), r.range(0.05, 0.3)), r.range(T.wear, T.wear + T.wearDur * 0.6), true));
+  // 3. soft pink / terracotta washes, half of them over the tiles
+  repeat(4 + r.int(3), () => add(Object.assign(washMark(r, r.range(0.6, 1) * W, r.range(0, 1) * H, r.range(0, TWO_PI), r.range(200, 500), r.range(120, 260), r.pick([DUSTYROSE, BLUSH, ANTIQUEPINK, DUSTYROSE, TERRACOTTA, AOLIVE])), { alpha: r.range(0.03, 0.05) }), early()));
+  // 4. ink splatters and a little dense pigment in the kitchen
+  repeat(3 + r.int(3), () => add(splatMark(r, kx(), ky(), r.range(30, 90), PAINT[r.pick(['ink', 'brownBlack'])]), r.chance(0.4) ? early() : late(), over()));
+  add(brushMark(r, 'mass', r.range(0.72, 1) * W, r.range(0.05, 0.6) * H, HALF_PI + gauss(r, 0.2), r.range(70, 160), r.range(45, 80), 0.1), late());
+  // 5. one scrape and a pale veil (no thin decorative lines: the cracks are the only fine lines)
+  add(brushMark(r, 'scrape', kx(), ky(), r.range(-0.4, 0.4), r.range(120, 300), r.range(40, 80), 0.12), late(), true);
+  add(Object.assign(washMark(r, r.range(0.65, 1) * W, r.range(0, 1) * H, r.range(0, TWO_PI), r.range(250, 600), r.range(150, 300), [240, 228, 222]), { alpha: r.range(0.035, 0.06) }), late(), true);
+  marks.push(...planWear(r, T));                  // cracks and peeling: the main story of the wear
+  marks.forEach((m) => { m.drawn = 0; });
+  return marks;
+}
+
+// Paint running down from the wettest part of a heavy stroke.
+function dripsFrom(r, m, add) {
+  repeat(r.int(3), () => {
+    const i = Math.floor(r.range(0.1, 0.6) * m.n), p = m.pts[i], w = m.ws[i];
+    if (w < 8) { return; }
+    add(dripMark(r, p[0] + r.range(-0.3, 0.3) * w, p[1] + w * 0.3, Math.max(1.5, w * r.range(0.08, 0.18)), m.col), m.start + m.dur * i / m.n + 3, m.top);
+  });
+}
+
+// ---------- painting, a few segments per frame ----------
+function paintMarks(sc, t) {
+  for (const m of sc.paint) {
+    if (m.done || t < m.start) { continue; }
+    const k = clamp01((t - m.start + 1) / m.dur), i1 = Math.round(k * m.n), ctx = (m.top ? sc.top : sc.ground).drawingContext;
+    if (!m.top) { m.erase = false; m.under = true; }   // behind the pieces: only shows in the gaps
+    if (i1 > m.drawn) { ctx.save(); RENDER[m.render](ctx, m, m.drawn, i1); ctx.restore(); m.drawn = i1; }
+    if (k >= 1) { m.done = true; }
+  }
+}
+
+// Point across the stroke: off = -1 (one edge) .. 1 (other edge).
+function bristleXY(m, i, off) {
+  const p = m.pts[i], w = m.ws[i] * 0.5;
+  return [p[0] - Math.sin(p[2]) * off * w, p[1] + Math.cos(p[2]) * off * w];
+}
+
+// A brush mark is never one filled shape. It is built from:
+//   bleed   a soft, blurred halo of thin ink around loaded strokes, with darker pools
+//   passes  several translucent passes of bristle paths; each bristle is a short run of
+//           segments whose width follows the local pressure and whose opacity changes run
+//           to run, broken wherever that bristle runs dry, so pigment builds up unevenly
+//   grit    loose particles and flecks along the edges
+//   bite    the paper's tooth bitten back out of the paint (a speckle pattern erased), so the
+//           mark sits in the texture of the sheet rather than on top of it
+function renderBrush(ctx, m, i0, i1) {
+  if (i1 <= i0) { return; }
+  if (m.erase) { ctx.globalCompositeOperation = 'destination-out'; }   // scraping: the paint underneath comes away
+  if (m.bleed && !m.erase) { brushBleed(ctx, m, i0, i1); }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let pass = 0; pass < m.passes; pass++) { bristlePass(ctx, m, i0, i1, pass); }
+  if (!m.erase) { edgeGrit(ctx, m, i0, i1); if (!m.under) { paperBite(ctx, m, i0, i1); } }
+}
+
+function bristlePass(ctx, m, i0, i1, pass) {
+  m.bristles.forEach((b, bi) => {
+    if (pass > 0 && (bi + pass) % 2) { return; }                         // later passes only reload some bristles
+    const off = b.off + (pass ? (hash01(bi, pass + m.seed) - 0.5) * 0.12 : 0), run = 4 + Math.floor(b.ph);
+    let pen = false;
+    ctx.beginPath();
+    for (let i = i0; i < i1; i++) {
+      const t = i / m.n;
+      if (t < b.t0 || t > b.t1) { if (pen) { bristleStroke(ctx, m, b, i, pass); pen = false; } continue; }
+      const dry = m.dry0 + m.gain * Math.pow(t, 1.5) + 0.5 * Math.pow(Math.abs(b.off), 4) - b.load * 0.2 + pass * 0.08;
+      const wet = dryClump(m, b.off, i * m.gapF * 0.7) * 0.7 + smooth1(b.gaps, i * m.gapF * 2 + b.ph + pass * 3) * 0.3 + (hash01(i * 131 + bi, m.seed) - 0.5) * 0.14;
+      if (wet < dry) { if (pen) { bristleStroke(ctx, m, b, i, pass); pen = false; } continue; }
+      if (pen && (i + bi) % run === 0) { bristleStroke(ctx, m, b, i, pass); pen = false; }
+      const p = bristleXY(m, i, off), q = bristleXY(m, i + 1, off);
+      if (!pen) { ctx.beginPath(); ctx.moveTo(p[0], p[1]); pen = true; }
+      ctx.lineTo(q[0], q[1]);
+    }
+    if (pen) { bristleStroke(ctx, m, b, i1, pass); }
+  });
+}
+
+function bristleStroke(ctx, m, b, i, pass) {      // width from the pressure here, opacity varies run to run
+  const pr = m.ws[Math.min(m.n, i)] / m.W, flick = 0.65 + 0.7 * hash01(i * 7 + b.ph * 100, m.seed + pass);
+  ctx.strokeStyle = rgba(m.col, m.alpha * b.a * flick);
+  ctx.lineWidth = Math.max(0.5, b.lw * (0.45 + 0.75 * pr)); ctx.stroke();
+}
+
+function brushBleed(ctx, m, i0, i1) {
+  ctx.save();                                       // soft halo: a few widening, very thin strokes (no blur filter: it is too slow per frame)
+  ctx.beginPath(); ctx.moveTo(m.pts[i0][0], m.pts[i0][1]);
+  for (let i = i0 + 1; i <= i1; i++) { ctx.lineTo(m.pts[i][0], m.pts[i][1]); }
+  ctx.lineCap = 'round';
+  [1.05, 1.25, 1.5].forEach((k) => { ctx.strokeStyle = rgba(m.col, 0.028); ctx.lineWidth = m.W * k; ctx.stroke(); });
+  for (let i = i0; i < i1; i++) {                 // concentrated pools of ink
+    if (hash01(i, m.seed + 11) > 0.96) { const p = bristleXY(m, i, (hash01(i, m.seed + 12) - 0.5) * 1.2); ctx.fillStyle = rgba([10, 8, 8], 0.35); ctx.beginPath(); ctx.ellipse(p[0], p[1], m.ws[i] * 0.3 + 2, m.ws[i] * 0.15 + 1.5, m.pts[i][2], 0, TWO_PI); ctx.fill(); }
+  }
+  ctx.restore();
+}
+
+function edgeGrit(ctx, m, i0, i1) {
+  ctx.fillStyle = rgba(m.col, m.alpha * 0.8);
+  for (let i = i0; i < i1; i++) {
+    const h = hash01(i, m.seed + 21);
+    if (h > 0.55 || m.ws[i] < 2) { continue; }
+    const side = h < 0.27 ? -1 : 1, p = bristleXY(m, i, side * (0.95 + hash01(i, m.seed + 22) * 0.4)), sz = 0.6 + hash01(i, m.seed + 23) * 1.8;
+    ctx.globalAlpha = 0.3 + hash01(i, m.seed + 24) * 0.7; ctx.fillRect(p[0], p[1], sz, sz * 0.8);
+  }
+  ctx.globalAlpha = 1;
+}
+
+let TOOTH = null;                                  // a repeating speckle tile: the paper's tooth
+function toothPattern(ctx) {
+  if (!TOOTH) {
+    const g = makeG(160, 160), r = new Rng(77);
+    g.noStroke();
+    repeat(2600, () => { g.fill(0, r.range(80, 255)); const s = r.range(0.8, 2.6); g.ellipse(r.range(0, 160), r.range(0, 160), s, s * r.range(0.5, 1.2)); });
+    TOOTH = ctx.createPattern(g.elt, 'repeat');
+  }
+  return TOOTH;
+}
+
+function paperBite(ctx, m, i0, i1) {
+  ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = m.bite;
+  ctx.beginPath();
+  for (let i = i0; i <= i1; i++) { const p = bristleXY(m, i, -1.1); ctx.lineTo(p[0], p[1]); }
+  for (let i = i1; i >= i0; i--) { const p = bristleXY(m, i, 1.1); ctx.lineTo(p[0], p[1]); }
+  ctx.closePath(); ctx.fillStyle = toothPattern(ctx); ctx.fill();
+  ctx.restore();
+}
+
+// Dry patches come in clumps: neighbouring bristles share one coarse 2D noise grid (8 across x 48 along).
+function dryClump(m, off, s) {
+  const gx = (off + 1) * 0.5 * 6.999, x0 = Math.max(0, Math.min(6, Math.floor(gx))), fx = smoothFade(clamp01(gx - x0));
+  const gy = s % 47, y0 = Math.floor(gy), fy = smoothFade(gy - y0), g = m.dryGrid, at = (x, y) => g[y * 8 + x];
+  const top = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * fx, bot = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * fx;
+  return top + (bot - top) * fy;
+}
+
+function renderLine(ctx, m, i0, i1) {
+  ctx.lineCap = 'round'; ctx.strokeStyle = rgba(m.col, 1);
+  for (let i = i0; i < i1; i++) {
+    ctx.lineWidth = m.ws[i]; ctx.beginPath(); ctx.moveTo(m.pts[i][0], m.pts[i][1]); ctx.lineTo(m.pts[i + 1][0], m.pts[i + 1][1]); ctx.stroke();
+  }
+  if (m.bulb && i1 >= m.n) { const e = m.pts[m.n]; ctx.fillStyle = rgba(m.col, 1); ctx.beginPath(); ctx.ellipse(e[0], e[1], m.bulb, m.bulb * 1.25, 0, 0, TWO_PI); ctx.fill(); }
+}
+
+// Diluted ink: the whole shape laid down in thin passes; pigment collects at the wet edge.
+function renderWash(ctx, m, i0, i1) {
+  for (let p = i0; p < i1; p++) {
+    const jl = randArr(m.rng, 16), jr = randArr(m.rng, 16), sx = m.rng.range(-4, 4), sy = m.rng.range(-4, 4);
+    ctx.beginPath();
+    for (let i = 0; i <= m.np; i++) { const q = bristleXY(m, i, -(0.7 + 0.5 * smooth1(jl, i * 0.04))); ctx.lineTo(q[0] + sx, q[1] + sy); }
+    for (let i = m.np; i >= 0; i--) { const q = bristleXY(m, i, 0.7 + 0.5 * smooth1(jr, i * 0.04)); ctx.lineTo(q[0] + sx, q[1] + sy); }
+    ctx.closePath();
+    ctx.fillStyle = rgba(m.col, m.alpha); ctx.fill();
+    ctx.strokeStyle = rgba(m.col, m.alpha * 1.6); ctx.lineWidth = 1.3; ctx.stroke();
+  }
+}
+
+function renderSplat(ctx, m) {
+  ctx.fillStyle = rgba(m.col, m.alpha);
+  for (const [x, y, rad, a, el] of m.dots) { ctx.beginPath(); ctx.ellipse(x, y, rad * el, rad, a, 0, TWO_PI); ctx.fill(); }
+}
+
+const RENDER = { brush: renderBrush, line: renderLine, wash: renderWash, splat: renderSplat, crack: renderCrack, chip: renderChip, peel: renderPeel };
+
+// ================================================================
+// sounds
+// ================================================================
+/* Sound hooks. The A2 brief requires sounds made entirely by you:
+ * record them (paper, tape, broom, dishes, kitchen room tone), export at 48 kHz,
+ * normalise to -3 dB and save with these names in assets/sounds/.
+ * Missing files are simply skipped. GPL-3.0, see LICENSE. */
+
+const SOUND_FILES = {
+  ambient: 'assets/sounds/kitchen-ambience.mp3',   // looping room tone
+  paper: 'assets/sounds/paper.mp3',                // a panel landing
+  tape: 'assets/sounds/tape.mp3',                  // tape pressed on a kitchen tile
+  sweep: 'assets/sounds/sweep.mp3',                // broom, when the wear starts
+  dishes: 'assets/sounds/dishes.mp3',              // bowls, when the kitchen is fully worn
+};
+const SFX = {};
+let audioOn = false;
+
+function initSounds() {
+  if (typeof loadSound !== 'function') { return; }
+  for (const [name, file] of Object.entries(SOUND_FILES)) { loadSound(file, (s) => { SFX[name] = s; }, () => console.warn('sound not found:', file)); }
+}
+
+function startAudio() {                         // browsers only allow audio after a click
+  if (audioOn || typeof userStartAudio !== 'function') { return; }
+  userStartAudio(); audioOn = true;
+  if (SFX.ambient) { SFX.ambient.setVolume(0.25); SFX.ambient.loop(); }
+}
+
+function playSfx(name, vol = 0.6) {             // small random pitch/volume so repeats differ
+  const s = SFX[name];
+  if (!audioOn || !s) { return; }
+  s.rate(random(0.88, 1.12)); s.setVolume(vol * random(0.7, 1)); s.play();
+}
+
+// Timed sound events for one generation of the piece.
+function soundEvents(panels, T) {
+  const ev = panels.map((p) => ({ t: p.start + PANEL_DUR, name: 'paper' }));
+  ev.push({ t: T.wear, name: 'sweep' }, { t: T.wear + T.wearDur, name: 'dishes' });
+  return ev.sort((a, b) => a.t - b.t);
+}
+
+function updateSound(sc, t) {
+  while (sc.evIdx < sc.events.length && sc.events[sc.evIdx].t <= t) { playSfx(sc.events[sc.evIdx++].name); }
+}
+
+// ================================================================
+// sketch
+// ================================================================
+/* Từ cửa đến bếp (From the door to the kitchen)
+ * A walk through a Vietnamese house told in gạch bông floor tiles: crisp and colourful at
+ * the front door, cut up, re-taped and worn away towards the kitchen, where women's unpaid
+ * work goes unseen. Every run builds a new set of tiles and a new collage.
+ * Copyright (C) 2026 Nguyen Hoang Tue Minh, s4183536. GPL-3.0, see LICENSE. */
+
+let GEN_SEED = 0;     // changes on every new piece, so tiles and layout differ
+let scene = null;     // everything built for the current piece
+let startFrame = 0;
+
+// Show the 1920x1080 canvas scaled down to fit the window or editor preview (drawing size unchanged).
+function fitToWindow(cnv) {
+  document.body.style.margin = '0';
+  document.body.style.overflow = 'hidden';
+  cnv.style('width', '100vw'); cnv.style('height', '100vh'); cnv.style('object-fit', 'cover');   // fill the screen, cropping edges instead of stretching
+  cnv.style('display', 'block');
+}
+
+function setup() {
+  pixelDensity(1);
+  const cnv = createCanvas(CANVAS_W, CANVAS_H);
+  if (document.getElementById('stage')) { cnv.parent('stage'); }
+  fitToWindow(cnv);   // optional wrapper in index.html
+  frameRate(FPS);
+  initSounds();
+  generate();
+}
+
+function draw() {
+  const t = frameCount - startFrame, sc = scene;
+  paintMarks(sc, t);                // brushwork is painted straight into the top layer
+  updateFloor(sc, t);               // tiles printed / worn to their next stage are baked into the page first
+  image(sc.ground, 0, 0);           // paper, sheets, washes, paint under the tiles
+  image(sc.floorLayer, 0, 0);       // the tile pieces laid so far (including those fading in or wearing)
+  image(sc.top, 0, 0);              // collage pieces, paint and ink on top of the floor
+  updatePanels(sc, t);              // pieces still dropping in
+  drawInkMarks(sc, t);              // black blots, smudges, scratches, stains
+  // drawHand(sc, t);               // handwritten entry (turned off; the code is kept)
+  image(sc.overlay, 0, 0);          // crinkled paper, grain, haze, folds
+  finalGrade();
+  updateSound(sc, t);
+  if (t > sc.timeline.end) { generate(); }
+}
+
+function generate() {
+  GEN_SEED = Math.floor(Math.random() * 1e6);
+  if (scene) { disposeScene(scene); }
+  clearTileCache();
+  scene = buildScene(new Rng(GEN_SEED));
+  startFrame = frameCount;
+}
+
+// The page (paper, torn sheets, washes) is built first; the floor is painted onto it at three
+// stages of wear; everything else goes on a transparent top layer.
+function buildScene(r) {
+  const sc = { seed: GEN_SEED }, T = makeTimeline();
+  const ground = makeG(CANVAS_W, CANVAS_H);
+  agedPaper(ground, r);
+  plasterSurface(r, ground);                        // the cracked painted skin everything sits on
+  paperSheets(ground, r);
+  const wc = watercolour(r);                        // washes soaked into the paper
+  ground.blendMode(MULTIPLY); ground.image(wc, 0, 0, CANVAS_W, CANVAS_H); ground.blendMode(BLEND); wc.remove();
+  const under = buildInkMarks(r);                   // a few stains under the tiles
+  ground.drawingContext.globalAlpha = 0.45; ground.image(under, 0, 0); ground.drawingContext.globalAlpha = 1; under.remove();
+  underPaint(r, ground);                            // a few strokes and washes the tiles are printed over
+  Object.assign(sc, { ground, dmg: damageField(r), fields: floorFields(r) });
+  sc.floor = buildFloor(r, sc);
+  // Tiny pieces are painted once, already worn, straight into the surface (no separate layers or fades).
+  const tiny = sc.floor.pieces.filter((p) => p.kind !== 'door' && p.kind !== 'motif' && p.bw * p.bh < 165 * 165);
+  tiny.forEach((p) => { ground.drawingContext.globalAlpha = p.op; ground.image(pieceImage(sc, p, p.dmg > 0.2 ? 2 : p.dmg > 0.04 ? 1 : 0), p.bx, p.by); });
+  ground.drawingContext.globalAlpha = 1;
+  sc.floor.pieces = sc.floor.pieces.filter((p) => !tiny.includes(p));
+  for (const p of sc.floor.pieces) {                // each remaining piece painted at its stages of wear (unchanged stages are shared)
+    const s0 = pieceImage(sc, p, 0), s1 = p.dmg > 0.04 ? pieceImage(sc, p, 1) : s0;
+    p.imgs = [s0, s1, p.dmg > 0.2 ? pieceImage(sc, p, 2) : s1];
+  }
+  sc.fields = null;
+  sc.floor.cells.forEach((c) => { if (c.g) { c.g.remove(); c.g = null; } });
+  sc.stages = [floorComposite(sc, 0), floorComposite(sc, 1)];
+  sc.floorLayer = makeG(CANVAS_W, CANVAS_H);
+  floorTimeline(r, sc, T);
+  sc.top = makeG(CANVAS_W, CANVAS_H);
+  sc.panels = buildCollage(r, sc, T);
+  sc.stages = null;
+  Object.assign(sc, { ink: buildInkMarks(r), overlay: buildOverlay(r), paint: planPaint(r, T), timeline: T, evIdx: 0 });
+  sc.paint.filter((m) => !m.top).forEach((m) => {   // marks behind the tiles: already on the surface before any tile is laid
+    const ctx = ground.drawingContext;
+    m.under = true; m.erase = false;
+    ctx.save(); RENDER[m.render](ctx, m, 0, m.n); ctx.restore();
+    m.done = true;
+  });
+  sc.events = soundEvents(sc.panels, T);
+  return sc;
+}
+
+// Painted straight onto the paper before the floor is printed over it, so the tiles sit on top.
+function underPaint(r, g) {
+  const W = CANVAS_W, H = CANVAS_H, marks = [];
+  repeat(2 + r.int(2), () => marks.push(Object.assign(washMark(r, r.range(0.1, 1) * W, r.range(0, 1) * H, r.range(0, TWO_PI), r.range(200, 500), r.range(120, 260), r.pick([ROSE, OLIVE, DEEPROSE, RUST])), { alpha: r.range(0.04, 0.07) })));
+  for (const m of marks) { const ctx = g.drawingContext; ctx.save(); RENDER[m.render](ctx, m, 0, m.n); ctx.restore(); }
+}
+
+// Large torn sheets of slightly different papers, pasted under the floor.
+function paperSheets(g, r) {
+  const ctx = g.drawingContext, tones = [[236, 222, 200], [226, 204, 186], [232, 210, 198], [220, 198, 182], [240, 228, 210]];
+  repeat(5 + r.int(4), () => {
+    const w = r.range(300, 900), h = r.range(250, 700), x = r.range(-0.1, 1) * CANVAS_W - w / 2, y = r.range(-0.1, 1) * CANVAS_H - h / 2;
+    const pts = tornPoints(r, w, h).map(([px, py]) => [px + x, py + y]);
+    ctx.save(); setShadow(ctx, 0.1); tracePath(ctx, pts, 0, 0); ctx.fillStyle = rgba(r.pick(tones), r.range(0.35, 0.6)); ctx.fill(); ctx.restore();
+    tracePath(ctx, pts, 0, 0); ctx.strokeStyle = rgba(WARMW, 0.75); ctx.lineWidth = r.range(1.5, 3); ctx.stroke();
+  });
+}
+
+function makeTimeline() {
+  const wear = 230, wearDur = 16 * FPS;            // tiles print in over ~4 s, then 16 s of wear, then a 5 s hold
+  return { wear, wearDur, end: wear + wearDur + 5 * FPS };
+}
+
+function disposeScene(sc) {
+  sc.ground.remove();
+  sc.floorLayer.remove();
+  sc.top.remove();
+  sc.overlay.remove();
+  sc.ink.remove();
+  if (sc.hand) { sc.hand.g.remove(); }
+  sc.stages = null;
+}
+
+function mousePressed() { startAudio(); }
+
+function keyPressed() {
+  if (key === 'r' || key === 'R') { generate(); }
+  if (key === 'f' || key === 'F') { fullscreen(!fullscreen()); }
+}
