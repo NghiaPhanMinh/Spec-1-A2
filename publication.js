@@ -24,8 +24,8 @@ const papers = [
 const documents = {
   Afghanistan:[                                       // web copies (2000 px) of the originals in picture/afghanistan/
     {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', at:[25.3,39.2,5], tone:'#BE847F'},
-    {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', at:[15.6,27.7,-3]},
-    {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3]},   // beside the closing text, where there is room
+    {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', at:[15.6,27.7,-3], tone:'#CAB277'},
+    {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3], tone:'#823730'},   // beside the closing text, where there is room
     {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[83.9,15.3,0]},
     {paint:true, at:[80.2,55.5,-4]},
     {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, at:[54,24.1,1],   // diamonds cut out: drag it over the pictures
