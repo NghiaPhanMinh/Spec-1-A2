@@ -28,7 +28,8 @@ const documents = {
     {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3]},   // beside the closing text, where there is room
     {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[83.9,15.3,0]},
     {paint:true, at:[80.2,55.5,-4]},
-    {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, at:[54,24.1,1]},   // diamonds cut out: drag it over the pictures
+    {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, at:[54,24.1,1],   // diamonds cut out: drag it over the pictures
+      arrows:[{to:'up', from:[-.24,-.34], bow:.04}, {to:3, from:[1,-.6], bow:-.3}, {to:1, from:[-1,-.1], bow:.03}, {to:0, from:[-1,.5], bow:-.03}, {to:4, from:[.3,1], bow:.32}]},   // pencil arrows on the desk: up to the text, and to the pictures by number
     {width:12,height:15.2, note:'no women is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5]},
     {width:12,height:15.2, note:'i still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2},  // under the fourth picture
     {width:30,height:30*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[22.7,12.1,1], level:0}   // the cover of an A4 page; it unfolds
@@ -553,7 +554,44 @@ function collection(desk,country) {
   const paintAt=assets.findIndex(a=>a.paint), studio=paintAt<0?null:paintStudio(sheets[paintAt]);
   const lakeAt=assets.findIndex(a=>a.lake), lake=lakeAt<0?null:lakeSheet(sheets[lakeAt]);
   const lives=assets.map((a,i)=>a.live?liveSheet(sheets[i],a):null);   // sheets that play an animation
-  const arrange=()=>sheets.forEach((button,i)=>place(button,assets[i]));
+  // Written on the desk itself, under every sheet: a line above the grille, one hidden under it that
+  // shows only once it is moved, and pencil arrows to what it can be held over (custom/afghanistan/).
+  // They keep to where the sheets first lie, as writing on a desk would.
+  const grille=assets.find(a=>a.grille);
+  let writing=null;
+  if(grille) {
+    writing=document.createElement('div');
+    writing.className='desk-writing';
+    writing.setAttribute('aria-hidden','true');
+    writing.innerHTML='<canvas></canvas><p class="above">drag this to cover something.</p><p class="under">not really good for looking isnt it?</p>';
+    desk.prepend(writing);
+  }
+  function write() {
+    const W=desk.clientWidth, H=desk.clientHeight, s=spread(), pageW=desk.parentElement.clientWidth;
+    if(!W) return;
+    const box=a=>{
+      const [x,y,lean]=a.at?[50+(a.at[0]-50)*pageW/W,a.at[1],a.at[2]]:a.base.rest;
+      return {x:x*W/100, y:H/2+(y-29.5)*s*W/100, w:a.width*W/100, h:a.height*W/100, lean};
+    };
+    const g=box(grille), size=g.w*.033;
+    // from a sheet's middle, out to its edge towards a point, and a little past it
+    const edge=(b,[px,py],gap)=>{
+      const dx=px-b.x, dy=py-b.y, t=Math.min(b.w/2/Math.abs(dx||1e-6), b.h/2/Math.abs(dy||1e-6)), l=Math.hypot(dx,dy);
+      return [b.x+dx*t+dx/l*gap, b.y+dy*t+dy/l*gap];
+    };
+    const [above,under]=writing.querySelectorAll('p');
+    above.style.cssText=`font-size:${size}px; left:${g.x}px; top:${g.y-g.h/2-size*2.3}px; translate:-50% -100%; rotate:${g.lean}deg`;
+    under.style.cssText=`font-size:${size}px; left:${g.x-g.w/2+g.w*.04}px; top:${g.y+g.h/2-g.h*.075}px; translate:0 -50%; rotate:${g.lean}deg`;
+    const gap=W*.012, top=g.y-g.h/2;
+    const arrows=grille.arrows.map(({to,bow,from})=>{
+      if(to==="up") return {from:[g.x+g.w*from[0], top-size*4.6], to:[g.x+g.w*from[1], Math.max(W*.012, top-g.h*.72)], bow};
+      const t=box(assets[to]), at=[g.x+g.w*from[0]/2, g.y+g.h*from[1]/2];   // from: a spot on the grille, -1 to 1 each way
+      const end=edge(t,at,gap);
+      return {from:edge(g,end,gap), to:end, bow};
+    });
+    pencilArrows(writing.querySelector('canvas'),arrows,W,H);
+  }
+  const arrange=()=>{sheets.forEach((button,i)=>place(button,assets[i])); if(writing) write()};
   arrange();
   const observer=new ResizeObserver(arrange);
   observer.observe(desk);

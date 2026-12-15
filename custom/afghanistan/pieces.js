@@ -255,3 +255,38 @@ function paintFlag() {
   sketch(paper, [[cx - 92, cy + r * .95], [cx, cy + r * 1.12], [cx + 92, cy + r * .95]], 1);
   return paper.canvas.toDataURL('image/webp', .9);   // keeps the transparency; a browser without webp gives png
 }
+
+/* Pencil arrows on the desk, from the grille to what it can be held over (publication.js places them).
+   The same graphite as the flag's: a line that wavers, gone over twice, then grained by the paper.
+   arrows: [{from:[x,y], to:[x,y], bow}] in CSS pixels; bow bends the line to one side (a share of its length). */
+function pencilArrows(canvas, arrows, width, height) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), k = Math.max(.75, width / 1400);
+  canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+  const c = canvas.getContext('2d', { willReadFrequently: true });
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let seed = 734358;
+  const rand = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+  function pencil(q) {
+    c.strokeStyle = `rgba(94,53,70,${.65 + rand() * .25})`; c.lineWidth = (1.5 + rand() * .8) * k; c.lineCap = c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(...q[0]);
+    for (let j = 0; j < q.length - 1; j++) {
+      const [x, y] = q[j], [u, v] = q[j + 1], n = Math.max(1, Math.ceil(Math.hypot(u - x, v - y) / 18));
+      for (let i = 1; i <= n; i++) c.lineTo(x + (u - x) * i / n + gauss() * .45 * k, y + (v - y) * i / n + gauss() * .45 * k);
+    }
+    c.stroke();
+  }
+  const sketch = q => { for (let t = 0; t < 2; t++) pencil(q.map(([x, y]) => [x + gauss() * .8 * k, y + gauss() * .8 * k])); };
+  arrows.forEach(({ from: [x0, y0], to: [x1, y1], bow = 0 }) => {
+    const len = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+    const cx = (x0 + x1) / 2 + nx * bow * len, cy = (y0 + y1) / 2 + ny * bow * len;
+    const line = Array.from({ length: 25 }, (_, i) => { const t = i / 24, s = 1 - t; return [s * s * x0 + 2 * s * t * cx + t * t * x1, s * s * y0 + 2 * s * t * cy + t * t * y1]; });
+    sketch(line);
+    const a = Math.atan2(y1 - cy, x1 - cx), head = 24 * k;   // the head, along the line where it arrives
+    [-.5, .45].forEach(turn => sketch([[x1 - Math.cos(a + turn) * head, y1 - Math.sin(a + turn) * head], [x1, y1]]));
+  });
+  // the paper's tooth takes some of the graphite
+  const img = c.getImageData(0, 0, canvas.width, canvas.height), p = img.data;
+  for (let i = 3; i < p.length; i += 4) if (p[i]) p[i] *= .6 + rand() * .4;
+  c.putImageData(img, 0, 0);
+}
