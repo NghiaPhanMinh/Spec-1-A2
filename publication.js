@@ -26,17 +26,18 @@ const papers = [
 const vnPiece=(name,more)=>typeof vietnamPieces==='undefined'?{image:'',...more}:
   {framed:true, face:()=>vietnamPieces[name].face(), view:e=>vietnamPieces[name].view(e), sources:vietnamPieces[name].sources, ...more};
 const documents = {
+  // phone: where a sheet lies on a phone, [x, y, lean, width], in a pile; room: the least width beside the text it will lie in (150 px).
   Afghanistan:[                                       // web copies (2000 px) of the originals in picture/afghanistan/
-    {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', at:[25.3,39.2,5], tone:'#BE847F'},
-    {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', at:[15.6,27.7,-3], tone:'#CAB277'},
-    {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3], tone:'#823730'},   // beside the closing text, where there is room
-    {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[83.9,15.3,0]},
-    {paint:true, at:[80.2,55.5,-4]},
-    {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, at:[54,24.1,1],   // diamonds cut out: drag it over the pictures
+    {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', at:[25.3,39.2,5], tone:'#BE847F', phone:[71.8,43.1,3,55]},
+    {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', at:[15.6,27.7,-3], tone:'#CAB277', phone:[31.6,41.8,-5,55]},
+    {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3], tone:'#823730', room:90},   // between the third and fourth texts, where there is room
+    {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[83.9,15.3,0], phone:[73.3,28.1,4,55]},
+    {paint:true, at:[80.2,55.5,-4], phone:[57.5,50.6,-3,55]},
+    {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, at:[54,24.1,1], phone:[44.5,14.6,-2,60],   // diamonds cut out: drag it over the pictures
       arrows:[{to:'up', from:[-.24,-.34], bow:.04}, {to:3, from:[1,-.6], bow:-.3}, {to:1, from:[-1,-.1], bow:.03}, {to:0, from:[-1,.5], bow:-.03}, {to:4, from:[.3,1], bow:.32}]},   // pencil arrows on the desk: up to the text, and to the pictures by number
-    {width:12,height:15.2, note:'no women is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5]},
-    {width:12,height:15.2, note:'i still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2},  // under the fourth picture
-    {width:30,height:30*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[22.7,12.1,1], level:0}   // the cover of an A4 page; it unfolds
+    {width:12,height:15.2, note:'no women is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5], phone:[17.2,50.9,-6,26]},
+    {width:12,height:15.2, note:'i still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2, phone:[87.6,9.1,6,26]},  // under the fourth picture; beside the last text, under the red picture, where there is room
+    {width:30,height:30*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[22.7,12.1,1], level:0, phone:[30,29.4,-3,55]}   // the cover of an A4 page; it unfolds
   ],
   India:[
     {image:'', caption:''},
@@ -156,7 +157,8 @@ const pinned={
   Afghanistan:{
     0:{flag:true, stamp:['Kabul','Afghanistan','arrived'], sticky:'it just really sad knowing that i cant do anything at the moment...', stickyCaption:afghanPieces.captions.sticky, swatch:true},
     1:{postmark:['Kabul','Afghanistan','15 VIII 21'], tags:['Quiet resistance','Allies'], walls:true, unclipped:true},
-    2:{picture:2, unclipped:true}
+    2:{picture:2, unclipped:true},
+    3:{picture:7}                                        // the last note, under the red picture
   }
 };
 // A rubber stamp in red ink, drawn as SVG; the ink is broken up by noise so it looks pressed by hand.
@@ -525,13 +527,31 @@ function collection(desk,country) {
     desk.append(button);
     return button;
   });
+  // Where a sheet lies until it is moved, [x, y, lean, width]. phone: on a phone, where it lies in the
+  // pile there. at: from the page's width to the desk's, since the desk is centred on the page.
+  const phone=matchMedia('(max-width:760px)');
+  function home(asset) {
+    if(phone.matches && asset.phone) return asset.phone;
+    if(asset.at) {
+      const [x,y,lean]=asset.at;
+      return [50+(x-50)*desk.parentElement.clientWidth/desk.clientWidth, y, lean, asset.base.width];
+    }
+    return [...asset.base.rest, asset.base.width];
+  }
+  function resize(button,asset,width) {
+    if(!width || width===asset.width) return;
+    asset.height*=width/asset.width;
+    asset.width=width;
+    button.style.width=width+'%';
+  }
   function place(button,asset) {
     if(asset.fixed) return;
     if(asset.art && !asset.moved) america.layout(button,asset);
     if(asset.spot && !asset.moved) settle(button,asset);
-    else if(asset.at && !asset.moved) {      // from the page's width to the desk's: the desk is centred on the page
-      const [x,y,lean]=asset.at;
-      asset.rest=[50+(x-50)*desk.parentElement.clientWidth/desk.clientWidth, y, lean];
+    else if((asset.at || phone.matches && asset.phone) && !asset.moved) {
+      const [x,y,lean,width]=home(asset);
+      resize(button,asset,width);
+      asset.rest=[x,y,lean];
     }
     const {width,height,rest:[x,y,lean]}=asset;
     button.style.setProperty('--x',(x-50)*100/width+'%');
@@ -540,16 +560,14 @@ function collection(desk,country) {
   }
   // A sheet with a spot beside the text takes its place and width while there is room there.
   function settle(button,asset) {
-    const s=asset.spot.getBoundingClientRect(), d=desk.getBoundingClientRect(), room=asset.art?s.width>0:s.width>=150;
-    const width=room?s.width*100/d.width:asset.base.width;
-    asset.height*=width/asset.width;
-    asset.width=width;
-    button.style.width=width+'%';
+    const s=asset.spot.getBoundingClientRect(), d=desk.getBoundingClientRect(), room=asset.art?s.width>0:s.width>=(asset.room??150);
+    const away=room?null:home(asset);    // no room there: it lies on the desk
+    resize(button,asset,room?s.width*100/d.width:away[3]);
     asset.rest=room?[
       (s.left+s.width/2-d.left)*100/d.width,
       29.5+(s.top+s.width*asset.height/asset.width/2-d.top-d.height/2)*100/(d.width*spread()),
       asset.lean??3
-    ]:asset.base.rest;
+    ]:away.slice(0,3);
   }
   // The viewer turns through the pictures only; the studio's sheet opens the studio.
   // After them come the loose pieces beside the text that have a caption (loose()): pressed, they open there too.
@@ -574,10 +592,10 @@ function collection(desk,country) {
     desk.prepend(writing);
   }
   function write() {
-    const W=desk.clientWidth, H=desk.clientHeight, s=spread(), pageW=desk.parentElement.clientWidth;
+    const W=desk.clientWidth, H=desk.clientHeight, s=spread();
     if(!W) return;
     const box=a=>{
-      const [x,y,lean]=a.at?[50+(a.at[0]-50)*pageW/W,a.at[1],a.at[2]]:a.base.rest;
+      const [x,y,lean]=home(a);
       return {x:x*W/100, y:H/2+(y-29.5)*s*W/100, w:a.width*W/100, h:a.height*W/100, lean};
     };
     const g=box(grille), size=g.w*.033;
@@ -590,7 +608,7 @@ function collection(desk,country) {
     above.style.cssText=`font-size:${size*1.8}px; left:${g.x}px; top:${g.y-g.h/2-size*1.6}px; translate:-50% -100%; rotate:${g.lean}deg`;
     under.style.cssText=`font-size:${size*1.8}px; left:${g.x-g.w/2+g.w*.04}px; top:${g.y+g.h/2-g.h*.075}px; translate:0 -50%; rotate:${g.lean}deg`;
     const gap=W*.012, top=g.y-g.h/2;
-    const arrows=grille.arrows.map(({to,bow,from})=>{
+    const arrows=phone.matches?[]:grille.arrows.map(({to,bow,from})=>{   // on a phone, where the sheets lie in a pile, no arrows
       if(to==="up") return {from:[g.x+g.w*from[0], top-size*4.6], to:[g.x+g.w*from[1], Math.max(W*.012, top-g.h*.72)], bow};
       const t=box(assets[to]), at=[g.x+g.w*from[0]/2, g.y+g.h*from[1]/2];   // from: a spot on the grille, -1 to 1 each way
       const end=edge(t,at,gap);
@@ -817,7 +835,7 @@ function countryPage(country) {
     }
     if(pin?.picture!=null) {                              // where a desk picture lies, beside this sheet
       const spot=document.createElement('div');
-      spot.className='spot';
+      spot.className='spot for-'+pin.picture;               // for-: which picture, so each has a place of its own
       sheet.append(spot);
       country.assets[pin.picture].spot=spot;
     }

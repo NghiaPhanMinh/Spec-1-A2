@@ -125,3 +125,34 @@
 .desk-writing {position:absolute; inset:0; z-index:-1; pointer-events:none}
 .desk-writing canvas {position:absolute; inset:0; width:100%; height:100%}
 .desk-writing p {position:absolute; margin:0; font-family:var(--note); font-weight:400; line-height:1; color:var(--black); white-space:nowrap}   /* the hand of "try me" */
+
+/* Where the pictures lie beside the text (publication.js, pinned): the red one between the third and
+   fourth texts, the last note under it. That note has a place there only on a narrower screen. */
+.spot.for-7 {display:none}
+/* A narrower screen, as in the reference (about 1400px wide): the flag, the sticky note and the swatch
+   go down in a slant, each over the last, leaving the rubber stamp in sight; the walls lie in the
+   free space under the postmark and the tags, above the third text. */
+@media (min-width:1101px) and (max-width:1599px) {
+  .piece-flag {right:min(1.6vw, calc(50% - 2.05*clamp(60px,9vw,170px) - 2.5vw - 24px - 18vw)); top:-7vw; width:18vw}
+  .beside-note .sticky {right:1vw; top:3.2vw; width:max(170px,15vw)}
+  .piece-swatch {right:min(8.6vw, calc(var(--shift) - 10vw)); top:15vw; width:13vw}   /* over the margin of the text, not its words */
+  .piece-walls {right:auto; left:1vw; top:16vw; width:clamp(150px,12vw,200px)}
+  .spot.for-2 {left:calc(100% - var(--shift) - 4.3vw); right:auto; width:25vw; top:auto; bottom:6.6vw}   /* its middle in the gap between the texts */
+  .spot.for-7 {display:block; left:calc(100% - var(--shift) + 11.4vw); right:auto; width:max(150px,11.4vw); top:10vw}
+}
+/* A phone, as in the reference: the first three in a slant under the rubber stamp, then the walls
+   with the postmark and the tags; the red picture between the third and fourth texts. */
+@media (max-width:760px) {
+  .pinned.beside-note, .pinned.beside-tags {display:block; margin:0; padding:0}
+  .pinned.beside-note {height:92vw}
+  .pinned.beside-tags {height:85vw}
+  .pinned.beside-note > *, .pinned.beside-tags > * {position:absolute; margin:0}
+  .piece-flag {left:22vw; top:10.9vw; width:39.5vw; right:auto}
+  .beside-note .rubber-stamp {left:66vw; top:2.4vw; width:21vw; right:auto}
+  .beside-note .sticky {left:42vw; top:32.5vw; width:35.7vw; right:auto; font-size:4.6vw}
+  .piece-swatch {left:11.2vw; top:48.8vw; width:35.7vw; right:auto}
+  .piece-walls {left:14.7vw; top:0; width:51vw; right:auto; rotate:-1deg}
+  .beside-tags .postmark-stamp {left:1.6vw; top:48vw; width:24.5vw; z-index:5}
+  .beside-tags .index-tags {left:.8vw; top:69vw; right:auto; width:auto; flex-wrap:nowrap; gap:4vw; white-space:nowrap}
+  .spot.for-2 {display:block; left:auto; right:2vw; width:40vw; top:auto; bottom:9.5vw}
+}
