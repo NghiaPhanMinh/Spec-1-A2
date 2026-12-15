@@ -195,8 +195,8 @@ body:not([data-page=about]) main::before {   /* punched holes and a ruled margin
 }
 article {position:relative; padding:clamp(40px,8vh,90px) 5vw 0 8vw}
 h1 {color:var(--red)}
-article h1 {margin-left:-.03em}
-.copy {margin:clamp(20px,4vh,50px) 0 clamp(60px,12vh,130px); font:var(--text)}
+article h1 {margin:0 -5vw 0 -8vw; text-align:center}   /* centred on the paper, not on the text column */
+.copy {margin:clamp(48px,9vh,120px) 0 clamp(60px,12vh,130px); font:var(--text)}   /* room under the title */
 .leaf {position:relative; display:flex; align-items:flex-start; gap:3vw}
 .text {position:relative; flex:0 1 44rem; isolation:isolate}
 .leaf:not(:first-child) {margin-top:clamp(24px,4vh,48px)}
@@ -206,6 +206,9 @@ article h1 {margin-left:-.03em}
 .leaf.wide {--shift:clamp(0px,(100vw - 600px)*.32,24vw)}   /* 0 on a phone, about a quarter of the page on a wide screen */
 .leaf.wide .text {flex:none; width:calc(100% - var(--shift)); padding:clamp(28px,1.2rem + 2.6vw,70px) clamp(22px,.9rem + 3.6vw,80px); font-size:clamp(18px,.95rem + .45vw,23px)}
 .leaf.wide:nth-child(even) .text {margin-left:auto}
+.leaf.wide.left .text {margin-left:0}
+.leaf.wide.right .text {margin-left:auto}
+.leaf.note-sheet {--tone:#F3ECDF; --lean:.5deg}
 .leaf:nth-child(1) {--tone:#F5EFE4; --lean:-.4deg}
 .leaf:nth-child(even) {flex-direction:row-reverse; margin-right:-3vw}
 .leaf:nth-child(2) {--tone:#EFE6D8; --lean:.8deg}
@@ -310,6 +313,7 @@ html:has(.viewer[open]) {overflow:hidden}
   .next {left:auto; right:0}
   body:not([data-page=about]) main::before {background:linear-gradient(90deg,transparent 15px,rgb(130 55 48 / .42) 15px 16px,transparent 16px)}
   article {padding:34px 16px 0 30px}
+  article h1 {margin:0 -16px 0 -30px}
   .leaf, .leaf:nth-child(even) {display:block; margin-right:0}
   .leaf:not(:first-child) {margin:38px -8px 0 -10px}
   .leaf:not(.bare) .text {padding:30px 20px}
@@ -349,3 +353,23 @@ html:has(.viewer[open]) {overflow:hidden}
 }
 
 @media (max-width:600px) {article h1 {font-size:min(64px,14.5vw)}}   /* the longest name fits a phone */
+
+/* ---------- Paint it yourself: custom/paint-it-yourself/studio.js ---------- */
+.paint-sheet {display:grid; place-items:center; --tone:#F3ECDF}
+.paint-sheet > span {font:normal clamp(30px,4.6vw,84px)/1 var(--note); color:var(--brick); rotate:-3deg; pointer-events:none}
+.studio .stage {aspect-ratio:1.6}
+.easel {position:absolute; inset:0; background:var(--grain) var(--cream); box-shadow:0 1px 0 rgb(26 13 11 / .3), .6vw 1.2vw 2.4vw rgb(0 0 0 / .45); rotate:-.6deg}
+.easel .canvas {position:absolute; inset:clamp(10px,1.4vw,22px)}
+.easel canvas {display:block; width:100% !important; height:100% !important}
+.easel > .clip {--clip-x:8%; --w:clamp(26px,2.6vw,42px)}
+.studio .tools {display:flex; flex-wrap:wrap; gap:.2em 1.6em; margin-top:.4em}
+.studio .tools button {font:normal clamp(30px,2.5vw,40px)/1.2 var(--note); color:#EFE6D8; transition:opacity .3s}
+.studio .tools button:disabled {opacity:.45; cursor:progress}
+.studio .tools button:not(:disabled):hover {opacity:.85}
+.studio .close {margin-top:1em}
+@media (max-width:900px) and (orientation:portrait), (max-width:600px) {   /* tablets and phones held upright: the forest above, the tools below */
+  .studio[open] {grid-template-columns:minmax(0,1fr); align-content:center; gap:30px; padding:26px 22px 30px}
+  .studio .stage {width:100%; justify-self:center; margin-bottom:0}
+  .studio .tools {gap:.2em 1.2em}
+}
+@media (max-width:600px) {.studio .stage {aspect-ratio:.72; width:min(100%,62svh)}}

@@ -13,13 +13,14 @@ const papers = [
   {width:35,height:21, rest:[54,21,7]}
 ];
 // What is on them, in the same order. image: a file path. caption: shown beside the opened sheet.
+// paint: true makes the sheet the "Paint it yourself" studio (custom/paint-it-yourself/) instead of a picture.
 const documents = {
-  Afghanistan:[
+  Afghanistan:[                                       // put the four pictures in assets/afghanistan/ and write their paths here
     {image:'', caption:''},
     {image:'', caption:''},
     {image:'', caption:''},
     {image:'', caption:''},
-    {image:'', caption:''}
+    {paint:true}
   ],
   India:[
     {image:'', caption:''},
@@ -114,6 +115,10 @@ function scrap(name) {
   return wrap;
 }
 // Decoration beside each sheet of a country's text, in order. A sheet with none is laid out wide.
+// Notes added after a country's text, each on its own sheet. side: 'left' or 'right' keeps it on that side.
+const notes={
+  Afghanistan:[{side:'left', text:'I kept returning to the ceaseless struggle carried on across every layer of their society, day after day, month after month. My keyword I chose was layer: struggle built upon struggle, an unbroken succession in which, whatever the odds, people rise up again and again. What the past achieves becomes the foundation for generations to come. So when I put brush to paper, I deliberately let the underlying layers of trees fade and blur, then paint over them with new brushstrokes. Each act may be small and may go unseen, yet they carry it out regardless, because they remain part of the larger picture and share a common purpose with countless other brushstrokes.'}]
+};
 const scraps={
   Afghanistan:[],
   India:['marks','torn','coffee'],
@@ -192,7 +197,7 @@ function contents() {
 // The loose sheets: drag one anywhere on the page, click it to open it large.
 // A sheet stays where it was left until the site is reloaded.
 function collection(desk,country) {
-  const {assets}=country;
+  const {assets}=country, pictures=assets.filter(a=>!a.paint);
   const spread=()=>desk.clientWidth/desk.clientHeight<1.3?1.55:1;    // the taller desk of a phone
   // Two of the five are clipped and three taped, or the other way round: a new mix on every visit.
   const clips=Math.random()<.5?2:3;
@@ -206,7 +211,13 @@ function collection(desk,country) {
     button.style.width=asset.width+'%';
     button.style.aspectRatio=asset.width+'/'+asset.height;
     button.style.zIndex=asset.level??=index;
-    if(asset.image) {
+    if(asset.paint) {                        // the studio's sheet: its name, written on it
+      button.classList.add('paint-sheet');
+      button.setAttribute('aria-label','Paint it yourself');
+      const words=document.createElement('span');
+      words.textContent='Paint it yourself';
+      button.append(words);
+    } else if(asset.image) {
       const img=new Image();
       img.src=asset.image;
       img.alt='';
@@ -263,7 +274,8 @@ function collection(desk,country) {
     button.onpointercancel=()=>{release();moved=false};
     button.onclick=()=>{
       if(moved) moved=false;                 // the end of a drag
-      else viewer.open(index);
+      else if(asset.paint) studio.open();
+      else viewer.open(pictures.indexOf(asset));
     };
     desk.append(button);
     return button;
@@ -273,12 +285,14 @@ function collection(desk,country) {
     button.style.setProperty('--y',(y-29.5)*spread()*100/height+'%');
     button.style.setProperty('--r',lean+'deg');
   }
-  const viewer=documentViewer(country.name,assets,sheets);
+  // The viewer turns through the pictures only; the studio's sheet opens the studio.
+  const viewer=documentViewer(country.name,pictures,sheets.filter((_,i)=>!assets[i].paint));
+  const paintAt=assets.findIndex(a=>a.paint), studio=paintAt<0?null:paintStudio(sheets[paintAt]);
   const arrange=()=>sheets.forEach((button,i)=>place(button,assets[i]));
   arrange();
   const observer=new ResizeObserver(arrange);
   observer.observe(desk);
-  return ()=>{observer.disconnect();viewer.remove()};
+  return ()=>{observer.disconnect();viewer.remove();studio?.remove()};
 }
 function countryPage(country) {
   main.innerHTML='<article><h1></h1><div class="copy"></div></article><div class="desk"></div>';
@@ -307,6 +321,14 @@ function countryPage(country) {
     }
     leaf.append(element);
     length+=line.length;
+  }
+  for(const note of notes[country.name]||[]) {
+    leaf=document.createElement('div');
+    leaf.className='leaf note-sheet '+note.side;
+    const p=document.createElement('p');
+    p.textContent=note.text;
+    leaf.append(p);
+    copy.append(leaf);
   }
   const edges=[...copy.children].map((sheet,i)=>{
     const text=document.createElement('div'), paper=document.createElement('span');
