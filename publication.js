@@ -15,11 +15,11 @@ const papers = [
 // What is on them, in the same order. image: a file path. caption: shown beside the opened sheet.
 // paint: true makes the sheet the "Paint it yourself" studio (custom/paint-it-yourself/) instead of a picture.
 const documents = {
-  Afghanistan:[                                       // put the four pictures in assets/afghanistan/ and write their paths here
-    {image:'', caption:''},
-    {image:'', caption:''},
-    {image:'', caption:''},
-    {image:'', caption:''},
+  Afghanistan:[                                       // web copies (2000 px) of the originals in picture/afghanistan/
+    {image:'assets/afghanistan/1-forest-868135.jpg', caption:''},
+    {image:'assets/afghanistan/2-forest-744199.jpg', caption:''},
+    {image:'assets/afghanistan/3-forest-219451.jpg', caption:''},
+    {image:'assets/afghanistan/4-forest-599210.jpg', caption:''},
     {paint:true}
   ],
   India:[
@@ -222,6 +222,13 @@ function collection(desk,country) {
       img.src=asset.image;
       img.alt='';
       img.draggable=false;
+      button.classList.add('has-image');
+      // The sheet takes the picture's shape, so nothing is cropped or squeezed.
+      img.onload=()=>{
+        asset.height=asset.width*img.naturalHeight/img.naturalWidth;
+        button.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;
+        place(button,asset);
+      };
       button.append(img);
     }
     button.append(held[order[index]]?clip():tape());
