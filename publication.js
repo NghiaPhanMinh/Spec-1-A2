@@ -13,14 +13,15 @@ const papers = [
   {width:35,height:21, rest:[54,21,7]}
 ];
 // What is on them, in the same order. image: a file path. caption: shown beside the opened sheet.
+// rest, when given, lays that sheet somewhere other than where papers puts it.
 // paint: true makes the sheet the "Paint it yourself" studio (custom/paint-it-yourself/) instead of a picture.
 const documents = {
   Afghanistan:[                                       // web copies (2000 px) of the originals in picture/afghanistan/
-    {image:'assets/afghanistan/1-forest-868135.jpg', caption:''},
-    {image:'assets/afghanistan/2-forest-744199.jpg', caption:''},
-    {image:'assets/afghanistan/3-forest-219451.jpg', caption:''},
-    {image:'assets/afghanistan/4-forest-599210.jpg', caption:''},
-    {paint:true}
+    {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', rest:[31,40,6]},
+    {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', rest:[20,19,-5]},
+    {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[55,24,-2]},
+    {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', rest:[83,19,0]},
+    {paint:true, rest:[81,46,-4]}
   ],
   India:[
     {image:'', caption:''},
@@ -126,6 +127,58 @@ const scraps={
   America:['stain','hatching','wash'],
   Iceland:['stamp','journal','photo','coffee']
 };
+// Things pinned beside a country's sheets of text, by sheet (counted from 0).
+// stamp: a rubber stamp, [round the top, round the bottom, across the middle]. sticky: a sticky note. tags: index tags.
+// picture: the desk sheet (counted from 0) that lies beside this sheet on a wide screen; on a narrower one it stays on the desk.
+const pinned={
+  Afghanistan:{
+    0:{stamp:['Kabul','Afghanistan','arrived'], sticky:'it just really sad knowing that i cant do anything at the moment...'},
+    1:{stamp:['layer upon layer','Afghanistan','✶'], tags:['Quiet resistance','Allies']},
+    2:{picture:2}
+  }
+};
+// A rubber stamp in red ink, drawn as SVG; the ink is broken up by noise so it looks pressed by hand.
+let stamps=0;
+function rubberStamp([top,bottom,middle]) {
+  const id='ink'+(++stamps), el=document.createElement('span');
+  el.className='rubber-stamp';
+  el.ariaHidden='true';
+  el.innerHTML=`<svg viewBox="0 0 200 200"><defs>
+    <filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${stamps*7}" result="grain"/>
+    <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.7" result="spots"/>
+    <feComposite in="SourceGraphic" in2="spots" operator="in"/></filter>
+    <path id="${id}-top" d="M31,100a69,69 0 0 1 138,0"/><path id="${id}-bottom" d="M14,100a86,86 0 0 0 172,0"/></defs>
+    <g filter="url(#${id})"><circle cx="100" cy="100" r="95"/><circle class="inner" cx="100" cy="100" r="64"/>
+    <text><textPath href="#${id}-top" startOffset="50%"></textPath></text>
+    <text><textPath href="#${id}-bottom" startOffset="50%"></textPath></text>
+    <text class="middle" x="100" y="100"></text></g></svg>`;
+  const [a,b]=el.querySelectorAll('textPath');
+  a.textContent=top;
+  b.textContent=bottom;
+  el.querySelector('.middle').textContent=middle;
+  return el;
+}
+// A square sticky note with a strip of tape, written in pencil.
+function stickyNote(words) {
+  const el=document.createElement('div'), p=document.createElement('p');
+  el.className='sticky';
+  p.textContent=words;
+  el.append(p,tape());
+  return el;
+}
+// Paper index tags, like the ones in the navigation, tucked under a sheet.
+function indexTags(names) {
+  const box=document.createElement('div');
+  box.className='index-tags';
+  names.forEach((name,i)=>{
+    const el=document.createElement('span');
+    el.className='tag';
+    if(!(i%2)) el.dataset.tag='afghanistan';
+    el.textContent=name;
+    box.append(el);
+  });
+  return box;
+}
 nav.append(...navigation.map(tag));
 // A twine through the holes of the iceberg's tags, from under the map down into the water.
 function thread(berg) {
@@ -204,6 +257,7 @@ function collection(desk,country) {
   const held=assets.map((_,i)=>i).sort(()=>Math.random()-.5).map((_,i)=>i<clips);
   const order=assets.map((_,i)=>i).sort(()=>Math.random()-.5);
   const sheets=assets.map((asset,index)=>{
+    asset.base??={width:asset.width, rest:asset.rest};      // where it lies until it is moved
     const button=document.createElement('button');
     button.className='sheet';
     button.setAttribute('aria-label','Document '+(index+1));
@@ -263,6 +317,7 @@ function collection(desk,country) {
       if(!moved) {
         if(Math.hypot(e.clientX-grip.x,e.clientY+scrollY-grip.y)<6) return;      // still a click
         moved=true;
+        asset.moved=true;                    // it no longer follows its spot beside the text
         try {button.setPointerCapture(e.pointerId)} catch {}   // the pointer may already be gone
         button.classList.add('held');
         button.style.zIndex=asset.level=Math.max(...assets.map(a=>a.level))+1;
@@ -287,10 +342,25 @@ function collection(desk,country) {
     desk.append(button);
     return button;
   });
-  function place(button,{width,height,rest:[x,y,lean]}) {
+  function place(button,asset) {
+    if(asset.spot && !asset.moved) settle(button,asset);
+    const {width,height,rest:[x,y,lean]}=asset;
     button.style.setProperty('--x',(x-50)*100/width+'%');
     button.style.setProperty('--y',(y-29.5)*spread()*100/height+'%');
     button.style.setProperty('--r',lean+'deg');
+  }
+  // A sheet with a spot beside the text takes its place and width while there is room there.
+  function settle(button,asset) {
+    const s=asset.spot.getBoundingClientRect(), d=desk.getBoundingClientRect(), room=s.width>=150;
+    const width=room?s.width*100/d.width:asset.base.width;
+    asset.height*=width/asset.width;
+    asset.width=width;
+    button.style.width=width+'%';
+    asset.rest=room?[
+      (s.left+s.width/2-d.left)*100/d.width,
+      29.5+(s.top+s.width*asset.height/asset.width/2-d.top-d.height/2)*100/(d.width*spread()),
+      3
+    ]:asset.base.rest;
   }
   // The viewer turns through the pictures only; the studio's sheet opens the studio.
   const viewer=documentViewer(country.name,pictures,sheets.filter((_,i)=>!assets[i].paint));
@@ -299,6 +369,8 @@ function collection(desk,country) {
   arrange();
   const observer=new ResizeObserver(arrange);
   observer.observe(desk);
+  assets.forEach(a=>a.spot && observer.observe(a.spot));
+  document.fonts.ready.then(arrange);      // the text above may move once its fonts arrive
   return ()=>{observer.disconnect();viewer.remove();studio?.remove()};
 }
 function countryPage(country) {
@@ -351,6 +423,22 @@ function countryPage(country) {
     if(!sheet.matches('.bare')) text.append(clip());
     if(picture) sheet.append(scrap(picture));
     if(picture==='stamp') sheet.append(scrap('postmark'));
+    const pin=pinned[country.name]?.[i];
+    if(pin?.stamp || pin?.sticky || pin?.tags) {
+      const box=document.createElement('div');
+      box.className='pinned '+(pin.tags?'beside-tags':'beside-note');
+      if(pin.stamp) box.append(rubberStamp(pin.stamp));
+      if(pin.sticky) box.append(stickyNote(pin.sticky));
+      if(pin.tags) box.append(indexTags(pin.tags));
+      sheet.classList.add('has-pinned');
+      sheet.prepend(box);                                 // under the sheet's paper where they meet
+    }
+    if(pin?.picture!=null) {                              // where a desk picture lies, beside this sheet
+      const spot=document.createElement('div');
+      spot.className='spot';
+      sheet.append(spot);
+      country.assets[pin.picture].spot=spot;
+    }
     return tornEdge(paper.firstChild,4);
   });
   const back=link('About','Back');
