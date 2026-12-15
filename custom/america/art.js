@@ -1,51 +1,17 @@
-// Original linen postcard street scene
-function street({random,pick}){
- const red='#823730',dark='#472c23',sage='#505b3f',cream='#efe6d8',tan='#cab277'
- let s=`<svg viewBox="0 0 900 600" role="img" aria-label="Greetings from Texas. Women on a downtown street outside a diner.">`
- function rect(x,y,w,h,c){s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`}
- function path(d,c){s+=`<path d="${d}" fill="${c}"/>`}
- function type(x,y,t,size,c,spacing=0){s+=`<text x="${x}" y="${y}" font-family="Georgia,serif" font-weight="900" font-size="${size}" fill="${c}" letter-spacing="${spacing}">${t}</text>`}
- rect(0,0,900,600,'#e0cc9f')
- s+='<circle cx="656" cy="310" r="123" fill="#f3e3bf"/>'
- for(let y of [213,262,292])path(`M${random(60,420)} ${y}q50 -20 90 -13q50 -37 108 0l142 13`,cream)
- for(let x=0;x<900;x+=49)rect(x,random(300,390),50,170,'#a89570')
- function tower(x,y,w,h,col,step){
- rect(x,y,w,h,col);rect(x+w*.75,y,w*.25,h,dark);rect(x-3,y,w+6,6,dark)
- for(let yy=y+13;yy<y+h-10;yy+=step)for(let xx=x+6;xx<x+w-6;xx+=step*.76)rect(xx,yy,step*.38,step*.62,xx>x+w*.75?col:pick([dark,dark,sage,cream]))
- }
- tower(400,290,70,155,'#987054',14);tower(330,255,68,195,sage,15)
- tower(342,231,44,24,sage,12);rect(362,200,4,32,dark)
- tower(622,271,110,192,'#946c52',19);tower(730,215,173,257,sage,24)
- tower(0,181,182,310,'#a56249',32);tower(182,278,123,191,'#c9a570',24)
- rect(0,437,900,163,'#88735b');path('M0 438H502L88 600H0 M600 438H900V600H860', '#cfb78c')
- for(let i=0;i<6;i++)path(`M${398+49*i} 508h26l${-30+12*i} 25h-34Z`,cream)
- for(let x of [0,701]){
- rect(x,351,270,122,dark)
- for(let i=0;i<5;i++)rect(x+5+i*54,376,48,80,sage)
- rect(x,328,262,43,red);rect(x,328,262,3,cream)
- type(x+28,360,x?'CAFÉ':'DINER',34,cream,8)
- for(let i=0;i<16;i++)path(`M${x+i*17} 370h17l-12 25h-17Z`,i%2?red:cream)
- }
- for(let x of [290,680]){
- rect(x,333,6,155,dark);rect(x-7,314,104,6,dark);rect(x,318,5,25,dark);rect(x+69,314,20,49,dark)
- for(let i=0;i<3;i++)s+=`<circle cx="${x+79}" cy="${324+i*14}" r="5" fill="${[red,tan,sage][i]}"/>`
- }
- for(let i=0;i<7;i++)rect(255,269+i*5,58,5,i%2?cream:red)
- rect(255,269,24,19,sage);rect(252,265,3,74,dark)
- function person(x,y,k,c){
- s+=`<g transform="translate(${x} ${y}) scale(${k})">`
- path('M-6 -42L-15 -4L-8 0L-22 -1L-14 -46M5 -44L20 -7L28 -3L16 -2L-2 -38',dark)
- path('M-8 -86Q-3 -92 9 -86L12 -67L20 -36H-20L-10 -68Z',c)
- path('M-7 -86L-24 -53L-20 -52L0 -83M7 -85L24 -61L20 -57L3 -73',dark)
- rect(-29,-54,17,15,dark);s+='<circle cy="-98" r="10" fill="#946c52"/>'
- path('M7 -101Q-4 -99 -1 -87L-17 -85Q-16 -111 -3 -110Q9 -109 7 -101',dark)
- s+='</g>'
- }
- person(753,493,.72,cream);person(808,510,.97,red);person(314,475,.63,dark);person(116,565,1.56,sage);person(207,553,1.32,red)
- type(246,50,'GREETINGS FROM',35,dark,6)
- for(let i=10;i>=0;i-=2)s+=`<text x="${95+i}" y="${215+i}" font-family="Georgia,serif" font-weight="bold" textLength="710" lengthAdjust="spacingAndGlyphs" font-size="218" fill="${i?dark:red}" stroke="${i?dark:cream}" stroke-width="4">TEXAS</text>`
- type(590,576,'DALLAS  •  TX',19,cream,4)
- return s+'</svg>'
+// Letterpress souvenir, with a small offset between the ink layers.
+function greeting({random}){
+ const offset=random(7,11)
+ return `<svg viewBox="0 0 900 600" role="img" aria-label="Greetings from Texas">
+ <rect width="900" height="600" fill="#efe6d8"/>
+ <g fill="none" stroke="#823730"><rect x="17" y="17" width="866" height="566" stroke-width="3"/>
+ <path d="M65 30H835Q835 65 870 65V535Q835 535 835 570H65Q65 535 30 535V65Q65 65 65 30Z" stroke-width="2"/>
+ <path d="M112 194H192M708 194H788M295 466H605M355 475H545" stroke-width="3"/></g>
+ <g text-anchor="middle" font-family="Georgia,serif" font-weight="bold">
+ <text x="450" y="208" font-size="40" letter-spacing="6" fill="#472c23">GREETINGS FROM</text>
+ <g font-size="214" stroke-width="4">
+ <text x="450" y="409" textLength="736" lengthAdjust="spacingAndGlyphs" fill="#472c23" stroke="#472c23" transform="translate(${offset} ${offset})">TEXAS</text>
+ <text x="450" y="409" textLength="736" lengthAdjust="spacingAndGlyphs" fill="#823730" stroke="#efe6d8">TEXAS</text>
+ </g></g></svg>`
 }
 function back({hand,random}){
  return `<div class="message">${evidence.post.map(t=>t?hand(t,4.3):'<br>').join('')}</div>

@@ -378,6 +378,13 @@ function collection(desk,country) {
       button.append(img);
     }
     if(!asset.art) button.append(asset.note||held[order[index]]?clip():tape());
+    if(asset.fixed){
+      button.className='us-art pinned-note';
+      button.removeAttribute('style');
+      button.onclick=()=>viewer.open(pictures.indexOf(asset));
+      asset.fixed.append(button);
+      return button;
+    }
     // Positions are kept relative to the desk, but a sheet may go anywhere on the page.
     let grip=null, moved=false, pointer=null, edge=0;
     const throwing=momentum();
@@ -450,6 +457,7 @@ function collection(desk,country) {
     return button;
   });
   function place(button,asset) {
+    if(asset.fixed) return;
     if(asset.art && !asset.moved) america.layout(button,asset);
     if(asset.spot && !asset.moved) settle(button,asset);
     else if(asset.at && !asset.moved) {      // from the page's width to the desk's: the desk is centred on the page
@@ -463,7 +471,7 @@ function collection(desk,country) {
   }
   // A sheet with a spot beside the text takes its place and width while there is room there.
   function settle(button,asset) {
-    const s=asset.spot.getBoundingClientRect(), d=desk.getBoundingClientRect(), room=s.width>=150;
+    const s=asset.spot.getBoundingClientRect(), d=desk.getBoundingClientRect(), room=asset.art?s.width>0:s.width>=150;
     const width=room?s.width*100/d.width:asset.base.width;
     asset.height*=width/asset.width;
     asset.width=width;
@@ -565,8 +573,7 @@ function countryPage(country) {
   const desk=main.querySelector('.desk');
   if(usa) america.ready().then(()=>{
     if(!desk.isConnected) return;
-    america.fill(copy);
-    closeDesk=collection(desk,{...country,assets:america.bundle()});
+    closeDesk=collection(desk,{...country,assets:america.bundle(copy)});
   });
   else closeDesk=collection(desk,country);
   return ()=>{closeDesk();edges.forEach(close=>close())};
