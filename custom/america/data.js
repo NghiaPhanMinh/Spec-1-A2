@@ -1,0 +1,45 @@
+const evidence={
+sources:[
+  "https://www.commonwealthfund.org/publications/issue-briefs/2024/jun/insights-us-maternal-mortality-crisis-international-comparison",
+  "https://www.cdc.gov/maternal-mortality/preventing-pregnancy-related-deaths/",
+  "https://www.kff.org/womens-health-policy/abortion-trends-before-and-after-dobbs/",
+  "https://www.guttmacher.org/report/full-year-estimates-show-overall-stability-abortion-incidence-decreased-travel-increased-telehealth-provision",
+  "https://www.aauw.org/issues/economic-security/pay-gap/",
+  "https://www.guttmacher.org/report/patterns-travel-abortion-care-continued-shift-2025",
+  "https://www.guttmacher.org/news-release/2025/guttmacher-institute-releases-data-state-residence-us-abortion-patients-traveling",
+  "https://tcss.legis.texas.gov/Docs/HS/htm/HS.170A.htm",
+  "https://www.cdc.gov/maternal-mortality/php/data-research/mmria-methods/"
+],
+labels:['Commonwealth Fund','CDC','KFF','Guttmacher · national estimates','AAUW','Guttmacher · 2025 travel','Guttmacher · 2024 context','Texas Legislature · full statute','CDC · methods'],
+notes:[
+['maternal health, usa','2022 — 22 maternal deaths','per 100,000 live births.','','more than twice the rate','of most wealthy countries','in the study.','Commonwealth Fund, 2024.'],
+['a closer look.','more than 80% of','pregnancy-related deaths','were considered preventable.','','36 states examined,','2017–2019.'],
+['crossing state lines.','2020 — 81,000 people','2023 — approx. 170,000','2024 — 154,000','2025 — 142,000','travelled to another state','for abortion care.','still far above the figure','before roe was overturned.']],
+thoughts:['not every loss had to happen.','how many could have been saved?','so much of this was preventable.'],
+pay:['$1,000.00','$840.00','male earnings benchmark','female earnings comparison','$160 less.'],
+payText:"In 2025, American women employed full-time throughout the year had median annual earnings equal to 84% of men's. These documents are illustrative, normalized comparisons based on national earnings data. They are not actual employee pay records and do not establish a pay difference between two individuals doing identical work.",
+post:['everything looked normal here.','','women at work, behind counters,','walking freely through the city.','','it took me longer to notice',"what the streets couldn't show."],
+origin:['DFW','Dallas/Fort Worth, TX'],
+dest:{
+NM:['New Mexico','42%','ABQ','Albuquerque','42% of Texans who travelled|for abortion care in 2025|went to New Mexico.'],
+KS:['Kansas','23%','ICT','Wichita','23% travelled to Kansas.'],
+CO:['Colorado','3,380 people','DEN','Denver','3,380 Texans travelled|to Colorado for care.'],
+CA:['California','1,480 people'],IL:['Illinois','810 people'],NY:['New York','470 people']},
+map:['where did they go?','Texas, 2025.','Nearly 23,000 Texans travelled','to another state for abortion care.'],
+mapNotes:['the procedure did not change.|the laws did.','healthcare divided by state lines.','the same country, different laws.','distance became another barrier.'],
+analysis:'Travelling out of state can introduce additional expenses, time away from work, childcare arrangements and transportation difficulties, on top of the cost of medical care itself.',
+travel:'The figures cover travel by any means. The airport pairs and curves illustrate connections between states. They do not trace individual trips or flights.',
+legalNotes:['when can the doctor intervene?','who gets to make this decision?','a medical decision, governed by law.'],
+title:'TEXAS HEALTH AND SAFETY CODE',
+chapter:'CHAPTER 170A. PERFORMANCE OF ABORTION',
+law:[
+['Sec. 170A.002. PROHIBITED ABORTION; EXCEPTIONS.',
+'(a) “A person may not knowingly perform, induce, or attempt an abortion.”',
+'(b) A licensed physician may intervene when, in reasonable medical judgment, a pregnancy causes or worsens a life-threatening physical condition that risks death or serious impairment of a major bodily function without an abortion.',
+'(c-1)–(c-2) “A life-threatening physical condition is not necessarily one actively injuring the patient.”',
+'The risk need not be imminent. The physician can act before harm occurs. Section 170A.0021 addresses treatment and the risks of delay.'],
+['Sec. 170A.004. CRIMINAL OFFENSE.','A violation is a second-degree felony, rising to first degree if it causes the death of an unborn child.'],
+['Sec. 170A.005. CIVIL PENALTY.','The minimum civil penalty is <mark>$100,000</mark> per violation.'],
+['Sec. 170A.007. DISCIPLINARY ACTION.','The licensing authority must revoke the professional authorization of a health professional who violates Section 170A.002 by performing, inducing or attempting an abortion.'],
+['Sec. 170A.003.','This chapter does not authorize penalties against the pregnant patient.']]
+}

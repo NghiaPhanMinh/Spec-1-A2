@@ -42,13 +42,7 @@ const documents = {
     {image:'', caption:''},
     {image:'', caption:''}
   ],
-  America:[
-    {image:'', caption:''},
-    {image:'', caption:''},
-    {image:'', caption:''},
-    {image:'', caption:''},
-    {image:'', caption:''}
-  ],
+  America:[],
   Iceland:[                                           // four lakes from custom/aurora/, saved as pictures
     {image:'assets/iceland/1-aurora-4321.jpg', caption:''},
     {image:'assets/iceland/2-aurora-1111.jpg', caption:''},
@@ -129,7 +123,7 @@ const scraps={
   Afghanistan:[],
   India:['marks','torn','coffee'],
   Vietnam:['marks','coffee'],
-  America:['stain','hatching','wash'],
+  America:[],
   Iceland:['stamp','journal','photo','coffee']
 };
 // Things pinned beside a country's sheets of text, by sheet (counted from 0).
@@ -350,7 +344,8 @@ function collection(desk,country) {
     button.style.width=asset.width+'%';
     button.style.aspectRatio=asset.width+'/'+asset.height;
     button.style.zIndex=asset.level??=index;
-    if(asset.paint || asset.lake) {          // the studio's (or the lake's) sheet: its name, written on it
+    if(asset.art) america.decorate(button,asset);
+    else if(asset.paint || asset.lake) {          // the studio's (or the lake's) sheet: its name, written on it
       const name=asset.paint?'Paint it yourself':'The lake at night';
       button.classList.add('paint-sheet');
       button.setAttribute('aria-label',name);
@@ -378,7 +373,7 @@ function collection(desk,country) {
       };
       button.append(img);
     }
-    button.append(asset.note||held[order[index]]?clip():tape());
+    if(!asset.art) button.append(asset.note||held[order[index]]?clip():tape());
     // Positions are kept relative to the desk, but a sheet may go anywhere on the page.
     let grip=null, moved=false, pointer=null, edge=0;
     const throwing=momentum();
@@ -451,6 +446,7 @@ function collection(desk,country) {
     return button;
   });
   function place(button,asset) {
+    if(asset.art && !asset.moved) america.layout(button,asset);
     if(asset.spot && !asset.moved) settle(button,asset);
     const {width,height,rest:[x,y,lean]}=asset;
     button.style.setProperty('--x',(x-50)*100/width+'%');
@@ -489,7 +485,9 @@ function countryPage(country) {
   // The text runs down one column, over several sheets of the file: a heading or
   // about a screenful of reading starts the next sheet.
   let leaf, length=0;
-  for(const line of articles[country.name]) {
+  const usa=country.name==='America';
+  const lines=usa?america.passages(articles.America):articles[country.name];
+  for(const line of lines) {
     const heading=line.startsWith('**');
     const element=document.createElement(heading?'h2':'p');
     if(heading) element.textContent=line.slice(2,-2);
@@ -501,7 +499,7 @@ function countryPage(country) {
       } else element.append(part);
     });
     const onlyHeadings=leaf && ![...leaf.children].some(el=>el.tagName==='P');
-    if(!leaf || !onlyHeadings && (heading || length+line.length>1500)) {
+    if(usa || !leaf || !onlyHeadings && (heading || length+line.length>1500)) {
       leaf=document.createElement('div');
       leaf.className='leaf';
       copy.append(leaf);
@@ -527,7 +525,8 @@ function countryPage(country) {
     text.prepend(paper);
     sheet.append(text);
     const picture=scraps[country.name][i];
-    if(!picture) sheet.classList.add('wide');            // no decoration: one long sheet across the page
+    if(usa) america.margin(sheet,i);
+    else if(!picture) sheet.classList.add('wide');            // no decoration: one long sheet across the page
     else if(i===0) sheet.classList.add('bare');          // the opening text sits on the page itself
     if(!sheet.matches('.bare')) text.append(clip());
     if(picture) sheet.append(scrap(picture));
@@ -554,7 +553,14 @@ function countryPage(country) {
   const back=link('About','Back');
   back.className='back';
   main.append(back);
-  const closeDesk=collection(main.querySelector('.desk'),country);
+  let closeDesk=()=>{};
+  const desk=main.querySelector('.desk');
+  if(usa) america.ready().then(()=>{
+    if(!desk.isConnected) return;
+    america.fill(copy);
+    closeDesk=collection(desk,{...country,assets:america.bundle()});
+  });
+  else closeDesk=collection(desk,country);
   return ()=>{closeDesk();edges.forEach(close=>close())};
 }
 tornEdge(document.querySelector('.background'),3);

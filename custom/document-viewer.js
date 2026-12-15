@@ -53,6 +53,11 @@ function documentViewer(country, assets, sheets) {
   function show(index) {
     current = (index + assets.length) % assets.length;
     const { width, height, image, caption } = assets[current];
+    find('.which').textContent = `Document ${current + 1} of ${assets.length}`;
+    if(assets[current].art) {
+      america.show(dialog,assets[current],id=>show(assets.findIndex(a=>a.art===id)));
+      return;
+    }
     exhibit.style.setProperty('--tone', getComputedStyle(sheets[current]).getPropertyValue('--tone'));
     exhibit.style.aspectRatio = width + '/' + height;
     exhibit.style.width = Math.min(82, 88 / 1.45 * width / height) + '%';   // of the stage, which is 1.45 wide to 1 high
@@ -63,7 +68,6 @@ function documentViewer(country, assets, sheets) {
       img.alt = caption;
       exhibit.prepend(img);
     }
-    find('.which').textContent = `Document ${current + 1} of ${assets.length}`;
     find('.words').textContent = caption;
   }
   // Next and previous: the other sheet is shown at once, without a fade.
