@@ -30,7 +30,8 @@ const documents = {
     {paint:true, at:[77.3,53.1,-4]},
     {width:26,height:18, image:'', caption:'', at:[48.2,10.9,2]},       // to be filled in
     {width:12,height:15.2, note:'no women is free until all women are free!', at:[21.4,47.2,-6]},
-    {width:12,height:15.2, note:'i still thinking about them', at:[91.9,19.6,3], level:2}   // under the fourth picture
+    {width:12,height:15.2, note:'i still thinking about them', at:[91.9,19.6,3], level:2},  // under the fourth picture
+    {width:30,height:14.7, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[52,49,1.5]}   // opens to the full page
   ],
   India:[
     {image:'', caption:''},
@@ -135,8 +136,8 @@ const scraps={
 // picture: the desk sheet (counted from 0) that lies beside this sheet on a wide screen; on a narrower one it stays on the desk.
 const pinned={
   Afghanistan:{
-    0:{stamp:['Kabul','Afghanistan','arrived'], sticky:'it just really sad knowing that i cant do anything at the moment...'},
-    1:{postmark:['Kabul','Afghanistan','15 VIII 21'], tags:['Quiet resistance','Allies']},
+    0:{stamp:['Kabul','Afghanistan','arrived'], sticky:'it just really sad knowing that i cant do anything at the moment...', swatch:true},
+    1:{postmark:['Kabul','Afghanistan','15 VIII 21'], tags:['Quiet resistance','Allies'], walls:true},
     2:{picture:2}
   }
 };
@@ -184,6 +185,13 @@ function postmark([top,bottom,middle]) {
   return el;
 }
 // A square sticky note with a strip of tape, written in pencil.
+// A loose piece of paper made from markup, such as the ones in custom/afghanistan/pieces.js.
+function piece(name,html) {
+  const el=document.createElement('div');
+  el.className='piece-'+name+' loose-piece';
+  el.innerHTML=html;
+  return el;
+}
 function stickyNote(words) {
   const el=document.createElement('div'), p=document.createElement('p');
   el.className='sticky';
@@ -357,6 +365,9 @@ function collection(desk,country) {
       const words=document.createElement('span');
       words.textContent=name;
       button.append(words);
+    } else if(asset.law) {                   // a printed card; the viewer opens its full page
+      button.classList.add('law-sheet');
+      button.innerHTML=asset.law.face;
     } else if(asset.note) {                  // a page torn from a notebook, written on in pencil
       button.classList.add('lined-note');
       button.setAttribute('aria-label',asset.note);
@@ -551,12 +562,14 @@ function countryPage(country) {
     if(picture) sheet.append(scrap(picture));
     if(picture==='stamp') sheet.append(scrap('postmark'));
     const pin=pinned[country.name]?.[i];
-    if(pin?.stamp || pin?.postmark || pin?.sticky || pin?.tags) {
+    if(pin?.stamp || pin?.postmark || pin?.sticky || pin?.tags || pin?.walls) {
       const box=document.createElement('div');
       box.className='pinned '+(pin.tags?'beside-tags':'beside-note');
       if(pin.stamp) box.append(rubberStamp(pin.stamp));
       if(pin.postmark) box.append(postmark(pin.postmark));
       if(pin.sticky) box.append(loose(stickyNote(pin.sticky)));
+      if(pin.swatch) box.append(loose(piece('swatch',afghanPieces.swatch)));   // custom/afghanistan/pieces.js
+      if(pin.walls) box.append(loose(piece('walls',afghanPieces.walls)));
       if(pin.tags) box.append(indexTags(pin.tags));
       sheet.classList.add('has-pinned');
       sheet.prepend(box);                                 // under the sheet's paper where they meet

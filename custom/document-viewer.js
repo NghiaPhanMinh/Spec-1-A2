@@ -58,6 +58,24 @@ function documentViewer(country, assets, sheets) {
       america.show(dialog,assets[current],id=>show(assets.findIndex(a=>a.art===id)));
       return;
     }
+    exhibit.classList.remove('page-view');
+    dialog.classList.remove('reading');
+    find('.sources')?.remove();
+    if (assets[current].law) {               // a printed page to read, with where it comes from
+      const { page, sources } = assets[current].law;
+      exhibit.removeAttribute('style');
+      exhibit.classList.add('page-view');
+      dialog.classList.add('reading');
+      exhibit.innerHTML = page;
+      exhibit.append(sheets[current].querySelector('.clip, .tape').cloneNode(true));
+      find('.words').textContent = caption;
+      const list = document.createElement('p');
+      list.className = 'sources';
+      list.innerHTML = sources.map(([href, name]) => `<a href="${href}" target="_blank" rel="noopener">${name} ↗</a>`).join(' ');
+      find('.close').before(list);
+      dialog.scrollTop = 0;
+      return;
+    }
     exhibit.style.setProperty('--tone', getComputedStyle(sheets[current]).getPropertyValue('--tone'));
     exhibit.style.aspectRatio = width + '/' + height;
     exhibit.style.width = Math.min(82, 88 / 1.45 * width / height) + '%';   // of the stage, which is 1.45 wide to 1 high
@@ -76,6 +94,7 @@ function documentViewer(country, assets, sheets) {
   }  async function open(index) {
     show(index);
     dialog.showModal();
+    dialog.scrollTop = 0;                    // a long page starts at its top, wherever focus landed
     await both(0, 1, 280);
   }
   async function close() {

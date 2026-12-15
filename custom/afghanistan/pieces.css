@@ -1,0 +1,87 @@
+/* =========================================================================
+   AFGHANISTAN: the loose pieces of custom/afghanistan/pieces.js
+   Sizes inside each piece are in cqi, so the writing scales with the paper.
+   ========================================================================= */
+:root {--af-ink:#9E2F26; --af-print:#2A1D18}
+
+/* Pieces pinned beside the text: dragged with loose() in publication.js. */
+.loose-piece {position:absolute; z-index:4; pointer-events:auto; cursor:grab; touch-action:none; user-select:none; container-type:inline-size; filter:var(--lift)}
+.loose-piece.held {cursor:grabbing; z-index:30}
+
+/* the walls go up: squared paper, a list of years and a line that only climbs */
+.piece-walls {right:calc(100% - var(--shift) + .6vw); top:52%; width:clamp(200px,calc(var(--shift)*.58),310px); rotate:-2deg}
+.beside-tags .postmark-stamp {top:24%}   /* up beside the tags, to leave the walls room */
+.squared {
+  padding:7cqi 6cqi 5cqi 7cqi; color:var(--af-print);
+  background:
+    linear-gradient(rgb(110 130 185 / .2) 1px,transparent 1px) 0 0/4.4cqi 4.4cqi,
+    linear-gradient(90deg,rgb(110 130 185 / .2) 1px,transparent 1px) 0 0/4.4cqi 4.4cqi,
+    var(--grain) #F4F0E6;
+}
+.squared h3 {margin:0 0 3cqi; font:normal 11cqi/1 var(--note); -webkit-text-stroke:.025em}
+.squared ol {margin:0; padding:0; list-style:none; font:normal 8.4cqi/1.28 var(--note)}
+.squared b {font-weight:normal; color:var(--af-ink)}
+.squared svg {display:block; width:100%; margin-top:2cqi; overflow:visible}
+.squared polyline {fill:none; stroke:var(--af-ink); stroke-width:.9; stroke-linecap:round; stroke-linejoin:round}
+.squared circle {fill:var(--af-ink)}
+
+/* a polaroid of chadari mesh, beside the sticky note */
+.piece-swatch {right:calc(var(--shift)*.3); top:clamp(170px,15vw,260px); width:clamp(150px,13vw,215px); rotate:4deg}
+.polaroid {padding:6cqi 6cqi 5cqi; background:var(--grain) #F3EEE3}
+.polaroid .mesh {
+  aspect-ratio:1/.92; box-shadow:inset 0 0 0 1px rgb(0 0 0 / .18);
+  background:
+    repeating-linear-gradient(45deg,rgb(18 38 70 / .85) 0 1.1cqi,transparent 1.1cqi 3.3cqi),
+    repeating-linear-gradient(-45deg,rgb(18 38 70 / .85) 0 1.1cqi,transparent 1.1cqi 3.3cqi),
+    repeating-linear-gradient(45deg,transparent 0 1.6cqi,rgb(150 185 230 / .35) 1.6cqi 2.2cqi,transparent 2.2cqi 3.3cqi),
+    #3E6DA6;
+}
+.polaroid .label {margin:4cqi 0 0; font:400 5.6cqi/1.2 var(--title); letter-spacing:.07em; text-transform:uppercase; color:var(--af-print)}
+.polaroid .thought {margin:1.5cqi 0 0; font:normal 10cqi/1 var(--note); color:var(--af-ink)}
+
+/* the Criminal Procedural Regulations card, on the desk */
+.sheet.law-sheet {--tone:#F1ECE2; container-type:inline-size; padding:0; text-align:left; color:var(--af-print)}
+.law-card {padding:6cqi 6.5cqi 5cqi; pointer-events:none}
+.law-card h3, .law-page h3 {margin:0; font:400 5.3cqi/1.05 var(--title); text-transform:uppercase; letter-spacing:.02em; -webkit-text-stroke:.02em}
+.law-card h4, .law-page h4 {margin:.6cqi 0 0; font:400 3.7cqi/1.1 var(--title); text-transform:uppercase; -webkit-text-stroke:.01em}
+.law-card small, .law-page small {display:block; margin-top:.8cqi; font:400 2.2cqi/1.3 var(--title); letter-spacing:.08em; text-transform:uppercase; opacity:.72}
+.law-card p {margin:3cqi 0 0; font:400 3.25cqi/1.45 var(--title)}
+.law-card .thought {margin-top:3cqi; font:normal 6.4cqi/1 var(--note); color:var(--af-ink)}
+.ring {position:relative; white-space:nowrap}
+.ring::after {content:''; position:absolute; inset:-.2em -.35em; border:.12em solid var(--af-ink); border-radius:50%; rotate:-4deg; opacity:.9}
+
+/* opened: the full page, read in the document viewer */
+.viewer.reading[open] {align-items:start; align-content:start}
+.viewer.reading .stage {aspect-ratio:auto; height:auto}
+.exhibit.page-view {
+  position:relative; left:auto; top:auto; translate:none; rotate:-.8deg; width:min(100%,760px); margin:3vh auto;
+  container-type:inline-size; background:var(--grain) #F1ECE2; color:var(--af-print);
+}
+.law-page {padding:7cqi 8cqi 6cqi 9cqi}
+.law-page h3, .law-page h4, .law-page small {text-align:center}
+.law-page h3 {font-size:4.7cqi}
+.law-page .thought {margin:4.5cqi 0 3.5cqi; text-align:center; font:normal 6.6cqi/1 var(--note); color:var(--af-ink); rotate:-1deg}
+.law-page section {position:relative; margin-top:3.4cqi}
+.law-page b {display:block; font:400 3.4cqi/1.2 var(--title); text-transform:uppercase; -webkit-text-stroke:.02em}
+.law-page p {margin:.9cqi 0 0; font:400 3.15cqi/1.42 var(--title)}
+.law-page .marked::before {content:''; position:absolute; inset:-2cqi -3.5cqi -2.2cqi -3cqi; border:.35cqi solid var(--af-ink); border-radius:50%; rotate:-1.2deg; opacity:.85; pointer-events:none}
+.law-page .query {position:absolute; left:-7.5cqi; top:38%; font:normal 9cqi/1 var(--note); color:var(--af-ink); font-style:normal}
+.law-page .under {text-decoration:underline; text-decoration-color:var(--af-ink); text-decoration-thickness:.25cqi; text-underline-offset:.6cqi}
+.law-page mark {background:#E3CF8F; color:inherit; padding:0 .15em}
+.law-page .foot {margin-top:5cqi; font-size:2.3cqi; letter-spacing:.02em; text-transform:none}
+.viewer .sources {display:flex; flex-wrap:wrap; gap:.3em 1em; margin:0 0 1.4em; font:normal clamp(20px,1.6vw,26px)/1.2 var(--note)}
+.viewer .sources a {color:inherit}
+
+@media (max-width:1100px) {   /* no room beside the text: the pieces join the row above or below it */
+  .beside-note, .beside-tags {flex-wrap:wrap}
+  .pinned > .loose-piece {position:relative}
+  .piece-swatch {width:min(26vw,170px); right:auto; top:auto; margin-left:-3vw}
+  .beside-tags .postmark-stamp {top:auto}
+  .piece-walls {order:-1; width:min(62vw,320px); right:auto; top:auto; margin:0 0 26px 3vw}
+}
+@media (max-width:760px) {
+
+  .beside-note {flex-wrap:wrap}
+  .piece-swatch {order:3; width:36vw; margin:-34px 0 0 6vw}
+  .law-page .query {left:-6cqi}
+}
