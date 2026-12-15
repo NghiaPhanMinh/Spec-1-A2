@@ -18,8 +18,10 @@ function gauss(){
  let m=Math.sqrt(-2*Math.log(d)/d);spare=v*m;return u*m
 }
 let drawing=false,lines=[],passes=[],animate;
-function checkpoint(){
- if(animate)passes.push(ctx.getImageData(0,0,W,H))
+// Keep separate transparent deposits in paint order. Crop them before transfer.
+function checkpoint(x=0,y=0,w=W,h=H,direction='down'){
+ passes.push({x,y,w,h,direction,frame:ctx.getImageData(x,y,w,h),end:lines.length})
+ ctx.save();ctx.resetTransform();ctx.clearRect(0,0,W,H);ctx.restore()
 }
 // Keep the actual projected outlines for the live pencil pass.
 function trace(q){
@@ -219,33 +221,6 @@ function drift(x,y,u,v,count,size,curve){
  local(u,v,1,()=>pigment([[0,0],[w,1],[w*1.32,w*.32],[w*.45,w*.3]],shade,.23),angle*.14)
  }
 }
-function woman(x,y,h,coat,walk=false){
- const facing=pick(1,-1);local(x,y,h/120,()=>{
- let skin=pick('#b67553','#764636','#d39b79'),hair=pick(dark,P.wood,P.soot),step=walk?10:3;
- local(0,0,1,()=>pigment([[-7,-2],[7,-2],[112,33],[82,31]],shade,.65),0,facing);
- for(let d of [-1,1]){
- let u=step*d;
- pigment([[d*5-3,-43],[d*5+4,-43],[u+2,-6],[u-2,-4]],skin);
- pigment([[u-3,-10],[u+2,-8],[u+3,-5],[u+8,-2],[u+7,0],[u-3,0]],dark)
- }
- pigment([[-5,-106],[4,-107],[4,-99],[10,-94],[-9,-94]],skin);
- pigment([[8,-114],[8,-111],[10,-108],[8,-107],[7,-103],[1,-102],[-6,-111]],skin);
- pigment([[8,-113],[4,-111],[1,-105],[-5,-102],[-9,-108],[-8,-115],[-3,-120],[4,-119],[8,-117]],hair);
- dab(ellPts(-8,-109,r(4,7),r(5,11)),hair);
- let hem=r(-43,-22);
- let body=[[-6,-99],[3,-98],[10,-94],[12,-81],[8,-69],[12,-58],[17,hem],[-1,hem+3],[-19,hem+1],[-12,-57],[-8,-70],[-12,-89],[-11,-95]];
- pigment(body,coat,1,.18);
- for(let i=0;i<19;i++){
- let u=r(-8,8);pigment([[u,-70],[u*1.9,hem],[u*1.9+3,hem-1]],u<0?dark:pick(light,dark),r(.12,.38))
- }
- pigment([[-10,-94],[-6,-97],[-2,-90],[-7,-71],[-5,-54],[-11,-54],[-14,-72]],dark,.5);
- dab(ellPts(-8,-52,2.5,5),skin);
- nib(-10,-96,-13,-73,bone,.5,1.3);nib(9,-94,11,-82,light,.72,1.4);
- nib(-8,-69,8,-70,dark,.68,2);
- if(walk || seed%3===1){nib(-8,-52,-13,-45,dark,.91,1.6);nib(-8,-52,-3,-45,dark,.91,1.6);block(-15,-46,14,12,P.wood)}
- pigment([[-7,-100],[5,-99],[8,-95],[-5,-96],[-16,-79]],pick(bone,P.rose),.82)
- },0,facing)
-}
 function grove(x,y,h){
  let w=h*r(.07,.24);
  nib(x,y,x+4,y-h*.71,P.wood,.8,h*.022);
@@ -309,30 +284,29 @@ function paintEdition(){
  fog(x,290,403,367,light,42);
  for(let i=0;i<7;i++)temple(i*280+r(-94,94),y-30,r(.31,.77),r()<.45);
  block(-10,-10,1560,y+20,air,.66);haze(y-160,123,light,9);
- drawing=true;temple(x,y-51*s,s);block(-10,-10,1560,y+20,light,.41);
+ checkpoint(0,0,W,640,"right");drawing=true;temple(x,y-51*s,s);block(-10,-10,1560,y+20,light,.41);
  drawing=false;for(let i=0;i<19;i++)grove(pick(r(x-580,x-138),r(x+153,x+620)),y+5,r(60,205));
  haze(y-47,92,light,12);
- drawing=true;roads();haze(y,47,light,9);
+ checkpoint(0,32,W,625,"down");drawing=true;roads();haze(y,47,light,9);
  for(let i=0;i<7;i++)fog(i*251,y,212,38,light,23);
 
- checkpoint();stairs(u,598,297,65,11);arch(u,598,plan.big,true,true);
- stairs(314,591,333,77,12);arch(314,591,plan.small,false,true);ward(304,582,.68);
- drawing=false;haze(576,86,bone,7);
+ checkpoint(0,365,W,595,"down");stairs(u,598,297,65,11);arch(u,598,plan.big,true,true);
+ checkpoint(70,70,620,622,"up");stairs(314,591,333,77,12);arch(314,591,plan.small,false,true);ward(304,582,.68);
+ checkpoint(1010,132,441,570,"down");drawing=false;haze(576,86,bone,7);
  for(let i=0;i<8;i++)grove(pick(r(0,204),r(1290,1530)),r(593,680),r(118,337));
  cast(196,661,57,772);cast(u-122,650,42,490);
- checkpoint();drawing=true;drift(u-77,465,r(10,371),-17,111,171,-143);
- drift(u-71,467,1497,63,46,91,-24);
+ checkpoint(0,156,W,804,"left");drawing=true;drift(u-77,465,r(10,371),-17,111,171,-143);
+ checkpoint(0,0,W,H,"left");drift(u-71,467,1497,63,46,91,-24);
 
- drawing=false;for(let i=0;i<6;i++)meadow(pick(r(120,470),r(1110,1460)),r(670,829),62,55,53);
- drawing=true;if(r()<.72)woman(r(414,526),r(665,711),r(58,77),shade,true);
- woman(plan.lead,plan.base,r(109,148),accent);
+ checkpoint(0,0,W,H,"right");drawing=false;for(let i=0;i<6;i++)meadow(pick(r(120,470),r(1110,1460)),r(670,829),62,55,53);
+ checkpoint(0,490,W,470,"up");
  for(let d of [-1,1]){
  let a=d<0?r(-43,92):r(1415,1561);
  drawing=true;column(a,-121,r(145,238),1004,true);
- drawing=false;meadow(a,953,163,171,301)
+ drawing=false;meadow(a,953,163,171,301);checkpoint(0,0,W,H,"up")
  }
  drawing=true;for(let i=0;i<6;i++)sheet(r(1030,1360),r(834,963),r(58,124),r(-1.7,.5));
- drawing=false;patina();ctx.restore();
+ drawing=false;patina();ctx.restore();checkpoint(0,0,W,H,"right");
 }
 // Accumulations of thin glazes, broken pigment and pencil hatching.
 function patina(){
@@ -408,25 +382,26 @@ function finish(){
   paper[i]=255*clamp((bleed[i]+68)/135)*clamp(y/64);
   if(!(x%4||y%4))flow[(y/4)*(W/4)+x/4]=.47+.33*bloom+.17*Math.sin(x*.009+y*.012)+.11*Math.sin(y*.027-x*.003)+d*.025
  }
- function stain(frame,amount){
-  let data=frame.data,src=data.slice();
-  for(let i=0,j=0;i<wet.length;i++,j+=4){
-   let y=floor(i/W),v=wet[i],d=grain[i];
-   let offset=warp[i];
-   let k=4*Math.min(W*H-1,max(0,i+offset));
-   let strength=clamp((247-src[j+1])/153);
-   let fringe=clamp((bleed[i]+strength*98+54)/174)*clamp(y/67);
-   let dry=clamp((v+dryness[i]-.38)*3.8);
-   let deposit=.71+.19*strength-.23*v+.06*d+.075*Math.exp(-Math.abs(v-.26)*49);
-   data[j+3]=255*amount*fringe*clamp(deposit-dry*.48);
+ function stain({frame,x,y,w,h,direction,end},index){
+  const data=frame.data,src=data.slice()
+  for(let row=0,j=0;row<h;row++)for(let col=0;col<w;col++,j+=4){
+   if(!src[j+3])continue
+   let i=(row+y)*W+col+x,v=wet[i],d=grain[i]
+   let dy=Math.round(warp[i]/W),k=j+4*(warp[i]+dy*(w-W))
+   if(!src[k+3])k=j
+   let strength=clamp((247-src[j+1])/153)
+   let fringe=clamp((bleed[i]+strength*98+54)/174)*clamp((y+row)/67)
+   let dry=clamp((v+dryness[i]-.38)*3.8)
+   let deposit=.73+.2*strength-.23*v+.06*d+.075*Math.exp(-Math.abs(v-.26)*49)
+   data[j+3]=src[j+3]*fringe*clamp(deposit-dry*.48)*(index===0?.66:1)
    for(let ch=0;ch<3;ch++)data[j+ch]=.62*src[j+ch]+.38*src[k+ch]+v*13
   }
-  ctx.putImageData(frame,0,0);
-  return g.transferToImageBitmap()
+  const tile=new OffscreenCanvas(w,h)
+  tile.getContext('2d',{willReadFrequently:true}).putImageData(frame,0,0)
+  return {x,y,direction,end,image:tile.transferToImageBitmap()}
  }
- let last=ctx.getImageData(0,0,W,H);
- let plates=passes.map((p,i)=>stain(p,i?.84:.67));
- plates.push(stain(last,1));
+ let plates=passes.map(stain)
+ passes.length=0
  // Graphite follows selected contours, with broken return strokes and hatching.
  let strokes=[];
  function pencil(q,alpha,width){
@@ -438,9 +413,10 @@ function finish(){
   strokes.push([alpha,width,...pts,...q.slice(-2)])
  }
 
+ let outlines=[0];
  for(let q of lines){
   let [x,y,u,v]=q;
-  if(q.length>24&&random()<.63)continue;
+  if(q.length>24&&random()<.63){outlines.push(strokes.length);continue}
   pencil(q,random(.26,.66),random(.55,1.55));
   if(random()<.27)pencil([x+gauss()*2,y,u+gauss()*6,v+gauss()*3],.32,.83);
   if(Math.abs(u-x)>25&&Math.abs(v-y)<8&&random()<.49){
@@ -449,8 +425,11 @@ function finish(){
     pencil([a,b,a+random(4,10),b-random(5,17)],.39,random(.55,1.1))
    }
   }
+  outlines.push(strokes.length)
  }
- postMessage({plates,strokes,paper,flow},[...plates,paper.buffer,flow.buffer])
+ for(let p of plates)p.end=outlines[p.end]
+ const cut=[W-plan.lead,plan.base,r(1.04,1.25)]
+ postMessage({plates,strokes,paper,flow,cut},[...plates.map(p=>p.image),paper.buffer,flow.buffer])
 }
 onmessage=({data})=>{
  seed=data.seed;animate=data.animate;

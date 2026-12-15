@@ -1,19 +1,47 @@
 // A notebook illustration owns only its canvas, pen and current drawing job.
-function notebookIllustration(host,studio,{seed=35,duration=10000}={}){
+function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
  const W=1536,H=960;
  const section=document.createElement('div');
  section.className='field-illustration';
- section.innerHTML='<canvas width="1536" height="960" role="img" aria-label="The Architecture of Permission. A woman stands between two approaches to a courthouse. Falling papers build a barrier across one arch."></canvas><button type="button" aria-label="Draw a new variation of The Architecture of Permission"><i><b></b><em></em><span></span></i></button>';
+ section.innerHTML='<canvas width="1536" height="960" role="img" aria-label="The Architecture of Permission. A woman-shaped opening reveals the sheet underneath between two approaches to a courthouse. Falling papers build a barrier across one arch."></canvas><button type="button" aria-label="Draw a new variation of The Architecture of Permission"><i><b></b><em></em><span></span></i></button>';
  host.append(section);
- const canvas=section.firstChild,pen=section.lastChild,view=canvas.getContext('2d');
+ const canvas=section.firstChild,pen=section.lastChild,view=canvas.getContext('2d',{willReadFrequently:true});
  let frame,raf,worker,observer,active=false,closed=false;
  const url=URL.createObjectURL(new Blob(['(',studio.toString(),')()'],{type:'text/javascript'}));
+ const backing=host.parentNode.querySelector('.background');
+ function uncut(){backing.style.removeProperty('mask');backing.style.removeProperty('mask-composite')}
+ // The same contour cuts both the watercolor and the physical notebook sheet.
+ function cutPaper([x,y,s]){
+  const outline=new Path2D('M-4 -134 Q5 -138 9 -130 L10 -125 13 -121 10 -120 9 -115 4 -114 4 -109 Q14 -107 15 -99 L16 -83 21 -69 Q23 -61 18 -63 L12 -76 9 -86 10 -74 Q16 -63 17 -54 L24 -31 13 -29 10 -11 10 -6 17 -3 17 0 5 0 3 -11 2 -29 -4 -29 -10 -10 -10 -6 -4 -3 -4 0 -16 0 -16 -6 -13 -29 -23 -32 Q-19 -57 -11 -72 L-10 -83 -15 -63 Q-15 -55 -19 -58 L-20 -68 -17 -92 Q-17 -105 -7 -109 L-7 -114 Q-14 -117 -13 -124 Q-20 -132 -11 -134 L-9 -132 Z')
+  const shape=new Path2D()
+  shape.addPath(outline,new DOMMatrix().translate(x,y).scale(s))
+  const stencil=document.createElement('canvas')
+  stencil.width=W;stencil.height=H
+  stencil.getContext('2d').fill(shape)
+  const hole='linear-gradient(black,black), url("'+stencil.toDataURL()+'") center bottom / 100% auto no-repeat'
+  let opened=false
+  return progress=>{
+   view.save()
+   view.strokeStyle='#493023';view.lineWidth=1.45
+   view.setLineDash([520*s*progress,1000]);view.stroke(shape)
+   if(progress>=1){
+    if(!opened){backing.style.mask=hole;backing.style.maskComposite='exclude';opened=true}
+    view.setLineDash([]);view.strokeStyle='#fff4d9';view.lineWidth=4;view.stroke(shape)
+    view.globalCompositeOperation='destination-out';view.fill(shape)
+    view.globalCompositeOperation='source-over';view.clip(shape)
+    const surround=new Path2D();surround.rect(0,0,W,H);surround.addPath(shape)
+    view.shadowColor='#2a120cd9';view.shadowBlur=5;view.shadowOffsetX=3;view.shadowOffsetY=4
+    view.fill(surround,'evenodd')
+   }
+   view.restore()
+  }
+ }
  const edge=tornEdge(section,3);
  function start(n,animate){
   if(active||closed)return;
   active=true;
   pen.setAttribute('aria-disabled','true');
-  animate=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const begin=performance.now();
   // A quick initial message contains only perspective and arch geometry.
   // Draw those lines immediately while the worker mixes the pigment.
@@ -26,9 +54,10 @@ function notebookIllustration(host,studio,{seed=35,duration=10000}={}){
   worker=new Worker(url);
   worker.onmessage=({data})=>{
    if(data.guides){
+    uncut();
     const guides=data.guides;
     const draw=now=>{
-     const t=Math.min(1,(now-begin)/(duration*.24));
+     const t=Math.min(1,(now-begin)/(duration*.18));
      view.clearRect(0,0,W,H);
      if(t<.37){view.globalAlpha=1-t/.37;view.drawImage(preview,0,0)}
      view.strokeStyle='#544131';view.lineWidth=1.25;view.globalAlpha=.43;
@@ -48,15 +77,16 @@ function notebookIllustration(host,studio,{seed=35,duration=10000}={}){
      view.globalAlpha=1;
      if(t<1)raf=requestAnimationFrame(draw)
     };
-    guideEnd=begin+duration*.24;
+    guideEnd=begin+duration*.18;
     raf=requestAnimationFrame(draw);
     return
    }
    worker.terminate();
    if(closed)return;
-   const {plates,strokes,paper,flow}=data;
+   const {plates,strokes,paper,flow,cut}=data;
+   const carve=cutPaper(cut);
    const layer=(w=W,h=H)=>{
-    const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')
+    const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})
    };
    let pencil=layer(),mask=layer(),buffer=layer(),pool=layer(W/4,H/4);
    const alpha=mask.createImageData(W,H),wet=pool.createImageData(W/4,H/4);
@@ -73,21 +103,28 @@ function notebookIllustration(host,studio,{seed=35,duration=10000}={}){
      pencil.stroke()
     }
    }
-   // Spread each successive deposit in separate pools. Leave graphite visible.
-   function spread(image,t,pass){
-    if(t<=0)return;
-    if(t>=1){view.drawImage(image,0,0);return}
-    for(let i=0;i<flow.length;i++){
-     let f=flow[pass===1?flow.length-i-1:i];
-     wet.data[i*4+3]=255*clamp((t*1.64-.63*clamp(pass===2?1-f:f))*1.03)
+   // Each deposit has its own pencil range and wet leading edge. Keep
+   // finished marks on a separate sheet so they never have to fade away.
+   const painted=layer()
+   let settled=0
+   function spread({image,x,y,direction},progress){
+    const {width:w,height:h}=image
+    const across=direction==='left'||direction==='right'
+    const reverse=direction==='up'||direction==='left'
+    for(let row=0,k=0;row<H/4;row++)for(let col=0;col<W/4;col++,k++){
+     let axis=across?(col*4-x)/w:(row*4-y)/h
+     let cross=across?row:col
+     const brush=.06*Math.sin(cross*.24)+.035*Math.sin(cross*.61)
+     const edge=.69*(reverse?1-axis:axis)+.31*flow[k]+brush
+     wet.data[k*4+3]=255*clamp((progress*1.46-.16-edge)/(calm?.28:.13))
     }
-    pool.putImageData(wet,0,0);
-    buffer.globalCompositeOperation='copy';buffer.drawImage(image,0,0);
-    buffer.globalCompositeOperation='destination-in';buffer.drawImage(pool.canvas,0,0,W,H);
+    pool.putImageData(wet,0,0)
+    buffer.globalCompositeOperation='copy';buffer.drawImage(image,x,y)
+    buffer.globalCompositeOperation='destination-in';buffer.drawImage(pool.canvas,0,0,W,H)
     view.drawImage(buffer.canvas,0,0)
    }
    const startTime=Math.max(guideEnd,performance.now());
-   const length=Math.max(duration*.62,duration-(startTime-begin));
+   const length=Math.max(duration*.72,duration-(startTime-begin));
    let previous=-100;
    function paint(now){
     if(closed)return;
@@ -96,29 +133,30 @@ function notebookIllustration(host,studio,{seed=35,duration=10000}={}){
     const t=animate?clamp((now-startTime)/length):1;
     if(t<1&&now-previous<32){frame=requestAnimationFrame(paint);return}
     previous=now;
-    sketch(Math.floor(strokes.length*clamp(t/.62)));
-    view.clearRect(0,0,W,H);
-    // The three actual paint passes are cumulative. Replace each earlier
-    // state with its successor rather than laying down its ink twice.
-    if(t<1){
-     spread(plates[0],(t-.10)/.41,0);
-     spread(plates[1],(t-.31)/.43,1);
-     view.globalAlpha=1-clamp((t-.72)/.28);
-     if(t>.72){
-      view.globalCompositeOperation='destination-in';
-      view.fillRect(0,0,W,H);view.globalCompositeOperation='source-over'
-     }
-     view.globalAlpha=1;
+    const step=t*(plates.length+1)/.90
+    for(let i=0;i<plates.length;i++){
+     const from=i?plates[i-1].end:0
+     sketch(from+Math.floor((plates[i].end-from)*clamp(step-i+.55)))
+     if(step-i<.45)break
     }
-    spread(plates.at(-1),(t-.52)/.48,2);
+    while(settled<plates.length&&step-settled>=1.55){
+     let p=plates[settled++]
+     painted.drawImage(p.image,p.x,p.y)
+    }
+    view.clearRect(0,0,W,H)
+    view.drawImage(painted.canvas,0,0)
+    for(let i=settled;i<plates.length&&i<step;i++)spread(plates[i],(step-i)/1.55)
+
     if(animate&&t<.89){
      view.globalAlpha=clamp(1-t/.89);view.drawImage(intro.canvas,0,0)
     }
     buffer.globalCompositeOperation='copy';buffer.drawImage(pencil.canvas,0,0);
     buffer.globalCompositeOperation='destination-in';buffer.drawImage(mask.canvas,0,0);
     view.globalAlpha=1-.52*clamp((t-.36)/.64);view.drawImage(buffer.canvas,0,0);view.globalAlpha=1;
+    if(t>.89)carve(clamp((t-.89)/.10));
     if(t<1){frame=requestAnimationFrame(paint);return}
-    for(const plate of plates)plate.close();
+    for(const plate of plates)plate.image.close();
+    worker=null;
     active=false;seed=n;section.dataset.seed=n;pen.removeAttribute('aria-disabled')
    }
    frame=requestAnimationFrame(paint)
@@ -126,10 +164,10 @@ function notebookIllustration(host,studio,{seed=35,duration=10000}={}){
   worker.onerror=e=>{console.error(e.message,e.lineno);active=false;pen.removeAttribute('aria-disabled');worker.terminate()};
   worker.postMessage({seed:n,animate})
  }
- pen.onclick=()=>{if(!active)start((seed+5)>>>0,true)};
+ pen.onclick=()=>{if(!active)start((seed+1+crypto.getRandomValues(new Uint32Array(1))[0]%4294967295)>>>0,true)};
  observer=new IntersectionObserver(entries=>{
   if(entries.some(e=>e.isIntersecting)){observer.disconnect();start(seed,false)}
  },{rootMargin:'1400px 0px'});
  observer.observe(section);
- return ()=>{closed=true;observer.disconnect();edge();worker?.terminate();cancelAnimationFrame(raf);cancelAnimationFrame(frame);URL.revokeObjectURL(url);section.remove()}
+ return ()=>{closed=true;uncut();observer.disconnect();edge();worker?.terminate();cancelAnimationFrame(raf);cancelAnimationFrame(frame);URL.revokeObjectURL(url);section.remove()}
 }

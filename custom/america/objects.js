@@ -48,12 +48,12 @@ function fold(page,cover){
 const plans={
  post:['Greetings from Texas',1.5],
  c:['Crossing state lines'],a:['Maternal health'],b:['Preventable deaths'],
- map:['Travel from Texas',1.04,[53,23,24,6],[71,12,43,5]],
- law:['Texas Health and Safety Code',2.318,[44,37,40,4],[46,25,74,3]],
- pay:['Annual earnings',1.19,[26,24,31,-5],[32,11,51,-5]],
- NM:['Dallas to Albuquerque',2.65,[72,26,35,-6],[51,36,77,-5]],
- KS:['Dallas to Wichita',2.65,[73,32,35,-1],[53,42,77,-1]],
- CO:['Dallas to Denver',2.65,[71,38,35,4],[52,48,77,3]]
+ map:['Travel from Texas',1.04,[49,19,26,5],[75,8,43,6]],
+ law:['Texas Health and Safety Code',2.318,[35,41,41,3],[44,21,77,3]],
+ pay:['Annual earnings',1.19,[19,19,31,-6],[28,8,52,-6]],
+ NM:['Dallas to Albuquerque',2.65,[79,15,32,-6],[56,33,77,-5]],
+ KS:['Dallas to Wichita',2.65,[81,29,32,2],[45,44,77,2]],
+ CO:['Dallas to Denver',2.65,[76,43,32,-3],[55,55,77,-3]]
 }
 let preparing
 function ready(){
@@ -66,6 +66,7 @@ function passages([opening,work,ending]){
 }
 const beside=[['post'],['c'],['a','b']]
 function margin(sheet,i){
+ if(i>0)movable(sheet.querySelector('.text'),sheet.querySelector('.paper'))
  if(!beside[i]){sheet.classList.add('wide');return}
  sheet.classList.add('paired')
  if(i===0)sheet.classList.add('bare')
@@ -90,7 +91,33 @@ function bundle(copy){
    return asset
  })
 }
+// Keep each note's place in the layout while moving the paper.
+let level=6
+function movable(el,handle){
+ let grip,dx=0,dy=0,dragged=false
+ handle.onpointerdown=e=>{
+  if(e.button||grip)return
+  dragged=false
+  grip={x:e.clientX,y:e.clientY+scrollY,dx,dy,b:el.getBoundingClientRect(),p:el.closest('main').getBoundingClientRect(),id:e.pointerId}
+  handle.setPointerCapture(e.pointerId)
+ }
+ handle.onpointermove=e=>{
+  if(grip?.id!==e.pointerId)return
+  let x=e.clientX-grip.x,y=e.clientY+scrollY-grip.y
+  if(!dragged&&Math.hypot(x,y)<6)return
+  let {b,p}=grip
+  dx=grip.dx+Math.max(p.left-b.left,Math.min(p.right-b.right,x))
+  dy=grip.dy+Math.max(p.top-b.top,Math.min(p.bottom-b.bottom,y))
+  if(!dragged){el.style.zIndex=++level;el.classList.add('moving');dragged=true}
+  el.style.translate=dx+'px '+dy+'px'
+ }
+ handle.onlostpointercapture=()=>{el.classList.remove('moving');grip=null}
+ handle.addEventListener('click',e=>{
+  if(dragged&&e.detail){e.stopImmediatePropagation();dragged=false}
+ },true)
+}
 function decorate(button,asset){
+ if(asset.fixed)movable(asset.fixed,button)
  button.classList.add('us-art')
  button.setAttribute('aria-label',asset.caption)
  button.innerHTML=face(asset.art)
