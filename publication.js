@@ -90,9 +90,17 @@ function clip() {
   el.ariaHidden='true';
   return el;
 }
+// A strip of washi tape across the top edge of a sheet, drawn in style.css.
+function tape() {
+  const el=document.createElement('i');
+  el.className='tape';
+  el.ariaHidden='true';
+  el.dataset.hue=Math.floor(Math.random()*4);
+  return el;
+}
 // Pictures saved from the p5.js sketch in custom/asset-kit/. They are decoration only.
 // The ones that are paper get a clip, so they come wrapped: <span class="scrap ..."><img><i class="clip"></span>.
-const paperScraps=['note','torn','photo','journal'];
+const paperScraps=['torn','journal'];     // the sticky note and the photo stay unclipped
 function scrap(name) {
   const img=new Image();
   img.src='assets/kit/'+name+'.webp';
@@ -186,6 +194,10 @@ function contents() {
 function collection(desk,country) {
   const {assets}=country;
   const spread=()=>desk.clientWidth/desk.clientHeight<1.3?1.55:1;    // the taller desk of a phone
+  // Two of the five are clipped and three taped, or the other way round: a new mix on every visit.
+  const clips=Math.random()<.5?2:3;
+  const held=assets.map((_,i)=>i).sort(()=>Math.random()-.5).map((_,i)=>i<clips);
+  const order=assets.map((_,i)=>i).sort(()=>Math.random()-.5);
   const sheets=assets.map((asset,index)=>{
     const button=document.createElement('button');
     button.className='sheet';
@@ -201,7 +213,7 @@ function collection(desk,country) {
       img.draggable=false;
       button.append(img);
     }
-    button.append(clip());
+    button.append(held[order[index]]?clip():tape());
     // Positions are kept relative to the desk, but a sheet may go anywhere on the page.
     let grip=null, moved=false, pointer=null, edge=0;
     const follow=()=>{

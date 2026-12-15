@@ -10,7 +10,17 @@
       url('fonts/Kiya-handwrite/WEB/Kiya%20Handwrite.woff') format('woff');
   font-display:swap;
 }
-@font-face {   /* the handwriting of the p5.js asset kit */
+@font-face {   /* large titles */
+  font-family:'IM Fell English';
+  src:url('https://cdn.jsdelivr.net/npm/@fontsource/im-fell-english@5/files/im-fell-english-latin-400-normal.woff2') format('woff2');
+  font-display:swap;
+}
+@font-face {
+  font-family:'IM Fell English'; font-style:italic;
+  src:url('https://cdn.jsdelivr.net/npm/@fontsource/im-fell-english@5/files/im-fell-english-latin-400-italic.woff2') format('woff2');
+  font-display:swap;
+}
+@font-face {   /* notes, labels and captions: the handwriting of the p5.js asset kit */
   font-family:'Reenie Beanie';
   src:url('https://cdn.jsdelivr.net/npm/@fontsource/reenie-beanie@5/files/reenie-beanie-latin-400-normal.woff2') format('woff2');
   font-display:swap;
@@ -21,8 +31,9 @@
   /* accents, one or two to a page */
   --red:#823730; --plum:#734358; --moss:#505B3F; --gold:#C3AD5D; --pink:#BE847F;
   --type:'Darker Grotesque', sans-serif;
-  --display:'Kiya Handwrite', var(--type);
-  --note:'Reenie Beanie', var(--display);
+  --title:'IM Fell English', Georgia, serif;       /* large titles */
+  --note:'Reenie Beanie', cursive;                 /* notes, labels, captions, journal notes */
+  --display:var(--note);
   --ease: cubic-bezier(.24,.68,.21,1);
   --text:500 clamp(21px,1.5vw,23px)/1.48 var(--type);
   --lift:drop-shadow(0 1px 0 rgb(26 13 11 / .22)) drop-shadow(5px 9px 9px rgb(26 13 11 / .24));
@@ -42,7 +53,7 @@ html {background:var(--brick)}
 body {min-height:100svh; margin:0; overflow-x:clip; background:var(--grain) var(--brick); color:var(--black); font:600 18px var(--type)}
 a {color:inherit; text-decoration:none}
 button {font:inherit; color:inherit; padding:0; border:0; cursor:pointer; background:none}
-h1 {font:normal clamp(64px,10.5vw,190px)/.95 var(--display); margin:0}
+h1 {font:normal clamp(60px,9vw,170px)/1 var(--title); margin:0; letter-spacing:-.01em}
 
 /* ---------- folder, loose sheets, the unfolded sheet ---------- */
 .folder {
@@ -78,7 +89,7 @@ main {position:relative}
 [data-tag=america] {--paper:url(assets/kit/tag-america.webp); color:#EFE6D8}
 nav {
   position:relative; z-index:1; display:flex; justify-content:center; align-items:center; gap:clamp(8px,1.5vw,28px);
-  padding:20px 0 18px; font:normal clamp(18px,1.6vw,26px)/1.2 var(--display);
+  padding:20px 0 18px; font:normal clamp(22px,2vw,32px)/1.1 var(--note);
 }
 nav::before {   /* the twine they hang on */
   content:''; position:absolute; z-index:-1; left:-2vw; right:-2.4vw; top:calc(50% - 1px); height:3px; rotate:.25deg;
@@ -87,14 +98,7 @@ nav::before {   /* the twine they hang on */
 nav a:nth-child(odd) {rotate:-.9deg}
 nav a:nth-child(3n+2) {rotate:.8deg}
 
-/* ---------- About: one large sheet, unfolded ---------- */
-[data-page=about] main::before {   /* its folds */
-  content:''; position:absolute; inset:0; pointer-events:none;
-  background:
-    linear-gradient(90deg,transparent calc(33.3% - 22px),rgb(26 13 11 / .07) 33.3%,rgb(255 250 240 / .38) calc(33.3% + 1px),transparent calc(33.3% + 26px)),
-    linear-gradient(90deg,transparent calc(66.6% - 26px),rgb(255 250 240 / .3) calc(66.6% - 1px),rgb(26 13 11 / .09) 66.6%,transparent calc(66.6% + 22px)),
-    repeating-linear-gradient(transparent 0 696px,rgb(26 13 11 / .07) 718px,rgb(255 250 240 / .36) 719px,transparent 744px);
-}
+/* ---------- About: one large flat sheet ---------- */
 .info {position:relative; display:grid; grid-template-columns:repeat(12,1fr); column-gap:2vw; padding:clamp(34px,7vh,80px) 6vw 0}
 .info > p {margin:0; font:var(--text)}
 .title {position:relative; grid-column:1/-1; max-width:1080px; margin-bottom:clamp(24px,5vh,56px)}
@@ -114,9 +118,7 @@ nav a:nth-child(3n+2) {rotate:.8deg}
   background:url(assets/kit/clip.webp) 0 0/390.6% auto no-repeat;
   filter:grayscale(1) sepia(.1) hue-rotate(170deg) brightness(1.34) contrast(1.2);
 }
-.note > .clip {--clip-x:68%; --clip-turn:3deg}
 .torn > .clip {--clip-x:24%}
-.photo > .clip {--clip-x:56%; --clip-turn:5deg}
 .journal > .clip {--clip-x:58%}
 .map-sheet > .clip {--clip-x:6%}
 .document > .clip {--clip-x:3.5%; --w:clamp(20px,2vw,30px); translate:0 -30%}
@@ -124,6 +126,21 @@ nav a:nth-child(3n+2) {rotate:.8deg}
 .leaf:nth-child(even) .text > .clip {--clip-x:86%; --clip-turn:4deg}
 .sheet > .clip {--clip-x:12%}
 .sheet:nth-child(even) > .clip {--clip-x:78%; --clip-turn:5deg}
+
+/* Washi tape across the top edge of a desk sheet: translucent, faintly striped, torn at both ends. */
+.tape {
+  --w:clamp(70px,9vw,150px); position:absolute; z-index:3; left:var(--tape-x,50%); top:0; width:var(--w); height:calc(var(--w)*.24);
+  translate:-50% -50%; rotate:var(--tape-turn,-5deg); pointer-events:none; opacity:.78;
+  background:repeating-linear-gradient(90deg,rgb(255 255 255 / .16) 0 6px,transparent 6px 12px),var(--tape-colour);
+  clip-path:polygon(0 8%,4% 0,96% 4%,100% 0,98% 22%,100% 40%,97% 58%,100% 78%,96% 100%,3% 94%,0 100%,2% 76%,0 55%,3% 36%,0 18%);
+  box-shadow:inset 0 0 6px rgb(255 255 255 / .25);
+}
+.tape {--tape-colour:#D9C99B}
+.tape[data-hue="1"] {--tape-colour:#D7B3A8}
+.tape[data-hue="2"] {--tape-colour:#B9C1A4}
+.tape[data-hue="3"] {--tape-colour:#CDB98F}
+.sheet:nth-child(odd) > .tape {--tape-x:38%; --tape-turn:4deg}
+.exhibit > .tape {--w:clamp(110px,14vw,230px)}
 .info > .note {grid-column:1/5; width:min(100%,330px); margin:-10px 0 0 -2vw; rotate:-3deg}
 .info > .introduction {grid-column:5/11; margin-top:3vh}
 
@@ -151,7 +168,7 @@ nav a:nth-child(3n+2) {rotate:.8deg}
 .contents li:nth-child(4) {--w:820; --y:532; --turn:1.3deg}
 .contents li:nth-child(5) {--w:700; --y:680; --turn:-1.5deg}
 .contents .tag {display:flex; align-items:center; width:100%; height:100%; --pad:calc(44*var(--u)); padding:0 calc(90*var(--u)) 0 var(--pad); border-image:none; border:0;
-  background:var(--paper) 0 0/100% 100%; font:normal calc(60*var(--u))/1 var(--display)}
+  background:var(--paper) 0 0/100% 100%; font:normal calc(76*var(--u))/1 var(--note)}
 .under .tag {color:#EFE6D8}
 .under [data-tag=vietnam] {--paper:url(assets/kit/tag-vietnam-under.webp)}
 .under [data-tag=america] {--paper:url(assets/kit/tag-america-under.webp)}
@@ -185,9 +202,10 @@ article h1 {margin-left:-.03em}
 .leaf:not(:first-child) {margin-top:clamp(24px,4vh,48px)}
 .leaf:not(.bare) .text {flex-basis:51rem; padding:clamp(30px,3.6vw,62px) clamp(22px,3.5vw,56px)}
 .leaf.bare .paper {display:none}
-.leaf.wide, .leaf.wide:nth-child(even) {flex-direction:row; margin-right:0}
-.leaf.wide .text {flex:0 1 62rem; padding:clamp(36px,4.2vw,68px) clamp(28px,4.8vw,76px)}
-.leaf.wide:nth-child(even) {margin-left:5vw}
+.leaf.wide, .leaf.wide:nth-child(even) {flex-direction:row; margin-right:0; margin-left:0}
+.leaf.wide {--shift:clamp(0px,(100vw - 600px)*.32,24vw)}   /* 0 on a phone, about a quarter of the page on a wide screen */
+.leaf.wide .text {flex:none; width:calc(100% - var(--shift)); padding:clamp(28px,1.2rem + 2.6vw,70px) clamp(22px,.9rem + 3.6vw,80px); font-size:clamp(18px,.95rem + .45vw,23px)}
+.leaf.wide:nth-child(even) .text {margin-left:auto}
 .leaf:nth-child(1) {--tone:#F5EFE4; --lean:-.4deg}
 .leaf:nth-child(even) {flex-direction:row-reverse; margin-right:-3vw}
 .leaf:nth-child(2) {--tone:#EFE6D8; --lean:.8deg}
@@ -197,7 +215,7 @@ article h1 {margin-left:-.03em}
 .text .paper {rotate:var(--lean)}
 .copy p {margin:0 0 1em}
 .copy p:last-child {margin-bottom:0}
-.copy h2 {font:normal 1.75em/1.2 var(--display); margin:0 0 .5em; color:var(--brick)}
+.copy h2 {font:normal 1.6em/1.15 var(--title); margin:0 0 .5em; color:var(--brick)}
 .leaf .scrap {flex:0 1 auto; width:min(27vw,400px); min-width:0; margin-top:5vh; rotate:3deg}
 .leaf:nth-child(even) .scrap {rotate:-4deg}
 .leaf .stamp {width:min(17vw,250px); margin:0 0 0 2vw}
@@ -231,19 +249,20 @@ html:has(.viewer[open]) {overflow:hidden}
 .stage {position:relative; width:min(100%,118svh); aspect-ratio:1.45; justify-self:end}
 .exhibit {position:absolute; left:50%; top:50%; translate:-50% -50%; rotate:-2deg; box-shadow:0 1px 0 rgb(26 13 11 / .3), .6vw 1.2vw 2.4vw rgb(0 0 0 / .45)}
 .exhibit > .clip {--w:clamp(26px,2.6vw,42px)}
+.exhibit > .tape {--tape-x:30%}
 .turn {position:absolute; top:50%; width:84px; height:60px; display:grid; place-items:center; translate:0 -50%}
 .turn svg {width:74px; overflow:visible; fill:none; stroke:#EFE6D8; stroke-width:3; stroke-linecap:round; stroke-linejoin:round}
 .previous svg {scale:-1 1}
 .previous {right:100%}
-.next {left:100%}.caption h2 {margin:0; font:normal clamp(38px,3.8vw,64px)/1 var(--display)}
+.next {left:100%}.caption h2 {margin:0; font:normal clamp(36px,3.4vw,58px)/1 var(--title)}
 .caption p {margin:0; font:var(--text)}
-.caption .which {margin:.4em 0 1.2em; opacity:.75}
+.caption .which {margin:.3em 0 1em; font:normal clamp(24px,1.9vw,30px)/1 var(--note); opacity:.8}
 .words:empty {display:grid; place-items:center; min-height:7em; border:1px dashed rgb(239 230 216 / .45)}
-.words:empty::after {content:'Caption'; font:normal 24px var(--display); opacity:.7}
-.close {margin-top:1.4em; font:normal clamp(24px,2vw,32px)/1.2 var(--display)}
+.words:empty::after {content:'Caption'; font:normal 30px var(--note); opacity:.7}
+.close {margin-top:1.4em; font:normal clamp(30px,2.5vw,40px)/1.2 var(--note)}
 .viewer .stroke {filter:invert(1)}
 .viewer button:focus-visible {outline:2px solid #EFE6D8; outline-offset:4px}
-.back {display:block; width:fit-content; margin:3vh 8vw 0; padding-bottom:9vh; font:normal clamp(26px,2.2vw,36px)/1.2 var(--display)}
+.back {display:block; width:fit-content; margin:3vh 8vw 0; padding-bottom:9vh; font:normal clamp(32px,2.8vw,44px)/1.2 var(--note)}
 .back .stroke {top:1.25em}
 
 /* ---------- tablet ---------- */
@@ -260,13 +279,13 @@ html:has(.viewer[open]) {overflow:hidden}
   .leaf .scrap {width:25vw; margin-top:8vh}
   .leaf .stamp {width:17vw; margin-top:0}
   .leaf .postmark {width:17vw; top:17vw; right:-1vw; margin-top:0}
-  nav {gap:8px; font-size:clamp(15px,2vw,19px)}
+  nav {gap:8px; font-size:clamp(19px,2.5vw,24px)}
   nav .tag {--pad:.55em; padding-right:1.75em; border-image-width:0 1.6em 0 .25em}
 }
 /* ---------- phone ---------- */
 @media(max-width:760px) {
   .folder {width:calc(100% - 9px); padding:0 10px 22px 8px}
-  nav {display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:10px 4px; padding:14px 0 12px; font-size:clamp(14px,4.2vw,19px)}
+  nav {display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:10px 4px; padding:14px 0 12px; font-size:clamp(18px,5.2vw,24px)}
   nav::before {top:calc(27% - 1px)}
   nav::after {content:''; position:absolute; z-index:-1; left:-8px; right:-10px; top:calc(73% - 1px); height:3px; rotate:-.4deg; background:repeating-linear-gradient(115deg,var(--wood) 0 4px,var(--earth) 4px 7px)}
   .info {display:block; padding:30px 22px 0}

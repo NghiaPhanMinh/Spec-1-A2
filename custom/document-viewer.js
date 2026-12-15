@@ -3,7 +3,7 @@
 
    Opens one of the loose sheets large, over the blurred page, with its
    caption on the right. Images and captions come from `documents` in
-   publication.js. It fades in and out; nothing flies or zooms.
+   publication.js. It fades in and out; the arrows change the sheet at once.
 
    documentViewer(country, assets, sheets) returns open(index) and remove().
    sheets are the buttons on the desk. The look is in style.css.
@@ -56,7 +56,7 @@ function documentViewer(country, assets, sheets) {
     exhibit.style.setProperty('--tone', getComputedStyle(sheets[current]).getPropertyValue('--tone'));
     exhibit.style.aspectRatio = width + '/' + height;
     exhibit.style.width = Math.min(82, 88 / 1.45 * width / height) + '%';   // of the stage, which is 1.45 wide to 1 high
-    exhibit.replaceChildren(clip());
+    exhibit.replaceChildren(sheets[current].querySelector('.clip, .tape').cloneNode(true));   // held the same way as on the desk
     if (image) {
       const img = new Image();
       img.src = image;
@@ -66,18 +66,10 @@ function documentViewer(country, assets, sheets) {
     find('.which').textContent = `Document ${current + 1} of ${assets.length}`;
     find('.words').textContent = caption;
   }
-  // Next and previous: the sheet and its caption fade out, the other fades in.
-  async function turn(step) {
-    if (busy) return;
-    busy = true;
-    const parts = [exhibit, find('.which'), find('.words')];
-    await Promise.all(parts.map(el => fade(el, 1, 0, 160)));
-    show(current + step);
-    await Promise.all(parts.map(el => fade(el, 0, 1, 240)));
-    parts.forEach(el => el.getAnimations().forEach(a => a.cancel()));
-    busy = false;
-  }
-  async function open(index) {
+  // Next and previous: the other sheet is shown at once, without a fade.
+  function turn(step) {
+    if (!busy) show(current + step);
+  }  async function open(index) {
     show(index);
     dialog.showModal();
     await both(0, 1, 280);

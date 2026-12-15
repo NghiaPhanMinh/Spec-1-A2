@@ -22,6 +22,8 @@ const TITLE = {
 };
 function generativeTitle(host, text) {
   let sketch, observer, closed = false;
+  const firstTime = !generativeTitle.written;   // later visits show it already written
+  generativeTitle.written = true;
   loadP5().then(P5 => { if (!closed) sketch = new P5(run, host); })
     .catch(() => host.parentElement?.classList.add('static'));   // plain text if p5 cannot load
   return () => { closed = true; observer?.disconnect(); sketch?.remove(); };
@@ -42,7 +44,7 @@ p.setup = () => {
     .catch(() => {})
     .then(() => {
       if (closed) return;
-      rebuild(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+      rebuild(firstTime && !matchMedia('(prefers-reduced-motion: reduce)').matches);
       observer = new ResizeObserver(() => { if (host.clientWidth !== hostWidth) rebuild(); });
       observer.observe(host);
     });
