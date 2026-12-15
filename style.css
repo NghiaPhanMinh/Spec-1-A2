@@ -225,6 +225,8 @@ article h1 {margin:0 -5vw 0 -8vw; text-align:center}   /* centred on the paper, 
 .leaf .postmark {position:absolute; right:0; top:min(15vw,220px); width:min(21vw,310px); rotate:-8deg; mix-blend-mode:multiply}
 .leaf .marks, .leaf .hatching, .leaf .stain, .leaf .wash, .leaf .coffee, .leaf .brush {mix-blend-mode:multiply}
 .leaf .hatching {opacity:.8}
+.leaf.picture-left {flex-direction:row-reverse; justify-content:flex-end}   /* Vietnam: the kitchen photo left of the opening text */
+.leaf .kitchen {width:min(27vw,400px); margin-top:0; rotate:-3deg}
 
 /* Pinned beside a sheet of text (pinned in publication.js): in the space the wide sheet leaves free. */
 .pinned {position:absolute; inset:0; pointer-events:none}
@@ -342,6 +344,7 @@ html:has(.viewer[open]) {overflow:hidden}
   .viewer {padding-left:70px}
   .leaf .scrap {width:25vw; margin-top:8vh}
   .leaf .stamp {width:17vw; margin-top:0}
+  .leaf .kitchen {width:30vw; margin-top:0}
   .leaf .postmark {width:17vw; top:17vw; right:-1vw; margin-top:0}
   nav {gap:8px; font-size:clamp(19px,2.5vw,24px)}
   nav .tag {--pad:.55em; padding-right:1.75em; border-image-width:0 1.6em 0 .25em}
@@ -381,6 +384,8 @@ html:has(.viewer[open]) {overflow:hidden}
   .leaf.wide:first-child {margin:0 -8px 0 -10px}
   .leaf .scrap, .leaf:nth-child(even) .scrap {width:56%; margin:22px 0 0 auto}
   .leaf .stamp {width:38%; margin-right:30%}
+  .leaf.picture-left {display:flex; flex-direction:column-reverse; align-items:flex-start}   /* the photo above the text */
+  .leaf .kitchen, .leaf:nth-child(even) .kitchen {width:64%; margin:0 0 26px}
   .leaf .postmark {top:auto; bottom:-4%; right:0; width:54%}
   .desk {aspect-ratio:1/.95}
   .desk:has(> :nth-child(6)) {aspect-ratio:1/1.3}   /* more on the desk: more room for them */

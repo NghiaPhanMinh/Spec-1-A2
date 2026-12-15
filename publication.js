@@ -108,6 +108,7 @@ function tape() {
 // The ones that are paper get a clip, so they come wrapped: <span class="scrap ..."><img><i class="clip"></span>.
 const paperScraps=['torn','journal'];     // the sticky note and the photo stay unclipped
 function scrap(name) {
+  if(name==='kitchen') return kitchenPhoto();   // generated on every visit: custom/vietnam-kitchen.js
   const img=new Image();
   img.src='assets/kit/'+name+'.webp';
   img.alt='';
@@ -127,7 +128,7 @@ const notes={
 const scraps={
   Afghanistan:[],
   India:['marks','torn','coffee'],
-  Vietnam:['marks','coffee'],
+  Vietnam:['kitchen','coffee'],   // kitchen: a live p5 old photo, left of the opening text
   America:[],
   Iceland:['stamp','journal','photo','coffee']
 };
@@ -559,6 +560,7 @@ function countryPage(country) {
     else if(!picture) sheet.classList.add('wide');            // no decoration: one long sheet across the page
     else if(i===0) sheet.classList.add('bare');          // the opening text sits on the page itself
     if(!sheet.matches('.bare')) text.append(clip());
+    if(picture==='kitchen') sheet.classList.add('picture-left');   // the photo first, the text beside it
     if(picture) sheet.append(scrap(picture));
     if(picture==='stamp') sheet.append(scrap('postmark'));
     const pin=pinned[country.name]?.[i];
