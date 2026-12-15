@@ -42,6 +42,11 @@ const articles = {
     "And the ranking that puts Iceland first does not measure violence against women at all. For years, people have asked a gender studies professor here how her country became a paradise for women. Her answer is two words: “It isn’t.”",
     "**The same route**",
     "On 24 October 2025, fifty years later, women stopped working again and walked the same route through Reykjavík. One speaker told the crowd: “We will show up until we no longer must show up.”",
-    "The best in the world, still marching. Maybe that is what number one really looks like: not finished, just refusing to stop."
+    "The best in the world, still marching. Maybe that is what number one really looks like: not finished, just refusing to stop.",
+    "**The lake at night**",
+    "Back at the lake, I couldn’t touch the sky, but I could touch its reflection. From far away the band was unbroken; in the water I could see where it split and left gaps.",
+    "Drag across the water and the light follows your hand. Touch a gap and the light is drawn in to close it, held by a thin thread. For as long as someone keeps tending it, the reflection is fuller than the sky above. Leave it, and the curtain slips back and the gaps open again.",
+    "The perfect picture didn’t come by itself in 1975, and it doesn’t stay by itself now. It only holds while people keep showing up.",
+    "*Generative p5.js, painted with our group’s watercolour brush. Every visit paints a new lake.*"
   ]
 };
