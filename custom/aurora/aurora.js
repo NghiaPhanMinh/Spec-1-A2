@@ -576,6 +576,9 @@ const Aurora = (() => {
     (o.pulls ||= []).push({ x, y, vx, vy, t0: t });
     if (o.pulls.length > 90) o.pulls.shift();
   }
+  // A hand over the bank: where it is and how it moved, read by the grass in show().
+  const GRASS_R = 95, GRASS_K = 26, GRASS_C = 3.2;
+  function brush(o, x, y, dx, dy, t, tap = false) { o.hand = { x, y, dx, dy, t, tap }; }
   function pullAt(o, x, y, t) {
     let dx = 0, dy = 0;
     o.pulls = o.pulls.filter(p => t - p.t0 < PULL_LIFE * 2.5);
@@ -668,6 +671,9 @@ const Aurora = (() => {
     o.rings = o.rings.filter(r => t - r.t0 < (r.big ? 6 : 3.5));
 
     c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    // looking around (as in the forest studio): a slight zoom, and nearer layers shift further with the pointer
+    const LK = o.look || { x: 0, y: 0 }, at = d => c.setTransform(1.035, 0, 0, 1.035, -W * .0175 - LK.x * d, -H * .0175 - LK.y * d * .5);
+    at(4);
     c.drawImage(o.back.elt, 0, 0);
     const STRIP = 10;
     // how far the water shifts a strip of reflection at height y (waves + the rings that cross it)
@@ -685,6 +691,7 @@ const Aurora = (() => {
     if (o.live) liveAurora(o, o.live.getContext('2d'), t, o.lvl, calm);
     const sc = o.small?.getContext('2d'); if (sc) { sc.clearRect(0, 0, W / 8, H / 8); sc.imageSmoothingQuality = 'high'; sc.drawImage(o.live, 0, 0, W / 8, H / 8); }
     c.globalCompositeOperation = 'screen';
+    at(9);
     c.globalAlpha = .9 * calm; c.drawImage(o.aur[0].elt, 0, 0);
     if (o.live) {
       c.imageSmoothingQuality = 'high'; c.globalAlpha = .85; c.drawImage(o.small, 0, 0, W, H);      // the glow around the light
@@ -692,6 +699,7 @@ const Aurora = (() => {
       for (let y = 0; y < H; y += STRIP) c.drawImage(o.live, 0, y, W, STRIP, bend(y, 1), y, W, STRIP);
     }
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    at(5);
     // light catching the little waves under the aurora
     for (const g of o.scene.glints || []) {
       const a = Math.max(0, Math.sin(t * g.sp + g.p)) ** 3 * .55 * calm;
@@ -714,10 +722,12 @@ const Aurora = (() => {
         c.beginPath(); c.ellipse(r.x, r.y, rad, rad * .92, 0, 0, TWO_PI); c.stroke();
       }
     }
+    at(12);
     if (o.mist) {
       const x = (t * 9) % W; c.globalAlpha = .75 + .25 * Math.sin(t * .15);
       c.drawImage(o.mist.elt, x, 0); c.drawImage(o.mist.elt, x - W, 0); c.globalAlpha = 1;
     }
+    at(5);
     // bubbles rising from the lake bed: a little cluster, they grow, drift, and pop into a tiny ring
     if (o.bubbles && !o.strike && Math.random() < .05) {
       for (let k = 0; k < 8; k++) {
@@ -741,16 +751,32 @@ const Aurora = (() => {
         }
       }
     }
+    at(17);
     c.drawImage(o.front.elt, 0, 0);
     // grass stalks sway in a light wind; gusts roll across the bank
     if (o.scene.blades) {
       const gg = { drawingContext: c, unit: 1 };
+      // a hand brushing across the bank lays the stalks down the way it moves; each one springs back up
+      const dt = Math.min(.05, Math.max(0, t - (o.grassT ?? t))); o.grassT = t;
+      const hand = o.hand && t - o.hand.t < .12 ? o.hand : null;
       for (const bl of o.scene.blades) {
-        const sway = (Math.sin(t * 1.3 + bl.x * .012 + bl.y * .008) * .05 + Math.sin(t * .45 - bl.x * .003) * .06 * (.5 + .5 * Math.sin(t * .2))) * (bl.len / 140);
-        randomSeed(bl.seed); mark(gg, 'blade', bl.col, bl.x, bl.y, bl.len, bl.w, bl.ang + sway, bl.a);
+        bl.bend ??= 0; bl.spin ??= 0;
+        if (hand) {
+          const mx = bl.x + Math.cos(bl.ang) * bl.len * .5, my = bl.y + Math.sin(bl.ang) * bl.len * .5, d = Math.hypot(mx - hand.x, my - hand.y);
+          if (d < GRASS_R) {
+            const f = (1 - d / GRASS_R) ** 2, side = -Math.sin(bl.ang) * hand.dx + Math.cos(bl.ang) * hand.dy;   // how much the hand moves across the stalk
+            bl.spin += Math.max(-1, Math.min(1, side / 14)) * f * 60 * dt + (hand.tap ? (Math.random() - .5) * f * 6 : 0);
+          }
+        }
+        bl.spin += (-GRASS_K * bl.bend - GRASS_C * bl.spin) * dt;      // a spring, a little underdamped, so it wobbles as it rises
+        bl.bend = Math.max(-1.25, Math.min(1.25, bl.bend + bl.spin * dt));
+        const sway = (Math.sin(t * 1.3 + bl.x * .012 + bl.y * .008) * .05 + Math.sin(t * .45 - bl.x * .003) * .06 * (.5 + .5 * Math.sin(t * .2))) * (bl.len / 140) + bl.bend;
+        const flat = 1 + .12 * Math.abs(bl.bend);                           // lying down, it looks a little longer from above
+        randomSeed(bl.seed); mark(gg, 'blade', bl.col, bl.x, bl.y, bl.len * flat, bl.w, bl.ang + sway, bl.a);
         if (bl.head) { const a = bl.ang + sway; c.fillStyle = 'rgba(239,230,216,.9)'; c.beginPath(); c.arc(bl.x + Math.cos(a) * bl.len * .95, bl.y + Math.sin(a) * bl.len * .95, 3.2, 0, TWO_PI); c.fill(); }
       }
     }
+    c.setTransform(1, 0, 0, 1, 0, 0);
     if (calm < 1) { c.fillStyle = `rgba(26,13,11,${(1 - calm) * .45})`; c.fillRect(0, 0, W, H); }
     // drawn above the bank and the dark, so the gathering on the shore stays visible. the women: small sparkling lights in the curtain, gathered on the shore when they have left
     for (const sp of o.sparks) {
@@ -769,5 +795,5 @@ const Aurora = (() => {
   }
   function remove(o) { [o.back, o.front, o.grain, o.mist, ...o.aur].forEach(g => g?.remove()); }
 
-  return { paint, show, touch, mendAt, pull, grab, drag, release, status, remove, nearSpark: (o, x, y) => (o.sparks || []).find(sp => sp.state === 'home' && Math.hypot(sp.x - x, sp.y - y) < 46), W, H, FAMILIES, LAYOUTS: Object.keys(LAYOUTS) };
+  return { paint, show, touch, mendAt, pull, brush, grab, drag, release, status, remove, nearSpark: (o, x, y) => (o.sparks || []).find(sp => sp.state === 'home' && Math.hypot(sp.x - x, sp.y - y) < 46), W, H, FAMILIES, LAYOUTS: Object.keys(LAYOUTS) };
 })();

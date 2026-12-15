@@ -1,5 +1,5 @@
 /* main.js - paints a lake, shows it while it grows, new lake / save. */
-let job = null, lake = null, seedNow = 0, clock = 0, say = () => {};
+let job = null, lake = null, seedNow = 0, clock = 0, say = () => {}, aim = { x: 0, y: 0 };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
 const freshSeed = () => 1 + Math.floor(Math.random() * 999998);
@@ -33,6 +33,7 @@ function draw() {
   }
   if (!lake) return;
   if (!still || !lake.done) clock += Math.min(deltaTime, 100) / 1000;
+  if (!still) { lake.look ||= { x: 0, y: 0 }; lake.look.x += (aim.x - lake.look.x) * .06; lake.look.y += (aim.y - lake.look.y) * .06; }
   clear(); const st = Aurora.show(lake, drawingContext, clock);
   $('caption').classList.toggle('on', st.calm < .5);
 }
@@ -44,20 +45,28 @@ window.addEventListener('DOMContentLoaded', () => {
   $('bSave').onclick = savePNG;
   $('layout').onchange = () => begin(seedNow);
   // touch or drag on the water: a ring spreads, and near a curtain the light is drawn in to mend its gaps
-  let down = false, last = 0, px = 0, py = 0;
+  let down = false, last = 0, px = 0, py = 0, hx = 0, hy = 0;
   const at = e => { const r = $('stage').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * Aurora.W, (e.clientY - r.top) / r.height * Aurora.H]; };
   $('stage').addEventListener('pointerdown', e => {
     if (!lake?.done) return; down = true; const [x, y] = at(e);
-    Aurora.touch(lake, x, y, clock); Aurora.mendAt(lake, x, y, clock, .7); px = x; py = y;
+    Aurora.touch(lake, x, y, clock); Aurora.mendAt(lake, x, y, clock, .7); Aurora.brush(lake, x, y, 0, 0, clock, true); px = x; py = y;
     $('stage').setPointerCapture?.(e.pointerId);
   });
   $('stage').addEventListener('pointermove', e => {
     if (!down || !lake?.done) return; const [x, y] = at(e);
     Aurora.mendAt(lake, x, y, clock, .35);
+    Aurora.brush(lake, x, y, x - px, y - py, clock);                // the grass on the bank lies down under the hand
     Aurora.pull(lake, x, y, x - px, y - py, clock); px = x; py = y;   // the curtain follows the hand
     if (clock - last > .15) { last = clock; Aurora.touch(lake, x, y, clock, true); }
   });
   addEventListener('pointerup', () => { down = false; });
+  // looking around with the mouse, as in the forest studio (not for touch, and not while dragging)
+  $('stage').addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || down) return;
+    const r = $('stage').getBoundingClientRect(); aim = { x: (e.clientX - r.left) / r.width * 2 - 1, y: (e.clientY - r.top) / r.height * 2 - 1 };
+    if (lake?.done) { const [x, y] = at(e); Aurora.brush(lake, x, y, x - hx, y - hy, clock); hx = x; hy = y; }   // a mouse passing over the bank parts the grass too
+  });
+  $('stage').addEventListener('pointerleave', () => { aim = { x: 0, y: 0 }; });
   $('seed').onchange = e => { const v = parseInt(e.target.value); if (v > 0) begin(v); };
   document.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
