@@ -23,15 +23,16 @@ const papers = [
 // live: a page, plays that page's animation when the sheet is pressed (custom/live-sheet.js); image stays on the sheet.
 const documents = {
   Afghanistan:[                                       // web copies (2000 px) of the originals in picture/afghanistan/
-    {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', at:[32.2,41.1,6], tone:'#BE847F'},
-    {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', at:[21.3,29.7,-4]},
+    {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', at:[25.3,39.2,5], tone:'#BE847F'},
+    {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', at:[15.6,27.7,-3]},
     {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3]},   // beside the closing text, where there is room
-    {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[82.9,27.1,0]},
-    {paint:true, at:[77.3,53.1,-4]},
-    {width:26,height:18, image:'', caption:'', at:[48.2,10.9,2]},       // to be filled in
-    {width:12,height:15.2, note:'no women is free until all women are free!', at:[21.4,47.2,-6]},
-    {width:12,height:15.2, note:'i still thinking about them', at:[91.9,19.6,3], level:2},  // under the fourth picture
-    {width:30,height:14.7, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[52,49,1.5]}   // opens to the full page
+    {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[83.9,15.3,0]},
+    {paint:true, at:[80.2,55.5,-4]},
+    {width:26,height:18, image:'', caption:'', at:[54,24.1,1]},       // to be filled in
+    {width:12,height:15.2, note:'no women is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5]},
+    {width:12,height:15.2, note:'i still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2},  // under the fourth picture
+    {width:30,height:30*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[22.7,12.1,1], level:0},   // the cover of an A4 page; it unfolds
+    {width:22,height:22/1.5, get image(){return afghanPieces.flag()}, caption:afghanPieces.captions.flag, at:[53,51.8,-2]}   // painted when first shown
   ],
   India:[
     {image:'', caption:''},
@@ -143,7 +144,7 @@ const scraps={
 // picture: the desk sheet (counted from 0) that lies beside this sheet on a wide screen; on a narrower one it stays on the desk.
 const pinned={
   Afghanistan:{
-    0:{stamp:['Kabul','Afghanistan','arrived'], sticky:'it just really sad knowing that i cant do anything at the moment...', swatch:true},
+    0:{stamp:['Kabul','Afghanistan','arrived'], sticky:'it just really sad knowing that i cant do anything at the moment...', stickyCaption:afghanPieces.captions.sticky, swatch:true},
     1:{postmark:['Kabul','Afghanistan','15 VIII 21'], tags:['Quiet resistance','Allies'], walls:true},
     2:{picture:2}
   }
@@ -321,13 +322,24 @@ function momentum() {
   };
 }
 // Lets a pinned thing (the sticky note) be dragged anywhere, by moving it from where it was laid out.
-function loose(el) {
-  let grip=null, dx=0, dy=0;
+// Given a caption, a press that does not move it opens it in the viewer: it sends an 'inspect' event, which collection() hears.
+function loose(el,caption) {
+  let grip=null, dx=0, dy=0, travel=0;
   const throwing=momentum(), put=()=>el.style.translate=`${dx}px ${dy}px`;
+  const inspect=()=>el.dispatchEvent(new CustomEvent('inspect',{bubbles:true}));
+  if(caption) {
+    el.dataset.caption=caption;
+    el.classList.add('inspectable');
+    el.tabIndex=0;
+    el.setAttribute('role','button');
+    el.setAttribute('aria-haspopup','dialog');
+    el.onkeydown=e=>{if(e.key==='Enter' || e.key===' ') {e.preventDefault(); inspect()}};
+  }
   el.onpointerdown=e=>{
     if(e.button) return;
     throwing.stop();
-    grip={id:e.pointerId, x:e.clientX-dx, y:e.clientY+scrollY-dy};
+    travel=0;
+    grip={id:e.pointerId, x:e.clientX-dx, y:e.clientY+scrollY-dy, from:[e.clientX,e.clientY]};
     try {el.setPointerCapture(e.pointerId)} catch {}
     el.classList.add('held');
     throwing.track(e.clientX,e.clientY+scrollY);
@@ -336,19 +348,22 @@ function loose(el) {
     if(grip?.id!==e.pointerId) return;
     dx=e.clientX-grip.x;
     dy=e.clientY+scrollY-grip.y;
+    travel=Math.max(travel,Math.hypot(e.clientX-grip.from[0],e.clientY-grip.from[1]));
     put();
     throwing.track(e.clientX,e.clientY+scrollY);
   };
-  el.onpointerup=el.onpointercancel=()=>{
+  el.onpointerup=el.onpointercancel=e=>{
     if(!grip) return;
     grip=null;
     el.classList.remove('held');
-    throwing.release((x,y)=>{dx+=x; dy+=y; put()});
+    if(caption && e.type==='pointerup' && travel<5) inspect();   // pressed, not moved
+    else throwing.release((x,y)=>{dx+=x; dy+=y; put()});
   };
   return el;
 }
 function collection(desk,country) {
-  const {assets}=country, pictures=assets.filter(a=>!a.paint && !a.lake && !a.live && !a.note);
+  const {assets}=country, pictures=assets.filter(a=>!a.paint && !a.lake && !a.live);
+  pictures.forEach(a=>{if(a.note) a.inspect=true});   // a note opens as a larger copy of itself
   const spread=()=>Math.max(1,desk.clientHeight/desk.clientWidth/.59);   // the taller desk of a phone spreads them out
   // Two of the five are clipped and three taped, or the other way round: a new mix on every visit.
   const clips=Math.random()<.5?2:3;
@@ -378,7 +393,6 @@ function collection(desk,country) {
     } else if(asset.note) {                  // a page torn from a notebook, written on in pencil
       button.classList.add('lined-note');
       button.setAttribute('aria-label',asset.note);
-      button.removeAttribute('aria-haspopup');
       const words=document.createElement('p');
       words.textContent=asset.note;
       button.append(words);
@@ -476,7 +490,6 @@ function collection(desk,country) {
     button.onpointercancel=()=>{release();moved=false};
     button.onclick=()=>{
       if(moved) moved=false;                 // the end of a drag
-      else if(asset.note) return;            // a note is only moved
       else if(asset.paint) studio.open();
       else if(asset.lake) lake.open();
       else if(asset.live) lives[index].open();
@@ -512,7 +525,12 @@ function collection(desk,country) {
     ]:asset.base.rest;
   }
   // The viewer turns through the pictures only; the studio's sheet opens the studio.
-  const viewer=documentViewer(country.name,pictures,sheets.filter((_,i)=>pictures.includes(assets[i])));
+  // After them come the loose pieces beside the text that have a caption (loose()): pressed, they open there too.
+  const page=desk.closest('main')||document, inspectable=[...page.querySelectorAll('.inspectable')];
+  const looseOnes=inspectable.map(el=>({inspect:el, caption:el.dataset.caption}));
+  const viewer=documentViewer(country.name,[...pictures,...looseOnes],[...sheets.filter((_,i)=>pictures.includes(assets[i])),...inspectable]);
+  const opened=e=>{const at=inspectable.indexOf(e.target); if(at>=0) viewer.open(pictures.length+at)};
+  page.addEventListener('inspect',opened);
   const paintAt=assets.findIndex(a=>a.paint), studio=paintAt<0?null:paintStudio(sheets[paintAt]);
   const lakeAt=assets.findIndex(a=>a.lake), lake=lakeAt<0?null:lakeSheet(sheets[lakeAt]);
   const lives=assets.map((a,i)=>a.live?liveSheet(sheets[i],a):null);   // sheets that play an animation
@@ -522,7 +540,7 @@ function collection(desk,country) {
   observer.observe(desk);
   assets.forEach(a=>a.spot && observer.observe(a.spot));
   document.fonts.ready.then(arrange);      // the text above may move once its fonts arrive
-  return ()=>{observer.disconnect();viewer.remove();studio?.remove();lake?.remove();lives.forEach(l=>l?.remove())};
+  return ()=>{observer.disconnect();viewer.remove();page.removeEventListener('inspect',opened);studio?.remove();lake?.remove();lives.forEach(l=>l?.remove())};
 }
 // Desk pictures that lie beside a sheet of text, in a column where a scrap picture would go:
 // by country, the sheet of text (counted from 0) and the desk pictures (counted from 0) beside it.
@@ -614,9 +632,9 @@ function countryPage(country) {
       box.className='pinned '+(pin.tags?'beside-tags':'beside-note');
       if(pin.stamp) box.append(rubberStamp(pin.stamp));
       if(pin.postmark) box.append(postmark(pin.postmark));
-      if(pin.sticky) box.append(loose(stickyNote(pin.sticky)));
-      if(pin.swatch) box.append(loose(piece('swatch',afghanPieces.swatch)));   // custom/afghanistan/pieces.js
-      if(pin.walls) box.append(loose(piece('walls',afghanPieces.walls)));
+      if(pin.sticky) box.append(loose(stickyNote(pin.sticky),pin.stickyCaption));
+      if(pin.swatch) box.append(loose(piece('swatch',afghanPieces.swatch),afghanPieces.captions.swatch));   // custom/afghanistan/pieces.js
+      if(pin.walls) box.append(loose(piece('walls',afghanPieces.walls),afghanPieces.captions.walls));
       if(pin.tags) box.append(indexTags(pin.tags));
       sheet.classList.add('has-pinned');
       sheet.prepend(box);                                 // under the sheet's paper where they meet
