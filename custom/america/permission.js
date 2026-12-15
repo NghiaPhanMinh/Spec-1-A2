@@ -19,9 +19,25 @@ function gauss(){
 }
 let drawing=false,lines=[],passes=[],animate;
 // Keep separate transparent deposits in paint order. Crop them before transfer.
-function checkpoint(x=0,y=0,w=W,h=H,direction='down'){
- passes.push({x,y,w,h,direction,frame:ctx.getImageData(x,y,w,h),end:lines.length})
- ctx.save();ctx.resetTransform();ctx.clearRect(0,0,W,H);ctx.restore()
+// Each yield ends one physical deposit. Derive the painted bounds from
+// its alpha coverage, including transformed marks and loose wash edges.
+function checkpoint(){
+ const sheet=ctx.getImageData(0,0,W,H)
+ const pixels=sheet.data
+ let left=W,right=-1,top=H,bottom=-1
+ for(let y=0;y<H;y++){
+  let a=0,b=W-1,row=y*W
+  while(a<W&&!pixels[4*(row+a)+3])a++
+  if(a===W)continue
+  while(b>a&&!pixels[4*(row+b)+3])b--
+  left=Math.min(left,a);right=max(right,b);top=Math.min(top,y);bottom=y
+ }
+ if(right<0)return
+ const w=right-left+1,h=bottom-top+1
+ const frame=w===W&&h===H?sheet:ctx.getImageData(left,top,w,h)
+ const direction=w>h*1.35?(plan.mirror?'left':'right'):(top+h/2>H*.58?'up':'down')
+ passes.push({x:left,y:top,w,h,direction,frame,end:lines.length})
+ ctx.save();ctx.resetTransform();ctx.clearRect(left,top,w,h);ctx.restore()
 }
 // Keep the actual projected outlines for the live pencil pass.
 function trace(q){
@@ -251,9 +267,78 @@ function meadow(x,y,w,h,n){
  }
  }
 }
+function chair(x,y,s){
+ local(x,y,s,()=>{
+ for(let u of [-15,12]){nib(u,0,u,-63,dark,.95,3);nib(u+8,2,u+8,-27,dark,.8,3)}
+ block(-16,-61,30,30,P.wood);block(-12,-57,22,22,accent);
+ course(-18,-65,34,5,bone);block(-15,-30,38,6,dark);
+ pigment([[-14,-32],[15,-32],[23,-26],[-8,-26]],accent)
+ })
+}
+function* alternate(k,x,y,u){
+ if(k===1){
+ // A deep hall, with the near entablature passing above the frame.
+ arch(x,y+36,.52,true,true);yield;
+ let rate=r(1.34,1.43);
+ for(let j=0;j<7;j++){
+ let t=rate**j,b=116*t,v=y+47*t;
+ if(j<4)haze(y,104,bone,3);
+ for(let d of [-1,1]){
+ let m=x+b*d;
+ cast(m,v,22*t,102*t);
+ column(m,y-216*t,35*t,263*t,j%2===1);
+ course(m-32*t,y-234*t,64*t,19*t);yield
+ }
+ }
+ drift(x,y-92,x+pick(-520,477),-30,56,114,-104)
+ }else if(k===2){
+ for(let i=0;i<2;i++){
+ let m=i?u:348;
+ stairs(m,597,407,73,15);arch(m,597,1.03,!!i,true);if(!i)ward(m,584,.9);yield
+ }
+ for(let j=0;j<5;j++){
+ let t=j/5;
+ stack(751+277*t,569+t*105,55+39*t,53+92*t);
+ cast(784+277*t,622+t*197,30,300);yield
+ }
+ drift(u,430,u+245,-34,57,115,44)
+ }else if(k===3){
+ let rows=4,offset=r(-80,80);
+ for(let j=0;j<rows;j++){
+ let b=480+j*90,v=459+j*57;
+ for(let i=-5;i<=5;i++){
+ let a=offset+766+i*b/5,z=v-58*(i/5)**2;
+ if(j===0)column(a,z,24,170,true);
+ chair(a,z,.91+j*.13)
+ }
+ for(let i=-5;i<=5;i++){
+ let a=offset+766+i*b/5,z=v-58*(i/5)**2;
+ a-=b/10;block(a,z,b/5+2,73,shade);course(a,z,b/5+2,12);
+ stack(a,z+15,b/5+1,38)
+ }
+ yield
+ }
+ stairs(766+offset,693,323,72,13);yield;
+ drift(400,498,70,21,37,95,-78)
+ }else{
+ let a=r(240,356);
+ arch(a,650,1.6,false,true);
+ stairs(a,650,613,66,12);yield;
+ for(let i=0;i<4;i++){
+ let m=1190+i*115;
+ column(m,153,52,477,i===1);course(m-58,130,116,26);yield
+ }
+ for(let i=0;i<4;i++){cast(31+i*148,606+i*33,43,1060);yield}
+ pigment([[70,609],[485,708],[1480,960],[1211,960]],shade,.42);yield;
+ drift(1325,530,1535,39,43,94,-70)
+ }
+}
+
 function compose(){
- let focus=r(618,842),horizon=r(493,575);
- return {focus,horizon,mirror:true,scale:r(.72,.92),lead:r(660,880),base:r(760,837),gate:r(1080,1192)}
+ const kind=seed%5
+ if(kind===0)return {kind,focus:r(618,842),horizon:r(493,575),mirror:true,scale:r(.72,.92),lead:r(660,880),base:r(760,837),gate:r(1080,1192)}
+ let focus=r(570,907),horizon=r(493,575);
+ return {kind,focus,horizon,mirror:r()<.5,scale:kind===4?1.14:r(.61,1.01),lead:r(660,880),base:r(kind===3?820:760,845),gate:r(1030,1210)}
 }
 function roads(){
  const {focus:x,horizon:y,gate}=plan;
@@ -269,44 +354,50 @@ function roads(){
  }
  for(let i=0;i<18;i++){let v=y+400*(i/18)**2;nib(0,v,W,v+gauss()*3,shade,.35,.9)}
  for(let i=-9;i<=9;i++)nib(x,y,x+i*232,960,shade,.28,1)
+ if(plan.kind===2)for(let i=0;i<3;i++){
+  const u=220+i*530; pigment([[x,y],[u,960],[u+125,960]],shade,.9)
+ }
 
 }
 function cast(x,y,b,len){
  pigment([[x-b,y],[x+b,y],[x+len+b*2,y+len*.32],[x+len-b,y+len*.32]],shade,.62);
 }
-function paintEdition(){
+function* paintEdition(){
  randomSeed(((25 + Math.imul(seed-25, 0x9e3779b1)) ^ Math.imul(Math.floor(seed / 4294967296), 149273)) >>> 0);plan=compose();plan.big=r(.8,.98);plan.small=r(.61,.79);
  if(animate)postMessage({guides:guides()});
  [air,stone,shade,accent]=pick(['#d9b599','#bb9475','#674949',P.red],['#cec8a6','#ae9879','#555343',P.plum],['#bec3b5','#bda384','#46434a',P.red],['#e4c888','#c2a174','#614637',P.plum]);
- const {focus:x,horizon:y,scale:s,gate:u}=plan;
+ const {kind,focus:x,horizon:y,scale:s,gate:u}=plan;
  ctx.reset();ctx.lineCap="round";ctx.fillStyle=air;ctx.fillRect(0,0,W,H);ctx.save();if(plan.mirror){ctx.translate(W,0);ctx.scale(-1,1)}
  for(let i=0;i<96;i++)fog(r(W),r(y),r(70,390),r(28,160),pick(light,bone,stone,P.rose),r(4,16));
  fog(x,290,403,367,light,42);
  for(let i=0;i<7;i++)temple(i*280+r(-94,94),y-30,r(.31,.77),r()<.45);
  block(-10,-10,1560,y+20,air,.66);haze(y-160,123,light,9);
- checkpoint(0,0,W,640,"right");drawing=true;temple(x,y-51*s,s);block(-10,-10,1560,y+20,light,.41);
+ yield;drawing=true;temple(x,y-51*s,s);block(-10,-10,1560,y+20,light,.41);
  drawing=false;for(let i=0;i<19;i++)grove(pick(r(x-580,x-138),r(x+153,x+620)),y+5,r(60,205));
  haze(y-47,92,light,12);
- checkpoint(0,32,W,625,"down");drawing=true;roads();haze(y,47,light,9);
+ yield;drawing=true;roads();haze(y,47,light,9);
  for(let i=0;i<7;i++)fog(i*251,y,212,38,light,23);
 
- checkpoint(0,365,W,595,"down");stairs(u,598,297,65,11);arch(u,598,plan.big,true,true);
- checkpoint(70,70,620,622,"up");stairs(314,591,333,77,12);arch(314,591,plan.small,false,true);ward(304,582,.68);
- checkpoint(1010,132,441,570,"down");drawing=false;haze(576,86,bone,7);
+ yield;
+ if(kind===0){
+ stairs(u,598,297,65,11);arch(u,598,plan.big,true,true);
+ yield;stairs(314,591,333,77,12);arch(314,591,plan.small,false,true);ward(304,582,.68);
+ yield;drawing=false;haze(576,86,bone,7);
  for(let i=0;i<8;i++)grove(pick(r(0,204),r(1290,1530)),r(593,680),r(118,337));
  cast(196,661,57,772);cast(u-122,650,42,490);
- checkpoint(0,156,W,804,"left");drawing=true;drift(u-77,465,r(10,371),-17,111,171,-143);
- checkpoint(0,0,W,H,"left");drift(u-71,467,1497,63,46,91,-24);
+ yield;drawing=true;drift(u-77,465,r(10,371),-17,111,171,-143);
+ yield;drift(u-71,467,1497,63,46,91,-24);
 
- checkpoint(0,0,W,H,"right");drawing=false;for(let i=0;i<6;i++)meadow(pick(r(120,470),r(1110,1460)),r(670,829),62,55,53);
- checkpoint(0,490,W,470,"up");
+ }else{drawing=true;yield* alternate(kind,x,y,u)}
+ yield;drawing=false;for(let i=0;i<6;i++)meadow(pick(r(120,470),r(1110,1460)),r(670,829),62,55,53);
+ yield;
  for(let d of [-1,1]){
  let a=d<0?r(-43,92):r(1415,1561);
- drawing=true;column(a,-121,r(145,238),1004,true);
- drawing=false;meadow(a,953,163,171,301);checkpoint(0,0,W,H,"up")
+ drawing=true;if(kind!==1&&(kind!==4||d<0))column(a,-121,r(145,238),1004,kind!==4);
+ drawing=false;meadow(a,953,163,171,301);yield;
  }
  drawing=true;for(let i=0;i<6;i++)sheet(r(1030,1360),r(834,963),r(58,124),r(-1.7,.5));
- drawing=false;patina();ctx.restore();checkpoint(0,0,W,H,"right");
+ drawing=false;patina();ctx.restore();yield;
 }
 // Accumulations of thin glazes, broken pigment and pencil hatching.
 function patina(){
@@ -355,16 +446,16 @@ function field(size){
 }
 const clamp=t=>Math.max(0,Math.min(1,t));
 function guides(){
- // Overshooting guidelines follow the same vanishing point and arch scales.
- const {focus:x,horizon:y,big,small}=plan;
- let studies=[[0,y,W,y],[x,48,x,795],[0,599,W,599]];
- for(let i=-5;i<=5;i++)studies.push([x,y,752+i*227,978]);
- for(let [a,z,s] of [[314,591,small],[plan.gate,598,big]]){
-  for(let d of [-166,-118,0,118,166])studies.push([a+d*s,z+72,a+d*s,z-552*s]);
-  for(let h of [278,469,511])studies.push([a-s*264,z-h*s,a+s*251,z-h*s]);
-  studies.push(seq(25,i=>[a-118*s*cos(i*PI/24),z-s*(278+118*sin(i*PI/24))]).flat())
+ // Only shared perspective goes here. Individual architecture is traced
+ // directly from the geometry of each deposit by trace().
+ const {focus:x,horizon:y,scale:s}=plan
+ const studies=[[0,y,W,y],[x,48,x,795],[0,599,W,599]]
+ for(let i=-5;i<=5;i++)studies.push([x,y,x+i*232,960])
+ for(let d of [-1,1]){
+  studies.push([x+d*137*s,y+20,x+d*137*s,y-230*s,x,y-273*s])
+  studies.push([x+d*34,y,750+d*160,700,560+d*485,1000])
  }
- for(let q of studies)for(let i=0;i<q.length;i+=2)q[i]=W-q[i];
+ if(plan.mirror)for(let q of studies)for(let i=0;i<q.length;i+=2)q[i]=W-q[i]
  return studies
 }
 function finish(){
@@ -428,13 +519,14 @@ function finish(){
   outlines.push(strokes.length)
  }
  for(let p of plates)p.end=outlines[p.end]
- const cut=[W-plan.lead,plan.base,r(1.04,1.25)]
+ const cut=[plan.mirror?W-plan.lead:plan.lead,plan.base,r(1.04,1.25)]
  postMessage({plates,strokes,paper,flow,cut},[...plates.map(p=>p.image),paper.buffer,flow.buffer])
 }
 onmessage=({data})=>{
  seed=data.seed;animate=data.animate;
  g=new OffscreenCanvas(W,H);ctx=g.getContext('2d',{willReadFrequently:true});
- paintEdition();finish()
+ for(const deposit of paintEdition())checkpoint()
+ finish()
 }
 
 

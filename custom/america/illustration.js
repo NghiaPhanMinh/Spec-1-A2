@@ -1,9 +1,11 @@
 // A notebook illustration owns only its canvas, pen and current drawing job.
 function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
  const W=1536,H=960;
+ const families=['The Weight of Paper','The Endless Corridor','The Divided Landscape','The Empty Chamber','The Long Shadow'];
+ const describe=n=>'The Architecture of Permission. '+families[n%families.length]+'. A woman-shaped opening reveals the sheet beneath the painted landscape.';
  const section=document.createElement('div');
  section.className='field-illustration';
- section.innerHTML='<canvas width="1536" height="960" role="img" aria-label="The Architecture of Permission. A woman-shaped opening reveals the sheet underneath between two approaches to a courthouse. Falling papers build a barrier across one arch."></canvas><button type="button" aria-label="Draw a new variation of The Architecture of Permission"><i><b></b><em></em><span></span></i></button>';
+ section.innerHTML='<canvas width="1536" height="960" role="img" aria-label="The Architecture of Permission"></canvas><button type="button" aria-label="Draw a new variation of The Architecture of Permission"><i><b></b><em></em><span></span></i></button>';
  host.append(section);
  const canvas=section.firstChild,pen=section.lastChild,view=canvas.getContext('2d',{willReadFrequently:true});
  let frame,raf,worker,observer,active=false,closed=false;
@@ -106,7 +108,18 @@ function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
    // Each deposit has its own pencil range and wet leading edge. Keep
    // finished marks on a separate sheet so they never have to fade away.
    const painted=layer()
-   let settled=0
+   // Budget time from the size and line count of each generated element.
+   // Pencil leads the brush; the next drawing starts as this wash settles.
+   let settled=0,total=0,previousEnd=0
+   for(const p of plates){
+    p.from=previousEnd
+    p.start=total
+    const area=p.image.width*p.image.height/(W*H)
+    p.span=.42+.64*Math.sqrt(area)+Math.min(1.2,Math.sqrt((p.end-p.from)/270))
+    previousEnd=p.end
+    total+=p.span
+   }
+   const score=total+.55*plates.at(-1).span
    function spread({image,x,y,direction},progress){
     const {width:w,height:h}=image
     const across=direction==='left'||direction==='right'
@@ -133,19 +146,24 @@ function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
     const t=animate?clamp((now-startTime)/length):1;
     if(t<1&&now-previous<32){frame=requestAnimationFrame(paint);return}
     previous=now;
-    const step=t*(plates.length+1)/.90
-    for(let i=0;i<plates.length;i++){
-     const from=i?plates[i-1].end:0
-     sketch(from+Math.floor((plates[i].end-from)*clamp(step-i+.55)))
-     if(step-i<.45)break
+    const time=t*score/.89
+    for(const p of plates){
+     const local=(time-p.start)/p.span
+     if(local<0)break
+     sketch(p.from+Math.floor((p.end-p.from)*clamp(local/.83)))
     }
-    while(settled<plates.length&&step-settled>=1.55){
-     let p=plates[settled++]
+    while(settled<plates.length){
+     let p=plates[settled]
+     if(time<p.start+1.55*p.span)break
      painted.drawImage(p.image,p.x,p.y)
+     settled++
     }
     view.clearRect(0,0,W,H)
     view.drawImage(painted.canvas,0,0)
-    for(let i=settled;i<plates.length&&i<step;i++)spread(plates[i],(step-i)/1.55)
+    for(let i=settled;i<plates.length;i++){
+     const p=plates[i],wetTime=((time-p.start)/p.span-.25)/1.30
+     if(wetTime>0)spread(p,wetTime)
+    }
 
     if(animate&&t<.89){
      view.globalAlpha=clamp(1-t/.89);view.drawImage(intro.canvas,0,0)
@@ -157,6 +175,8 @@ function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
     if(t<1){frame=requestAnimationFrame(paint);return}
     for(const plate of plates)plate.image.close();
     worker=null;
+    canvas.setAttribute('aria-label',describe(n))
+    section.dataset.family=families[n%families.length]
     active=false;seed=n;section.dataset.seed=n;pen.removeAttribute('aria-disabled')
    }
    frame=requestAnimationFrame(paint)
@@ -164,7 +184,13 @@ function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
   worker.onerror=e=>{console.error(e.message,e.lineno);active=false;pen.removeAttribute('aria-disabled');worker.terminate()};
   worker.postMessage({seed:n,animate})
  }
- pen.onclick=()=>{if(!active)start((seed+1+crypto.getRandomValues(new Uint32Array(1))[0]%4294967295)>>>0,true)};
+ // Keep the standalone seed-to-family mapping and visit all five before repeating.
+ pen.onclick=()=>{
+  if(active||closed)return
+  const count=families.length
+  const roll=crypto.getRandomValues(new Uint32Array(1))[0]
+  start((seed+1)%count+count*(roll%Math.floor(4294967296/count)),true)
+ }
  observer=new IntersectionObserver(entries=>{
   if(entries.some(e=>e.isIntersecting)){observer.disconnect();start(seed,false)}
  },{rootMargin:'1400px 0px'});
