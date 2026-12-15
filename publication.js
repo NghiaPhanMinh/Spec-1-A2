@@ -38,12 +38,12 @@ const documents = {
     {image:'', caption:''},
     {image:'', caption:''}
   ],
-  Vietnam:[
+  Vietnam:[                                          // a still of vietnam/ (Từ cửa đến bếp), saved from the live sketch
     {image:'', caption:''},
     {image:'', caption:''},
     {image:'', caption:''},
     {image:'', caption:''},
-    {image:'', caption:''}
+    {image:'assets/vietnam/1-tiles-630164.jpg', caption:''}
   ],
   America:[],
   Iceland:[                                           // four lakes from custom/aurora/, saved as pictures
