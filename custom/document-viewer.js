@@ -79,8 +79,20 @@ function documentViewer(country, assets, sheets) {
     exhibit.style.setProperty('--tone', getComputedStyle(sheets[current]).getPropertyValue('--tone'));
     exhibit.style.aspectRatio = width + '/' + height;
     exhibit.style.width = Math.min(82, 88 / 1.45 * width / height) + '%';   // of the stage, which is 1.45 wide to 1 high
-    exhibit.replaceChildren(sheets[current].querySelector('.clip, .tape').cloneNode(true));   // held the same way as on the desk
-    if (image) {
+    const framed = assets[current].framed, hold = sheets[current].querySelector('.clip, .tape');
+    exhibit.style.background = framed ? 'none' : '';    // a framed picture brings its own paper and shadow
+    exhibit.style.padding = framed ? '0' : '';
+    exhibit.style.boxShadow = framed ? 'none' : '';
+    exhibit.replaceChildren(...(hold ? [hold.cloneNode(true)] : []));   // held the same way as on the desk
+    if (assets[current].canvas) {              // a picture drawn on the page: copied as it is now
+      const from = assets[current].canvas, copy = document.createElement('canvas');
+      copy.width = from.width; copy.height = from.height;
+      copy.getContext('2d').drawImage(from, 0, 0);
+      copy.style.cssText = 'display:block;width:100%;height:100%';
+      copy.setAttribute('role', 'img');
+      copy.setAttribute('aria-label', from.getAttribute('aria-label') || '');
+      exhibit.prepend(copy);
+    } else if (image) {
       const img = new Image();
       img.src = image;
       img.alt = caption;

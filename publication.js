@@ -40,12 +40,18 @@ const documents = {
     {image:'', caption:''},
     {image:'', caption:''}
   ],
-  Vietnam:[                                          // a still of vietnam/ (Từ cửa đến bếp), saved from the live sketch
-    {image:'', caption:''},
-    {image:'', caption:''},
-    {image:'', caption:''},
-    {image:'', caption:''},
-    {image:'assets/vietnam/1-tiles-630164.jpg', live:'vietnam/index.html', title:'From the door to the kitchen', which:'Each press lays a new floor.'}
+  Vietnam:[
+    // The first three lie beside the text (deskSpots) on a wide screen, in frames made with custom/asset-kit/:
+    // the floor at the door, clean (an aged postcard), then broken at the kitchen end (torn paper),
+    // both cut from the live sketch in vietnam/ (seed 630164), and the old kitchen photo, drawn on every visit.
+    {image:'assets/vietnam/2-clean-tiles.webp', framed:true, caption:'', width:22, height:18, rest:[85,21,-3], lean:-3},
+    {image:'assets/vietnam/3-broken-tiles.webp', framed:true, caption:'', width:21, height:18, rest:[86,45,4], lean:4},
+    {draw:()=>kitchenPhoto(), framed:true, caption:'', width:13, height:16.7, rest:[63,47,-2], lean:-2},   // custom/vietnam-kitchen.js
+    {...papers[0], image:'', caption:''},
+    {...papers[1], image:'', caption:''},
+    {...papers[2], image:'', caption:''},
+    {...papers[3], image:'', caption:''},
+    {...papers[4], image:'assets/vietnam/1-tiles-630164.jpg', live:'vietnam/index.html', title:'From the door to the kitchen', which:'Each press lays a new floor.'}   // a still of vietnam/; pressing it plays it
   ],
   America:[],
   Iceland:[                                           // four lakes from custom/aurora/, saved as pictures
@@ -128,7 +134,7 @@ const notes={
 const scraps={
   Afghanistan:[],
   India:['marks','torn','coffee'],
-  Vietnam:['kitchen','coffee'],   // kitchen: a live p5 old photo, left of the opening text
+  Vietnam:['spots','spots'],   // spots: where desk pictures lie beside the text (deskSpots)
   America:[],
   Iceland:['stamp','journal','photo','coffee']
 };
@@ -376,6 +382,14 @@ function collection(desk,country) {
       const words=document.createElement('p');
       words.textContent=asset.note;
       button.append(words);
+    } else if(asset.draw) {                  // a picture drawn on every visit, on a canvas of its own
+      const canvas=asset.canvas=asset.draw();
+      canvas.removeAttribute('class');
+      canvas.style.cssText='display:block;width:100%;height:100%;pointer-events:none';
+      asset.height=asset.width*canvas.height/canvas.width;
+      button.style.aspectRatio=canvas.width+'/'+canvas.height;
+      button.classList.add('has-image');
+      button.append(canvas);
     } else if(asset.image) {
       const img=new Image();
       img.src=asset.image;
@@ -390,7 +404,8 @@ function collection(desk,country) {
       };
       button.append(img);
     }
-    if(!asset.art) button.append(asset.note||held[order[index]]?clip():tape());
+    if(asset.framed) button.style.cssText+=';background:none;padding:0;box-shadow:none';   // the picture brings its own paper, tape and shadow
+    else if(!asset.art) button.append(asset.note||held[order[index]]?clip():tape());
     if(asset.fixed){
       button.className='us-art pinned-note';
       button.removeAttribute('style');
@@ -493,7 +508,7 @@ function collection(desk,country) {
     asset.rest=room?[
       (s.left+s.width/2-d.left)*100/d.width,
       29.5+(s.top+s.width*asset.height/asset.width/2-d.top-d.height/2)*100/(d.width*spread()),
-      3
+      asset.lean??3
     ]:asset.base.rest;
   }
   // The viewer turns through the pictures only; the studio's sheet opens the studio.
@@ -508,6 +523,23 @@ function collection(desk,country) {
   assets.forEach(a=>a.spot && observer.observe(a.spot));
   document.fonts.ready.then(arrange);      // the text above may move once its fonts arrive
   return ()=>{observer.disconnect();viewer.remove();studio?.remove();lake?.remove();lives.forEach(l=>l?.remove())};
+}
+// Desk pictures that lie beside a sheet of text, in a column where a scrap picture would go:
+// by country, the sheet of text (counted from 0) and the desk pictures (counted from 0) beside it.
+const deskSpots={
+  Vietnam:{0:[{picture:0}], 1:[{picture:1}, {picture:2, width:'74%', at:'flex-end'}]}
+};
+function spotColumn(country,i) {
+  const column=document.createElement('div');
+  column.className='spot-column';
+  column.style.cssText='flex:0 1 auto;width:min(27vw,400px);min-width:0;display:flex;flex-direction:column;gap:5vh;margin-top:3vh;pointer-events:none';
+  for(const {picture,width,at} of deskSpots[country.name]?.[i]||[]) {
+    const asset=country.assets[picture], spot=document.createElement('div');
+    spot.style.cssText=`width:${width||'100%'};align-self:${at||'auto'};aspect-ratio:${asset.width}/${asset.height}`;
+    column.append(spot);
+    asset.spot=spot;
+  }
+  return column;
 }
 function countryPage(country) {
   // India's full-page p5 sketch has its own typography and global callbacks.
@@ -568,12 +600,13 @@ function countryPage(country) {
     text.prepend(paper);
     sheet.append(text);
     const picture=scraps[country.name][i];
+    if(picture==='spots') sheet.append(spotColumn(country,i));
     if(usa) america.margin(sheet,i);
     else if(!picture) sheet.classList.add('wide');            // no decoration: one long sheet across the page
     else if(i===0) sheet.classList.add('bare');          // the opening text sits on the page itself
     if(!sheet.matches('.bare')) text.append(clip());
-    if(picture==='kitchen') sheet.classList.add('picture-left');   // the photo first, the text beside it
-    if(picture) sheet.append(scrap(picture));
+    if(picture==='kitchen' || picture==='spots' && i===0) sheet.classList.add('picture-left');   // the photo first, the text beside it
+    if(picture && picture!=='spots') sheet.append(scrap(picture));
     if(picture==='stamp') sheet.append(scrap('postmark'));
     const pin=pinned[country.name]?.[i];
     if(pin?.stamp || pin?.postmark || pin?.sticky || pin?.tags || pin?.walls) {
