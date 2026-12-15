@@ -412,4 +412,5 @@ html:has(.viewer[open]) {overflow:hidden}
   .studio .stage {width:100%; justify-self:center; margin-bottom:0}
   .studio .tools {gap:.2em 1.2em}
 }
-@media (max-width:600px) {.studio .stage {aspect-ratio:.72; width:min(100%,62svh)}}
+@media (max-width:600px) {.studio .stage {aspect-ratio:.72; width:min(100%,62svh)}}/* ---------- The lake at night: custom/aurora/lake-sheet.js ---------- */
+.lake .stage {aspect-ratio:16/9}

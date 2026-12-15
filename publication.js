@@ -15,6 +15,7 @@ const papers = [
 // What is on them, in the same order. image: a file path. caption: shown beside the opened sheet.
 // rest, when given, lays that sheet somewhere other than where papers puts it.
 // paint: true makes the sheet the "Paint it yourself" studio (custom/paint-it-yourself/) instead of a picture.
+// lake: true makes the sheet open the living aurora (custom/aurora/) instead of a picture.
 const documents = {
   Afghanistan:[                                       // web copies (2000 px) of the originals in picture/afghanistan/
     {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', rest:[31,40,6]},
@@ -44,12 +45,12 @@ const documents = {
     {image:'', caption:''},
     {image:'', caption:''}
   ],
-  Iceland:[
-    {image:'', caption:''},
-    {image:'', caption:''},
-    {image:'', caption:''},
-    {image:'', caption:''},
-    {image:'', caption:''}
+  Iceland:[                                           // four lakes from custom/aurora/, saved as pictures
+    {image:'assets/iceland/1-aurora-4321.jpg', caption:''},
+    {image:'assets/iceland/2-aurora-1111.jpg', caption:''},
+    {image:'assets/iceland/3-aurora-2468.jpg', caption:''},
+    {image:'assets/iceland/4-aurora-8080.jpg', caption:''},
+    {lake:true}
   ]
 };
 const countries = ['Afghanistan','India','Vietnam','America','Iceland'].map(name=>({
@@ -250,7 +251,7 @@ function contents() {
 // The loose sheets: drag one anywhere on the page, click it to open it large.
 // A sheet stays where it was left until the site is reloaded.
 function collection(desk,country) {
-  const {assets}=country, pictures=assets.filter(a=>!a.paint);
+  const {assets}=country, pictures=assets.filter(a=>!a.paint && !a.lake);
   const spread=()=>desk.clientWidth/desk.clientHeight<1.3?1.55:1;    // the taller desk of a phone
   // Two of the five are clipped and three taped, or the other way round: a new mix on every visit.
   const clips=Math.random()<.5?2:3;
@@ -265,11 +266,12 @@ function collection(desk,country) {
     button.style.width=asset.width+'%';
     button.style.aspectRatio=asset.width+'/'+asset.height;
     button.style.zIndex=asset.level??=index;
-    if(asset.paint) {                        // the studio's sheet: its name, written on it
+    if(asset.paint || asset.lake) {          // the studio's (or the lake's) sheet: its name, written on it
+      const name=asset.paint?'Paint it yourself':'The lake at night';
       button.classList.add('paint-sheet');
-      button.setAttribute('aria-label','Paint it yourself');
+      button.setAttribute('aria-label',name);
       const words=document.createElement('span');
-      words.textContent='Paint it yourself';
+      words.textContent=name;
       button.append(words);
     } else if(asset.image) {
       const img=new Image();
@@ -337,6 +339,7 @@ function collection(desk,country) {
     button.onclick=()=>{
       if(moved) moved=false;                 // the end of a drag
       else if(asset.paint) studio.open();
+      else if(asset.lake) lake.open();
       else viewer.open(pictures.indexOf(asset));
     };
     desk.append(button);
@@ -363,15 +366,16 @@ function collection(desk,country) {
     ]:asset.base.rest;
   }
   // The viewer turns through the pictures only; the studio's sheet opens the studio.
-  const viewer=documentViewer(country.name,pictures,sheets.filter((_,i)=>!assets[i].paint));
+  const viewer=documentViewer(country.name,pictures,sheets.filter((_,i)=>!assets[i].paint && !assets[i].lake));
   const paintAt=assets.findIndex(a=>a.paint), studio=paintAt<0?null:paintStudio(sheets[paintAt]);
+  const lakeAt=assets.findIndex(a=>a.lake), lake=lakeAt<0?null:lakeSheet(sheets[lakeAt]);
   const arrange=()=>sheets.forEach((button,i)=>place(button,assets[i]));
   arrange();
   const observer=new ResizeObserver(arrange);
   observer.observe(desk);
   assets.forEach(a=>a.spot && observer.observe(a.spot));
   document.fonts.ready.then(arrange);      // the text above may move once its fonts arrive
-  return ()=>{observer.disconnect();viewer.remove();studio?.remove()};
+  return ()=>{observer.disconnect();viewer.remove();studio?.remove();lake?.remove()};
 }
 function countryPage(country) {
   main.innerHTML='<article><h1></h1><div class="copy"></div></article><div class="desk"></div>';
