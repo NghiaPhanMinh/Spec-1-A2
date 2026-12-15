@@ -29,8 +29,40 @@ const afghanPieces = (() => {
       <svg viewBox="0 0 100 40" aria-hidden="true"><polyline points="${points.join(' ')}"/>${points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7"/>`).join('')}</svg>
     </div>`;
 
+  // The chadari's mesh, drawn in pencil: two sets of crossing lines, each gone over twice by a hand
+  // that wavers, then roughened and grained by a filter like the viewer's pencil arrows.
+  let s = 7;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647 - .5;
+  const strand = (c, dir, w, o) => {
+    let d = '';
+    for (let x = -12; x <= 212; x += 14) d += (d ? 'L' : 'M') + (x + r() * 1.2).toFixed(1) + ' ' + (dir * x + c + r() * 1.4).toFixed(1);
+    return `<path d="${d}" stroke-width="${w}" opacity="${o}"/>`;
+  };
+  let threads = '', shine = '';
+  for (let c = -212; c < 400; c += 11) {
+    threads += strand(c, 1, 2.6, .85) + strand(c + .9, 1, 1.4, .5);
+    shine += strand(c + 4.5, 1, .9, .55);
+  }
+  for (let c = -12; c < 400; c += 11) {
+    threads += strand(c, -1, 2.6, .85) + strand(c - .9, -1, 1.4, .5);
+    shine += strand(c - 4.5, -1, .9, .55);
+  }
+  const mesh = `<svg viewBox="0 0 200 184" preserveAspectRatio="none">
+      <filter id="af-pencil" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="3" result="wave"/>
+        <feDisplacementMap in="SourceGraphic" in2="wave" scale="2.4" result="line"/>
+        <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="8" result="tooth"/>
+        <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.7" result="grain"/>
+        <feComposite in="line" in2="grain" operator="in"/>
+      </filter>
+      <g filter="url(#af-pencil)" fill="none" stroke-linecap="round">
+        <g stroke="#9DBBE0">${shine}</g>
+        <g stroke="#142640">${threads}</g>
+      </g>
+    </svg>`;
+
   const swatch = `<div class="polaroid">
-      <div class="mesh" aria-hidden="true"></div>
+      <div class="mesh" aria-hidden="true">${mesh}</div>
       <p class="label">Swatch No. 01 — Chadari blue</p>
       <p class="thought">a whole world,<br>through this.</p>
     </div>`;
@@ -92,7 +124,10 @@ const afghanPieces = (() => {
     flag: 'The black, red and green flag of the Islamic Republic of Afghanistan, flown until August 2021 and still carried by Afghans at protests and abroad. Painted in watercolour and pencil.'
   };
   let flagImage;
-  return { walls, swatch, law, captions, flag: () => flagImage ??= paintFlag() };
+  const flag = () => flagImage ??= paintFlag();
+  // the flag on a card of the page's paper, held by a strip of tape
+  const flagCard = () => `<div class="flag-card"><img src="${flag()}" alt="" draggable="false"><i class="tape" data-hue="2" aria-hidden="true"></i></div>`;
+  return { walls, swatch, law, captions, flag, flagCard };
 })();
 
 /* The flag, painted with the site's watercolour brush (custom/paint-it-yourself/brush.js:
@@ -162,7 +197,7 @@ function paintFlag() {
   const oval = (cx, cy, rx, ry, turn, n = 10) => Array.from({ length: n }, (_, i) => { const a = 2 * Math.PI * i / n, x = rx * Math.cos(a), y = ry * Math.sin(a); return [cx + x * Math.cos(turn) - y * Math.sin(turn), cy + x * Math.sin(turn) + y * Math.cos(turn)]; });
 
   const paper = layer(), paint = layer();
-  paper.fillStyle = PAL.card; paper.fillRect(0, 0, W, H);
+  // no paper of its own: the card it lies on shows through, where the paint skips too
   const x0 = 120, y0 = 115, x1 = W - 120, y1 = H - 115, bw = (x1 - x0) / 3;
 
   // the three bands, each laid twice so the colour pools unevenly
@@ -201,5 +236,5 @@ function paintFlag() {
   for (let k = 0; k < 4; k++) sketch(paper, [[cx + 30 + k * 7, cy + 70 - k * 9], [cx + 54, cy + 70 - k * 9]], 1);   // the minbar's steps
   for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + (k - 4) * .17; sketch(paper, [[cx + Math.cos(a) * 100, cy - 8 + Math.sin(a) * 100], [cx + Math.cos(a) * 136, cy - 8 + Math.sin(a) * 136]], 1); }   // rays above
   sketch(paper, [[cx - 92, cy + r * .95], [cx, cy + r * 1.12], [cx + 92, cy + r * .95]], 1);
-  return paper.canvas.toDataURL('image/jpeg', .9);
+  return paper.canvas.toDataURL('image/webp', .9);   // keeps the transparency; a browser without webp gives png
 }

@@ -9,7 +9,8 @@
 .loose-piece.held {cursor:grabbing; z-index:30}
 
 /* the walls go up: squared paper, a list of years and a line that only climbs */
-.piece-walls {right:calc(100% - var(--shift) + .6vw); top:52%; width:clamp(200px,calc(var(--shift)*.58),310px); rotate:-2deg}
+.piece-walls {right:calc(100% - var(--shift) + 6.1*clamp(24px,2vw,34px) + 6px); top:clamp(8px,.6vw,20px); width:clamp(170px,calc(var(--shift)*.55),310px);   /* just left of the index tags (their font: 6.1 of it), over the postmark */
+  rotate:-2deg}
 .beside-tags .postmark-stamp {top:24%}   /* up beside the tags, to leave the walls room */
 .squared {
   padding:7cqi 6cqi 5cqi 7cqi; color:var(--af-print);
@@ -29,14 +30,15 @@
 .piece-swatch {right:calc(var(--shift)*.36); top:clamp(80px,5.2vw,140px); width:clamp(150px,13vw,215px); rotate:4deg}
 .beside-note .sticky {right:calc(var(--shift)*.12)}   /* as laid out in the reference: the swatch overlaps its lower left */
 .polaroid {padding:6cqi 6cqi 5cqi; background:var(--grain) #F3EEE3}
-.polaroid .mesh {
-  aspect-ratio:1/.92; box-shadow:inset 0 0 0 1px rgb(0 0 0 / .18);
-  background:
-    repeating-linear-gradient(45deg,rgb(18 38 70 / .85) 0 1.1cqi,transparent 1.1cqi 3.3cqi),
-    repeating-linear-gradient(-45deg,rgb(18 38 70 / .85) 0 1.1cqi,transparent 1.1cqi 3.3cqi),
-    repeating-linear-gradient(45deg,transparent 0 1.6cqi,rgb(150 185 230 / .35) 1.6cqi 2.2cqi,transparent 2.2cqi 3.3cqi),
-    #3E6DA6;
-}
+.polaroid .mesh {aspect-ratio:1/.92; overflow:hidden; box-shadow:inset 0 0 0 1px rgb(0 0 0 / .18); background:var(--grain) #3E6DA6}   /* the threads are pencil, in pieces.js */
+.polaroid .mesh svg {display:block; width:100%; height:100%}
+
+/* the flag, at the top of the page, under the two notes: a card of paper with the flag painted on it */
+.piece-flag {right:min(calc(var(--shift)*.12 + clamp(170px,16vw,250px)*.62), calc(50% - 2.05*clamp(60px,9vw,170px) - 2.5vw - 24px - clamp(200px,18vw,300px)));   /* clear of the title, which is about 4.1 times its font size wide */
+  top:calc(-1*clamp(40px,4.5vw,80px) - clamp(170px,16vw,250px)*.56); width:clamp(200px,18vw,300px); rotate:-1.6deg}
+.flag-card {position:relative; padding:4.5cqi 5cqi; background:var(--grain) #F3EEE3}
+.flag-card img {display:block; width:100%; aspect-ratio:3/2; margin:-3cqi 0}   /* the painted flag has its own margin */
+.flag-card .tape {--w:44cqi; --tape-x:50%; --tape-turn:-2deg}
 .polaroid .label {margin:4cqi 0 0; font:400 4.3cqi/1.25 var(--title); letter-spacing:.04em; text-transform:uppercase; color:var(--af-print); text-wrap:balance}
 .polaroid .thought {margin:1.5cqi 0 0; font:normal 9cqi/1.05 var(--note); color:var(--af-ink); white-space:nowrap}
 
@@ -95,6 +97,7 @@
   .beside-note, .beside-tags {flex-wrap:wrap}
   .pinned > .loose-piece {position:relative}
   .beside-note .sticky {right:auto}
+  .piece-flag {right:auto; top:auto; width:min(46vw,260px); margin:0 2vw 18px 0}
   .piece-swatch {width:min(26vw,170px); right:auto; top:auto; margin-left:-3vw}
   .beside-tags .postmark-stamp {top:auto}
   .piece-walls {order:-1; width:min(62vw,320px); right:auto; top:auto; margin:0 0 26px 3vw}

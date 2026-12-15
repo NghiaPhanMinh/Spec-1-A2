@@ -31,8 +31,7 @@ const documents = {
     {width:26,height:18, image:'', caption:'', at:[54,24.1,1]},       // to be filled in
     {width:12,height:15.2, note:'no women is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5]},
     {width:12,height:15.2, note:'i still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2},  // under the fourth picture
-    {width:30,height:30*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[22.7,12.1,1], level:0},   // the cover of an A4 page; it unfolds
-    {width:22,height:22/1.5, get image(){return afghanPieces.flag()}, caption:afghanPieces.captions.flag, at:[53,51.8,-2]}   // painted when first shown
+    {width:30,height:30*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[22.7,12.1,1], level:0}   // the cover of an A4 page; it unfolds
   ],
   India:[
     {image:'', caption:''},
@@ -150,9 +149,9 @@ const scraps={
 // picture: the desk sheet (counted from 0) that lies beside this sheet on a wide screen; on a narrower one it stays on the desk.
 const pinned={
   Afghanistan:{
-    0:{stamp:['Kabul','Afghanistan','arrived'], sticky:'it just really sad knowing that i cant do anything at the moment...', stickyCaption:afghanPieces.captions.sticky, swatch:true},
-    1:{postmark:['Kabul','Afghanistan','15 VIII 21'], tags:['Quiet resistance','Allies'], walls:true},
-    2:{picture:2}
+    0:{flag:true, stamp:['Kabul','Afghanistan','arrived'], sticky:'it just really sad knowing that i cant do anything at the moment...', stickyCaption:afghanPieces.captions.sticky, swatch:true},
+    1:{postmark:['Kabul','Afghanistan','15 VIII 21'], tags:['Quiet resistance','Allies'], walls:true, unclipped:true},
+    2:{picture:2, unclipped:true}
   }
 };
 // A rubber stamp in red ink, drawn as SVG; the ink is broken up by noise so it looks pressed by hand.
@@ -327,6 +326,14 @@ function momentum() {
     }
   };
 }
+// What was picked up last lies on top, and stays there when it is let go. The layers are the desk (its
+// sheets keep their own order inside it) and each loose piece; each pick-up moves one to the top of the list.
+let layers=[];
+function lift(el) {
+  layers=layers.filter(e=>e!==el && e.isConnected);
+  layers.push(el);
+  layers.forEach((e,i)=>e.style.zIndex=5+i);           // above the desk (3) and the loose pieces not yet moved (4)
+}
 // Lets a pinned thing (the sticky note) be dragged anywhere, by moving it from where it was laid out.
 // Given a caption, a press that does not move it opens it in the viewer: it sends an 'inspect' event, which collection() hears.
 function loose(el,caption) {
@@ -348,6 +355,7 @@ function loose(el,caption) {
     grip={id:e.pointerId, x:e.clientX-dx, y:e.clientY+scrollY-dy, from:[e.clientX,e.clientY]};
     try {el.setPointerCapture(e.pointerId)} catch {}
     el.classList.add('held');
+    lift(el);
     throwing.track(e.clientX,e.clientY+scrollY);
   };
   el.onpointermove=e=>{
@@ -476,6 +484,7 @@ function collection(desk,country) {
         try {button.setPointerCapture(e.pointerId)} catch {}   // the pointer may already be gone
         button.classList.add('held');
         button.style.zIndex=asset.level=Math.max(...assets.map(a=>a.level))+1;
+        lift(desk);                          // the desk, and so this sheet, over the loose pieces beside the text
         addEventListener('scroll',scrolled,{passive:true});
         edge=requestAnimationFrame(nearEdge);
       }
@@ -629,14 +638,15 @@ function countryPage(country) {
     if(usa) america.margin(sheet,i);
     else if(!picture) sheet.classList.add('wide');            // no decoration: one long sheet across the page
     else if(i===0) sheet.classList.add('bare');          // the opening text sits on the page itself
-    if(!sheet.matches('.bare')) text.append(clip());
+    const pin=pinned[country.name]?.[i];
+    if(!sheet.matches('.bare') && !pin?.unclipped) text.append(clip());
     if(picture==='kitchen' || picture==='spots' && i===0) sheet.classList.add('picture-left');   // the photo first, the text beside it
     if(picture && picture!=='spots') sheet.append(scrap(picture));
     if(picture==='stamp') sheet.append(scrap('postmark'));
-    const pin=pinned[country.name]?.[i];
     if(pin?.stamp || pin?.postmark || pin?.sticky || pin?.tags || pin?.walls) {
       const box=document.createElement('div');
       box.className='pinned '+(pin.tags?'beside-tags':'beside-note');
+      if(pin.flag) box.append(loose(piece('flag',afghanPieces.flagCard()),afghanPieces.captions.flag));   // under the notes
       if(pin.stamp) box.append(rubberStamp(pin.stamp));
       if(pin.postmark) box.append(postmark(pin.postmark));
       if(pin.sticky) box.append(loose(stickyNote(pin.sticky),pin.stickyCaption));
