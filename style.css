@@ -142,7 +142,9 @@ nav a:nth-child(3n+2) {rotate:.8deg}
 .sheet:nth-child(odd) > .tape {--tape-x:38%; --tape-turn:4deg}
 .exhibit > .tape {--w:clamp(110px,14vw,230px)}
 .info > .note {grid-column:1/5; width:min(100%,330px); margin:-10px 0 0 -2vw; rotate:-3deg}
-.info > .introduction {grid-column:5/11; margin-top:3vh}
+.info > .intro-sheet {grid-column:5/11; margin-top:3vh; position:relative; isolation:isolate; padding:clamp(28px,3vw,56px) clamp(26px,3.4vw,64px)}   /* the introduction, on a sheet of paper */
+.intro-sheet .paper {rotate:-.5deg}
+.intro-sheet .introduction {margin:0; font:var(--text)}
 
 .paper {position:absolute; z-index:-1; inset:0; filter:var(--lift)}
 .paper i {position:absolute; inset:0; background:var(--grain) var(--tone,#E9DFCF)}
@@ -151,6 +153,8 @@ nav a:nth-child(3n+2) {rotate:.8deg}
 .world-map {position:relative; width:100%; aspect-ratio:2/1; background:rgb(239 230 216 / .55)}
 .world-map:empty {display:grid; place-items:center; border:1px dashed rgb(26 13 11 / .4)}
 .world-map:empty::after {content:'World map'; font:normal 26px var(--display); opacity:.65}
+.world-canvas {position:absolute; inset:0; width:100%; height:100%}   /* painted in custom/world-map.js */
+.map-flag {position:absolute; container-type:inline-size; filter:var(--lift)}   /* the five flags over the map, to be moved */
 
 /* ---------- iceberg ---------- */
 /* Two rows, air and sea: the text stands in the air, the berg in both. --u is 1/900 of the berg's width. */
@@ -338,7 +342,7 @@ html:has(.viewer[open]) {overflow:hidden}
 /* ---------- tablet ---------- */
 @media(max-width:1000px) {
   .info > .note {grid-column:1/5; margin-left:-3vw}
-  .info > .introduction {grid-column:5/-1}
+  .info > .intro-sheet {grid-column:5/-1}
   .map-sheet {grid-column:1/-1; margin-right:-7.5vw}
   .iceberg {--u:calc(62vw/900); grid-template-rows:auto calc(340*var(--u)) calc(640*var(--u))}
   .iceberg > .supporting {grid-area:1/1/2/3; max-width:24em}
@@ -360,10 +364,11 @@ html:has(.viewer[open]) {overflow:hidden}
   nav::before {top:calc(27% - 1px)}
   nav::after {content:''; position:absolute; z-index:-1; left:-8px; right:-10px; top:calc(73% - 1px); height:3px; rotate:-.4deg; background:repeating-linear-gradient(115deg,var(--wood) 0 4px,var(--earth) 4px 7px)}
   .info {display:block; padding:30px 22px 0}
-  .info > .introduction {margin-top:0}
+  .info > .intro-sheet {margin-top:0}
   .info > .note {float:none; width:56%; margin:0 0 22px auto; rotate:3deg}
   .map-sheet {margin:54px -14px 0; padding:16px}
   .world-map {aspect-ratio:4/3}
+  .map-flag {min-width:18%}   /* the flags stay large enough to see */
   .iceberg {
     --u:calc((100vw - 27px)/900); margin:44px -22px 0; column-gap:0;
     grid-template-columns:minmax(0,1fr); grid-template-rows:auto calc(292*var(--u) + 104px) calc(608*var(--u) + 84px);

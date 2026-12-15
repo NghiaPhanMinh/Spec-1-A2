@@ -269,8 +269,8 @@ function thread(berg) {
 }
 function contents() {
   main.innerHTML=`<section class="info">
-    <header class="title"><h1></h1><div class="generative-title" aria-hidden="true"></div></header>
-    <p class="introduction"></p>
+    <header class="title static"><h1></h1></header>
+    <div class="intro-sheet"><span class="paper"><i></i></span><p class="introduction"></p></div>
     <div class="map-sheet"><span class="paper"><i></i></span><div class="world-map"></div></div>
     <div class="iceberg">
       <p class="supporting"></p>
@@ -283,7 +283,7 @@ function contents() {
       <p class="note-below" aria-hidden="true">harder to notice. still there.</p>
     </div>
   </section>`;
-  main.querySelector('.introduction').before(scrap('note'));
+  main.querySelector('.intro-sheet').before(scrap('note'));
   main.querySelector('.map-sheet').append(clip());
   main.querySelector('h1').textContent=info.heading;
   main.querySelector('.introduction').textContent=info.introduction;
@@ -295,10 +295,10 @@ function contents() {
     main.querySelector('ol').append(row);
   });
   const closeThread=thread(main.querySelector('.berg'));
-  const closeEdge=tornEdge(main.querySelector('.map-sheet i'),5);
-  const closeTitle=generativeTitle(main.querySelector('.generative-title'),info.heading);
+  const closeEdge=tornEdge(main.querySelector('.map-sheet i'),5), closeIntro=tornEdge(main.querySelector('.intro-sheet i'),4);
+
   const closeMap=worldMap(main.querySelector('.world-map'));
-  return ()=>{closeTitle?.();closeMap?.();closeThread();closeEdge()};
+  return ()=>{closeMap?.();closeThread();closeEdge();closeIntro()};
 }
 // The loose sheets: drag one anywhere on the page, click it to open it large.
 // A sheet stays where it was left until the site is reloaded.
