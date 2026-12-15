@@ -140,7 +140,7 @@ const notes={
 const scraps={
   Afghanistan:[],
   India:['marks','torn','coffee'],
-  Vietnam:['spots','spots'],   // spots: where desk pictures lie beside the text (deskSpots)
+  Vietnam:[],   // laid out by noteSheets instead
   America:[],
   Iceland:['stamp','journal','photo']
 };
@@ -561,8 +561,63 @@ function collection(desk,country) {
 // Desk pictures that lie beside a sheet of text, in a column where a scrap picture would go:
 // by country, the sheet of text (counted from 0) and the desk pictures (counted from 0) beside it.
 const deskSpots={
-  Vietnam:{0:[{picture:0}], 1:[{picture:1}, {picture:2, width:'74%', at:'flex-end'}]}
+  Vietnam:{0:[{picture:0}], 3:[{picture:1}], 4:[{picture:2}]}
 };
+// A country whose text goes one paragraph to a sheet, each laid to the left or the right in turn.
+// side: where the sheet lies. sticky: a sticky note instead of a sheet of paper.
+// Beside it, in the space it leaves: its desk pictures (deskSpots), or a scrap picture.
+const noteSheets={
+  Vietnam:[
+    {side:'left'},                    // the door: the clean tiles beside it
+    {side:'right', scrap:'coffee'},
+    {side:'left', sticky:true},
+    {side:'right'},                   // the corridor: the broken tiles
+    {side:'left'},                    // the kitchen: the old photo
+    {side:'right', sticky:true}
+  ]
+};
+let noteStyle=null;
+function noteSheetStyle() {               // kept here with the code that needs it
+  if(noteStyle) return;
+  noteStyle=document.createElement('style');
+  noteStyle.textContent=`
+    .leaf.note-leaf {justify-content:space-between; align-items:flex-start; margin-left:0; margin-right:0}
+    .leaf.note-leaf.left {flex-direction:row}
+    .leaf.note-leaf.right {flex-direction:row-reverse}
+    .leaf.note-leaf:not(:first-child) {margin-top:clamp(34px,6vh,70px)}
+    .leaf.note-leaf .text {flex:0 1 40rem}
+    .leaf.note-leaf.left {--lean:-.6deg}
+    .leaf.note-leaf.right {--lean:.7deg}
+    .leaf.note-leaf.left .text > .clip {--clip-x:7%; --clip-turn:0deg}
+    .leaf.note-leaf.right .text > .clip {--clip-x:86%; --clip-turn:4deg}
+    .leaf.note-leaf > .scrap {width:min(24vw,340px); margin-top:2vh}
+    .leaf.note-leaf .text.sticky-text {flex:0 1 27rem; padding:2.2em 1.4em 1.5em 1.6em; font:normal clamp(25px,1.15rem + .85vw,36px)/1.1 var(--note); color:var(--brick); filter:var(--lift); rotate:-2deg}
+    .leaf.note-leaf.right .text.sticky-text {rotate:2.5deg}
+    .sticky-text::before {content:''; position:absolute; z-index:-1; inset:0; background:var(--grain) #E9D7A1; clip-path:polygon(0 1%,100% 0,99% 97%,100% 100%,2% 99%)}
+    .sticky-text > .tape {--w:clamp(80px,7vw,120px); --tape-x:46%; --tape-turn:-3deg}
+    @media (max-width:760px) {
+      .leaf.note-leaf.left, .leaf.note-leaf.right {flex-direction:column; align-items:flex-start}
+      .leaf.note-leaf.right {align-items:flex-end}
+      .leaf.note-leaf .text {flex:none; width:92%}
+      .leaf.note-leaf .text.sticky-text {width:78%}
+      .leaf.note-leaf .spot-column {display:none}
+      .leaf.note-leaf > .scrap {width:46%}
+    }`;
+  document.head.append(noteStyle);
+}
+// Lays one paragraph's sheet: a note of paper with a clip, or a sticky note with tape.
+function noteSheet(sheet,text,paper,note,country,i) {
+  noteSheetStyle();
+  sheet.classList.add('note-leaf',note.side);
+  if(note.sticky) {
+    paper.remove();
+    text.classList.add('sticky-text');
+    text.append(tape());
+  } else text.append(clip());
+  if(deskSpots[country.name]?.[i]) sheet.append(spotColumn(country,i));
+  else if(note.scrap) sheet.append(scrap(note.scrap));
+  return note.sticky?()=>{}:tornEdge(paper.firstChild,4);
+}
 function spotColumn(country,i) {
   const column=document.createElement('div');
   column.className='spot-column';
@@ -608,7 +663,7 @@ function countryPage(country) {
       } else element.append(part);
     });
     const onlyHeadings=leaf && ![...leaf.children].some(el=>el.tagName==='P');
-    if(usa || !leaf || !onlyHeadings && (heading || length+line.length>1500)) {
+    if(usa || noteSheets[country.name] || !leaf || !onlyHeadings && (heading || length+line.length>1500)) {
       leaf=document.createElement('div');
       leaf.className='leaf';
       copy.append(leaf);
@@ -633,6 +688,8 @@ function countryPage(country) {
     paper.append(document.createElement('i'));
     text.prepend(paper);
     sheet.append(text);
+    const note=noteSheets[country.name]?.[i];
+    if(note) return noteSheet(sheet,text,paper,note,country,i);
     const picture=scraps[country.name][i];
     if(picture==='spots') sheet.append(spotColumn(country,i));
     if(usa) america.margin(sheet,i);
