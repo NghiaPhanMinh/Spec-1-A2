@@ -61,9 +61,25 @@ function documentViewer(country, assets, sheets) {
       america.show(dialog,assets[current],id=>show(assets.findIndex(a=>a.art===id)));
       return;
     }
-    exhibit.classList.remove('folded-law', 'opened', 'piece-view');
+    exhibit.classList.remove('folded-law', 'opened', 'piece-view', 'own-view');
     find('.sources')?.remove();
     fit = null;
+    if (assets[current].view) {              // a piece that builds its own large view and answers its own clicks
+      exhibit.removeAttribute('style');
+      exhibit.replaceChildren();
+      exhibit.classList.add('own-view');
+      const { ratio = 1.5, width = 70 } = assets[current].view(exhibit) || {};
+      exhibit.style.aspectRatio = ratio;
+      exhibit.style.width = Math.min(width, 88 / 1.45 * ratio) + '%';
+      find('.words').textContent = caption;
+      if (assets[current].sources) {
+        const list = document.createElement('p');
+        list.className = 'sources';
+        list.innerHTML = assets[current].sources.map(([href, name]) => `<a href="${href}" target="_blank" rel="noopener">${name} ↗</a>`).join(' ');
+        find('.close').before(list);
+      }
+      return;
+    }
     if (assets[current].law) {               // an A4 page folded in thirds, which unfolds as the Texas statute does
       const { page, face, sources } = assets[current].law;
       const sheet = `<div class="law-a4">${page}</div>`;

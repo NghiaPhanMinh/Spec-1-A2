@@ -21,6 +21,10 @@ const papers = [
 // paint: true makes the sheet the "Paint it yourself" studio (custom/paint-it-yourself/) instead of a picture.
 // lake: true makes the sheet open the living aurora (custom/aurora/) instead of a picture.
 // live: a page, plays that page's animation when the sheet is pressed (custom/live-sheet.js); image stays on the sheet.
+// A Vietnam desk piece from custom/vietnam/pieces.js: a face on the desk and a view of its own when opened.
+// If that file is missing the sheet stays a blank placeholder, so the rest of the page still works.
+const vnPiece=(name,more)=>typeof vietnamPieces==='undefined'?{image:'',...more}:
+  {framed:true, face:()=>vietnamPieces[name].face(), view:e=>vietnamPieces[name].view(e), sources:vietnamPieces[name].sources, ...more};
 const documents = {
   Afghanistan:[                                       // web copies (2000 px) of the originals in picture/afghanistan/
     {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', at:[25.3,39.2,5], tone:'#BE847F'},
@@ -48,10 +52,10 @@ const documents = {
     {image:'assets/vietnam/2-clean-tiles.webp', framed:true, caption:'', width:22, height:18, rest:[85,21,-3], lean:-3},
     {image:'assets/vietnam/3-broken-tiles.webp', framed:true, caption:'', width:21, height:18, rest:[86,45,4], lean:4},
     {draw:()=>kitchenPhoto(), framed:true, caption:'', width:13, height:16.7, rest:[63,47,-2], lean:-2},   // custom/vietnam-kitchen.js
-    {...papers[0], image:'', caption:''},
-    {...papers[1], image:'', caption:''},
-    {...papers[2], image:'', caption:''},
-    {...papers[3], image:'', caption:''},
+    vnPiece('register', {width:13, height:26, rest:[15,36,-7], caption:'The family register (gia phả). It opens by itself; click the daughter’s name to write it in ink.'}),
+    vnPiece('cup', {width:14, height:10.5, rest:[30,14,0], caption:'The uncle’s tea cup. Lift the empty cup, the way he does.'}),
+    vnPiece('postcard', {width:28, height:18.67, rest:[37,37,-3], caption:'Greetings from the front door. Click the postcard to turn it over.'}),
+    vnPiece('hours', {width:30, height:19.4, rest:[77,38,2], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the cards to punch them again.'}),
     {...papers[4], image:'assets/vietnam/1-tiles-630164.jpg', live:'vietnam/index.html', title:'From the door to the kitchen', which:'Each press lays a new floor.'}   // a still of vietnam/; pressing it plays it
   ],
   America:[],
@@ -415,6 +419,9 @@ function collection(desk,country) {
       const words=document.createElement('p');
       words.textContent=asset.note;
       button.append(words);
+    } else if(asset.face) {                  // a piece that draws its own face (custom/vietnam/pieces.js)
+      button.classList.add('face-sheet');
+      button.innerHTML=asset.face();
     } else if(asset.draw) {                  // a picture drawn on every visit, on a canvas of its own
       const canvas=asset.canvas=asset.draw();
       canvas.removeAttribute('class');
