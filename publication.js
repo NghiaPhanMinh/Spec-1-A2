@@ -1,7 +1,6 @@
 const info = {
   heading:'Dispatches on Power',
   subheading:'From Kabul to Reykjavík',
-  quote:'The central question of gender equality is a question of power.',   // over the second sheet
   // above the map, one paragraph each
   introduction:[
     '“The central question of gender equality is a question of power.” This claim becomes clearer when we look at history. For thousands of years, women have been subjected to oppressive customs, restrictive laws and expectations beyond what any human being should reasonably be asked to bear. A key reason lies in the long-standing view of women as the “weaker sex”: more fragile and more in need of protection. Ironically, this view became the very basis on which men justified their control over women. What began as a difference in physical strength gradually became a deeply rooted mindset, shaping how women were perceived, addressed and treated. Given this biological disadvantage from the outset, resistance came at a far greater cost than silence.',
@@ -338,10 +337,10 @@ function contents() {
   const paragraphs=(el,texts)=>el.append(...texts.map(t=>{const p=document.createElement('p'); p.textContent=t; return p}));
   const [first,...rest]=info.introduction, [fourth,fifth]=info.supporting;
   paragraphs(main.querySelector('.intro-sheet.first'),[first]);
+  // its first sentence, gone over once in pink highlighter, for good
+  const opening=main.querySelector('.intro-sheet.first p'), [lead]=opening.textContent.match(/^.*?power\.[”"]?/)||[];
+  if(lead){const mark=document.createElement('mark'); mark.className='pink'; mark.textContent=lead; opening.firstChild.textContent=opening.textContent.slice(lead.length); opening.prepend(mark)}
   paragraphs(main.querySelector('.intro-sheet.second'),rest);
-  const quote=document.createElement('blockquote');
-  quote.textContent=info.quote;
-  main.querySelector('.intro-sheet.second').prepend(quote);   // small, over the second paragraph
   paragraphs(main.querySelector('.intro-sheet.third'),[fourth]);
   paragraphs(main.querySelector('.supporting'),[fifth]);
   main.querySelector('.intro-sheet.first').prepend(postmark(['Departure','Five countries','SDG 5']));   // stamped on the first sheet, top right
