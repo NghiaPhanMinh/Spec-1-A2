@@ -57,7 +57,8 @@ function icelandLake(main, country) {
   };
   button.onclick = open; cam.onclick = open;
   rows();
-  return () => { lake.remove(); viewer.remove(); figure.remove(); main.style.removeProperty('--ice-rows'); main.style.removeProperty('--ice-rows-wide'); };
+  const closeCard = typeof icelandPostcard === 'function' ? icelandPostcard(main, figure) : null;
+  return () => { closeCard?.(); lake.remove(); viewer.remove(); figure.remove(); main.style.removeProperty('--ice-rows'); main.style.removeProperty('--ice-rows-wide'); };
 }
 
 // A shot opened large, in the same viewer as the other papers: the print, its number, Back.
