@@ -131,22 +131,8 @@ function backTag() {
   a.classList.add('back');
   a.setAttribute('aria-label','Back to About');
   a.querySelector('.label').replaceChildren(...[...'Back'].map((letter,i)=>{const el=document.createElement('i'); el.textContent=letter; el.style.setProperty('--i',i); return el}));
-  // a thread in the corner, through the tag's hole: in from the left edge of the window, out at the bottom
-  const string=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  string.classList.add('thread','back-thread');
-  string.ariaHidden='true';
-  string.innerHTML='<path/><path/>';
-  document.body.append(string,a);
-  const draw=()=>{
-    const box=a.getBoundingClientRect(), em=parseFloat(getComputedStyle(a).fontSize);
-    const x=box.right-.95*em, y=box.top+box.height*.42-Math.sin(3*Math.PI/180)*(box.width/2), h=innerHeight;   // the hole, near the right end
-    const d=`M-12,${y-2.4*em} C${x*.35},${y-2.2*em} ${x-1.6*em},${y-.9*em} ${x},${y} C${x+1.1*em},${y+.8*em} ${x+.6*em},${h-y>2*em?y+1.6*em:h-6} ${x+1.6*em},${h+12}`;
-    string.querySelectorAll('path').forEach(p=>p.setAttribute('d',d));
-  };
-  const sizes=new ResizeObserver(draw); sizes.observe(a);
-  const later=()=>requestAnimationFrame(draw);   // once the window has its new size
-  addEventListener('resize',later);
-  return ()=>{a.remove();string.remove();sizes.disconnect();removeEventListener('resize',later)};
+  document.body.append(a);
+  return ()=>a.remove();
 }
 // A silver paper clip on the top edge of a sheet: the clip of assets/kit/clip.webp, made silver in style.css.
 function clip() {
