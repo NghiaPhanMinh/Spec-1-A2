@@ -1,6 +1,8 @@
 /* main.js - paints a lake, shows it while it grows, new lake / save. */
 let job = null, lake = null, seedNow = 0, clock = 0, say = () => {}, aim = { x: 0, y: 0 };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ?still: on the Iceland page the lake through the tear is painted once and then rests (it moves only when opened large)
+const rests = location.search.includes('still');
 const $ = id => document.getElementById(id);
 const freshSeed = () => 1 + Math.floor(Math.random() * 999998);
 
@@ -36,6 +38,7 @@ function draw() {
   if (!still) { lake.look ||= { x: 0, y: 0 }; lake.look.x += (aim.x - lake.look.x) * .06; lake.look.y += (aim.y - lake.look.y) * .06; }
   clear(); const st = Aurora.show(lake, drawingContext, clock);
   $('caption').classList.toggle('on', st.calm < .5);
+  if (rests && lake.done) noLoop();
 }
 
 function savePNG() { if (lake?.done) drawingContext.canvas.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `aurora-${seedNow}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); }); }

@@ -128,14 +128,14 @@ function lakeSheet(sheet) {
   dialog.setAttribute('aria-label', 'The lake at night');
   dialog.innerHTML = `
     <div class="stage">
-      <div class="easel"><div class="canvas"></div><i class="clip" aria-hidden="true"></i></div>
+      <div class="easel"><div class="canvas"></div><i class="clip" aria-hidden="true"></i><i class="flash" aria-hidden="true"></i></div>
+      <button class="camera" type="button" aria-label="Take the shot: save this lake as a picture">${camera()}<span class="shot-note">take the shot</span></button>
     </div>
     <div class="caption">
       <h2>The lake at night</h2>
       <p class="which lake-no" aria-live="polite"></p>
       <div class="tools">
         <button class="new" data-stroke>New</button>
-        <button class="take" data-stroke>Take the shot</button>
       </div>
       <button class="close" data-stroke>Back</button>
     </div>`;
@@ -146,7 +146,7 @@ function lakeSheet(sheet) {
     dialog.showModal();
     if (!frame) {
       frame = document.createElement('iframe');
-      frame.src = 'custom/aurora/index.html?embed&v=3';
+      frame.src = 'custom/aurora/index.html?embed&v=4';
       frame.title = 'The aurora reflected in a lake at night';
       frame.style.cssText = 'border:0;width:100%;height:100%;display:block';
       holder.append(frame);
@@ -156,9 +156,15 @@ function lakeSheet(sheet) {
   const win = () => frame?.contentWindow, no = dialog.querySelector('.lake-no');
   const api = () => win()?.lakeApi, label = () => { const n = api()?.seed(); if (n) no.textContent = 'Lake no. ' + n; };
   dialog.querySelector('.new').onclick = () => { api()?.fresh(); label(); };
-  dialog.querySelector('.take').onclick = () => api()?.save();
+  // the camera, drawn large beside the lake like the pencil on America's page: a flash, a print slides out, the lake is saved
+  const cam = dialog.querySelector('.camera'), easel = dialog.querySelector('.easel');
+  cam.onclick = () => {
+    [easel, cam].forEach(el => { el.classList.remove('shot'); void el.offsetWidth; el.classList.add('shot'); });
+    setTimeout(() => api()?.save(), 260);
+  };
   setInterval(() => { if (dialog.open) label(); }, 1000);
-  function close() { dialog.close(); sheet.focus({ preventScroll: true }); }
+  // closed, the lake is let go, so nothing keeps painting behind the page
+  function close() { dialog.close(); frame?.remove(); frame = null; sheet.focus({ preventScroll: true }); }
   dialog.querySelector('.close').onclick = close;
   dialog.oncancel = e => { e.preventDefault(); close(); };
   dialog.onclick = e => { if (e.target === dialog) close(); };
