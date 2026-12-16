@@ -207,3 +207,45 @@
 .grille-veil canvas {position:absolute; inset:0; width:100%; height:100%}
 .grille-veil.on {opacity:1}
 .look-hint {display:inline-block; margin-top:.6em; font:normal 1.15em/1.1 var(--note); opacity:.85}
+
+/* ---------- One physical scale for everything on the page ----------
+   The three reference pieces keep their sizes: the flag card (about 91 mm wide), the sticky note
+   (a 76 mm square) and the swatch polaroid (about 66 mm). --mm is a millimetre at their scale, taken
+   from the sticky note's width in each layout, and every other paper or ink mark is sized from what
+   it would measure on a real desk:
+     tape     washi, 12 mm wide                        rubber stamp   40 mm across
+     postmark a 33 mm ring (the card is 56 mm with its cancel lines)
+     the walls a 62 mm scrap of squared paper           index tags     lettered about 10 mm high
+     the last lined note, beside the text: the 55 mm of the other one on the desk
+   The desk's own sheets (prints of 110 to 145 mm, the postcard-sized painting and grille, the paper
+   clips of 33 mm) were already in scale, and their tape follows their width. */
+body[data-page=afghanistan] {--mm:calc(clamp(170px,16vw,250px)/76)}
+@media (min-width:1101px) and (max-width:1899px) {body[data-page=afghanistan] {--mm:calc(max(170px,15vw)/76)}}
+@media (max-width:1100px) {body[data-page=afghanistan] {--mm:calc(min(40vw,230px)/76)}}
+@media (max-width:760px) {body[data-page=afghanistan] {--mm:calc(35.7vw/76)}}
+
+body[data-page=afghanistan] .loose-piece .tape, body[data-page=afghanistan] .sticky .tape {height:calc(12*var(--mm))}
+body[data-page=afghanistan] .sheet > .tape {height:calc(var(--w)*.27)}
+body[data-page=afghanistan] .index-tags {font-size:calc(10.2*var(--mm))}
+body[data-page=afghanistan] .piece-walls {width:calc(62*var(--mm))}
+
+/* The ink marks shrink about where they were pressed: the rubber stamp about its middle, the
+   postmark about its ring (a third of the way across the card). --was is the width it had. */
+body[data-page=afghanistan] .beside-note .rubber-stamp {--was:clamp(110px,10.5vw,175px); width:calc(40*var(--mm)); translate:calc((var(--was) - 40*var(--mm))/-2) 0}   /* its top where it was: the flag still covers only its foot */
+body[data-page=afghanistan] .beside-tags .postmark-stamp {--was:clamp(200px,18vw,300px); width:calc(56*var(--mm)); translate:calc((var(--was) - 56*var(--mm))/3) calc((var(--was) - 56*var(--mm))/3)}
+@media (min-width:1101px) and (max-width:1899px) {
+  body[data-page=afghanistan] .spot.for-7 {width:calc(55*var(--mm))}
+}
+@media (max-width:1100px) {   /* in a row above or below the text: they only take less room */
+  body[data-page=afghanistan] .beside-note .rubber-stamp, body[data-page=afghanistan] .beside-tags .postmark-stamp {translate:none}
+}
+@media (max-width:760px) {   /* laid out by their left edges */
+  body[data-page=afghanistan] .beside-note .rubber-stamp {--was:21vw; translate:calc((var(--was) - 40*var(--mm))/2) calc((var(--was) - 40*var(--mm))/2)}
+  body[data-page=afghanistan] .beside-tags .postmark-stamp {--was:24.5vw}
+}
+@media (max-width:760px) {   /* the walls are smaller now: the postmark lies beside them, the tags under both */
+  body[data-page=afghanistan] .pinned.beside-tags {height:58vw}
+  body[data-page=afghanistan] .piece-walls {left:38vw; top:1vw}
+  body[data-page=afghanistan] .beside-tags .postmark-stamp {left:4vw; top:9vw}
+  body[data-page=afghanistan] .beside-tags .index-tags {top:44vw}
+}
