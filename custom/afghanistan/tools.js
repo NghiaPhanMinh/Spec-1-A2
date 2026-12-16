@@ -17,32 +17,59 @@ const afghanTools = (() => {
   let seed = 11;
   const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-  // The brush, lying to the right: a wooden handle as the pencil's, a metal ferrule, the bristles.
-  const brush = painted => `<svg viewBox="0 0 300 26" aria-hidden="true"><defs>
-      <linearGradient id="af-wood${painted}" x1="0" y1="0" x2="0" y2="1"><stop offset=".28" stop-color="#C89969"/><stop offset=".28" stop-color="#AB744A"/><stop offset=".73" stop-color="#AB744A"/><stop offset=".73" stop-color="#98603F"/></linearGradient>
-      <linearGradient id="af-metal${painted}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E6A64"/><stop offset=".3" stop-color="#E8E3D9"/><stop offset=".55" stop-color="#A9A398"/><stop offset="1" stop-color="#57534D"/></linearGradient></defs>
-    <path d="M96 7.5 L286 9.5 Q296 10 296 13 Q296 16 286 16.5 L96 18.5 Z" fill="url(#af-wood${painted})" stroke="#7F543E" stroke-width=".8"/>
-    <rect x="60" y="6" width="38" height="14" rx="2" fill="url(#af-metal${painted})"/>
-    <path d="M70 6.5v13M76 6.5v13" stroke="#57534D" stroke-width=".8" opacity=".7"/>
-    <path d="M61 6.5 C42 5 18 9 2 13 C18 17 42 21 61 19.5 Z" fill="#4A3426"/>
-    <path d="M58 9 C40 9 22 11 6 13 M58 13 H8 M58 17 C40 17 22 15 6 13" stroke="#2B1D14" stroke-width=".7" fill="none" opacity=".6"/>
-    ${painted ? `<path d="M34 8.2 C22 9.6 12 11 2 13 C12 15 22 16.4 34 17.8 Q38 13 34 8.2 Z" fill="#823730"/>
-      <path d="M30 10 C20 11 12 12 5 13" stroke="#BE847F" stroke-width="1.2" fill="none" opacity=".8"/>
-      <circle cx="24" cy="16" r="1.3" fill="#505B3F"/>` : ''}
-  </svg>`;
+  // Inked and toned as the instant camera on the Iceland page (custom/aurora/lake-sheet.js): a little
+  // wobble in every edge (ink), a tooth of grain over the colour (tooth), and soft shade and light (soft).
+  const defs = (id, wobble, grain) => `<defs>
+      <filter id="${id}-ink" x="-4%" y="-20%" width="108%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="${wobble}"/></filter>
+      <filter id="${id}-tooth" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${grain}" numOctaves="2" seed="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 .04  0 0 0 -1.4 .9" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gr"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gr"/></feMerge></filter>
+      <filter id="${id}-soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="${wobble * .7}"/></filter>
+      <linearGradient id="${id}-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFE6D8"/><stop offset=".45" stop-color="#DFD2C2"/><stop offset=".55" stop-color="#B49E7E"/><stop offset="1" stop-color="#E4D6BD"/></linearGradient>
+      <linearGradient id="${id}-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#946C52"/><stop offset=".5" stop-color="#74503D"/><stop offset="1" stop-color="#5a3a2c"/></linearGradient>
+    </defs>`;
 
-  // The scissors, blades to the left; shut, or open by a little.
+  // The brush, lying to the right: a brown handle with a red line round it, a cream ferrule, dark bristles.
+  const brush = painted => {
+    const id = `af-brush${painted}`;
+    return `<svg viewBox="0 -3 300 32" aria-hidden="true">${defs(id, 1.4, 1.1)}
+    <g filter="url(#${id}-tooth)">
+     <g filter="url(#${id}-ink)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M96 7.5 L286 9.6 Q297 10 297 13 Q297 16 286 16.4 L96 18.5 Z" fill="url(#${id}-wood)" stroke="#472C23" stroke-width=".7"/>
+      <path d="M232 9.9 V16.1" stroke="#823730" stroke-width="2.4"/><path d="M238 10 V16" stroke="#823730" stroke-width="1" opacity=".7"/>
+      <rect x="60" y="5.5" width="38" height="15" rx="3" fill="url(#${id}-chrome)" stroke="#5a3a2c" stroke-width=".7"/>
+      <path d="M70 6v14M76 6v14" stroke="#946C52" stroke-width="1" opacity=".6"/>
+      <path d="M61 6.5 C42 5 18 9 2 13 C18 17 42 21 61 19.5 Z" fill="#2a1914"/>
+      <path d="M58 9.5 C40 9.5 22 11 7 13 M58 16.5 C40 16.5 22 15 7 13" stroke="#472C23" stroke-width=".8" fill="none" opacity=".8"/>
+      ${painted ? `<path d="M34 8.2 C22 9.6 12 11 2 13 C12 15 22 16.4 34 17.8 Q38 13 34 8.2 Z" fill="#823730"/>
+      <circle cx="24" cy="16" r="1.4" fill="#505B3F"/>` : ''}
+     </g>
+     <g opacity=".5" filter="url(#${id}-soft)">
+      <path d="M100 17.5 L286 15.6" stroke="#1A0D0B" stroke-width="2.2"/>
+      <path d="M100 9 L284 10.6" stroke="#FFF8EA" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M63 8 H95" stroke="#FFF8EA" stroke-width="2" stroke-linecap="round"/>
+      ${painted ? `<path d="M30 10.5 C20 11.5 12 12.4 6 13" stroke="#F49AC1" stroke-width="1.4" fill="none"/>` : ''}
+     </g>
+    </g></svg>`;
+  };
+
+  // The scissors, blades to the left; shut, or open by a little. Cream steel, plum handles.
   const scissors = open => {
-    const a = open ? 15 : 2.5;
+    const id = `af-scissors${open}`, a = open ? 15 : 2.5;
     const blade = (turn, ring) => `<g transform="rotate(${turn} 122 60)">
-        <path d="M124 56 L14 58.6 Q6 60 14 61.4 L124 64 Z" fill="url(#af-steel${open})" stroke="#4E5357" stroke-width=".8"/>
-        <path d="M120 60 L${ring[0] - 18} ${ring[1]}" stroke="#4E5357" stroke-width="7" stroke-linecap="round"/>
-        <ellipse cx="${ring[0]}" cy="${ring[1]}" rx="21" ry="14" fill="none" stroke="#734358" stroke-width="8"/>
-        <ellipse cx="${ring[0]}" cy="${ring[1]}" rx="21" ry="14" fill="none" stroke="#1A0D0B" stroke-width="1" opacity=".35"/></g>`;
-    return `<svg viewBox="0 0 200 120" aria-hidden="true"><defs>
-        <linearGradient id="af-steel${open}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4E6E8"/><stop offset=".5" stop-color="#9AA0A5"/><stop offset="1" stop-color="#5F656A"/></linearGradient></defs>
-      ${blade(a, [172, 84])}${blade(-a, [172, 36])}
-      <circle cx="122" cy="60" r="4.2" fill="#3A3D40"/><circle cx="121" cy="59" r="1.4" fill="#D8DADC"/></svg>`;
+        <path d="M124 53.5 L14 58.2 Q4 60 14 61.8 L124 66.5 Z" fill="url(#${id}-chrome)" stroke="#5a3a2c" stroke-width="1.3"/>
+        <path d="M122 60 L${ring[0] - 18} ${ring[1]}" stroke="#5a3a2c" stroke-width="10" stroke-linecap="round"/><path d="M122 60 L${ring[0] - 18} ${ring[1]}" stroke="#B49E7E" stroke-width="7.4" stroke-linecap="round"/>
+        <ellipse cx="${ring[0]}" cy="${ring[1]}" rx="21" ry="14" fill="none" stroke="#734358" stroke-width="9"/>
+        <path d="M${ring[0] - 15} ${ring[1] - 7} Q${ring[0]} ${ring[1] - 13} ${ring[0] + 15} ${ring[1] - 7}" fill="none" stroke="#9a6a80" stroke-width="2" opacity=".7"/></g>`;
+    return `<svg viewBox="0 0 200 120" aria-hidden="true">${defs(id, 2.2, .9)}
+      <g filter="url(#${id}-tooth)">
+       <g filter="url(#${id}-ink)" stroke-linejoin="round" stroke-linecap="round">
+        ${blade(a, [172, 84])}${blade(-a, [172, 36])}
+        <circle cx="122" cy="60" r="5" fill="#472C23"/><circle cx="121" cy="59" r="1.8" fill="#EFE6D8"/>
+       </g>
+       <g opacity=".45" filter="url(#${id}-soft)">
+        <path d="M118 ${60 + a * .25} L20 61" stroke="#1A0D0B" stroke-width="2"/>
+        <path d="M118 ${58 - a * .6} L24 58.4" stroke="#FFF8EA" stroke-width="1.6" stroke-linecap="round"/>
+       </g>
+      </g></svg>`;
   };
 
   // The scraps: every cut diamond, fallen in a loose heap.

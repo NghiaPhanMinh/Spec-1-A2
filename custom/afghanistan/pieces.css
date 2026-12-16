@@ -123,7 +123,7 @@
 /* written on the desk under the grille, and the pencil arrows from it (publication.js) */
 .desk-writing {position:absolute; inset:0; z-index:-1; pointer-events:none}
 .desk-writing canvas {position:absolute; inset:0; width:100%; height:100%}
-.desk-writing p {position:absolute; margin:0; font-family:var(--note); font-weight:400; line-height:1; color:var(--black); white-space:nowrap}   /* the hand of "try me" */
+.desk-writing p {position:absolute; margin:0; font-family:var(--note); font-weight:400; line-height:1; color:var(--plum); white-space:nowrap}   /* the hand of "try me" */
 
 /* Where the pictures lie beside the text (publication.js, pinned): the red one between the third and
    fourth texts, the last note under it. That note has a place there only on a narrower screen. */
