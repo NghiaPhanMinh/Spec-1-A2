@@ -188,3 +188,17 @@
 
 /* the stills of the sketch on the desk: a solid print, so nothing shows through the margin while one is carried */
 .desk .sheet.has-image:has(> img[src*="assets/vietnam/still-"]) {background:var(--grain) #F4EEE3}
+
+/* ---------- a roll of washi tape at the corner of "Walk to the kitchen", lying as Afghanistan's scissors and America's pencil do (washi.js) ---------- */
+.vn-tools {position:absolute; inset:0; z-index:40; pointer-events:none; overflow:clip}
+.vn-tool {position:absolute; padding:0; border:0; background:none; cursor:pointer; pointer-events:auto; touch-action:manipulation;
+  filter:drop-shadow(1px 2px 2px rgb(61 43 34 / .3)); transition:filter .2s}
+.vn-tool .state {display:block; transition:opacity .2s ease-out}
+.vn-tool .state + .state {position:absolute; inset:0}
+.vn-tool svg {display:block; width:100%; height:auto; overflow:visible}
+.vn-tool:not(.done) .state + .state, .vn-tool.done .state:first-child {opacity:0}   /* rolled up, or pulled out by one stamp more */
+.vn-tool:is(:hover,:focus-visible) {filter:drop-shadow(1px 2px 3px rgb(61 43 34 / .45))}
+.vn-tool:focus-visible {outline:2px solid var(--brick); outline-offset:4px}
+.vn-washi {width:40%; translate:0 -30%; rotate:-7deg; transform-origin:0 50%}
+.vn-washi .state.pulled {width:100%}
+@media(max-width:760px) { .vn-washi {width:48%} }

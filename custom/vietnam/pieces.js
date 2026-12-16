@@ -160,8 +160,11 @@ const vietnamPieces = (() => {
   const RIM = { x: 380, y: 258, rx: 300, ry: 66 };           // the mouth of the cup
   const FOOT = { y: 640, rx: 186, ry: 34, h: 26 };
   const CUP_SEED = Math.floor(Math.random() * 1e6);
+  // the photo on its mount: the scene, in the cup's coordinates, is scaled (S) and moved (OX, OY) into it
+  const MOUNT = { x0: 22, y0: 16, x1: CW - 22, y1: CH - 18 }, PHOTO = { x: 58, y: 52, w: CW - 116, h: CH - 118 };
+  const S = 0.82, OX = CW / 2 - RIM.x * S, OY = PHOTO.y + PHOTO.h * .5 - 452 * S;
   const rand = seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  const COBALT = '34,58,124', DEEP = '22,36,88', TEA = '120,74,34';
+  const COBALT = '34,58,124', DEEP = '22,36,88', TEA = '104,62,22';
   // the left outline of the bowl, rim (t = 0) to foot (t = 1)
   const B = [[RIM.x - RIM.rx, RIM.y], [RIM.x - RIM.rx + 34, RIM.y + 120], [RIM.x - FOOT.rx - 30, FOOT.y - 120], [RIM.x - FOOT.rx, FOOT.y]];   // straight, flaring walls
   const bez = (t, k) => (1 - t) ** 3 * B[0][k] + 3 * (1 - t) ** 2 * t * B[1][k] + 3 * (1 - t) * t * t * B[2][k] + t ** 3 * B[3][k];
@@ -183,7 +186,12 @@ const vietnamPieces = (() => {
   };
   function drawCup(seed) {
     const canvas = document.createElement('canvas'); canvas.width = CW; canvas.height = CH;
-    const ctx = canvas.getContext('2d'), r = rand(seed + 1);
+    const out = canvas.getContext('2d'), r = rand(seed + 1);
+    // first the scene, as a photograph would have caught it (a cup on the tea table, a wall behind),
+    // drawn in the cup's own coordinates and fitted into the photo; then painted over (paintPhoto); then mounted
+    const scene = document.createElement('canvas'); scene.width = PHOTO.w; scene.height = PHOTO.h;
+    const ctx = scene.getContext('2d');
+    ctx.setTransform(S, 0, 0, S, OX - PHOTO.x, OY - PHOTO.y);
     // a brush: soft round dabs along a path, swelling and thinning, foreshortened round the cup
     const dabs = (c, pts, w0, w1, rgb, alpha) => {
       for (let i = 0; i < pts.length; i++) {
@@ -214,29 +222,49 @@ const vietnamPieces = (() => {
         if (l === layers - 1) { c.strokeStyle = `rgba(${rgb},${Math.min(0.9, alpha * 2.4)})`; c.lineWidth = 1.4; c.stroke(); }
       }
     };
-    // the paper: cream, deckled, with tooth, and a pale warm wash behind the cup
-    ctx.save();
-    ctx.shadowColor = 'rgba(40,26,18,.28)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
-    ctx.beginPath();
-    const edge = (x0, y0, x1, y1) => { for (let i = 0; i <= 40; i++) { const t = i / 40; ctx.lineTo(x0 + (x1 - x0) * t + (r() - .5) * 4, y0 + (y1 - y0) * t + (r() - .5) * 4); } };
-    ctx.moveTo(16, 14); edge(16, 14, CW - 18, 16); edge(CW - 18, 16, CW - 16, CH - 20); edge(CW - 16, CH - 20, 18, CH - 18); edge(18, CH - 18, 16, 14);
-    ctx.fillStyle = '#F1E8D6'; ctx.fill();
-    ctx.restore();
-    for (let k = 0; k < 6; k++) {                            // a loose background wash
-      ctx.fillStyle = `rgba(${['196,170,150', '176,186,170', '210,186,168'][k % 3]},${0.07 + r() * 0.05})`;
-      ctx.beginPath(); ctx.ellipse(RIM.x + (r() - .5) * 160, 420 + (r() - .5) * 140, 260 + r() * 90, 200 + r() * 80, (r() - .5), 0, Math.PI * 2); ctx.fill();
+    // the wall: old plaster, warm, the light coming from a window up on the left
+    const wall = ctx.createLinearGradient(-40, 0, 820, 520);
+    wall.addColorStop(0, '#CFC0A4'); wall.addColorStop(.45, '#A99677'); wall.addColorStop(1, '#5E4D3C');
+    ctx.fillStyle = wall; ctx.fillRect(-60, -60, 900, 600);
+    for (let i = 0; i < 40; i++) {                            // stains and patches in the plaster
+      ctx.fillStyle = `rgba(${r() < .5 ? '90,70,50' : '235,222,196'},${0.04 + r() * 0.06})`;
+      ctx.beginPath(); ctx.ellipse(-40 + r() * 860, -40 + r() * 520, 20 + r() * 90, 14 + r() * 60, r() * 3, 0, Math.PI * 2); ctx.fill();
     }
-    for (let i = 0; i < 4200; i++) { ctx.fillStyle = `rgba(${r() < .5 ? '120,100,80' : '255,255,250'},${0.04 + r() * 0.06})`; ctx.fillRect(18 + r() * (CW - 36), 16 + r() * (CH - 36), 1.5, 1.5); }
-    // its shadow on the table
-    for (let k = 0; k < 4; k++) { ctx.fillStyle = `rgba(120,92,96,${0.06 + r() * 0.04})`; ctx.beginPath(); ctx.ellipse(RIM.x + 40 + (r() - .5) * 10, FOOT.y + 22, FOOT.rx * 2.1, FOOT.ry * 1.8, 0, 0, Math.PI * 2); ctx.fill(); }
+    const glow = ctx.createRadialGradient(90, 60, 10, 90, 60, 460);   // the window's light
+    glow.addColorStop(0, 'rgba(255,244,214,.42)'); glow.addColorStop(1, 'rgba(255,244,214,0)');
+    ctx.fillStyle = glow; ctx.fillRect(-60, -60, 900, 600);
+    // the tea table: dark lacquered wood, its back edge a little below the rim, the grain running across
+    const TOP = 470;
+    const wood = ctx.createLinearGradient(0, TOP, 0, 900);
+    wood.addColorStop(0, '#4A2E20'); wood.addColorStop(.25, '#6B4330'); wood.addColorStop(1, '#3A2218');
+    ctx.fillStyle = wood; ctx.fillRect(-60, TOP, 900, 460);
+    ctx.fillStyle = 'rgba(30,18,12,.55)'; ctx.fillRect(-60, TOP - 3, 900, 6);   // its edge
+    ctx.fillStyle = 'rgba(214,170,120,.35)'; ctx.fillRect(-60, TOP + 3, 900, 2);
+    for (let i = 0; i < 70; i++) {                             // the grain, wider apart towards us
+      const y = TOP + 8 + Math.pow(r(), 1.4) * 420, wv = r() * 6, ph = r() * 9;
+      ctx.strokeStyle = `rgba(${r() < .6 ? '34,20,13' : '150,104,70'},${0.12 + r() * 0.18})`; ctx.lineWidth = 0.8 + r() * 1.8;
+      ctx.beginPath(); for (let x = -60; x <= 840; x += 20) ctx.lineTo(x, y + Math.sin(x * 0.012 + ph) * wv); ctx.stroke();
+    }
+    const sheen = ctx.createLinearGradient(-60, 0, 840, 0);    // the window again, a sheen along the lacquer
+    sheen.addColorStop(0, 'rgba(255,226,180,.22)'); sheen.addColorStop(.4, 'rgba(255,226,180,.05)'); sheen.addColorStop(1, 'rgba(0,0,0,.18)');
+    ctx.fillStyle = sheen; ctx.fillRect(-60, TOP, 900, 460);
+    // the cup on it: a faint reflection in the lacquer, its shadow thrown down to the right, and a dark ring where it sits
+    ctx.save(); ctx.globalAlpha = 0.14; ctx.translate(0, 2 * (FOOT.y + FOOT.h)); ctx.scale(1, -1);
+    ctx.fillStyle = '#E8E6E0'; bowl(ctx); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.filter = 'blur(12px)';
+    ctx.fillStyle = 'rgba(16,8,4,.5)'; ctx.beginPath(); ctx.ellipse(RIM.x + 120, FOOT.y + FOOT.h + 6, FOOT.rx * 1.9, FOOT.ry * 1.6, 0.05, 0, Math.PI * 2); ctx.fill();
+    ctx.filter = 'blur(4px)';
+    ctx.fillStyle = 'rgba(12,6,3,.75)'; ctx.beginPath(); ctx.ellipse(RIM.x + 8, FOOT.y + FOOT.h + 2, FOOT.rx + 4, FOOT.ry * .7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
     // the porcelain: soft greys, light from the left, painted in long strokes round the body
     ctx.save(); bowl(ctx); ctx.clip();
     ctx.fillStyle = '#F2F2EE'; ctx.fillRect(0, 0, CW, CH);
     const sh = ctx.createLinearGradient(RIM.x - RIM.rx, 0, RIM.x + RIM.rx, 0);
-    sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(.45, 'rgba(180,186,196,.10)'); sh.addColorStop(.8, 'rgba(130,136,154,.34)'); sh.addColorStop(1, 'rgba(100,104,124,.5)');
+    sh.addColorStop(0, 'rgba(150,150,150,.28)'); sh.addColorStop(.12, 'rgba(255,255,255,0)'); sh.addColorStop(.2, 'rgba(255,255,255,.5)'); sh.addColorStop(.3, 'rgba(255,255,255,0)');
+    sh.addColorStop(.55, 'rgba(150,156,170,.2)'); sh.addColorStop(.84, 'rgba(84,88,108,.55)'); sh.addColorStop(.95, 'rgba(110,100,96,.45)'); sh.addColorStop(1, 'rgba(150,120,100,.35)');   // light, turn, core shadow, light thrown back by the table
     ctx.fillStyle = sh; ctx.fillRect(0, 0, CW, CH);
     const low = ctx.createLinearGradient(0, RIM.y, 0, FOOT.y);
-    low.addColorStop(0, 'rgba(150,156,170,0)'); low.addColorStop(1, 'rgba(126,130,146,.3)');
+    low.addColorStop(0, 'rgba(150,156,170,0)'); low.addColorStop(.7, 'rgba(126,130,146,.22)'); low.addColorStop(1, 'rgba(120,86,64,.4)');   // darker underneath, warm from the wood
     ctx.fillStyle = low; ctx.fillRect(0, 0, CW, CH);
     for (let i = 0; i < 90; i++) {                           // the brush going round the bowl
       const t = r(), u0 = -1.5 + r() * 2.6, pts = path([[u0, t], [u0 + 0.3 + r() * 0.5, t + (r() - .5) * 0.05]], 18);
@@ -325,7 +353,84 @@ const vietnamPieces = (() => {
     // a glint on the glaze
     ctx.fillStyle = 'rgba(255,255,255,.55)';
     ctx.beginPath(); ctx.ellipse(...at(-0.75, 0.32), 9, 46, -0.25, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    ctx.beginPath(); ctx.ellipse(...at(-0.72, 0.62), 5, 22, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(RIM.x, RIM.y, RIM.rx, RIM.ry, 0, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke();   // light along the lip
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // the photograph, painted, on its torn cream mount with dark corner tabs, as the kitchen is
+    const painted = paintPhoto(scene, r);
+    out.save(); out.shadowColor = 'rgba(71,44,35,.31)'; out.shadowBlur = 14; out.shadowOffsetX = 6; out.shadowOffsetY = 10;
+    out.beginPath();
+    const torn = (x0, y0, x1, y1) => { for (let i = 0; i <= 50; i++) { const t = i / 50, o = (r() - .5) * 2.4 + Math.sin(t * 9 + r()) * .7; out.lineTo(x0 + (x1 - x0) * t + (x0 === x1 ? o : 0), y0 + (y1 - y0) * t + (y0 === y1 ? o : 0)); } };
+    out.moveTo(MOUNT.x0, MOUNT.y0); torn(MOUNT.x0, MOUNT.y0, MOUNT.x1, MOUNT.y0); torn(MOUNT.x1, MOUNT.y0, MOUNT.x1, MOUNT.y1); torn(MOUNT.x1, MOUNT.y1, MOUNT.x0, MOUNT.y1); torn(MOUNT.x0, MOUNT.y1, MOUNT.x0, MOUNT.y0);
+    out.fillStyle = '#F1E8D8'; out.fill(); out.restore();
+    for (let i = 0; i < 4; i++) { out.fillStyle = `rgba(148,108,82,${0.08 + r() * 0.16})`; out.beginPath(); out.arc(MOUNT.x0 + 10 + r() * (MOUNT.x1 - MOUNT.x0 - 20), MOUNT.y0 + 10 + r() * (MOUNT.y1 - MOUNT.y0 - 20), 2 + r() * 6, 0, Math.PI * 2); out.fill(); }
+    out.drawImage(painted, PHOTO.x, PHOTO.y);
+    out.fillStyle = '#1A0D0B';
+    for (const [cx, cy, sx, sy] of [[PHOTO.x, PHOTO.y, 1, 1], [PHOTO.x + PHOTO.w, PHOTO.y, -1, 1], [PHOTO.x, PHOTO.y + PHOTO.h, 1, -1], [PHOTO.x + PHOTO.w, PHOTO.y + PHOTO.h, -1, -1]]) {
+      out.beginPath(); out.moveTo(cx - sx * 8, cy - sy * 8); out.lineTo(cx + sx * 74, cy - sy * 8); out.lineTo(cx - sx * 8, cy + sy * 74); out.closePath(); out.fill();
+    }
+    const img = out.getImageData(0, 0, CW, CH), px = img.data;   // the paper's tooth over it all
+    for (let i = 0; i < px.length; i += 4) { if (!px[i + 3]) continue; const x = (i / 4) % CW, y = (i / 4 / CW) | 0, k = 1 + (vnoise(x * .35, y * .35) - .5) * .09 + (Math.random() - .5) * .05; px[i] *= k; px[i + 1] *= k; px[i + 2] *= k; }
+    out.putImageData(img, 0, 0);
     return canvas;
+  }
+  // value noise, 0..1, smooth (for the painter and the paper)
+  const NOISE = (() => { const g = rand(91); return Float32Array.from({ length: 256 * 256 }, () => g()); })();
+  const vnoise = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const v = (a, b) => NOISE[((b & 255) << 8) | (a & 255)];
+    const a = v(xi, yi) + (v(xi + 1, yi) - v(xi, yi)) * sx, b = v(xi, yi + 1) + (v(xi + 1, yi + 1) - v(xi, yi + 1)) * sx;
+    return a + (b - a) * sy;
+  };
+  // The photograph painted over, as the kitchen is (custom/vietnam-kitchen.js, paintKitchen): a soft wash
+  // first, then short brush strokes that run along the edges of things, broad everywhere and fine where there
+  // is detail, the edges drawn back in with umber, pigment pooled in the darks. Here the colours are the
+  // photo's own (the cobalt stays cobalt), warmed a little, as an old print is.
+  function paintPhoto(src, r) {
+    const u = src.width, v = src.height, data = src.getContext('2d').getImageData(0, 0, u, v).data;
+    const L = new Float32Array(u * v);
+    for (let i = 0; i < u * v; i++) L[i] = (data[i * 4] * .3 + data[i * 4 + 1] * .59 + data[i * 4 + 2] * .11) / 255;
+    const ix = (x, y) => Math.min(v - 1, Math.max(0, y | 0)) * u + Math.min(u - 1, Math.max(0, x | 0));
+    const lum = (x, y) => L[ix(x, y)];
+    const col = (x, y) => { const i = ix(x, y) * 4; return [data[i] * .92 + 18, data[i + 1] * .92 + 10, data[i + 2] * .88 + 2]; };   // an old print's warmth
+    const g = document.createElement('canvas'); g.width = u; g.height = v;
+    const ctx = g.getContext('2d');
+    // the wash: the photo blurred and warmed, laid down soft
+    const small = document.createElement('canvas'); small.width = Math.ceil(u / 4); small.height = Math.ceil(v / 4);
+    small.getContext('2d').drawImage(src, 0, 0, small.width, small.height);
+    ctx.filter = 'blur(3px)'; ctx.drawImage(small, -4, -4, u + 8, v + 8); ctx.filter = 'none';
+    ctx.fillStyle = 'rgba(120,80,40,.08)'; ctx.fillRect(0, 0, u, v);
+    ctx.lineCap = 'round';
+    const stroke = (x, y, len, width, alpha) => {
+      const gx = lum(x + 2, y) - lum(x - 2, y), gy = lum(x, y + 2) - lum(x, y - 2), edge = Math.hypot(gx, gy);
+      const a = (edge > 0.02 ? Math.atan2(gy, gx) + Math.PI / 2 : vnoise(x * .01, y * .01) * Math.PI * 4) + (r() - .5) * .5;
+      const c = col(x, y), j = (r() - .5) * 14, dx = Math.cos(a) * len / 2, dy = Math.sin(a) * len / 2;
+      ctx.strokeStyle = `rgba(${c[0] + j | 0},${c[1] + j | 0},${c[2] + j | 0},${alpha})`; ctx.lineWidth = width;
+      ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.quadraticCurveTo(x + dy * .2, y - dx * .2, x + dx, y + dy); ctx.stroke();
+    };
+    for (let i = 0; i < 2600; i++) stroke(r() * u, r() * v, 10 + r() * 12, 5 + r() * 4, .34);
+    for (let i = 0; i < 20000; i++) {
+      const x = r() * u, y = r() * v, e = Math.hypot(lum(x + 2, y) - lum(x - 2, y), lum(x, y + 2) - lum(x, y - 2));
+      if (e < .03 && r() < .55) continue;                     // the fine brush goes where the detail is
+      stroke(x, y, 4 + r() * 6, 1.4 + r() * 2, .6);
+    }
+    const img = ctx.getImageData(0, 0, u, v), px = img.data;
+    for (let y = 1; y < v - 1; y++) for (let x = 1; x < u - 1; x++) {
+      const i = (y * u + x) * 4, dx = x / u - .5, dy = y / v - .5, vig = 1 - (dx * dx + dy * dy) * .5;   // a print's darker corners
+      px[i] *= vig; px[i + 1] *= vig; px[i + 2] *= vig;
+      const e = Math.hypot(L[y * u + x + 1] - L[y * u + x - 1], L[(y + 1) * u + x] - L[(y - 1) * u + x]);
+      if (e < .12) continue;
+      const f = Math.min(.42, (e - .12) * 1.5) * (.7 + vnoise(x * .05, y * .05) * .6);   // the edges drawn back in with umber
+      px[i] = px[i] * (1 - f) + 40 * f; px[i + 1] = px[i + 1] * (1 - f) + 26 * f; px[i + 2] = px[i + 2] * (1 - f) + 22 * f;
+    }
+    ctx.putImageData(img, 0, 0);
+    for (let i = 0; i < 260; i++) {                            // pigment pooled in the darks, the paper showing through in the lights
+      const x = r() * u, y = r() * v, t = lum(x, y);
+      if (t < .3) { ctx.fillStyle = `rgba(30,18,12,${.05 + r() * .08})`; ctx.beginPath(); ctx.ellipse(x, y, 6 + r() * 16, 4 + r() * 10, r() * 3, 0, Math.PI * 2); ctx.fill(); }
+      else if (t > .8) { ctx.fillStyle = `rgba(250,244,232,${.1 + r() * .15})`; ctx.beginPath(); ctx.ellipse(x, y, 4 + r() * 10, 3 + r() * 6, r() * 3, 0, Math.PI * 2); ctx.fill(); }
+    }
+    return g;
   }
   let cupArt = null;
   const art = () => cupArt || (cupArt = drawCup(CUP_SEED));
@@ -363,7 +468,9 @@ const vietnamPieces = (() => {
         requestAnimationFrame(draw);
         const t = (now - t0) / 1000;
         level += (target - level) * (target > level ? 0.02 : 0.06);
-        ctx.clearRect(0, 0, CW, CH);
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, CW, CH);
+        ctx.save(); ctx.beginPath(); ctx.rect(PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h); ctx.clip();   // the tea stays in the photograph
+        ctx.setTransform(S, 0, 0, S, OX, OY);
         const sy = RIM.y + RIM.ry * 0.25 + (1 - level) * RIM.ry * 2.2, srx = RIM.rx * (0.84 + 0.12 * level), sry = RIM.ry * (0.78 + 0.12 * level);
         if (level > 0.03) {                                   // the tea: a wash that pools, darker at its edge, with blooms
           ctx.save();
@@ -375,12 +482,12 @@ const vietnamPieces = (() => {
           ctx.strokeStyle = `rgba(${TEA},${0.45 * level})`; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.ellipse(RIM.x, sy, srx, sry, 0, 0, Math.PI * 2); ctx.stroke();
           for (const [bx, by, br] of blooms) {                // backruns: paler blooms where the water spread
-            ctx.fillStyle = `rgba(250,236,210,${0.14 * level})`;
+            ctx.fillStyle = `rgba(214,170,110,${0.1 * level})`;
             ctx.beginPath(); ctx.ellipse(RIM.x + bx * srx, sy + by * sry, br * srx, br * sry * 1.4, 0, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
         }
-        if (stream > 0.02) brush(ctx, RIM.x + RIM.rx * 0.16, 14, RIM.x + RIM.rx * 0.13, sy, 7 * stream, t, 0.55 * stream);
+        if (stream > 0.02) brush(ctx, RIM.x + RIM.rx * 0.16, (PHOTO.y - OY) / S, RIM.x + RIM.rx * 0.13, sy, 7 * stream, t, 0.55 * stream);   // from the top of the photo
         const hot = Math.max(0, level - 0.85) / 0.15 * (1 - stream);
         if (hot > 0.01) {                                      // steam: three pencil curls
           ctx.strokeStyle = `rgba(110,104,110,${0.3 * hot})`; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
@@ -391,6 +498,7 @@ const vietnamPieces = (() => {
             ctx.stroke();
           }
         }
+        ctx.restore();
       };
       requestAnimationFrame(draw);
       const wait = ms => new Promise(res => setTimeout(res, ms));

@@ -63,19 +63,19 @@ const documents = {
     {image:'assets/vietnam/2-clean-tiles.webp', framed:true, caption:'The front door: the patterned tiles, swept and still perfect.', width:22, height:18, rest:[85,21,-3], lean:-3},
     {image:'assets/vietnam/3-broken-tiles.webp', framed:true, caption:'The corridor: the same floor later on, the tiles cracking into shards.', width:21, height:18, rest:[86,45,4], lean:4},
     {draw:()=>kitchenPhoto(), framed:true, caption:'The kitchen at the very end, as an old photograph.', width:13, height:16.7, rest:[63,47,-2], lean:-2},   // custom/vietnam-kitchen.js
-    vnPiece('register', {width:34, height:23.29, rest:[30,13,-1], caption:'The family register (gia phả). Turn the page, then click the daughter’s name to write it in ink.'}),
+    vnPiece('register', {width:34, height:23.29, rest:[32.5,13,-1], caption:'The family register (gia phả). Turn the page, then click the daughter’s name to write it in ink.'}),
     vnPiece('cup', {width:14, height:14.96, rest:[30,14,0], lean:3, caption:'A traditional tea cup set, as in almost any Vietnamese household, drawn anew on every visit. Drink it, and it is filled again.'}),   // beside the second text (deskSpots)
     vnPiece('postcard', {width:28, height:18.67, rest:[43,40,-3], caption:'Greetings from the front door. Scratch the card: by the door the tiles hold, by the kitchen they wear away.'}),
     vnPiece('hours', {width:30, height:20.27, rest:[40,30,2], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the newspaper to open it.'}),
-    // stills of the sketch in vietnam/, around "Walk to the kitchen" (it lies over the first two, under the third): three floors (seeds 214735, 458103, 907261), each caught part way through its wear
-    {image:'assets/vietnam/still-214735.jpg', caption:'As the wear begins: the clean tiles at the door, the collage spreading towards the kitchen.', width:34, height:19.12, rest:[20,29,-2]},
-    {image:'assets/vietnam/still-907261.jpg', caption:'Near the end, just before a new floor is laid.', width:34, height:19.12, rest:[36,44,2]},
-    {...papers[4], rest:[49,30,2], cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', number:'Floor no.', which:''},
-    {image:'assets/vietnam/still-458103.jpg', caption:'Further into the wear: the pattern holds at the door; by the kitchen, brushstrokes and broken pieces.', width:34, height:19.12, rest:[75,36,2]},
+    // stills of the sketch in vietnam/, around "Walk to the kitchen" (it lies over all three, and a roll of washi tape at its corner): three floors (seeds 214735, 458103, 907261), each caught part way through its wear
+    {image:'assets/vietnam/still-214735.jpg', caption:'As the wear begins: the clean tiles at the door, the collage spreading towards the kitchen.', width:34, height:19.12, rest:[19,30,-2]},
+    {image:'assets/vietnam/still-907261.jpg', caption:'Near the end, just before a new floor is laid.', width:34, height:19.12, rest:[32,46,3]},
+    {image:'assets/vietnam/still-458103.jpg', caption:'Further into the wear: the pattern holds at the door; by the kitchen, brushstrokes and broken pieces.', width:34, height:19.12, rest:[72,27,2]},
+    {...papers[4], rest:[45,34,2], washi:true, cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', number:'Floor no.', which:''},
     // small notes torn from a notebook, as on the Afghanistan desk
-    {width:12,height:15.2, note:'the front of the house is for guests. the back is for her.', caption:'Written on the way home from the house.', rest:[53,17,4]},
-    {width:12,height:15.2, note:'who has time to be tired?', caption:'What the aunt said when I asked if she was tired.', rest:[86,12,5]},
-    {width:12,height:15.2, note:'i never saw who filled the cup.', caption:'The tea cup, again.', rest:[62,43,-3]}   // pressing it plays vietnam/
+    {width:12,height:15.2, note:'the front of the house is for guests. the back is for her.', caption:'Written on the way home from the house.', rest:[88,32,4]},
+    {width:12,height:15.2, note:'who has time to be tired?', caption:'What the aunt said when I asked if she was tired.', rest:[13,39,-2]},
+    {width:12,height:15.2, note:'i never saw who filled the cup.', caption:'The tea cup, again.', rest:[48,49,-3]}   // pressing it plays vietnam/
   ],
   America:[],
   Iceland:[                                           // two lakes from custom/aurora/, saved as pictures (the living one is on the page, and the shots people take join them: custom/iceland/layout.js)
@@ -651,6 +651,12 @@ function collection(desk,country) {
   const lakeAt=assets.findIndex(a=>a.lake), lake=lakeAt<0?null:lakeSheet(sheets[lakeAt]);
   const lives=assets.map((a,i)=>a.live?liveSheet(sheets[i],a):null);   // sheets that play an animation
   // Afghanistan's brush (it opens the studio) and scissors (they cut the grille): custom/afghanistan/tools.js
+  // Vietnam's roll of washi tape, at the bottom-right corner of "Walk to the kitchen" where it first lies: custom/vietnam/washi.js
+  const washiAt=assets.findIndex(a=>a.washi);
+  const washi=washiAt>=0 && typeof vietnamWashi==='function'?vietnamWashi(desk,()=>{
+    const a=assets[washiAt], W=desk.clientWidth, [x,y]=home(a);
+    return {x:x*W/100, y:desk.clientHeight/2+(y-29.5)*spread()*W/100, w:a.width*W/100, h:a.height*W/100};
+  }):null;
   const tools=country.name==='Afghanistan' && typeof afghanTools==='function'?afghanTools(desk,{paint:()=>studio?.open(), grille:sheets[assets.findIndex(a=>a.grille)]}):null;
   // Written on the desk itself, under every sheet: a line above the grille, one hidden under it that
   // shows only once it is moved, and pencil arrows to what it can be held over (custom/afghanistan/).
@@ -695,7 +701,7 @@ function collection(desk,country) {
   observer.observe(desk);
   assets.forEach(a=>a.spot && observer.observe(a.spot));
   document.fonts.ready.then(arrange);      // the text above may move once its fonts arrive
-  return ()=>{observer.disconnect();viewer.remove();page.removeEventListener('inspect',opened);studio?.remove();lake?.remove();lives.forEach(l=>l?.remove());tools?.()};
+  return ()=>{observer.disconnect();viewer.remove();page.removeEventListener('inspect',opened);studio?.remove();lake?.remove();lives.forEach(l=>l?.remove());tools?.();washi?.()};
 }
 // Desk pictures that lie beside a sheet of text, in a column where a scrap picture would go:
 // by country, the sheet of text (counted from 0) and the desk pictures (counted from 0) beside it.
