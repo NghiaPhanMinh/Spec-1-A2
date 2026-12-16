@@ -124,6 +124,16 @@ function tag(name) {
   a.dataset.tag=slug(name);
   return a;
 }
+// Back to About: an index tag held in the bottom left corner of the window on every country page.
+// It lies on the body, since the page's drop shadow (a filter) would carry a fixed element with it.
+function backTag() {
+  const a=tag('About');
+  a.classList.add('back');
+  a.setAttribute('aria-label','Back to About');
+  a.querySelector('.label').replaceChildren(...[...'Back'].map((letter,i)=>{const el=document.createElement('i'); el.textContent=letter; el.style.setProperty('--i',i); return el}));
+  document.body.append(a);
+  return ()=>a.remove();
+}
 // A silver paper clip on the top edge of a sheet: the clip of assets/kit/clip.webp, made silver in style.css.
 function clip() {
   const el=document.createElement('i');
@@ -292,13 +302,14 @@ function contents() {
     <div class="intro-sheet second"><span class="paper"><i></i></span></div>
     <div class="map-sheet"><span class="paper"><i></i></span><div class="world-map"></div></div>
     <button class="map-question" type="button" data-stroke>which country should I go next?</button>
+    <button class="passport" type="button"></button>
     <div class="intro-sheet third"><span class="paper"><i></i></span></div>
     <div class="iceberg">
       <div class="supporting"><span class="paper"><i></i></span></div>
       <div class="water" aria-hidden="true"></div>
       <div class="berg">
         <div class="mass" aria-hidden="true"></div>
-        <p class="note-above" aria-hidden="true">easy to see, easy to judge.</p>
+        <p class="note-above" aria-hidden="true"><span>easy to see,</span> <span>easy to judge.</span></p>
         <ol class="contents"></ol>
       </div>
       <p class="note-below" aria-hidden="true">harder to notice. still there.</p>
@@ -330,7 +341,8 @@ function contents() {
 
   const closeMap=worldMap(main.querySelector('.world-map'));
   const closeSuggestions=mapSuggestions(main.querySelector('.world-map'),main.querySelector('.map-question'));   // custom/world-map.js
-  return ()=>{closeMap?.();closeSuggestions();closeThread();edges.forEach(close=>close())};
+  const closePassport=passportBook(main.querySelector('.passport'));   // custom/passport.js
+  return ()=>{closeMap?.();closeSuggestions();closePassport();closeThread();edges.forEach(close=>close())};
 }
 // The loose sheets: drag one anywhere on the page, click it to open it large.
 // A sheet stays where it was left until the site is reloaded.
@@ -840,10 +852,9 @@ function countryPage(country) {
     page.title='India — journal';
     page.style.cssText='display:block;width:100%;aspect-ratio:1920/10360;border:0;position:relative';
     page.setAttribute('scrolling','no');
-    const back=link('About','Back');
-    back.className='back';
-    main.append(page,back);
-    return ()=>page.remove();
+    main.append(page);
+    const closeBack=backTag();
+    return ()=>{page.remove();closeBack()};
   }
   main.innerHTML='<article><h1></h1><div class="copy"></div></article><div class="desk"></div>';
   main.querySelector('h1').textContent=country.name;
@@ -930,9 +941,7 @@ function countryPage(country) {
     return tornEdge(paper.firstChild,4);
   });
   if(usa) america.markings(copy);
-  const back=link('About','Back');
-  back.className='back';
-  main.append(back);
+  const closeBack=backTag();
   const closePainting=usa?notebookIllustration(main,permissionStudio):null;
   let closeDesk=()=>{};
   const desk=main.querySelector('.desk');
@@ -942,7 +951,7 @@ function countryPage(country) {
   });
   else closeDesk=collection(desk,country);
   const closeTuck=noteSheets[country.name]?tuckStickies(copy):null;
-  return ()=>{closePainting?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
+  return ()=>{closeBack();closePainting?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
 }
 tornEdge(document.querySelector('.background'),3);
 let cleanup, turn=0;

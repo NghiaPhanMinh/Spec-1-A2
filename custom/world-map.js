@@ -254,7 +254,8 @@ function paintCountryFlag(name) {
 // Under the map, a question in pencil. Pressed, it opens a small card to write a country on; pinned, the
 // country goes onto the map as a little sticky note near the question, a little crooked, and stays there,
 // with every one left before it. They are kept in this browser (localStorage), so they are there next time.
-const SUGGEST = { key: 'about-suggestions', most: 24, longest: 40 };
+const SUGGEST = { key: 'about-suggestions', most: 24, longest: 40,
+  tones: ['#E9D7A1', '#D7B3A8', '#B9C1A4', '#CAB277', '#BE847F', '#DFD2C2'] };   // sticky notes in the site's colours: yellow, pink, sage, straw, rose, cream
 function mapSuggestions(host, question) {
   const read = () => { try { return JSON.parse(localStorage.getItem(SUGGEST.key)) || []; } catch { return []; } };
   const keep = list => { try { localStorage.setItem(SUGGEST.key, JSON.stringify(list.slice(-SUGGEST.most))); } catch {} };
@@ -263,14 +264,15 @@ function mapSuggestions(host, question) {
   function spot(n) {
     let s = (n + 1) * 2654435761 >>> 0;
     const r = () => (s = Math.imul(s ^ s >>> 15, 2246822507) >>> 0, s / 4294967296);
-    const slot = n % 8, round = Math.floor(n / 8) % 4;
-    return { left: 12 + (slot % 4) * 8.5 + round * 2.5 + (r() - .5) * 3, top: 64 + Math.floor(slot / 4) * 15 + round * 2 + (r() - .5) * 4, lean: (r() - .5) * 12 };
+    const narrow = host.clientWidth < 560, across = narrow ? 3 : 4, step = narrow ? 15 : 8.5;   // a phone: three across, further apart
+    const slot = n % (across * 2), round = Math.floor(n / (across * 2)) % 4;
+    return { left: (narrow ? 6 : 12) + (slot % across) * step + round * 2.5 + (r() - .5) * 3, top: (narrow ? 58 : 64) + Math.floor(slot / across) * (narrow ? 19 : 15) + round * 2 + (r() - .5) * 4, lean: (r() - .5) * 12 };
   }
-  function note({ name }, n, fresh) {
+  function note({ name, tone }, n, fresh) {
     const { left, top, lean } = spot(n);
     const el = document.createElement('div');
     el.className = 'suggestion' + (fresh ? ' fresh' : '');
-    el.style.cssText = `left:${left}%; top:${top}%; rotate:${lean.toFixed(1)}deg`;
+    el.style.cssText = `left:${left}%; top:${top}%; rotate:${lean.toFixed(1)}deg; --note-tone:${tone || SUGGEST.tones[n % SUGGEST.tones.length]}`;
     const p = document.createElement('p');
     p.textContent = name;
     el.append(p, typeof tape === 'function' ? tape() : '');   // held on by a strip of tape
@@ -299,9 +301,10 @@ function mapSuggestions(host, question) {
     const name = input.value.trim().replace(/\s+/g, ' ');
     if (!name) return input.focus();
     const list = read();
-    list.push({ name, at: Date.now() });
+    const tone = SUGGEST.tones[Math.floor(Math.random() * SUGGEST.tones.length)];   // a colour at random, kept with it
+    list.push({ name, tone, at: Date.now() });
     keep(list);
-    note({ name }, list.length - 1, true);
+    note({ name, tone }, list.length - 1, true);
     close();
   };
   return () => card.remove();
