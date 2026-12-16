@@ -79,13 +79,13 @@ const documents = {
   ],
   America:[],
   Iceland:[                                           // two lakes from custom/aurora/, saved as pictures (the living one is on the page, and the shots people take join them: custom/iceland/layout.js)
-    {image:'assets/iceland/1-aurora-4321.jpg', caption:'Lake no. 4321, saved from the lake below. One long curtain, and where it reaches the bank it breaks.', width:24, height:13.9, rest:[27,40,-3], tapeHue:0},
-    {image:'assets/iceland/4-aurora-8080.jpg', caption:'Lake no. 8080. From far away the band looks whole. Up close, the light is in pieces.', width:24, height:13.9, rest:[70,41,2], tapeHue:2},
+    {image:'assets/iceland/1-aurora-4321.jpg', caption:'Lake no. 4321, saved from the lake below. The footprints on the bank are the march of 1975. The light stays on the water because someone walked.', width:24, height:13.9, rest:[27,40,-3], tapeHue:0},
+    {image:'assets/iceland/4-aurora-8080.jpg', caption:'Lake no. 8080. The same walk again in 2025. Open the lake below and touch the light: the gaps close while you hold them.', width:24, height:13.9, rest:[70,41,2], tapeHue:2},
     // keepsakes made in code from the group's kit: custom/iceland/objects.js
     {ice:'ranking', width:15, height:12, rest:[27,25,-2]},
     {ice:'route', width:21, height:14.7, rest:[70,10,3]},
     {ice:'flyer', width:11, height:15, rest:[27,8,-4]},
-    {width:11,height:14, note:'we will show up until we no longer must show up.', caption:'Said to the crowd in Reykjavík on 24 October 2025, fifty years after the first women\u2019s strike, when women walked off work again.', rest:[70,27,4], tapeHue:1}   // a smaller screen: these are where they lie, two by two, none on another
+    {width:11,height:14, note:'we will show up until we no longer must show up.', caption:'Said to the crowd in Reykjavík on 24 October 2025, fifty years after the first women\u2019s strike, when women walked off work again. Their footprints are on the bank of the lake.', rest:[70,27,4], tapeHue:1}   // a smaller screen: these are where they lie, two by two, none on another
   ]
 };
 const countries = ['Afghanistan','India','Vietnam','America','Iceland'].map(name=>({
