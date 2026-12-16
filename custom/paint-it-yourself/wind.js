@@ -5,9 +5,9 @@
    painted again. They are handed once to a WebGL canvas laid over the p5
    canvas, which bends them very slightly every frame: the higher up, the
    more a plane sways, so the tops of the trees move and their feet stay put;
-   the grass along the bottom leans with them. The wind blows one way, from the
-   left, in gusts: everything is bent over to the right, springs back upright,
-   and is bent over again; the leaves shiver while it blows. Each plane bends
+   the grass along the bottom leans a little. The wind blows one way, from the
+   left, and never stops: everything leans to the right and sways there, further
+   in each gust, a little back between them. Each plane bends
    a little more or less than the next (WIND.layers).
    The wind rises over a few seconds, so the picture is still at first.
 
@@ -35,16 +35,16 @@ function forestWind(holder) {
     void main(){
       vec2 uv = (v_px - u_origin) / u_extent;
       float h = clamp(1. - uv.y, 0., 1.), t = u_t * u_speed;       // h: height from the bottom of the plane
-      // One wind, from the left: a gust bends everything over to the right, lets it spring back
-      // upright, then comes again. Each gust reaches the left of the picture a moment before the right.
+      // One wind, from the left, that never stops: everything leans over to the right and sways
+      // there, a little further in each gust and a little back between them, but never upright.
+      // The lean is nearly the same all the way across at any height, so the picture is bent over as a
+      // whole (as a tree is) and nowhere bulges or shrinks (as under a lens).
       float p = t * .75 - uv.x * .20;
-      float gust = pow(.5 + .5 * sin(p), 2.) * (.75 + .25 * sin(t * .17));   // 0: upright, 1: bent right over
-      float flutter = .12 * sin(t * 3.3 + uv.x * 11. + uv.y * 5. + u_seed) * gust;   // leaves shiver while it blows
-      float dx = u_amp * u_depth * pow(h, 1.5) * (gust + flutter);   // branches: more the higher they are
-      float band = smoothstep(0., .06, h) * (1. - smoothstep(.18, .34, h));
-      dx += u_amp * .6 * u_depth * band * gust * (1. + .25 * sin(uv.x * 40. - t * 2.));   // the grass leans the same way
-      vec2 s = uv - vec2(dx, -abs(dx) * .12) / u_extent;            // a blade bent over is a little lower
-      gl_FragColor = (s.x < 0. || s.y < 0. || s.x > 1. || s.y > 1.) ? vec4(0.) : texture2D(u_tex, s);
+      float gust = .55 + .28 * sin(p) + .12 * sin(p * 2.3 + 1.3) + .05 * sin(t * 4.1 + u_seed);   // .1 to 1, never 0
+      float dx = u_amp * u_depth * pow(h, 1.4) * gust;               // more the higher it is: the feet stay put
+      vec2 s = uv - vec2(dx, 0.) / u_extent;
+      bool inside = uv.x >= 0. && uv.y >= 0. && uv.x <= 1. && uv.y <= 1.;
+      gl_FragColor = inside ? texture2D(u_tex, clamp(s, 0., 1.)) : vec4(0.);   // the edge stretches a little rather than leave a gap
     }`;
 
   function setup() {
