@@ -151,7 +151,7 @@ pieces.forEach(piece => {
     far = Math.max(far, Math.hypot(e.pageX - start[0], e.pageY - start[1]));
     hand = [e.pageX, e.pageY];
     trail = trail.filter(([t]) => now - t < 90).concat([[now, ...hand]]);
-    if (far > 5) { leaveTape(piece); follow(); }   // under 5 pixels it is still a click
+    if (far > 5) follow();   // under 5 pixels it is still a click
     cancelAnimationFrame(creep); nearEdge(e.clientY + (frame ? frame.getBoundingClientRect().top : 0));
   };
   // held near the top or bottom of the screen, the page scrolls along, so a note can be carried all the way up

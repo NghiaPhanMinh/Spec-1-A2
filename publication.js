@@ -427,7 +427,6 @@ function loose(el,caption) {
     dx=e.clientX-grip.x;
     dy=e.clientY+scrollY-grip.y;
     travel=Math.max(travel,Math.hypot(e.clientX-grip.from[0],e.clientY-grip.from[1]));
-    if(travel>4) leaveTape(el);
     put();
     throwing.track(e.clientX,e.clientY+scrollY);
   };
@@ -555,7 +554,6 @@ function collection(desk,country) {
       throwing.track(e.clientX,e.clientY+scrollY);
       if(!moved) {
         if(Math.hypot(e.clientX-grip.x,e.clientY+scrollY-grip.y)<6) return;      // still a click
-        leaveTape(button);
         moved=true;
         asset.moved=true;                    // it no longer follows its spot beside the text
         try {button.setPointerCapture(e.pointerId)} catch {}   // the pointer may already be gone
@@ -896,7 +894,7 @@ function countryPage(country) {
   // India's full-page p5 sketch has its own typography and global callbacks.
   if(country.name==='India'){
     const page=document.createElement('iframe');
-    page.src='india/index.html?v=4';
+    page.src='india/index.html?v=5';
     page.title='India — journal';
     page.style.cssText='display:block;width:100%;aspect-ratio:1920/10360;border:0;position:relative';
     page.setAttribute('scrolling','no');

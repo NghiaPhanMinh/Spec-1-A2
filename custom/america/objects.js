@@ -130,7 +130,6 @@ function movable(el,handle){
   dx=Math.max(l,Math.min(r,grip.dx+x))
   dy=Math.max(t,Math.min(b,grip.dy+y))
   if(!dragged){
-   leaveTape(el)
    if(!raised && !el.classList.contains('text') && !el.parentElement.matches('main')){
     const page=el.closest('main'), box=el.getBoundingClientRect(), bounds=page.getBoundingClientRect()
     const width=el.offsetWidth, height=el.offsetHeight
