@@ -168,3 +168,35 @@
   .beside-tags .index-tags {left:.8vw; top:69vw; right:auto; width:auto; flex-wrap:nowrap; gap:4vw; white-space:nowrap}
   .spot.for-2 {display:block; left:auto; right:2vw; width:40vw; top:auto; bottom:9.5vw}
 }
+
+/* ---------- the grille, whole until it is cut (pieces.js, tools.js) ---------- */
+.grille-sheet .uncut {position:absolute; inset:0; background:var(--grain) #734358; pointer-events:none; transition:opacity .22s ease-out}   /* the paper over the holes */
+.grille-sheet .cut-lines {position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; transition:opacity .22s ease-out}
+.grille-sheet .cut-lines path {fill:none; stroke:#EFE6D8; stroke-width:1px; stroke-dasharray:3 2.5; opacity:.7; vector-effect:non-scaling-stroke}
+.grille-sheet.cut .uncut, .grille-sheet.cut .cut-lines {opacity:0}
+/* the cut diamonds, fallen in a heap between the three pictures on the left and the painting */
+.grille-scraps {position:absolute; left:40.5%; top:63%; width:21%; aspect-ratio:1.2; z-index:0; pointer-events:none}
+.grille-scraps i {position:absolute; aspect-ratio:.7; translate:-50% -50%; background:var(--grain) var(--back,#734358); clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  filter:drop-shadow(0 1px 0 rgb(26 13 11 / .35)); animation:scrap-fall .28s ease-out var(--d) backwards}
+@keyframes scrap-fall {from {opacity:0; translate:-50% -160%}}
+
+/* ---------- the brush and the scissors, lying as the pencil does on the America page (tools.js) ---------- */
+.af-tools {position:absolute; inset:0; z-index:40; pointer-events:none}
+.af-tool {position:absolute; padding:0; border:0; background:none; cursor:pointer; pointer-events:auto; touch-action:manipulation;
+  filter:drop-shadow(1px 2px 2px rgb(61 43 34 / .3)); transition:transform .26s, filter .26s}
+.af-tool .state {display:block; transition:opacity .2s ease-out}
+.af-tool .state + .state {position:absolute; inset:0}
+.af-tool svg {display:block; width:100%; height:auto}
+.af-tool:not(.done) .state + .state, .af-tool.done .state:first-child {opacity:0}   /* clean or painted, shut or open: a quick cross-fade */
+.af-tool:is(:hover,:focus-visible) {filter:drop-shadow(2px 4px 3px rgb(61 43 34 / .4)); transform:translateY(-4%)}
+.af-tool:focus-visible {outline:2px solid var(--brick); outline-offset:4px}
+.af-brush {left:76%; top:97%; width:25%; rotate:-38deg; transform-origin:50% 50%}   /* across the lower corner of the painting, tip up to the left */
+.af-scissors {left:49%; top:99%; width:12%; rotate:-14deg}
+.af-tool-note {position:absolute; left:52%; top:93%; font:normal clamp(20px,2vw,34px)/1 var(--note); color:#694B3B; rotate:-6deg; white-space:nowrap}
+@media(max-width:760px) {
+  .af-brush {left:58%; top:98%; width:40%}
+  .af-scissors {left:8%; top:102.5%; width:18%}
+  .af-tool-note {display:none}   /* no room for it among the pile */
+  .grille-scraps {left:27%; top:96%; width:28%}   /* below the pile of sheets */
+}
+@media(prefers-reduced-motion:reduce) {.grille-scraps i {animation:none}}

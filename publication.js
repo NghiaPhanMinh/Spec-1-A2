@@ -652,6 +652,8 @@ function collection(desk,country) {
   const paintAt=assets.findIndex(a=>a.paint), studio=paintAt<0?null:paintStudio(sheets[paintAt]);
   const lakeAt=assets.findIndex(a=>a.lake), lake=lakeAt<0?null:lakeSheet(sheets[lakeAt]);
   const lives=assets.map((a,i)=>a.live?liveSheet(sheets[i],a):null);   // sheets that play an animation
+  // Afghanistan's brush (it opens the studio) and scissors (they cut the grille): custom/afghanistan/tools.js
+  const tools=country.name==='Afghanistan' && typeof afghanTools==='function'?afghanTools(desk,{paint:()=>studio?.open(), grille:sheets[assets.findIndex(a=>a.grille)]}):null;
   // Written on the desk itself, under every sheet: a line above the grille, one hidden under it that
   // shows only once it is moved, and pencil arrows to what it can be held over (custom/afghanistan/).
   // They keep to where the sheets first lie, as writing on a desk would.
@@ -695,7 +697,7 @@ function collection(desk,country) {
   observer.observe(desk);
   assets.forEach(a=>a.spot && observer.observe(a.spot));
   document.fonts.ready.then(arrange);      // the text above may move once its fonts arrive
-  return ()=>{observer.disconnect();viewer.remove();page.removeEventListener('inspect',opened);studio?.remove();lake?.remove();lives.forEach(l=>l?.remove())};
+  return ()=>{observer.disconnect();viewer.remove();page.removeEventListener('inspect',opened);studio?.remove();lake?.remove();lives.forEach(l=>l?.remove());tools?.()};
 }
 // Desk pictures that lie beside a sheet of text, in a column where a scrap picture would go:
 // by country, the sheet of text (counted from 0) and the desk pictures (counted from 0) beside it.

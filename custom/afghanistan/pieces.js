@@ -7,7 +7,7 @@
    law     the Criminal Procedural Regulations card (its cover); opened, an A4 page
            that unfolds in thirds, as the Texas statute does on the America page
    flag    the flag, painted the first time the desk needs it (paintFlag below)
-   grille  the plum sheet with diamonds cut out of it, to hold over the pictures
+   grille  the plum sheet with diamonds drawn on it, to cut out (the scissors) and hold over the pictures
    captions what the viewer says beside each piece when it is opened
 
    No official English text of the 2026 regulations has been published.
@@ -135,16 +135,21 @@ const afghanPieces = (() => {
   // dragged over the pictures, shows only through them. In the sheet's own units: 26 by 18.
   const W = 260, H = 180, cut = { left: 13, right: 13, top: 20, bottom: 26 }, dx = 9, dy = 12;
   let holes = '';
+  const diamonds = [];          // [cx, cy, half width, half height] of each, in the sheet's units: the scraps, once they are cut out
   for (let row = 0, y = cut.top + dy / 2; y <= H - cut.bottom - dy / 2; row++, y += dy) {
     for (let x = cut.left + dx / 2 + (row % 2) * dx / 2; x <= W - cut.right - dx / 2; x += dx) {
       const hw = 3.6 + r() * .4, hh = 5.2 + r() * .5, cx = x + r() * .5, cy = y + r() * .5;
+      diamonds.push([cx, cy, hw, hh]);
       holes += `M${cx.toFixed(1)} ${(cy - hh).toFixed(1)}L${(cx + hw).toFixed(1)} ${cy.toFixed(1)}L${cx.toFixed(1)} ${(cy + hh).toFixed(1)}L${(cx - hw).toFixed(1)} ${cy.toFixed(1)}Z`;
     }
   }
   const cutOut = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path fill-rule="evenodd" d="M0 0H${W}V${H}H0Z${holes}"/></svg>`)}")`;
-  const grille = `<span class="grille" aria-hidden="true" style="-webkit-mask-image:${cutOut.replace(/"/g, '&quot;')};mask-image:${cutOut.replace(/"/g, '&quot;')}"></span><span class="try">try me</span>`;
+  // Until it is cut (the scissors, custom/afghanistan/tools.js) the sheet is whole: the diamonds are only
+  // drawn on it, in dashed lines, and a whole sheet of the same paper lies over the holes.
+  const dashes = `<svg class="cut-lines" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${holes}"/></svg>`;
+  const grille = `<span class="grille" aria-hidden="true" style="-webkit-mask-image:${cutOut.replace(/"/g, '&quot;')};mask-image:${cutOut.replace(/"/g, '&quot;')}"></span><span class="uncut" aria-hidden="true"></span>${dashes}<span class="try">try me</span>`;
 
-  return { walls, swatch, law, captions, flag, flagCard, grille };
+  return { walls, swatch, law, captions, flag, flagCard, grille, diamonds, sheet: [W, H] };
 })();
 
 /* The flag, painted with the site's watercolour brush (custom/paint-it-yourself/brush.js:

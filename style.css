@@ -102,7 +102,7 @@ nav a:nth-child(3n+2) {rotate:.8deg}
 .info {position:relative; display:grid; grid-template-columns:repeat(12,1fr); column-gap:2vw; padding:clamp(34px,7vh,80px) 6vw 0}
 .info > p {margin:0; font:var(--text)}
 .title {position:relative; grid-column:1/-1; max-width:1080px; margin-bottom:clamp(24px,5vh,56px)}
-.static h1 {font-size:clamp(46px,5.45vw,110px); line-height:1.08}
+.static h1 {line-height:1.08; font-size:min(clamp(60px,9vw,170px), 100cqi / 9.4)}   /* the size of the countries' names (h1, above), unless it would not fit on one line */
 .scrap {display:block; height:auto; pointer-events:none}
 .held-scrap {position:relative}
 .held-scrap > img {display:block; width:100%; height:auto}
@@ -507,7 +507,7 @@ html:has(.viewer[open]) {overflow:hidden}
   .info > .intro-sheet.third {grid-column:1/-1; margin:4vh 4vw 0 0}
 }
 @media(max-width:760px) {
-  .static h1 {white-space:normal; font-size:clamp(40px,11vw,64px)}
+  .static h1 {white-space:normal; font-size:min(64px,14.5vw)}   /* as the countries' names on a phone */
   .info > .intro-sheet.second, .info > .intro-sheet.third {margin:28px 0 0}
   .map-question {display:block; margin:22px 0 0 4px; font-size:clamp(22px,6.4vw,30px)}
   .suggestion {width:max(54px,13%)}
@@ -619,4 +619,4 @@ a[target="_blank"][href] {display:inline-block; margin:2px 10px 2px 0; font:500 
 a[target="_blank"][href]:is(:hover,:focus-visible) {opacity:1}
 /* the opening sentence of About, highlighted in blue for good: the ink lies behind the words */
 mark.blue {color:inherit; padding:.02em .12em; margin:0 -.12em; -webkit-box-decoration-break:clone; box-decoration-break:clone;
-  background:linear-gradient(176deg,transparent 4%,color-mix(in srgb,#7CC8F2 72%,white) 9% 91%,transparent 96%)}
+  background:linear-gradient(176deg,transparent 4%,rgb(124 200 242 / .45) 9% 91%,transparent 96%)}

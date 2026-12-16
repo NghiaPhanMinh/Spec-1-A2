@@ -6,7 +6,7 @@
    canvas, which bends them very slightly every frame: the higher up, the
    more a plane sways, so the tops of the trees move and their feet stay put;
    along the bottom the grass leans in small waves that travel across it.
-   The far planes move least. Several slow waves of different lengths and
+   Several slow waves of different lengths and
    speeds are added together, and a slower one sets the strength of the gusts,
    so nothing moves in step and nothing repeats in a way the eye catches.
    The wind rises over a few seconds, so the picture is still at first.
@@ -16,8 +16,10 @@
    studio.js draws them in, so looking around (parallax) still works.
    ========================================================================= */
 const WIND = {
-  sway: 2.6,           // css pixels at the top of the nearest plane, at the height of a gust
-  depth: [.35, .6, .85, 1],   // far to near
+  sway: 6.5,           // css pixels at the top of a plane of strength 1, at the height of a gust
+  // each plane, far to near, in a wind of its own: [strength, speed]. Not in order, so the layers move
+  // apart from one another, the gentlest far away and the strongest second nearest.
+  layers: [[.45, .75], [.8, 1.05], [1.15, .9], [.9, 1.25]],
   rise: 5000,          // milliseconds for the wind to rise
   wait: 700            // after the last brushstroke
 };
@@ -28,11 +30,11 @@ function forestWind(holder) {
   const vertex = `attribute vec2 a; uniform vec2 u_size; varying vec2 v_px;
     void main(){ v_px = vec2((a.x * .5 + .5) * u_size.x, (.5 - a.y * .5) * u_size.y); gl_Position = vec4(a, 0., 1.); }`;
   const fragment = `precision highp float;
-    uniform sampler2D u_tex; uniform vec2 u_origin, u_extent; uniform float u_t, u_amp, u_depth, u_seed;
+    uniform sampler2D u_tex; uniform vec2 u_origin, u_extent; uniform float u_t, u_amp, u_depth, u_speed, u_seed;
     varying vec2 v_px;
     void main(){
       vec2 uv = (v_px - u_origin) / u_extent;
-      float h = clamp(1. - uv.y, 0., 1.), t = u_t;                 // h: height from the bottom of the plane
+      float h = clamp(1. - uv.y, 0., 1.), t = u_t * u_speed;       // h: height from the bottom of the plane; each plane its own pace
       float gust = .62 + .38 * sin(t * .21 + uv.x * 1.7 + u_seed) * sin(t * .13 + u_seed * 2.);
       float sway = .55 * sin(t * .83 + uv.x * 2.9 + u_seed)
                  + .30 * sin(t * 1.37 + uv.x * 6.1 + uv.y * 2. + u_seed * 1.3)
@@ -102,7 +104,8 @@ function forestWind(holder) {
     place().forEach(([x, y, width, height], i) => {
       gl.bindTexture(gl.TEXTURE_2D, textures[i]);
       gl.uniform2f(u('u_origin'), x, y); gl.uniform2f(u('u_extent'), width, height);
-      gl.uniform1f(u('u_depth'), WIND.depth[i] ?? 1); gl.uniform1f(u('u_seed'), i * 2.37 + 1.1);
+      const [strength, speed] = WIND.layers[i] ?? [1, 1];
+      gl.uniform1f(u('u_depth'), strength); gl.uniform1f(u('u_speed'), speed); gl.uniform1f(u('u_seed'), i * 2.37 + 1.1);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     });
   }
