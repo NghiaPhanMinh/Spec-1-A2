@@ -337,9 +337,9 @@ function contents() {
   const paragraphs=(el,texts)=>el.append(...texts.map(t=>{const p=document.createElement('p'); p.textContent=t; return p}));
   const [first,...rest]=info.introduction, [fourth,fifth]=info.supporting;
   paragraphs(main.querySelector('.intro-sheet.first'),[first]);
-  // its first sentence, gone over once in pink highlighter, for good
+  // its first sentence, gone over once in blue highlighter, for good
   const opening=main.querySelector('.intro-sheet.first p'), [lead]=opening.textContent.match(/^.*?power\.[”"]?/)||[];
-  if(lead){const mark=document.createElement('mark'); mark.className='pink'; mark.textContent=lead; opening.firstChild.textContent=opening.textContent.slice(lead.length); opening.prepend(mark)}
+  if(lead){const mark=document.createElement('mark'); mark.className='blue'; mark.textContent=lead; opening.firstChild.textContent=opening.textContent.slice(lead.length); opening.prepend(mark)}
   paragraphs(main.querySelector('.intro-sheet.second'),rest);
   paragraphs(main.querySelector('.intro-sheet.third'),[fourth]);
   paragraphs(main.querySelector('.supporting'),[fifth]);

@@ -617,6 +617,6 @@ body:not([data-page=about]) main {padding-bottom:clamp(70px,10vh,110px)}   /* ro
 a[target="_blank"][href] {display:inline-block; margin:2px 10px 2px 0; font:500 clamp(14px,1vw,17px)/1.35 var(--type); letter-spacing:.02em; color:#EFDAB0; opacity:.72;
   text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; transition:opacity .25s}
 a[target="_blank"][href]:is(:hover,:focus-visible) {opacity:1}
-/* the opening sentence of About, highlighted in pink for good: the ink lies behind the words */
-mark.pink {color:inherit; padding:.02em .12em; margin:0 -.12em; -webkit-box-decoration-break:clone; box-decoration-break:clone;
-  background:linear-gradient(176deg,transparent 4%,color-mix(in srgb,#F49AC1 72%,white) 9% 91%,transparent 96%)}
+/* the opening sentence of About, highlighted in blue for good: the ink lies behind the words */
+mark.blue {color:inherit; padding:.02em .12em; margin:0 -.12em; -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  background:linear-gradient(176deg,transparent 4%,color-mix(in srgb,#7CC8F2 72%,white) 9% 91%,transparent 96%)}
