@@ -35,7 +35,7 @@
 .news .pencil p:first-child {color:var(--brick)}
 .news .pencil .who {font-size:5cqi; color:var(--brick); margin-top:1cqi}
 .news .pencil .it {display:inline-block; margin-top:2cqi; padding:1cqi 4cqi; font-size:10cqi; border:.5cqi solid var(--red); border-radius:50%; rotate:-4deg}
-.sheet.ice-ranking > .clip, .exhibit.ice-ranking > .clip {--clip-x:84%}
+.sheet.ice-ranking > .tape, .exhibit.ice-ranking > .tape {--tape-x:70%; --tape-turn:4deg}
 .exhibit.ice-ranking {width:min(46%,36svh); rotate:-1.5deg; cursor:pointer}
 .ice-ranking .fold {position:relative; aspect-ratio:15/12}
 .ice-ranking .flap {position:absolute; z-index:-1; left:0; right:0; top:96%; height:112%; transform-origin:top; scale:1 0; opacity:0; transition:scale 1s var(--ease), opacity .3s}
