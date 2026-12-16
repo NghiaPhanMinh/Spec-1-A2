@@ -79,16 +79,15 @@ const documents = {
   ],
   America:[],
   Iceland:[                                           // four lakes from custom/aurora/, saved as pictures (the living one is on the page: custom/iceland/layout.js)
-    {image:'assets/iceland/1-aurora-4321.jpg', caption:'', rest:[19,31,-5]},
-    {image:'assets/iceland/2-aurora-1111.jpg', caption:'', rest:[45,19,4]},
-    {image:'assets/iceland/3-aurora-2468.jpg', caption:'', rest:[42,40,-2]},
-    {image:'assets/iceland/4-aurora-8080.jpg', caption:'', rest:[70,25,2]},
+    {image:'assets/iceland/1-aurora-4321.jpg', caption:'', rest:[27,40,-3]},
+    {image:'assets/iceland/2-aurora-1111.jpg', caption:'', rest:[70,41,2]},
+    {image:'assets/iceland/3-aurora-2468.jpg', caption:'', rest:[27,53,3]},
+    {image:'assets/iceland/4-aurora-8080.jpg', caption:'', rest:[70,54,-2]},
     // keepsakes made in code from the group's kit: custom/iceland/objects.js
-    {ice:'prints', width:14, height:15.5, rest:[87,16,4]},
-    {ice:'ranking', width:15, height:12, rest:[66,49,-3]},
-    {ice:'route', width:21, height:14.7, rest:[85,43,3]},
-    {ice:'flyer', width:11, height:15, rest:[9,47,-7]},
-    {width:11,height:14, note:'we will show up until we no longer must show up.', rest:[24,50,5]}
+    {ice:'ranking', width:15, height:12, rest:[27,25,-2]},
+    {ice:'route', width:21, height:14.7, rest:[70,10,3]},
+    {ice:'flyer', width:11, height:15, rest:[27,8,-4]},
+    {width:11,height:14, note:'we will show up until we no longer must show up.', rest:[70,27,4]}   // a smaller screen: these are where they lie, two by two, none on another
   ]
 };
 const countries = ['Afghanistan','India','Vietnam','America','Iceland'].map(name=>({
@@ -201,7 +200,7 @@ const pinned={
     2:{picture:2, unclipped:true},
     3:{picture:7}                                        // the last note, under the red picture
   },
-  Iceland:{1:{picture:7}}                                // the gap: the 1975 strike flyer beside it (custom/iceland/layout.css)
+  Iceland:{1:{picture:[6,5]}, 2:{picture:[4,7]}}          // beside the gap: the 1975 flyer and the route map; beside the lake: the ranking and the march's words (custom/iceland/layout.css)
 };
 // A rubber stamp in red ink, drawn as SVG; the ink is broken up by noise so it looks pressed by hand.
 let stamps=0;
@@ -962,19 +961,19 @@ function countryPage(country) {
       sheet.classList.add('has-pinned');
       sheet.prepend(box);                                 // under the sheet's paper where they meet
     }
-    if(pin?.picture!=null) {                              // where a desk picture lies, beside this sheet
+    if(pin?.picture!=null) [].concat(pin.picture).forEach(n=>{   // where a desk picture lies, beside this sheet (one, or a list)
       const spot=document.createElement('div');
-      spot.className='spot for-'+pin.picture;               // for-: which picture, so each has a place of its own
+      spot.className='spot for-'+n;                         // for-: which picture, so each has a place of its own
       sheet.append(spot);
-      country.assets[pin.picture].spot=spot;
-    }
+      country.assets[n].spot=spot;
+    });
     return tornEdge(paper.firstChild,4);
   });
   if(usa) america.markings(copy);
   const closeBack=backTag();
   const closeStamp=usa?americaStamp(main,main.querySelector('.desk')):null;
   const closePainting=usa?notebookIllustration(main,permissionStudio):null;
-  const closeLake=country.name==='Iceland'?icelandLake(main):null;   // the living lake under its text: custom/iceland/layout.js
+  const closeLake=country.name==='Iceland'?icelandLake(main,country):null;   // the living lake under its text: custom/iceland/layout.js
   const closeScrap=country.name==='Iceland'?icelandScrapbook(main):null;   // pressed flowers, washi, a stamp: custom/iceland/scrapbook.js
   let closeDesk=()=>{};
   const desk=main.querySelector('.desk');
