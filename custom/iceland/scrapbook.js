@@ -10,7 +10,8 @@ function icelandScrapbook(main) {
     { src: 'washi-1', by: 1, x: .5, y: -.02, w: .2, turn: -3 },                    // The gap: taped on, not clipped
     { src: 'birch-leaf', by: 1, x: 1.0, y: .14, w: .08, turn: 18 },          // top corner, out of the ranking's way
     { src: 'washi-2', by: 2, x: .2, y: -.03, w: .17, turn: 4 },                    // The lake
-    { src: 'stamp', by: 2, x: .99, y: .9, w: .085, turn: 7 },                 // on the lake sheet's corner, clear of the pieces beside it
+    { src: 'washi-1', by: 3, x: .6, y: -.02, w: .18, turn: -2 },                  // The lake
+    { src: 'stamp', by: 3, x: .99, y: .9, w: .085, turn: 7 },                 // on the lake sheet's corner, clear of the pieces beside it
     { src: 'ink-sprig', by: 'lake', x: .015, y: .5, w: .11, turn: -4 },         // climbing up beside the tear, as in the reference
     { src: 'ink-cottongrass', by: 'lake', x: .99, y: .66, w: .09, turn: 8 },
     { src: 'kraft-doily', by: 'lake', x: .06, y: -.07, w: .15, turn: -6, note: 'touch the aurora.' }
