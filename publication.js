@@ -505,7 +505,11 @@ function collection(desk,country) {
       button.append(img);
     }
     if(asset.framed) button.style.cssText+=';background:none;padding:0;box-shadow:none';   // the picture brings its own paper, tape and shadow
-    else if(!asset.art && !asset.ice) button.append(asset.note||held[order[index]]?clip():tape());
+    else if(asset.tapeHue!=null) {
+      const strip=tape();
+      strip.dataset.hue=asset.tapeHue;
+      button.append(strip);
+    } else if(!asset.art && !asset.ice) button.append(asset.note||held[order[index]]?clip():tape());
     if(asset.fixed){
       button.className='us-art pinned-note';
       button.removeAttribute('style');

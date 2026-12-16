@@ -61,6 +61,13 @@ function documentViewer(country, assets, sheets) {
       america.show(dialog,assets[current],id=>show(assets.findIndex(a=>a.art===id)));
       return;
     }
+    if (dialog.classList.contains('usa-view')) {
+      dialog.classList.remove('usa-view');
+      delete dialog.dataset.kind;
+      exhibit.classList.remove('us-art');
+      find('.caption').classList.remove('us-art');
+      find('.more')?.remove();
+    }
     exhibit.classList.remove('folded-law', 'opened', 'piece-view', 'own-view');
     find('.sources')?.remove();
     fit = null;
