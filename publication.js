@@ -66,7 +66,7 @@ const documents = {
     vnPiece('cup', {width:14, height:10.5, rest:[30,14,0], caption:'The uncle’s tea cup. Lift the empty cup, the way he does.'}),
     vnPiece('postcard', {width:28, height:18.67, rest:[37,37,-3], caption:'Greetings from the front door. Click the postcard to turn it over.'}),
     vnPiece('hours', {width:30, height:19.4, rest:[77,38,2], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the cards to punch them again.'}),
-    {...papers[4], image:'assets/vietnam/1-tiles-630164.jpg', live:'vietnam/index.html', title:'From the door to the kitchen', which:'Each press lays a new floor.'}   // a still of vietnam/; pressing it plays it
+    {...papers[4], cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', which:'Each press lays a new floor.'}   // pressing it plays vietnam/
   ],
   America:[],
   Iceland:[                                           // four lakes from custom/aurora/, saved as pictures
@@ -411,8 +411,8 @@ function collection(desk,country) {
     if(asset.tone) button.style.setProperty('--tone',asset.tone);
     if(asset.art) america.decorate(button,asset);
     else if(asset.ice) iceland.decorate(button,asset);   // the keepsakes on Iceland's desk: custom/iceland/objects.js
-    else if(asset.paint || asset.lake) {          // the studio's (or the lake's) sheet: its name, written on it
-      const name=asset.paint?'Paint it yourself':'The lake at night';
+    else if(asset.paint || asset.lake || asset.cover) {   // the studio's (or the lake's, or a live piece's) sheet: its name, written on it
+      const name=asset.cover||(asset.paint?'Paint it yourself':'The lake at night');
       button.classList.add('paint-sheet');
       button.setAttribute('aria-label',name);
       const words=document.createElement('span');
@@ -661,13 +661,13 @@ function noteSheetStyle() {               // kept here with the code that needs 
     .leaf.note-leaf.left {flex-direction:row}
     .leaf.note-leaf.right {flex-direction:row-reverse}
     .leaf.note-leaf:not(:first-child) {margin-top:clamp(34px,6vh,70px)}
-    .leaf.note-leaf .text {flex:0 1 40rem}
+    .leaf.note-leaf .text {flex:0 1 64%}
     .leaf.note-leaf.left {--lean:-.6deg}
     .leaf.note-leaf.right {--lean:.7deg}
     .leaf.note-leaf.left .text > .clip {--clip-x:7%; --clip-turn:0deg}
     .leaf.note-leaf.right .text > .clip {--clip-x:86%; --clip-turn:4deg}
     .leaf.note-leaf > .scrap {width:min(24vw,340px); margin-top:2vh}
-    .leaf.note-leaf .text.sticky-text {flex:0 1 27rem; padding:2.2em 1.4em 1.5em 1.6em; font:normal clamp(25px,1.15rem + .85vw,36px)/1.1 var(--note); color:var(--brick); filter:var(--lift); rotate:-2deg}
+    .leaf.note-leaf .text.sticky-text {flex:0 1 44%; padding:2.2em 1.4em 1.5em 1.6em; font:normal clamp(25px,1.15rem + .85vw,36px)/1.1 var(--note); color:var(--brick); filter:var(--lift); rotate:-2deg}
     .leaf.note-leaf.right .text.sticky-text {rotate:2.5deg}
     .sticky-text::before {content:''; position:absolute; z-index:-1; inset:0; background:var(--grain) #E9D7A1; clip-path:polygon(0 1%,100% 0,99% 97%,100% 100%,2% 99%)}
     .sticky-text > .tape {--w:clamp(80px,7vw,120px); --tape-x:46%; --tape-turn:-3deg}
@@ -681,7 +681,7 @@ function noteSheetStyle() {               // kept here with the code that needs 
       linear-gradient(90deg,transparent calc(clamp(22px,3.5vw,56px) + 12px),rgb(190 90 80 / .55) 0 calc(clamp(22px,3.5vw,56px) + 13.5px),transparent 0),
       repeating-linear-gradient(transparent 0 calc(1lh - 1.4px),rgb(110 140 165 / .38) 0 1lh) 0 calc(var(--pad) + .14lh)/100% 1lh,
       var(--grain) var(--tone)}
-    .note-leaf.look-grid .text {rotate:1.3deg; flex-basis:36rem; --tone:#F3EEE3}
+    .note-leaf.look-grid .text {rotate:1.3deg; flex-basis:62%; --tone:#F3EEE3}
     .note-leaf.look-grid .paper i {background:
       repeating-linear-gradient(90deg,rgb(120 150 140 / .22) 0 1px,transparent 1px 22px),
       repeating-linear-gradient(rgb(120 150 140 / .22) 0 1px,transparent 1px 22px),
