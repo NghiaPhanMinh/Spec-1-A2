@@ -2,7 +2,7 @@
    VIETNAM: A TILE STAMP BESIDE THE NEWSPAPER
    (as the BANNED stamp works on the America page: custom/america/stamp.js)
 
-   A small block of pale wood with a raised red-orange rubber face on top, cut
+   A small block of pale wood with a raised dark red rubber face on top, cut
    as a patterned floor tile (gạch bông), like a box of hanko-style stamps. Drag it and let go to print a tile wherever it lands: on the
    page, a sheet of text, a sticky note, a picture on the desk. Laid one beside
    another, the prints make a floor; each time the pattern is one of four,
@@ -14,7 +14,7 @@
 function vietnamStamp(page) {
   const paper = [...page.querySelectorAll('.note-leaf')][2]?.querySelector('.spot-column');   // beside the newspaper
   if (!paper) return () => {};
-  const INK = '#C2452A';                               // the rubber's own red-orange
+  const INK = '#7E2E2A';                               // a dark brick red, from the page's palette
 
   // One tile, drawn in ink on a canvas: a square border, corner quarters (so tiles laid side by side
   // join into a larger figure, as a floor does), and an eight-fold flower in the middle.
@@ -85,9 +85,9 @@ function vietnamStamp(page) {
   // the rubber, seen from above: the tile cut in relief, its raised lines catching the light
   const face = document.createElement('canvas'); face.width = face.height = 200; face.setAttribute('aria-hidden', 'true');
   const fc = face.getContext('2d');
-  fc.translate(2, 3); tile(fc, 196, 0, '#A93519', '#E4572E');            // the shadow side of each raised line
-  fc.setTransform(1, 0, 0, 1, -1, -1); tile(fc, 196, 0, '#F28B62', '#E4572E');   // its lit edge
-  fc.setTransform(1, 0, 0, 1, 0, 0); tile(fc, 196, 0, '#E86A40', '#E4572E');      // its top
+  fc.translate(2, 3); tile(fc, 196, 0, '#55201C', '#8A3630');            // the shadow side of each raised line
+  fc.setTransform(1, 0, 0, 1, -1, -1); tile(fc, 196, 0, '#B4625A', '#8A3630');   // its lit edge
+  fc.setTransform(1, 0, 0, 1, 0, 0); tile(fc, 196, 0, '#9A453E', '#8A3630');      // its top
   tool.querySelector('.rubber').append(face);
   socket.append(tool);
   paper.append(socket);
