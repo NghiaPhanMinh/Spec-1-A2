@@ -4,7 +4,7 @@
    Four keepsakes from the trip, made in code with the group's kit
    (assets/kit/photo.webp for the prints, the palette and fonts in style.css):
      prints   two photos from the harbour; opened, each one develops when pressed
-     ranking  a newspaper clipping, folded; opened, it unfolds to what the ranking leaves out
+     ranking  a newspaper clipping, folded; opened, it unfolds by itself to what the ranking leaves out
      route    a sketch map of central Reykjavík; 1975 and 2025 drawn on the same streets
      flyer    a flyer for 24 October 1975; opened, it turns over to my notes
 
@@ -219,7 +219,7 @@ const iceland = (() => {
     prints: `<p>From the shore, the first night looked perfect: one clean band across the whole sky.</p>
       <p>The second night I watched for longer. The same sky split, slid and left gaps.</p>
       <p class="hint">Press a print to let it develop.</p>`,
-    ranking: `<p>On paper, Iceland is first. The index scores work, education, health and politics. Unfold the clipping for what it leaves out.</p>`,
+    ranking: `<p>On paper, Iceland is first. The index scores work, education, health and politics. Unfolded, it shows what it leaves out.</p>`,
     route: `<div class="years"><button data-year="1975">1975</button><button data-year="2025">2025</button></div>
       <output aria-live="polite">Pick a year.</output>`,
     flyer: `<p>Press the flyer to turn it over.</p>`
@@ -250,7 +250,8 @@ const iceland = (() => {
     if (id === 'ranking') {
       exhibit.innerHTML = `<div class="fold">${ranking.top}<div class="flap"><div class="side">${ranking.bottom}</div><div class="side outside"></div></div></div>`;
       exhibit.append(clip());
-      exhibit.onclick = () => exhibit.classList.toggle('opened');
+      // group rule: what folds opens by itself once inspected, no one has to press it
+      exhibit.classList.remove('opened'); setTimeout(() => exhibit.classList.add('opened'), 450);
     }
     if (id === 'route') {
       exhibit.innerHTML = '<div class="map-paper">' + map() + '</div>';
