@@ -616,9 +616,18 @@ const Aurora = (() => {
   // ---------- the paved path and its lamps (Tjörnin, Reykjavík: a path along the water, lamp posts, a dusting of snow) ----------
   // Drawn on the front plane only where there is land (source-atop), after the print look, from its own random numbers.
   // The lamps' glow lies on the path, the moss and the water nearby; the march walks on the path, and its prints catch the lamp light.
+  // Blurring every shape on its own froze the page for seconds. Shapes that share a blur are drawn on one spare sheet, then blurred once.
+  let spare = null;
+  function softSheet(main, px, fns) {
+    if (!fns.length) return;
+    spare ||= Object.assign(document.createElement('canvas'), { width: W, height: H });
+    const t = spare.getContext('2d'); t.clearRect(0, 0, W, H);
+    for (const fn of fns) { t.save(); fn(t); t.restore(); }
+    main.save(); main.filter = `blur(${px}px)`; main.drawImage(spare, 0, 0); main.restore();
+  }
   function pave(s, gg) {
     const w = s.walk; if (!w) return;
-    const c = gg.drawingContext, rnd = rng(s.seed * 29 + 3), rs = rng(s.seed * 53 + 11), { cy, sy, lo, hi, ph0, bow0 } = w;
+    let c = gg.drawingContext; const rnd = rng(s.seed * 29 + 3), rs = rng(s.seed * 53 + 11), { cy, sy, lo, hi, ph0, bow0 } = w;
     const q0 = rs(), season = q0 < .3 ? 'autumn' : q0 < .58 ? 'snow' : q0 < .84 ? 'moss' : 'plain'; s.pathSeason = season;
     const f = x => Math.sin(x * .0021 + ph0) * bow0;
     // torn, uneven edges, like the paper in the kit
@@ -633,41 +642,48 @@ const Aurora = (() => {
       c.beginPath(); c.moveTo(-r, 0); c.quadraticCurveTo(-r * .2, -r * .75, r, 0); c.quadraticCurveTo(-r * .2, r * .75, -r, 0); c.fill();
       c.strokeStyle = 'rgba(46,26,20,.35)'; c.lineWidth = .9; c.beginPath(); c.moveTo(-r * .9, 0); c.lineTo(r * .8, 0); c.stroke(); c.restore();
     };
+    const soft = (px, draw) => softSheet(c, px, [t => { const main = c; c = t; draw(); c = main; }]);
+    const oval = (col, x, y, rx, ry, a) => t => { t.fillStyle = col; t.beginPath(); t.ellipse(x, y, rx, ry, a, 0, 6.3); t.fill(); };
     c.save(); c.globalCompositeOperation = 'source-atop';
     c.filter = 'blur(7px)'; c.fillStyle = 'rgba(26,13,11,.5)'; poly([...edge(lo - 10), ...edge(hi + 10).reverse()]); c.fill();   // a soft shadow where it sits in the moss
     // the path is lighter than the moss round it, so the two do not run together
     const base = season === 'snow' ? m('paper', 'clay', .1) : s.pathPal.base ? s.pathPal.base : season === 'autumn' ? m('cream', 'clay', .4) : m('cream', 'clay', .3);
     s.pathBaseCol = base; c.filter = 'blur(.8px)'; c.fillStyle = hex(base); poly(band); c.fill();
     c.save(); poly(band); c.clip();
-    c.filter = 'blur(10px)';                                                      // trodden earth: broad soft patches, a little darker and lighter
+    c.filter = 'none';
+    soft(10, () => {                                                              // trodden earth: broad soft patches, a little darker and lighter
     for (let i = 0; i < 60; i++) {
       const [x, y] = at(D(), X()), rr = 30 + rnd() * 60;
       c.fillStyle = rnd() < .5 ? A(m('clay', 'straw', .3 + rnd() * .3), .3) : A(m('wood', 'clay', .5), .22);
       c.beginPath(); c.ellipse(x, y, rr * 1.6, rr * .7, rnd() * .5 - .25, 0, 6.3); c.fill();
     }
-    c.filter = 'blur(1px)';
+    });
+    soft(1, () => {
     for (let i = 0; i < 240; i++) { const [x, y] = at(D(), X()), rr = 1.5 + rnd() * 4; c.fillStyle = A(rnd() < .5 ? m('clay', 'paper', .2) : m('soot', 'wood', .3), .3); c.beginPath(); c.ellipse(x, y, rr * 1.3, rr, rnd() * 3, 0, 6.3); c.fill(); }
-    c.filter = 'blur(5px)';                                                       // snow: soft smudges, more of them in the snow lakes
+    });
+    soft(5, () => {                                                               // snow: soft smudges, more of them in the snow lakes
     for (let i = 0, n = season === 'snow' ? 190 : 70; i < n; i++) {
       const [x, y] = at(rnd() < .4 ? (rnd() < .5 ? rnd() * 40 : hi - 8 - rnd() * 30) : D(), X()), rr = 9 + rnd() * 22;
       c.fillStyle = `rgba(239,230,216,${(season === 'snow' ? .4 : .22) + rnd() * .3})`; c.beginPath(); c.ellipse(x, y, rr * 2.1, rr * .75, rnd() * .6 - .3, 0, 6.3); c.fill();
     }
-    if (season === 'autumn') {                                                    // leaves in drifts, thick near the kerb on the water side
-      c.filter = 'blur(.5px)';
+    });
+    if (season === 'autumn') soft(.5, () => {                                                    // leaves in drifts, thick near the kerb on the water side
       const cols = [P.red, m('red', 'clay', .5), P.brass, m('brass', 'clay', .4), P.rose, m('plum', 'red', .4), P.straw];
       for (let g = 0; g < 9; g++) {
         const [gx, gy] = at(rnd() < .6 ? hi - 20 - rnd() * 50 : D(), X());
         for (let i = 0, n = 10 + (rnd() * 18 | 0); i < n; i++) leaf(gx + (rnd() - .5) * 120, gy + (rnd() - .5) * 46, 5 + rnd() * 6, rnd() * 6.3, cols[rnd() * cols.length | 0]);
       }
       for (let i = 0; i < 40; i++) { const [x, y] = at(D(), X()); leaf(x, y, 5 + rnd() * 5, rnd() * 6.3, cols[rnd() * cols.length | 0]); }
-    }
+    });
     if (season === 'moss') {                                                      // moss creeping out from the bank over the edge of the path
+      const under = [], over = [];
       for (let i = 0; i < 26; i++) {
         const [x, y] = at(hi - 6 - rnd() * 40 + (rnd() < .3 ? -50 : 0), X()), rr = 12 + rnd() * 28, col = MOSS[rnd() * MOSS.length | 0];
-        c.filter = 'blur(3px)'; c.fillStyle = A(m('soot', 'moss', .4), .5); c.beginPath(); c.ellipse(x + 3, y + 4, rr * 1.2, rr * .8, rnd() * 3, 0, 6.3); c.fill();
-        c.filter = 'blur(1.4px)'; c.fillStyle = A(col, .9); c.beginPath(); c.ellipse(x, y, rr, rr * .72, rnd() * 3, 0, 6.3); c.fill();
-        c.fillStyle = A(mixc(col, P.straw, .4), .5); c.beginPath(); c.ellipse(x - rr * .25, y - rr * .2, rr * .55, rr * .35, rnd() * 3, 0, 6.3); c.fill();
+        under.push(oval(A(m('soot', 'moss', .4), .5), x + 3, y + 4, rr * 1.2, rr * .8, rnd() * 3));
+        over.push(oval(A(col, .9), x, y, rr, rr * .72, rnd() * 3));
+        over.push(oval(A(mixc(col, P.straw, .4), .5), x - rr * .25, y - rr * .2, rr * .55, rr * .35, rnd() * 3));
       }
+      softSheet(c, 3, under); softSheet(c, 1.4, over);
     }
     c.restore();
 
@@ -675,9 +691,10 @@ const Aurora = (() => {
     {
       const bl = s.F.moss || MOSS, rr2 = rng(s.seed * 41 + 9), R2 = () => rr2();
       const E = (x, dd) => at(hi + dd + (noise(x * .012 + hi) - .5) * 40 + (noise(x * .035 + hi, 7) - .5) * 22, x);
-      c.filter = 'blur(2.5px)';
+      soft(2.5, () => {
       for (let i = 0; i < 160; i++) { const x = -40 + R2() * (W + 80), [px, py] = E(x, (R2() - .6) * 26), rr3 = 5 + R2() * 13; c.fillStyle = A(R2() < .5 ? bl[R2() * bl.length | 0] : (s.bankPal ? s.bankPal.under[0] : m('soot', 'brick', .3)), .5 + R2() * .35); c.beginPath(); c.ellipse(px, py, rr3 * 1.5, rr3 * .8, R2() * 3, 0, 6.3); c.fill(); }
-      c.filter = 'blur(.7px)';
+      });
+      soft(.7, () => {
       for (let x = -30; x < W + 30; x += 7 + R2() * 12) {                              // grass: tapered blades, in tufts, soft
         if (noise(x * .02 + 5, hi) < .45) continue;
         const n = 3 + (R2() * 6 | 0), [bx, by] = E(x, (R2() - .5) * 14), col = bl[R2() * bl.length | 0], dir0 = R2() < .6 ? -sy : sy;
@@ -688,19 +705,20 @@ const Aurora = (() => {
           c.beginPath(); c.moveTo(bx + ox - w0, by); c.quadraticCurveTo(mx - w0 * .6, my, tx, ty); c.quadraticCurveTo(mx + w0 * .6, my, bx + ox + w0, by); c.fill();
         }
       }
-      c.filter = 'none';
+      });
+      const shade = [], stones = [];
       for (let i = 0; i < 46; i++) {                                                // pebbles: uneven, flat, mixed sizes, in loose groups
         const x0 = -40 + R2() * (W + 80);
         for (let k = 0, n = 1 + (R2() * 4 | 0); k < n; k++) {
           const [px, py] = E(x0 + (R2() - .5) * 70, -4 + (R2() - .4) * 34), rw = R2() < .2 ? 7 + R2() * 6 : 2.5 + R2() * 4.5, ang = R2() * 3.14, rot = R2() * 6.3;
           const sh = []; for (let j = 0; j < 7; j++) { const t = j / 7 * 6.283, rad = rw * (.72 + R2() * .5); sh.push([Math.cos(t) * rad, Math.sin(t) * rad * (.5 + R2() * .2)]); }
-          const put = (dx, dy) => { c.beginPath(); sh.forEach(([u, v], j) => { const X2 = px + dx + u * Math.cos(rot) - v * Math.sin(rot), Y2 = py + dy + u * Math.sin(rot) + v * Math.cos(rot); j ? c.lineTo(X2, Y2) : c.moveTo(X2, Y2); }); c.closePath(); c.fill(); };
-          c.filter = 'blur(1.6px)'; c.fillStyle = 'rgba(26,13,11,.32)'; put(1.5, 2.5);
-          c.filter = 'blur(.7px)'; c.fillStyle = A(R2() < .5 ? m('clay', 'cream', .35 + R2() * .3) : R2() < .6 ? m('wood', 'clay', .5) : m('cream', 'rose', .3), .78); put(0, 0);
-          c.fillStyle = 'rgba(239,230,216,.18)'; put(-.8, -1);
+          const put = (col, dx, dy) => t => { t.fillStyle = col; t.beginPath(); sh.forEach(([u, v], j) => { const X2 = px + dx + u * Math.cos(rot) - v * Math.sin(rot), Y2 = py + dy + u * Math.sin(rot) + v * Math.cos(rot); j ? t.lineTo(X2, Y2) : t.moveTo(X2, Y2); }); t.closePath(); t.fill(); };
+          shade.push(put('rgba(26,13,11,.32)', 1.5, 2.5));
+          stones.push(put(A(R2() < .5 ? m('clay', 'cream', .35 + R2() * .3) : R2() < .6 ? m('wood', 'clay', .5) : m('cream', 'rose', .3), .78), 0, 0));
+          stones.push(put('rgba(239,230,216,.18)', -.8, -1));
         }
       }
-      c.filter = 'none';
+      softSheet(c, 1.6, shade); softSheet(c, .7, stones);
     }
     // things dropped on the path by the march: torn paper with a few words in brush, a cardboard sign, a ribbon
     const ink = P.plum, pale = [m('paper', 'cream', .3), m('rose', 'paper', .3), m('paper', 'rose', .55)];
@@ -751,18 +769,17 @@ const Aurora = (() => {
     c.restore();
     // the lamps: a soft gouache glow lying on the path, the moss and the water, and a small warm blot for the lamp itself
     c.save();
+    const shine = [], bulbs = [];
     for (const L of s.lamps || []) {
       const warm = '202,178,119', r = 210 + rnd() * 30;
       const g = c.createRadialGradient(L.x, L.y, 4, L.x, L.y, r); g.addColorStop(0, `rgba(${warm},.6)`); g.addColorStop(.32, `rgba(${warm},.26)`); g.addColorStop(1, `rgba(${warm},0)`);
       c.fillStyle = g; c.beginPath(); c.arc(L.x, L.y, r, 0, 6.3); c.fill();
       if (L.toWater) {
-        c.filter = 'blur(7px)';
-        for (let k = 0; k < 8; k++) { const yy = L.y + sy * (50 + k * 26 + rnd() * 10), ww = 28 - k * 2.2 + rnd() * 10; c.fillStyle = `rgba(${warm},${.26 - k * .026})`; c.beginPath(); c.ellipse(L.x + (rnd() - .5) * 12, yy, ww, 5 + rnd() * 3, 0, 0, 6.3); c.fill(); }
+        for (let k = 0; k < 8; k++) { const yy = L.y + sy * (50 + k * 26 + rnd() * 10), ww = 28 - k * 2.2 + rnd() * 10; shine.push(oval(`rgba(${warm},${.26 - k * .026})`, L.x + (rnd() - .5) * 12, yy, ww, 5 + rnd() * 3, 0)); }
       }
-      c.filter = 'blur(1.6px)'; c.fillStyle = 'rgba(71,44,35,.55)'; c.beginPath(); c.arc(L.x, L.y, 10, 0, 6.3); c.fill();
-      c.fillStyle = hex(m('straw', 'paper', .45)); c.beginPath(); c.arc(L.x, L.y, 5.5, 0, 6.3); c.fill();
-      c.filter = 'none';
+      bulbs.push(oval('rgba(71,44,35,.55)', L.x, L.y, 10, 10, 0), oval(hex(m('straw', 'paper', .45)), L.x, L.y, 5.5, 5.5, 0));
     }
+    softSheet(c, 7, shine); softSheet(c, 1.6, bulbs);
     c.restore();
   }
   // Which stretch of the march is lit: two stretches with one dark between (1+3, then 2+4, then 3+5 ...), sliding forward.
@@ -778,7 +795,7 @@ const Aurora = (() => {
     return best;
   }
   function cutPrints(s, gg) {
-    const c = gg.drawingContext, alpha = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : c.getImageData(x | 0, y | 0, 1, 1).data[3];
+    const c = gg.drawingContext, land = c.getImageData(0, 0, W, H).data, alpha = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : land[((y | 0) * W + (x | 0)) * 4 + 3];   // read the sheet once, not once per foot
     s.prints = (s.prints || []).filter(p => [-11, 9].every(u => alpha(p.x + Math.cos(p.ang) * u * p.k, p.y + Math.sin(p.ang) * u * p.k) > 150));
     const path = pts => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
     c.save(); c.globalCompositeOperation = 'source-atop';               // everything here only on the land, never over the water
@@ -789,13 +806,14 @@ const Aurora = (() => {
       for (const [lw, a] of (s.walk ? [[w.w * 1.0, .07]] : [[w.w * 1.4, .22], [w.w * .85, .3]])) { c.strokeStyle = `rgba(26,13,11,${a})`; c.lineWidth = lw; c.beginPath(); w.pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
     }
     // each print: one soft, smudged stamp in muted brown, torn at the edge, with no ring round it
-    c.filter = 'blur(1.2px)';
+    const stamps = [];
     for (const p of s.prints) {
       let I = 0; for (const L of s.lamps || []) I += Math.exp(-(((p.x - L.x) ** 2 + (p.y - L.y) ** 2) / (190 * 190)));
       I = Math.min(1, I);                                                   // the nearest lamp warms the print
-      const bc = s.pathBaseCol || P.clay, lum = bc[0] * .3 + bc[1] * .59 + bc[2] * .11, pr = lum < 120 ? mixc(bc, P.paper, .4) : mixc(mixc(bc, P.plum, .25), P.soot, .4); c.fillStyle = `rgba(${pr[0] + I * 14 | 0},${pr[1] + I * 9 | 0},${pr[2] + I * 4 | 0},.62)`;
-      for (const part of ['F', 'H', 'A']) { path(printShape(p, part, 1)); c.fill(); }
+      const bc = s.pathBaseCol || P.clay, lum = bc[0] * .3 + bc[1] * .59 + bc[2] * .11, pr = lum < 120 ? mixc(bc, P.paper, .4) : mixc(mixc(bc, P.plum, .25), P.soot, .4), col = `rgba(${pr[0] + I * 14 | 0},${pr[1] + I * 9 | 0},${pr[2] + I * 4 | 0},.62)`;
+      for (const part of ['F', 'H', 'A']) { const pts = printShape(p, part, 1); stamps.push(t => { t.fillStyle = col; t.beginPath(); pts.forEach(([x, y], i) => i ? t.lineTo(x, y) : t.moveTo(x, y)); t.closePath(); t.fill(); }); }
     }
+    softSheet(c, 1.2, stamps);
     c.filter = 'none';
     c.restore();
     const mk = document.createElement('canvas'); mk.width = W; mk.height = H; const mc = mk.getContext('2d'); mc.fillStyle = '#fff';
