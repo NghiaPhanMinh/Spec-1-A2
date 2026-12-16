@@ -54,14 +54,14 @@ const vietnamPieces = (() => {
       tiles.src = 'assets/vietnam/scratch-door.jpg';
       new ResizeObserver(() => { if (!ready && tiles.complete) paint(); }).observe(canvas);
       // how easily the card wears, across it: the door end holds, the kitchen end gives
-      const give = x => 0.012 + 0.6 * Math.pow(Math.min(1, Math.max(0, (x - 0.22) / 0.7)), 1.6);
+      const give = x => 0.035 + 0.86 * Math.pow(Math.min(1, Math.max(0, (x - 0.15) / 0.6)), 1.2);
       const scratch = (x, y) => {
-        const W = canvas.width, H = canvas.height, k = give(x / W), r = W * 0.03;
+        const W = canvas.width, H = canvas.height, k = give(x / W), r = W * 0.05;
         ctx.save(); ctx.globalCompositeOperation = 'destination-out';
-        for (let i = 0; i < 9; i++) {
+        for (let i = 0; i < 14; i++) {
           const a = Math.random() * Math.PI * 2, d = Math.random() * r;
           ctx.globalAlpha = k * (0.5 + Math.random() * 0.5);
-          ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.12 + Math.random() * 0.3), r * 0.08, Math.random() * 3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.2 + Math.random() * 0.35), r * 0.14, Math.random() * 3, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       };

@@ -188,3 +188,5 @@
 .vn-end-door {left:4cqw} .vn-end-kitchen {right:4cqw}
 .vn-end-kitchen::after {content:' \2192'}
 .vn-scratch.scratched .vn-greeting {opacity:.9}
+
+.vn-greeting {text-align:left}   /* the same on the desk (a button centres its text) and in the viewer */
