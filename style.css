@@ -224,9 +224,9 @@ article h1 {margin:0 -5vw 0 -8vw; text-align:center}   /* centred on the paper, 
 .text .paper {rotate:var(--lean)}
 .copy p {margin:0 0 1em}
 .copy p:last-child {margin-bottom:0}
-.ink-selection .copy .text ::selection {background:transparent;color:inherit}
-.paper-selection {position:fixed;inset:0;z-index:12;pointer-events:none}
-.paper-selection i {position:absolute;background:var(--grain) rgb(210 155 49 / .32);clip-path:polygon(0 11%,22% 6%,57% 10%,84% 4%,100% 13%,99% 89%,68% 95%,31% 89%,0 96%)}
+.ink-selection ::selection {background:transparent; color:inherit}
+.paper-selection {position:absolute; left:0; top:0; width:0; height:0; z-index:12; pointer-events:none}   /* in page coordinates: the ink stays with the words as the page scrolls */
+.paper-selection i {position:absolute; border-radius:.2em .5em .3em .45em; background:var(--grain) color-mix(in srgb, var(--ink,#F2D33D) calc(var(--alpha,.6) * 100%), transparent); clip-path:polygon(0 11%,22% 6%,57% 10%,84% 4%,100% 13%,99% 89%,68% 95%,31% 89%,0 96%)}
 @media(forced-colors:active){.paper-selection{display:none}}
 .copy h2 {font:normal 1.6em/1.15 var(--title); margin:0 0 .5em; color:var(--brick)}
 .leaf .scrap {flex:0 1 auto; width:min(27vw,400px); min-width:0; margin-top:5vh; rotate:3deg}
@@ -533,24 +533,26 @@ html:has(.viewer[open]) {overflow:hidden}
 .tag.back {position:fixed; z-index:60; left:clamp(8px,1.2vw,22px); bottom:clamp(12px,2.2vh,26px); margin:0; padding-bottom:.42em; rotate:-3deg;
   font:normal clamp(24px,2vw,34px)/1.1 var(--note); filter:drop-shadow(2px 4px 4px rgb(26 13 11 / .4))}
 .tag.back .stroke {display:none}
+.tag.back:is(:hover,:focus-visible) {rotate:-7deg}   /* it tilts on the thread, as the tags along the top do */
+.back-thread {position:fixed; inset:0; z-index:59; --unit:.8}
 body:not([data-page=about]) main {padding-bottom:clamp(70px,10vh,110px)}   /* room at the end, so the tag does not cover the last of the page */
 .note-above span {white-space:nowrap}   /* "easy to judge." stays on one line */
 
 /* ---------- the passport (custom/passport.js) ---------- */
 .info > .passport {grid-column:2/6; grid-row:4; align-self:start; justify-self:center; margin-top:clamp(110px,11vw,190px)}
-.passport {position:relative; width:clamp(150px,13vw,220px); aspect-ratio:88/125; padding:0; border:0; background:none; cursor:pointer; rotate:-6deg;
+.passport {position:relative; width:clamp(180px,16vw,270px); aspect-ratio:88/125; padding:0; border:0; background:none; cursor:pointer; rotate:-6deg;
   filter:drop-shadow(0 1px 0 rgb(26 13 11 / .3)) drop-shadow(6px 12px 12px rgb(26 13 11 / .32)); transition:rotate .5s var(--ease), translate .5s var(--ease)}
 .passport:hover, .passport:focus-visible {rotate:-3deg; translate:0 -6px}
 .passport:focus-visible {outline:2px solid var(--brick); outline-offset:6px}
 .passport .cover, .passport-view .flap .cover {position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.5em; border-radius:4px 10px 10px 4px;
-  background:linear-gradient(90deg,rgb(0 0 0 / .22),transparent 7%), var(--grain) var(--plum); color:var(--gold); font:400 clamp(12px,1.05vw,18px)/1 var(--title); container-type:inline-size;
+  background:linear-gradient(90deg,rgb(0 0 0 / .22),transparent 7%), var(--grain) var(--plum); color:var(--gold); font:400 clamp(14px,1.3vw,22px)/1 var(--title); container-type:inline-size;
   letter-spacing:.16em; padding-right:8%; text-transform:uppercase; text-shadow:0 1px 0 rgb(0 0 0 / .35); box-shadow:inset 0 0 0 1px rgb(26 13 11 / .35)}
 .passport .cover svg, .passport-view .flap svg {width:44%}
 .passport .cover b, .passport-view .flap b {font-size:13cqi; font-weight:400}
 .passport .cover small, .passport-view .flap small {font-size:.5em; letter-spacing:.18em; opacity:.85}
 .passport .band {position:absolute; top:-2%; bottom:-2%; right:7%; width:6%; background:var(--grain) var(--red); box-shadow:1px 0 2px rgb(26 13 11 / .35)}   /* the elastic that keeps it shut */
 /* opened */
-.passport-view {width:min(94vw,900px); max-height:94svh; padding:0; border:0; background:none; overflow:visible; text-align:center}
+.passport-view {width:min(96vw,1120px,(100svh - 120px) * 1.408); max-height:94svh; padding:0; border:0; background:none; overflow:visible; text-align:center}
 .passport-view::backdrop {background:rgb(26 13 11 / .78)}
 .passport-view .spread {position:relative; display:grid; grid-template-columns:1fr 1fr; aspect-ratio:176/125; perspective:2000px; filter:drop-shadow(8px 16px 18px rgb(0 0 0 / .45)); text-align:left}
 .passport-view .page {position:relative; overflow:hidden; padding:6% 7%; container-type:inline-size; color:var(--brick);
@@ -574,7 +576,7 @@ body:not([data-page=about]) main {padding-bottom:clamp(70px,10vh,110px)}   /* ro
 .passport-view .entry.at-2 {left:22%; top:34%}
 .passport-view .entry.at-3 {left:56%; top:52%}
 .passport-view .entry.at-4 {left:4%; top:64%}
-.passport-view .flap {position:absolute; left:50%; top:0; width:50%; height:100%; transform-origin:0 50%; transform-style:preserve-3d; backface-visibility:hidden; pointer-events:none}
+.passport-view .flap {position:absolute; left:50%; top:0; width:50%; height:100%; transform-origin:0 50%; transform-style:preserve-3d; pointer-events:none}
 .passport-view.opened .flap {animation:open-passport .9s var(--ease) forwards}
 @keyframes open-passport {to {transform:rotateY(-180deg); visibility:hidden}}
 .passport-view .close {margin-top:22px; padding:0; border:0; background:none; font:normal clamp(30px,2.6vw,40px)/1.2 var(--note); color:#EFE6D8; cursor:pointer}
@@ -597,4 +599,27 @@ body:not([data-page=about]) main {padding-bottom:clamp(70px,10vh,110px)}   /* ro
 .passport-view .authority {margin-top:4cqi}
 .passport-view .holder dd {margin-bottom:1.6cqi}
 .passport-view h2 {margin-bottom:4cqi}
-.passport-view dd.group {font:normal 6.6cqi/1.1 'Kiya Handwrite', var(--note)}
+/* the passport, round two: the issuer along the top, the group's name in the site's hand */
+.passport-view .issuer {grid-template-columns:auto 1fr; column-gap:3cqi; row-gap:1.6cqi; align-items:baseline; margin:0 0 4cqi; padding-bottom:3cqi; border-bottom:1.5px dotted rgb(71 44 35 / .4)}
+.passport-view .issuer dd {margin:0}
+.passport-view dd.group {font:normal 7.4cqi/1 var(--note)}
+.passport .cover svg, .passport-view .flap svg {width:52%; overflow:visible}
+.passport .cover::after, .passport-view .flap .cover::after {content:''; position:absolute; inset:5% 9% 5% 6%; border:1.2px solid currentColor; border-radius:3px 6px 5px 2px; opacity:.4; filter:url(#passport-lead); pointer-events:none}   /* a pencil frame on the cover */
+/* Opening: shut, only the cover shows, in the middle of the window; it swings over to the left, the inside
+   of the cover passing over the left page, which is there once the cover has gone past upright. */
+.passport-view .flap .cover {backface-visibility:hidden}
+.passport-view .flap .inside {position:absolute; inset:0; rotate:y 180deg; backface-visibility:hidden; border-radius:8px 0 0 8px;
+  background:var(--grain) #EFE6D8; box-shadow:inset -14px 0 18px -12px rgb(26 13 11 / .4)}
+.passport-view .spread {translate:-25% 0}
+.passport-view .left {opacity:0}
+.passport-view.opened .spread {animation:passport-centre 1s var(--ease) .15s forwards}
+.passport-view.opened .flap {animation:open-passport 1s var(--ease) .15s forwards}
+.passport-view.opened .left {animation:passport-left 1s linear .15s forwards}
+@keyframes passport-centre {to {translate:0 0}}
+@keyframes passport-left {0%,52% {opacity:0} 53%,100% {opacity:1}}
+@media(max-width:760px), (prefers-reduced-motion:reduce) {
+  .passport-view .spread, .passport-view.opened .spread {translate:none; animation:none}
+  .passport-view .left, .passport-view.opened .left {opacity:1; animation:none}
+}
+/* the question under the map: out to the left, away from the map's corner */
+@media(min-width:1001px) {.info > .map-question {grid-column:1/6; margin-left:clamp(-60px,-4vw,-20px)}}

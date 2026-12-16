@@ -32,10 +32,36 @@ const PASSPORT = {
   ]
 };
 
-// The crest: a globe of pencil-thin lines, in gold.
-const passportCrest = `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2">
-  <circle cx="50" cy="50" r="34"/><ellipse cx="50" cy="50" rx="15" ry="34"/><path d="M16,50h68M21,33h58M21,67h58M50,16v68"/>
-  <path d="M8,50a42,42 0 0 1 84,0" stroke-dasharray="1 5" stroke-linecap="round"/></g></svg>`;
+// The crest: a globe drawn in pencil, each line gone over twice by a slightly
+// unsteady hand, with the grain of the paper breaking up the lead.
+const passportCrest = (() => {
+  let seed = 7;
+  const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - .5;
+  // one pencil pass along points, a little off each time
+  const pass = (pts, wobble) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${(x + r() * wobble).toFixed(1)},${(y + r() * wobble).toFixed(1)}`).join('');
+  const ellipse = (rx, ry, turns = 1.12) => {
+    const start = r() * 6, n = 46, pts = [];
+    for (let i = 0; i <= n; i++) { const a = start + i / n * Math.PI * 2 * turns, k = 1 + r() * .06; pts.push([50 + Math.cos(a) * rx * k, 50 + Math.sin(a) * ry * k]); }
+    return pts;
+  };
+  const line = (x1, y1, x2, y2) => { const pts = [], o = .06 + r() * .06; for (let i = 0; i <= 8; i++) { const t = -o + (1 + 2 * o) * i / 8; pts.push([x1 + (x2 - x1) * t, y1 + (y2 - y1) * t]); } return pts; };   // a little past each end, as a quick hand does
+  const shapes = [ellipse(34, 34), ellipse(15, 34), ellipse(27, 34, 1.02), line(15, 50, 85, 50), line(20, 33, 80, 33), line(20, 67, 80, 67), line(50, 15, 50, 85)];
+  const strokes = shapes.flatMap((pts, i) => [
+    `<path d="${pass(pts, 2)}" stroke-width="${(1.6 + r()).toFixed(2)}" opacity=".85"/>`,
+    `<path d="${pass(pts, 3.4)}" stroke-width="${(.9 + r() * .5).toFixed(2)}" opacity=".5"/>`,
+    `<path d="${pass(pts, 4.5)}" stroke-width=".6" opacity=".3"/>`
+  ]).join('');
+  // a few hatch strokes on the shaded side of the globe
+  const hatch = Array.from({ length: 9 }, (_, i) => { const y = 30 + i * 5; const x = 50 + Math.sqrt(Math.max(0, 34 * 34 - (y - 50) ** 2)) - 1; return `<path d="${pass(line(x - 9 - r() * 3, y + 4, x - 1, y - 3), .8)}" stroke-width=".9" opacity=".45"/>`; }).join('');
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="passport-lead" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" result="shaky"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.55" result="holes"/>
+      <feComposite in="shaky" in2="holes" operator="in"/></filter></defs>
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" filter="url(#passport-lead)">${strokes}${hatch}</g></svg>`;
+})();
+// the cover's lettering, in the hand of the site (Reenie Beanie has no Vietnamese accents, so they are left off)
+const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
 
 function passportBook(button) {
   button.innerHTML = `<span class="cover">${passportCrest}<b>Passport</b><small>research journal</small></span><i class="band" aria-hidden="true"></i>`;
@@ -50,23 +76,28 @@ function passportBook(button) {
   view.innerHTML = `<div class="spread">
       <section class="page left">
         <h2>Passport <small>· research journal ·</small></h2>
+        <dl class="issuer">   <!-- who issued it, along the top -->
+          <dt>Authority</dt><dd class="small">${blank(PASSPORT.authority)}</dd>
+          <dt>Course</dt><dd class="small">${blank(PASSPORT.course)}</dd>
+        </dl>
         <div class="holder">
           <div class="photo" aria-hidden="true">photo</div>
           <dl>
-            <dt>Group</dt><dd class="group">${PASSPORT.group && typeof vnHand === 'function' ? `<span class="filled" aria-label="${escape(PASSPORT.group)}">${vnHand(PASSPORT.group)}</span>` : blank(PASSPORT.group)}</dd>   <!-- in Kiya Handwrite, with the Vietnamese accents drawn on: custom/vietnam/hand.js -->
+            <dt>Group</dt><dd class="group">${blank(plain(PASSPORT.group))}</dd>
             <dt>Members</dt><dd class="members">${PASSPORT.members.map(blank).join('')}</dd>
-            <dt>Course</dt><dd class="small">${blank(PASSPORT.course)}</dd>
             <dt>Countries entered</dt><dd><span class="filled count"></span></dd>
           </dl>
         </div>
-        <dl class="authority"><dt>Authority</dt><dd class="small">${blank(PASSPORT.authority)}</dd></dl>
         <p class="zone" aria-hidden="true">P&lt;GENDER&lt;EQUALITY&lt;&lt;FIVE&lt;COUNTRIES&lt;&lt;&lt;&lt;&lt;&lt;<br>SDG5&lt;&lt;AFG&lt;IND&lt;VNM&lt;USA&lt;ISL&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
       </section>
       <section class="page right">
         <h2>Entries</h2>
         <div class="stamps"></div>
       </section>
-      <div class="flap" aria-hidden="true"><span class="cover">${passportCrest}<b>Passport</b><small>research journal</small></span></div>
+      <div class="flap" aria-hidden="true">   <!-- the front cover: closed over the right page, it swings over to the left -->
+        <span class="cover">${passportCrest}<b>Passport</b><small>research journal</small></span>
+        <span class="inside"></span>
+      </div>
     </div>
     <button class="close" type="button" data-stroke>Back</button>`;
   view.querySelector('.count').textContent = PASSPORT.stamps.length + ' · ' + PASSPORT.stamps.map(s => s[0]).join(', ');
