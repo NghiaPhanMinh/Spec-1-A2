@@ -17,40 +17,65 @@
    notes are in English, in the site's hand (Reenie Beanie). Look: pieces.css.
    ========================================================================= */
 const vietnamPieces = (() => {
-  const VN = "Georgia, 'Times New Roman', serif";      // has every Vietnamese accent
+  const VN = "'Times New Roman', Georgia, serif";      // has every Vietnamese accent (Georgia on Windows does not)
   const pick = list => list[Math.floor(Math.random() * list.length)];
   const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
 
-  // ---------- 1. postcard: the face the house shows, and the back it keeps ----------
+  // ---------- 1. postcard: a gạch bông tile card you scratch ----------
+  // The top is the clean tiles at the front door, the card under it the worn floor at the kitchen
+  // end, both cut from the sketch in vietnam/ (seed 458103). Scratched, the door end hardly gives;
+  // the kitchen end wears through, and what was said in the kitchen shows underneath.
   const front = `
     <div class="vn-card-front">
-      <img src="assets/vietnam/postcard-front.jpg" alt="" draggable="false">
+      <img src="assets/vietnam/scratch-door.jpg" alt="" draggable="false">
       <span class="vn-greeting"><small>greetings from</small>the front door</span>
     </div>`;
-  const back = () => `
-    <div class="vn-card-back">
-      <div class="vn-message">
-        <p>Is the rice ready?</p><p>Where's my charger?</p><p>Did you call your mother?</p>
-        <p class="vn-gap"></p><p>Who has time to be tired?</p>
-        <p class="vn-sign">— from the kitchen</p>
-      </div>
-      <div class="vn-address">
-        <span class="vn-stamp" style="rotate:${(Math.random() * 6 - 3).toFixed(1)}deg"><img src="assets/vietnam/postcard-stamp.jpg" alt="" draggable="false"><b style="font-family:${VN}">VIỆT NAM</b></span>
-        <span class="vn-postmark" style="rotate:${(-8 - Math.random() * 14).toFixed(1)}deg"><b>BACK OF THE HOUSE</b><i>2026</i></span>
-        <p>to: the front room</p><p>same house</p><p>same day</p>
-      </div>
-    </div>`;
   const postcard = {
-    face: () => `<div class="vn-postcard vn-on-desk">${front}<i class="tape" data-hue="1" style="--tape-x:18%;--tape-turn:-28deg"></i></div>`,
+    face: () => `<div class="vn-postcard vn-on-desk">${front}<span class="vn-scratch-me">scratch me</span><i class="tape" data-hue="1" style="--tape-x:18%;--tape-turn:-28deg"></i></div>`,
     view(exhibit) {
-      const card = el(`<div class="vn-postcard vn-flip" role="button" tabindex="0" aria-label="Postcard: click to turn it over">
-        <div class="vn-side vn-front">${front}</div><div class="vn-side vn-back">${back()}</div></div>`);
-      const turn = () => card.classList.toggle('over');
-      card.onclick = turn;
-      card.onpointerdown = () => { card.dataset.mouse = ''; };
-      card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } };
+      const card = el(`<div class="vn-postcard vn-scratch">
+        <div class="vn-card-front">
+          <img src="assets/vietnam/scratch-kitchen.jpg" alt="The worn, broken floor at the kitchen end" draggable="false">
+          <div class="vn-kitchen-words" aria-hidden="true"><p>Is the rice ready?</p><p>Where’s my charger?</p><p>Did you call your mother?</p><p>Who has time to be tired?</p></div>
+          <canvas role="img" aria-label="Clean patterned tiles. Scratch them: by the front door they hold, by the kitchen they wear away."></canvas>
+          <span class="vn-greeting"><small>greetings from</small>the front door</span>
+          <span class="vn-end vn-end-door">front door</span><span class="vn-end vn-end-kitchen">kitchen</span>
+        </div></div>`);
+      const canvas = card.querySelector('canvas'), ctx = canvas.getContext('2d'), tiles = new Image();
+      let ready = false, last = null;
+      const paint = () => {
+        const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+        if (!r.width || ready) return;
+        canvas.width = Math.round(r.width * d); canvas.height = Math.round(r.height * d);
+        ctx.drawImage(tiles, 0, 0, canvas.width, canvas.height);
+        ready = true;
+      };
+      tiles.onload = () => requestAnimationFrame(paint);
+      tiles.src = 'assets/vietnam/scratch-door.jpg';
+      new ResizeObserver(() => { if (!ready && tiles.complete) paint(); }).observe(canvas);
+      // how easily the card wears, across it: the door end holds, the kitchen end gives
+      const give = x => 0.012 + 0.6 * Math.pow(Math.min(1, Math.max(0, (x - 0.22) / 0.7)), 1.6);
+      const scratch = (x, y) => {
+        const W = canvas.width, H = canvas.height, k = give(x / W), r = W * 0.03;
+        ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+        for (let i = 0; i < 9; i++) {
+          const a = Math.random() * Math.PI * 2, d = Math.random() * r;
+          ctx.globalAlpha = k * (0.5 + Math.random() * 0.5);
+          ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.12 + Math.random() * 0.3), r * 0.08, Math.random() * 3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      };
+      const at = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * canvas.width, (e.clientY - r.top) / r.height * canvas.height]; };
+      canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); last = at(e); scratch(...last); card.classList.add('scratched'); };
+      canvas.onpointermove = e => {
+        if (!last) return;
+        const [x, y] = at(e), n = Math.ceil(Math.hypot(x - last[0], y - last[1]) / (canvas.width * 0.01));
+        for (let i = 1; i <= n; i++) scratch(last[0] + (x - last[0]) * i / n, last[1] + (y - last[1]) * i / n);
+        last = [x, y];
+      };
+      canvas.onpointerup = canvas.onpointercancel = () => { last = null; };
       exhibit.append(card);
-      return { ratio: 3 / 2, width: 78, hint: 'Click the postcard to turn it over.' };
+      return { ratio: 3 / 2, width: 78, hint: 'Scratch the card. By the front door the tiles hold; by the kitchen they wear away.' };
     }
   };
 
@@ -65,6 +90,7 @@ const vietnamPieces = (() => {
       <path d="M74 26 c6 4 4 14 -4 13 c-6 -1 -5 -9 1 -9 c3 0 3 4 0 4"/>
       <path d="M16 34 c4 6 14 6 16 0"/><path d="M28 52 c4 8 -2 16 -10 12"/><path d="M80 54 c2 6 10 8 14 2"/>
     </g></svg>`;
+  const H = text => typeof vnHand === 'function' ? vnHand(text) : text;   // custom/vietnam/hand.js
   const corners = `<i class="vn-corner tl"></i><i class="vn-corner tr"></i><i class="vn-corner bl"></i><i class="vn-corner br"></i>`;
   const dragonPage = `
     <div class="vn-page-in vn-dragon-page">
@@ -75,12 +101,12 @@ const vietnamPieces = (() => {
   const titlePage = `
     <div class="vn-page-in vn-title-page">
       <div class="vn-frame">${corners}
-        <h3 style="font-family:${VN}">GIA PHẢ</h3>
-        <p class="vn-toc" style="font-family:${VN}">TỘC HỌ</p>
-        <div class="vn-form" style="font-family:${VN}">
-          <p>Lập ngày ${dots(3)} tháng ${dots(3)} năm ${dots(4)}</p>
-          <p>Người lập: <em class="vn-ink">bác trai</em>${dots(6)} Đời thứ: ${dots(3)}</p>
-          <p>Tại: ${dots(20)}</p>
+        <h3>${H('GIA PHẢ')}</h3>
+        <p class="vn-toc">${H('TỘC HỌ')}</p>
+        <div class="vn-form">
+          <p>${H('Lập ngày')} ${dots(3)} ${H('tháng')} ${dots(3)} ${H('năm')} ${dots(4)}</p>
+          <p>${H('Người lập:')} <em class="vn-ink">${H('bác trai')}</em>${dots(5)} ${H('Đời thứ:')} ${dots(3)}</p>
+          <p>${H('Tại:')} ${dots(20)}</p>
           <p>${dots(26)}</p><p>${dots(26)}</p><p>${dots(26)}</p>
         </div>
         <span class="vn-folio">❦</span>
@@ -90,19 +116,23 @@ const vietnamPieces = (() => {
   const treeLeft = `
     <div class="vn-page-in vn-tree vn-tree-l">
       <svg class="vn-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 21.5V26.5M50 37.5V44.5M50 55V64H100"/></svg>
-      <div class="vn-gen vn-g1"><b style="font-family:${VN}">Tổ tiên</b><small>the ancestors · on the altar wall</small><i class="vn-incense" aria-hidden="true"></i></div>
-      <div class="vn-gen vn-g2"><b style="font-family:${VN}">Ông bà</b><small>grandparents</small></div>
-      <div class="vn-gen vn-g3"><b style="font-family:${VN}">Bác trai <em>═ bác gái</em></b><small>the uncle · the aunt</small></div>
+      <div class="vn-gen vn-g1"><b>${H('Tổ tiên')}</b><small>the ancestors · on the altar wall</small><i class="vn-incense" aria-hidden="true"></i></div>
+      <div class="vn-gen vn-g2"><b>${H('Ông bà')}</b><small>grandparents</small></div>
+      <div class="vn-gen vn-g3"><b>${H('Bác trai')} <em>═ ${H('bác gái')}</em></b><small>the uncle · the aunt</small></div>
       <span class="vn-folio">2</span>
     </div>`;
-  const treeRight = `
+  // nối dõi, in the red rubber stamp of the Afghanistan page (rubberStamp() in publication.js)
+  const seal = () => typeof rubberStamp === 'function'
+    ? `<span class="vn-ring">${rubberStamp(['the family line', 'carried on', '']).outerHTML}<b>${H('nối dõi')}</b></span>`
+    : `<span class="vn-seal">${H('nối dõi')}</span>`;
+  const treeRight = () => `
     <div class="vn-page-in vn-tree vn-tree-r">
       <svg class="vn-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 64H50V67H28V71"/><path class="vn-pencil-line" d="M50 67H72V71"/></svg>
-      <p class="vn-next"><b style="font-family:${VN}">Thế hệ sau</b><small>the next generation</small></p>
-      <div class="vn-gen vn-son"><b style="font-family:${VN}">Con trai</b><small>the son · “one day he’ll light that”</small><span class="vn-seal" style="font-family:${VN}">nối dõi</span></div>
-      <button class="vn-gen vn-daughter" aria-pressed="false"><b style="font-family:${VN}">Con gái</b><small>the daughter · older · keeps the books</small>
-        <span class="vn-pencil-note"><span style="font-family:${VN}">con người ta</span> = belongs to another family?</span></button>
+      <p class="vn-next"><b>${H('Thế hệ sau')}</b><small>the next generation</small></p>
+      <div class="vn-gen vn-son"><b>${H('Con trai')}</b><small>the son · “one day he’ll light that”</small>${seal()}</div>
+      <button class="vn-gen vn-daughter" aria-pressed="false"><b>${H('Con gái')}</b><small>the daughter · older · keeps the books</small>
+        <span class="vn-pencil-note"><span>${H('con người ta')}</span> = belongs to another family?</span></button>
       <p class="vn-hint">click her name to write it in ink</p>
       <span class="vn-folio">3</span>
     </div>`;
@@ -111,7 +141,7 @@ const vietnamPieces = (() => {
     view(exhibit) {
       const book = el(`<div class="vn-book vn-book-big">
         <div class="vn-page vn-left">${dragonPage}</div>
-        <div class="vn-page vn-right vn-under">${treeRight}</div>
+        <div class="vn-page vn-right vn-under">${treeRight()}</div>
         <div class="vn-leaf" role="button" tabindex="0" aria-label="Turn the page">
           <div class="vn-page vn-front">${titlePage}</div><div class="vn-page vn-back">${treeLeft}</div></div></div>`);
       const leaf = book.querySelector('.vn-leaf'), daughter = book.querySelector('.vn-daughter');

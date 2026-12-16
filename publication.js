@@ -62,11 +62,15 @@ const documents = {
     {image:'assets/vietnam/2-clean-tiles.webp', framed:true, caption:'', width:22, height:18, rest:[85,21,-3], lean:-3},
     {image:'assets/vietnam/3-broken-tiles.webp', framed:true, caption:'', width:21, height:18, rest:[86,45,4], lean:4},
     {draw:()=>kitchenPhoto(), framed:true, caption:'', width:13, height:16.7, rest:[63,47,-2], lean:-2},   // custom/vietnam-kitchen.js
-    vnPiece('register', {width:24, height:16.44, rest:[15,40,-4], caption:'The family register (gia phả). Turn the page, then click the daughter’s name to write it in ink.'}),
-    vnPiece('cup', {width:14, height:14.96, rest:[30,14,0], lean:3, caption:'The uncle’s tea cup, in an old photograph. Drink it, and it is filled again.'}),   // beside the second text (deskSpots)
-    vnPiece('postcard', {width:28, height:18.67, rest:[43,37,-3], caption:'Greetings from the front door. Click the postcard to turn it over.'}),
+    vnPiece('register', {width:24, height:16.44, rest:[15,40,-4], caption:'The family register (gia phả). Turn the page, then click the daughter’s name to write it in ink.'}),   // beside the yellow note (deskSpots)
+    vnPiece('cup', {width:14, height:14.96, rest:[30,14,0], lean:3, caption:'A traditional tea cup set, as in almost any Vietnamese household. Drink it, and it is filled again.'}),   // beside the second text (deskSpots)
+    vnPiece('postcard', {width:28, height:18.67, rest:[43,37,-3], caption:'Greetings from the front door. Scratch the card: by the door the tiles hold, by the kitchen they wear away.'}),
     vnPiece('hours', {width:30, height:20.27, rest:[79,40,3], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the newspaper to open it.'}),
-    {...papers[4], rest:[47,18,5], cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', which:'Each press lays a new floor.'}   // pressing it plays vietnam/
+    {...papers[4], rest:[47,18,5], cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', which:'Each press lays a new floor.'},
+    // stills of the sketch in vietnam/, beside it on the desk: three floors (seeds 214735, 458103, 907261), each caught part way through its wear
+    {image:'assets/vietnam/still-214735.jpg', caption:'', width:23, height:12.94, rest:[17,13,-5]},
+    {image:'assets/vietnam/still-458103.jpg', caption:'', width:23, height:12.94, rest:[81,14,4]},
+    {image:'assets/vietnam/still-907261.jpg', caption:'', width:23, height:12.94, rest:[19,40,3]}   // pressing it plays vietnam/
   ],
   America:[],
   Iceland:[                                           // four lakes from custom/aurora/, saved as pictures
@@ -636,7 +640,7 @@ function collection(desk,country) {
 // Desk pictures that lie beside a sheet of text, in a column where a scrap picture would go:
 // by country, the sheet of text (counted from 0) and the desk pictures (counted from 0) beside it.
 const deskSpots={
-  Vietnam:{0:[{picture:0}], 1:[{picture:4, width:'92%', at:'flex-start'}], 3:[{picture:1}], 4:[{picture:2}]}
+  Vietnam:{0:[{picture:0}], 1:[{picture:4, width:'92%', at:'flex-start'}], 2:[{picture:3}], 3:[{picture:1}], 4:[{picture:2}]}
 };
 // A country whose text goes one paragraph to a sheet, each laid to the left or the right in turn.
 // side: where the sheet lies. look: the paper (lined notebook page, graph paper, index card, kraft).
