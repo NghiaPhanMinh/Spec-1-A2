@@ -122,7 +122,10 @@ function instantCamera() {
   </svg>`;
 }
 
-function lakeSheet(sheet) {
+// the day a shot is taken, as written on the print: 16 . 12 . 2026
+const dayTaken = (d = new Date()) => [d.getDate(), d.getMonth() + 1, d.getFullYear()].map(n => String(n).padStart(2, '0')).join(' . ');
+
+function lakeSheet(sheet, { onShot } = {}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'viewer studio lake';
   dialog.setAttribute('aria-label', 'The lake at night');
@@ -134,6 +137,7 @@ function lakeSheet(sheet) {
     <div class="caption">
       <h2>The lake at night</h2>
       <p class="which lake-no" aria-live="polite"></p>
+      <p>Touch the aurora to move it and mend its gaps. Press the camera to take the shot.</p>
       <div class="tools">
         <button class="new" data-stroke>New</button>
       </div>
@@ -146,7 +150,7 @@ function lakeSheet(sheet) {
     dialog.showModal();
     if (!frame) {
       frame = document.createElement('iframe');
-      frame.src = 'custom/aurora/index.html?embed&v=5';
+      frame.src = 'custom/aurora/index.html?embed&v=6';
       frame.title = 'The aurora reflected in a lake at night';
       frame.style.cssText = 'border:0;width:100%;height:100%;display:block';
       holder.append(frame);
@@ -156,15 +160,25 @@ function lakeSheet(sheet) {
   const win = () => frame?.contentWindow, no = dialog.querySelector('.lake-no');
   const api = () => win()?.lakeApi, label = () => { const n = api()?.seed(); if (n) no.textContent = 'Lake no. ' + n; };
   dialog.querySelector('.new').onclick = () => { api()?.fresh(); label(); };
-  // the camera, drawn large beside the lake like the pencil on America's page: a flash, a print slides out, the lake is saved
-  const cam = dialog.querySelector('.camera'), easel = dialog.querySelector('.easel');
+  // the camera, drawn large beside the lake like the pencil on America's page: a flash, and a print of this
+  // moment slides out and comes up slowly; it is handed to the page (onShot), where it lies once the lake is closed
+  const cam = dialog.querySelector('.camera'), easel = dialog.querySelector('.easel'), stage = dialog.querySelector('.stage');
   cam.onclick = () => {
+    const picture = api()?.shot?.(), seed = api()?.seed();
+    if (!picture) return;                                       // still painting
     [easel, cam].forEach(el => { el.classList.remove('shot'); void el.offsetWidth; el.classList.add('shot'); });
-    setTimeout(() => api()?.save(), 260);
+    setTimeout(() => {
+      stage.querySelector('.developing')?.remove();
+      const print = document.createElement('figure');
+      print.className = 'developing';
+      print.innerHTML = `<img src="${picture}" alt=""><figcaption><b>${dayTaken()}</b>lake no. ${seed}</figcaption>`;
+      stage.append(print);
+      onShot?.(picture, seed);
+    }, 380);
   };
   setInterval(() => { if (dialog.open) label(); }, 1000);
   // closed, the lake is let go, so nothing keeps painting behind the page
-  function close() { dialog.close(); frame?.remove(); frame = null; sheet.focus({ preventScroll: true }); }
+  function close() { dialog.close(); frame?.remove(); frame = null; stage.querySelector('.developing')?.remove(); sheet.focus({ preventScroll: true }); }
   dialog.querySelector('.close').onclick = close;
   dialog.oncancel = e => { e.preventDefault(); close(); };
   dialog.onclick = e => { if (e.target === dialog) close(); };

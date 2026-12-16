@@ -82,4 +82,11 @@ window.addEventListener('DOMContentLoaded', () => {
 window.__paintNow = (seed, lay = '') => { $('layout').value = lay; begin(seed); while (job) { const r = job.next(); if (r.value) lake = r.value; if (r.done) job = null; } return lake.scene.name; };
 
 // for the Iceland desk (custom/aurora/lake-sheet.js), which shows this page in a frame and keeps the buttons beside it
-window.lakeApi = { fresh: () => begin(freshSeed()), save: savePNG, seed: () => seedNow };
+// shot(): the lake as it is this moment (the touched, mended light too), as a smaller picture for a print on the page
+function shot() {
+  if (!lake?.done) return null;
+  const o = document.createElement('canvas'); o.width = 960; o.height = 540;
+  o.getContext('2d').drawImage(drawingContext.canvas, 0, 0, 960, 540);
+  return o.toDataURL('image/jpeg', .86);
+}
+window.lakeApi = { fresh: () => begin(freshSeed()), save: savePNG, seed: () => seedNow, shot };
