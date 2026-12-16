@@ -5,10 +5,10 @@
    painted again. They are handed once to a WebGL canvas laid over the p5
    canvas, which bends them very slightly every frame: the higher up, the
    more a plane sways, so the tops of the trees move and their feet stay put;
-   along the bottom the grass leans in small waves that travel across it.
-   Several slow waves of different lengths and
-   speeds are added together, and a slower one sets the strength of the gusts,
-   so nothing moves in step and nothing repeats in a way the eye catches.
+   the grass along the bottom leans with them. The wind blows one way, from the
+   left, in gusts: everything is bent over to the right, springs back upright,
+   and is bent over again; the leaves shiver while it blows. Each plane bends
+   a little more or less than the next (WIND.layers).
    The wind rises over a few seconds, so the picture is still at first.
 
    forestWind(holder) returns start(planes, place), stop(), pause(), resume().
@@ -16,10 +16,10 @@
    studio.js draws them in, so looking around (parallax) still works.
    ========================================================================= */
 const WIND = {
-  sway: 6.5,           // css pixels at the top of a plane of strength 1, at the height of a gust
-  // each plane, far to near, in a wind of its own: [strength, speed]. Not in order, so the layers move
-  // apart from one another, the gentlest far away and the strongest second nearest.
-  layers: [[.45, .75], [.8, 1.05], [1.15, .9], [.9, 1.25]],
+  sway: 9,             // css pixels to the right, at the top of a plane of strength 1, at the height of a gust
+  // each plane, far to near: [strength, speed]. One wind for all, in step; the nearer a plane,
+  // the more it bends.
+  layers: [[.8, 1], [.92, 1], [1.05, 1], [1.18, 1]],
   rise: 5000,          // milliseconds for the wind to rise
   wait: 700            // after the last brushstroke
 };
@@ -34,15 +34,15 @@ function forestWind(holder) {
     varying vec2 v_px;
     void main(){
       vec2 uv = (v_px - u_origin) / u_extent;
-      float h = clamp(1. - uv.y, 0., 1.), t = u_t * u_speed;       // h: height from the bottom of the plane; each plane its own pace
-      float gust = .62 + .38 * sin(t * .21 + uv.x * 1.7 + u_seed) * sin(t * .13 + u_seed * 2.);
-      float sway = .55 * sin(t * .83 + uv.x * 2.9 + u_seed)
-                 + .30 * sin(t * 1.37 + uv.x * 6.1 + uv.y * 2. + u_seed * 1.3)
-                 + .15 * sin(t * 2.71 + uv.x * 13. + uv.y * 7.);   // the small, quicker flutter of twigs and leaves
-      float dx = u_amp * u_depth * gust * pow(h, 1.5) * sway;       // branches: more the higher they are
+      float h = clamp(1. - uv.y, 0., 1.), t = u_t * u_speed;       // h: height from the bottom of the plane
+      // One wind, from the left: a gust bends everything over to the right, lets it spring back
+      // upright, then comes again. Each gust reaches the left of the picture a moment before the right.
+      float p = t * .55 - uv.x * .9;
+      float gust = pow(.5 + .5 * sin(p), 2.) * (.75 + .25 * sin(t * .17));   // 0: upright, 1: bent right over
+      float flutter = .12 * sin(t * 3.3 + uv.x * 11. + uv.y * 5. + u_seed) * gust;   // leaves shiver while it blows
+      float dx = u_amp * u_depth * pow(h, 1.5) * (gust + flutter);   // branches: more the higher they are
       float band = smoothstep(0., .06, h) * (1. - smoothstep(.18, .34, h));
-      dx += u_amp * .5 * u_depth * band * (.6 + .4 * gust)
-          * (.7 * sin(uv.x * 31. - t * 1.9 + .8 * sin(t * .6 + uv.x * 7.) + u_seed) + .3 * sin(uv.x * 67. - t * 3.1));   // grass: waves along it
+      dx += u_amp * .6 * u_depth * band * gust * (1. + .25 * sin(uv.x * 40. - t * 2.));   // the grass leans the same way
       vec2 s = uv - vec2(dx, -abs(dx) * .12) / u_extent;            // a blade bent over is a little lower
       gl_FragColor = (s.x < 0. || s.y < 0. || s.x > 1. || s.y > 1.) ? vec4(0.) : texture2D(u_tex, s);
     }`;
