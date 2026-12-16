@@ -2,8 +2,8 @@
    VIETNAM: A TILE STAMP BESIDE THE NEWSPAPER
    (as the BANNED stamp works on the America page: custom/america/stamp.js)
 
-   A small wooden stamp whose rubber face is cut as a patterned floor tile
-   (gạch bông). Drag it and let go to print a tile wherever it lands: on the
+   A small block of pale wood with a raised red-orange rubber face on top, cut
+   as a patterned floor tile (gạch bông), like a box of hanko-style stamps. Drag it and let go to print a tile wherever it lands: on the
    page, a sheet of text, a sticky note, a picture on the desk. Laid one beside
    another, the prints make a floor; each time the pattern is one of four,
    and the ink takes a little differently. A click (or Enter) prints where it is.
@@ -14,13 +14,13 @@
 function vietnamStamp(page) {
   const paper = [...page.querySelectorAll('.note-leaf')][2]?.querySelector('.spot-column');   // beside the newspaper
   if (!paper) return () => {};
-  const INK = '#94352d';
+  const INK = '#C2452A';                               // the rubber's own red-orange
 
   // One tile, drawn in ink on a canvas: a square border, corner quarters (so tiles laid side by side
   // join into a larger figure, as a floor does), and an eight-fold flower in the middle.
-  function tile(ctx, s, kind) {
+  function tile(ctx, s, kind, ink = INK, gap = '#F4EEE3') {
     ctx.save(); ctx.translate(s / 2, s / 2);
-    ctx.strokeStyle = ctx.fillStyle = INK; ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.strokeStyle = ctx.fillStyle = ink; ctx.lineJoin = ctx.lineCap = 'round';
     const lw = s * .022;
     ctx.lineWidth = lw * 1.4; ctx.strokeRect(-s * .47, -s * .47, s * .94, s * .94);
     ctx.lineWidth = lw * .7; ctx.strokeRect(-s * .43, -s * .43, s * .86, s * .86);
@@ -38,20 +38,20 @@ function vietnamStamp(page) {
     ctx.lineWidth = lw;
     if (kind === 0) {                                                   // a star of eight petals round a ring
       for (let k = 0; k < 8; k++) petal(k * Math.PI / 4, s * .07, s * .3, s * .07);
-      ctx.beginPath(); ctx.arc(0, 0, s * .06, 0, Math.PI * 2); ctx.fillStyle = '#F4EEE3'; ctx.fill(); ctx.fillStyle = INK; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, s * .06, 0, Math.PI * 2); ctx.fillStyle = gap; ctx.fill(); ctx.fillStyle = ink; ctx.stroke();
     } else if (kind === 1) {                                            // four big leaves and four buds between
       for (let k = 0; k < 4; k++) { petal(k * Math.PI / 2, s * .05, s * .32, s * .12); petal(k * Math.PI / 2 + Math.PI / 4, s * .14, s * .24, s * .04); }
       ctx.beginPath(); ctx.arc(0, 0, s * .045, 0, Math.PI * 2); ctx.fill();
     } else if (kind === 2) {                                            // a diamond with a coin in it, the old cash shape
       ctx.beginPath(); ctx.moveTo(0, -s * .3); ctx.lineTo(s * .3, 0); ctx.lineTo(0, s * .3); ctx.lineTo(-s * .3, 0); ctx.closePath(); ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, s * .14, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#F4EEE3'; ctx.fillRect(-s * .04, -s * .04, s * .08, s * .08); ctx.fillStyle = INK;
+      ctx.fillStyle = gap; ctx.fillRect(-s * .04, -s * .04, s * .08, s * .08); ctx.fillStyle = ink;
       for (let k = 0; k < 4; k++) petal(k * Math.PI / 2 + Math.PI / 4, s * .2, s * .33, s * .05);
     } else {                                                            // a lotus seen from above: two rings of petals
       for (let k = 0; k < 8; k++) petal(k * Math.PI / 4 + Math.PI / 8, s * .12, s * .31, s * .09);
-      ctx.fillStyle = '#F4EEE3';
+      ctx.fillStyle = gap;
       for (let k = 0; k < 8; k++) petal(k * Math.PI / 4 + Math.PI / 8, s * .15, s * .26, s * .045);
-      ctx.fillStyle = INK;
+      ctx.fillStyle = ink;
       for (let k = 0; k < 8; k++) petal(k * Math.PI / 4, s * .06, s * .19, s * .05);
       ctx.beginPath(); ctx.arc(0, 0, s * .05, 0, Math.PI * 2); ctx.fill();
     }
@@ -81,9 +81,14 @@ function vietnamStamp(page) {
   tool.type = 'button';
   tool.className = 'vn-stamp-tool';
   tool.setAttribute('aria-label', 'A tile stamp. Drag it and let go to print a floor tile');
-  tool.innerHTML = '<span class="grip"></span><span class="wood"></span><span class="face"></span>';
-  const face = inkPrint(80, 0); face.setAttribute('aria-hidden', 'true');
-  tool.querySelector('.face').append(face);
+  tool.innerHTML = '<span class="side"></span><span class="top"></span><span class="rubber"></span>';
+  // the rubber, seen from above: the tile cut in relief, its raised lines catching the light
+  const face = document.createElement('canvas'); face.width = face.height = 200; face.setAttribute('aria-hidden', 'true');
+  const fc = face.getContext('2d');
+  fc.translate(2, 3); tile(fc, 196, 0, '#A93519', '#E4572E');            // the shadow side of each raised line
+  fc.setTransform(1, 0, 0, 1, -1, -1); tile(fc, 196, 0, '#F28B62', '#E4572E');   // its lit edge
+  fc.setTransform(1, 0, 0, 1, 0, 0); tile(fc, 196, 0, '#E86A40', '#E4572E');      // its top
+  tool.querySelector('.rubber').append(face);
   socket.append(tool);
   paper.append(socket);
 
@@ -175,7 +180,7 @@ function vietnamStamp(page) {
     if (print) {
       move(e);
       const b = tool.getBoundingClientRect();
-      stamp(b.x + b.width / 2, b.y + b.height * .62);
+      stamp(b.x + b.width / 2, b.y + b.height * .32);
       tool.animate([{ scale: '.92' }, { scale: '1' }], { duration: 140, easing: 'ease-out' });
       tool.style.removeProperty('pointer-events');
     } else if (before === null) { tool.removeAttribute('style'); socket.append(tool); }
@@ -188,7 +193,7 @@ function vietnamStamp(page) {
     if (e.detail) return;
     const b = tool.getBoundingClientRect();
     tool.style.pointerEvents = 'none';
-    stamp(b.x + b.width / 2, b.y + b.height * .62);
+    stamp(b.x + b.width / 2, b.y + b.height * .32);
     tool.style.removeProperty('pointer-events');
   };
   return () => { cancelAnimationFrame(scrollFrame); socket.remove(); tool.remove(); pageInk.remove(); };

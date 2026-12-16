@@ -68,9 +68,9 @@ const documents = {
     vnPiece('postcard', {width:28, height:18.67, rest:[43,40,-3], caption:'Greetings from the front door. Scratch the card: by the door the tiles hold, by the kitchen they wear away.'}),
     vnPiece('hours', {width:30, height:20.27, rest:[40,30,2], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the newspaper to open it.'}),
     // stills of the sketch in vietnam/, around "Walk to the kitchen" (it lies over all three, and a roll of washi tape at its corner): three floors (seeds 214735, 458103, 907261), each caught part way through its wear
-    {image:'assets/vietnam/still-214735.jpg', caption:'As the wear begins: the clean tiles at the door, the collage spreading towards the kitchen.', width:34, height:19.12, rest:[19,30,-2], tablet:[21,31,-2,38], phone:[33,30,-3,62]},
-    {image:'assets/vietnam/still-907261.jpg', caption:'Near the end, just before a new floor is laid.', width:34, height:19.12, rest:[32,46,3], tablet:[36,47,3,38], phone:[36,50,2,62]},
-    {image:'assets/vietnam/still-458103.jpg', caption:'Further into the wear: the pattern holds at the door; by the kitchen, brushstrokes and broken pieces.', width:34, height:19.12, rest:[72,27,2], tablet:[76,28,2,38], phone:[68,37,3,60]},
+    {image:'assets/vietnam/still-rose-214735.jpg', caption:'In dusty rose and antique pink: the clean tiles at the door, worn and painted over towards the kitchen.', width:34, height:19.12, rest:[19,30,-2], tablet:[21,31,-2,38], phone:[33,30,-3,62]},
+    {image:'assets/vietnam/still-terracotta-907261.jpg', caption:'In olive and burnt terracotta, near the end, just before a new floor is laid.', width:34, height:19.12, rest:[32,46,3], tablet:[36,47,3,38], phone:[36,50,2,62]},
+    {image:'assets/vietnam/still-plum-458103.jpg', caption:'In burgundy and muted plum: the pattern holds at the door; by the kitchen, brushstrokes and broken pieces.', width:34, height:19.12, rest:[72,27,2], tablet:[76,28,2,38], phone:[68,37,3,60]},
     {...papers[4], rest:[45,34,2], tablet:[49,36,2,40], phone:[48,40,2,56], washi:true, cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', tools:true, keep:true},
     // small notes torn from a notebook, as on the Afghanistan desk
     {width:12,height:15.2, note:'the front of the house is for guests. the back is for her.', caption:'Written on the way home from the house.', rest:[89,27,4], tablet:[82,11,4,17], phone:[15,9,-4,26]},
