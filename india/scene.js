@@ -63,7 +63,7 @@ function arch(cx,by,w,h,pat,n,veil) {
   stitch(L.bld,o,LOOK.thread);
 }
 function building() {
-  const bl=L.bld,c=dc(bl),p=shuffle(PALE),q=shuffle(RICH),sd=[-1,1];MAIN=p[0];SIDE=p[1];
+  const bl=L.bld,c=dc(bl),p=shuffle(PALE),q=shuffle(RICH),sd=[-1,1];MAIN=p[0];
   // left and right always match, like the real building
   const wall=(s,a,b,top,bot,pat,n,sh)=>panel(bl,CX+(s < 0 ? -b : a),top,CX+(s < 0 ? -a : b),bot,pat,n,{ torn:3,shade:sh });
   // underpainting: loose washes a bit bigger than the shapes, bleeding onto the sky

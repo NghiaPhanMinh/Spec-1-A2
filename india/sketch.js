@@ -49,21 +49,24 @@ function tornEdge(el, depth, seed) {
 // ---------- papers that open: the clipping, the wedding card and the RG Kar file ----------
 document.querySelectorAll('.cols').forEach(cols => Array.from({ length: cols.closest('.front') ? 12 : 6 }, (_, i) => { add(cols, '').style.width = 70 + wobble(i + 3) * 30 + '%'; }));   // grey lines instead of an article
 document.querySelector('.tally').innerHTML = Array.from({ length: 81 }, (_, i) => {   // 81 marks in groups of five, every fifth one lies across
-  const group = Math.floor(i / 5), n = i % 5, left = group % 9 * 11.3, top = Math.floor(group / 9) * 13.5, w = k => (wobble(i * 3 + k) - .5) * 1.1;
+  const group = Math.floor(i / 5), n = i % 5, left = group % 5 * 11.6, top = Math.floor(group / 5) * 13.4, w = k => (wobble(i * 3 + k) - .5) * 1.1;
   const [x, y, x2, y2] = n < 4 ? [left + n * 2 + w(0), top + w(1), left + n * 2 + w(2), top + 9.5 + w(1)] : [left - 1.4, top + 7.4 + w(0), left + 7.6, top + 2 + w(1)];
   return `<path pathLength="1" style="--i:${i}" d="M${x} ${y}L${x2} ${y2}"/>`;
 }).join('');
-document.querySelectorAll('[data-twin]').forEach(twin => {   // the other half of a folded paper: the same print again
+document.querySelectorAll('[data-twin]').forEach(twin => {   // the other door of the wedding card: the same print again
   twin.append(twin.previousElementSibling.firstElementChild.cloneNode(true));
   twin.setAttribute('aria-hidden', true);
 });
 document.querySelectorAll('[data-open]').forEach(piece => {
-  const view = document.getElementById(piece.dataset.open), paper = view.querySelector('.opens'), button = view.querySelector('.boxed');
+  const view = document.getElementById(piece.dataset.open), paper = view.querySelector('.opens'), button = view.querySelector('[data-words]');
   const words = [button.textContent, button.dataset.words];
-  const turn = on => { button.textContent = words[+paper.classList.toggle('opened', on)]; };
+  const turn = on => { button.firstChild.data = words[+paper.classList.toggle('opened', on)]; };
   piece.prepend(paper.querySelector('.cover').cloneNode(true));   // closed, it also lies on the page
   paper.onclick = button.onclick = () => turn();
-  piece.onclick = () => { turn(false); openView(view); };
+  piece.onclick = () => {
+    turn(false); openView(view);
+    if (paper.matches('.file')) setTimeout(() => turn(view.open), 650);   // the RG Kar page comes out by itself
+  };
 });
 document.querySelectorAll('.news').forEach((half, n) => tornEdge(half, 4, n * 53 + 11));
 document.querySelector('.lift').onclick = e => { const slip = e.currentTarget; slip.setAttribute('aria-expanded', slip.classList.toggle('opened')); };
@@ -85,35 +88,66 @@ document.querySelectorAll('.stage').forEach(view => {
 });
 window.addEventListener('resize', () => document.querySelectorAll('.stage[open]').forEach(fitView));
 
-// ---------- every loose piece can be dragged over the whole page, by mouse or finger, as on our Iceland page ----------
-// Its place is kept in % of its board (--x, --y), so it survives a resize.
-const page = document.querySelector('.copy'), pieces = document.querySelectorAll('.board > *');
-let front = 3;   // the highest layer so far
-['(max-width:640px)', '(max-width:1000px)'].forEach(size => {   // every size of page has its own places
-  matchMedia(size).onchange = () => pieces.forEach(p => { p.style.removeProperty('--x'); p.style.removeProperty('--y'); });
-});
+// ---------- every .piece can be dragged anywhere on the page, even over the title ----------
+// The motion is the one of the small notes on our Afghanistan page: it follows the hand exactly, the last one
+// touched lies on top, and when it is let go it slides on a little before it settles.
+const pieces = document.querySelectorAll('.piece'), calm = matchMedia('(prefers-reduced-motion: reduce)'), outside = frame ? parent : window;
+let front = 3, unit = 1;   // front = the highest layer so far, unit = 1% of the page width in pixels
+const forget = [];
+matchMedia('(max-width:640px)').onchange = () => forget.forEach(f => f());   // the phone has its own places
 
 pieces.forEach(piece => {
-  const board = piece.parentElement;
-  let from = null, far = 0;   // from = where it was grabbed, far = how far the pointer has gone
+  let at = [0, 0], grip = null, start, hand, room, trail = [], far = 0, slide = 0, creep = 0;   // at = how far it lies from its place, in % of the page width
+  const move = (x, y) => {
+    at = [x, y].map((v, i) => Math.min(room[i][1], Math.max(room[i][0], v)) / unit);   // never lost off the page
+    piece.style.translate = at.map(v => v + 'cqw').join(' ');
+  };
+  const follow = () => move(hand[0] - grip[0], hand[1] - grip[1]);
+  forget.push(() => { at = [0, 0]; piece.style.translate = ''; });
+
   piece.ondragstart = e => e.preventDefault();
   piece.onpointerdown = e => {
     if (e.button) return;
-    const all = page.getBoundingClientRect(), own = board.getBoundingClientRect(), edge = all.width * .05;
+    cancelAnimationFrame(slide);
+    unit = document.body.clientWidth / 100;
+    const [x, y] = at.map(v => v * unit), me = piece.getBoundingClientRect(), all = document.body.getBoundingClientRect();
+    room = [[x + all.left - me.left, x + all.right - me.right], [y + all.top - me.top, y + all.bottom - me.bottom]];
+    start = hand = [e.pageX, e.pageY]; grip = [e.pageX - x, e.pageY - y]; trail = []; far = 0;
     piece.setPointerCapture(e.pointerId);
-    piece.style.zIndex = board.style.zIndex = ++front;
-    from = { x: e.clientX - piece.offsetLeft, y: e.clientY - piece.offsetTop, px: e.clientX, py: e.clientY,
-      min: [all.left - own.left - edge, all.top - own.top - edge], max: [all.right - own.left + edge - piece.offsetWidth, all.bottom - own.top - piece.offsetHeight] };
-    far = 0;
+    piece.style.zIndex = ++front;
   };
   piece.onpointermove = e => {
-    if (!from) return;
-    far = Math.max(far, Math.hypot(e.clientX - from.px, e.clientY - from.py));
-    if (far <= 5) return;   // still a click
-    const at = (want, i) => Math.min(from.max[i], Math.max(from.min[i], want));   // never lost off the page
-    piece.style.setProperty('--x', at(e.clientX - from.x, 0) / board.clientWidth * 100 + '%');
-    piece.style.setProperty('--y', at(e.clientY - from.y, 1) / board.clientHeight * 100 + '%');
+    if (!grip) return;
+    const now = performance.now();
+    far = Math.max(far, Math.hypot(e.pageX - start[0], e.pageY - start[1]));
+    hand = [e.pageX, e.pageY];
+    trail = trail.filter(([t]) => now - t < 90).concat([[now, ...hand]]);
+    if (far > 5) follow();   // under 5 pixels it is still a click
+    cancelAnimationFrame(creep); nearEdge(e.clientY + (frame ? frame.getBoundingClientRect().top : 0));
   };
-  piece.onpointerup = piece.onpointercancel = () => { from = null; };
+  // held near the top or bottom of the screen, the page scrolls along, so a note can be carried all the way up
+  function nearEdge(y) {
+    const speed = y < 70 ? (y - 70) / 4 : y > outside.innerHeight - 70 ? (y - outside.innerHeight + 70) / 4 : 0;
+    if (!grip || !speed || far <= 5) return;
+    const before = outside.scrollY;
+    outside.scrollBy(0, speed);
+    hand = [hand[0], hand[1] + outside.scrollY - before];
+    follow();
+    creep = requestAnimationFrame(() => nearEdge(y));
+  }
+  piece.onpointerup = piece.onpointercancel = () => {
+    if (!grip) return;
+    const first = trail[0], last = trail[trail.length - 1], now = performance.now();
+    grip = null; cancelAnimationFrame(creep);
+    if (far <= 5 || !first || last[0] - first[0] < 12 || now - last[0] > 70 || calm.matches) return;   // held still: it stays
+    let [vx, vy] = [1, 2].map(i => (last[i] - first[i]) / (last[0] - first[0]) * .55), before = now;
+    const most = Math.min(1, 1.5 / Math.hypot(vx, vy)); vx *= most; vy *= most;   // at most 1.5 pixels a millisecond
+    const glide = time => {
+      const dt = Math.min(32, time - before), keep = .87 ** (dt / 16);
+      before = time; move(at[0] * unit + vx * dt, at[1] * unit + vy * dt); vx *= keep; vy *= keep;
+      if (Math.hypot(vx, vy) > .02) slide = requestAnimationFrame(glide);
+    };
+    slide = requestAnimationFrame(glide);
+  };
   piece.addEventListener('click', e => { if (e.detail && far > 5) e.stopImmediatePropagation(); }, true);   // a drag does not open it, Enter still does
 });

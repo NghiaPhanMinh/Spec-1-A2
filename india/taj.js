@@ -6,13 +6,12 @@
 //    It is a tomb for a woman who died giving birth. It stands for women all over India.
 // 2. What repeats: Indian patterns on the fabric.
 // 3. What is different every time it opens? Which patterns and colours go where, the folds, the land.
-// 4. What moves: the land is painted first. Then the sari flows up the path, like the water in front of the real
-//    Taj Mahal, and winds itself into the walls and the dome. Two more streams wind the four towers and fly off
-//    to the sides. The finished picture stays, with only the wind.
+// 4. What moves: a hand makes the picture. The land is painted in watercolour, the Taj Mahal is sketched in pencil and
+//    filled in with crayon, and the last strokes bring out the patterns of the sari. The finished picture stays, with only the wind.
 // 5. Which of my group's tools do I use? Maxie's watercolour wash and torn edge.
 // 6. How it opens: the written card on the page, like the lake on our Iceland page. It plays only while it is open.
 //
-// Code written with AI help (Claude). "New" or a click on the picture = new fabrics, built again (?seed=7 in the URL gives the same one).
+// Code written with AI help (Claude). "New" or a click on the picture = new fabrics, drawn again (?seed=7 in the URL gives the same one).
 
 // CONFIG: the knobs that matter
 const CONFIG = {
@@ -24,7 +23,7 @@ const CONFIG = {
   pal: { cream: '#DFD2C2', straw: '#CAB277', clay: '#946C52', wood: '#74503D', brick: '#472C23', soot: '#1A0D0B', red: '#823730', plum: '#734358', moss: '#505B3F', brass: '#C3AD5D', rose: '#BE847F' }
 };
 const W=1920,H=1080,CX=960,B=780;
-let S,ZH,ZV,PALE=[],RICH=[],STR=[],L={},MAIN,SIDE,LOOK;
+let S,ZH,ZV,PALE=[],RICH=[],STR=[],L={},MAIN,LOOK;
 let jobs=[],clock=0,washing=0,number=0;   // jobs = drawing still to do, clock = seconds into the animation, number = the saree's number
 const STILL=matchMedia('(prefers-reduced-motion: reduce)').matches;   // some people switch animation off
 
@@ -50,7 +49,7 @@ function setup() {
   const eye=new IntersectionObserver(es=>es.forEach(e=>{
     if (e.isIntersecting) { eye.unobserve(e.target);pictures(e.target);}
   }),{ rootMargin:'600px' });
-  document.querySelectorAll('.board:has(canvas)').forEach(b=>eye.observe(b));
+  document.querySelectorAll('.postcard, .cluster').forEach(b=>eye.observe(b));
   el('open').onclick=()=>{ openView(stage);paper();prepare(newSeed());};
   el('again').onclick=el('taj').onclick=()=>{ if (!jobs.length) { washing=14;prepare(newSeed());}};
   el('take').onclick=()=>{ if (!jobs.length) saveCanvas('saree-'+number,'png');};
@@ -74,7 +73,7 @@ const fresh=(seed,list)=>{ randomSeed(seed);noiseSeed(seed);times(5,()=>random()
 // a new picture, in small steps (one per frame) so the page never freezes
 function prepare(seed) {
   layers();number=seed;el('number').textContent='Saree no. '+seed;
-  jobs.push(()=>fresh(seed,LAYERS),makePatterns,landscape,building,makePallu,finish,makeSkins,()=>{ clock=STILL ? END+3 : 0;startPainting();});
+  jobs.push(()=>fresh(seed,LAYERS),makePatterns,landscape,building,makePallu,finish,...DRAWING,()=>{ clock=STILL ? END+3 : 0;});
   loop();
 }
 function draw() {
@@ -89,17 +88,14 @@ function draw() {
 function show(t) {
   const c=drawingContext,wind=CONFIG.wind*(STILL ? 0 : soft(END-3,END+2,t)),sway=(y,a,f)=>a*sin(t*f+y*.011),done=t > END;
   paintLand(c,t);
-  const bld=done ? L.bld.canvas : paintBuilding(t);
-  if (!done) carpet(c,t,-1);   // the cloth behind the building
+  const [bld,pal]=done ? [L.bld.canvas,L.pallu.canvas] : drawTaj(t);
   // (loops need their { } here: the p5 editor adds its own line before every loop)
   if (wind) {
     for (let y=96;y < B;y += 3) { c.drawImage(bld,260,y,1400,3,260+wind*(B-y)/(B-96)*(sway(y,.6,.9)+sway(y,.4,.4)),y,1400,3);}
   } else c.drawImage(bld,0,0,W,B,0,0,W,B);
   c.drawImage(bld,0,B,W,H-B,0,B,W,H-B);
   c.drawImage(paint(L.ground,LAND.ground,t),0,0);
-  const pal=paint(L.pallu,LAND.pallu,t);
   for (let y=762;y < H;y += 3) { c.drawImage(pal,400,y,1120,3,400+7/3*wind*max(0,y-790)/300*sway(y,1,1.1),y,1120,3);}
-  if (!done) carpet(c,t,1);    // the cloth in front
   c.globalAlpha=soft(0,4,t);c.drawImage(L.over.canvas,0,0);c.globalAlpha=1;
 }
 
