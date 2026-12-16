@@ -144,16 +144,6 @@ output{display:block;margin:10px 0;color:#ebd098}
 .us-art .print hr {margin:.55em auto}
 .us-art .paper,.us-art .stock {text-align:left}
 .us-art .cover .stock,.us-art .law .law .stock {text-align:center}
-[data-page=america] .copy {max-width:1580px;margin:clamp(24px,4vw,55px) auto 1rem}
-[data-page=america] article{padding-top:clamp(34px,4vw,90px)}
-[data-page=america] .copy{font-size:clamp(19px,calc(17px + .27vw),23px)}
-.leaf.paired {align-items:start;margin-right:0}
-.leaf.paired + .leaf {margin-top:clamp(24px,3vw,52px)}
-.beside {position:relative}
-[data-slot=post] {aspect-ratio:1.5}
-[data-slot=c] {width:96%;rotate:-6deg}
-[data-slot=a] {width:93%;margin-left:auto;rotate:5deg}
-[data-slot=b] {width:92%;rotate:-6deg}
 .pinned-note {display:block;width:100%;cursor:grab;touch-action:none}
 .us-art .item,.pinned-note,.usa-view .exhibit,.usa-view .attachment {user-select:none;-webkit-user-select:none}
 .us-art img,.us-art svg {-webkit-user-drag:none}
@@ -175,13 +165,7 @@ output{display:block;margin:10px 0;color:#ebd098}
 .usa-view .more [data-map] {width:48%;margin:1em auto 0;display:block}
 .usa-view .words {font-weight:700}
 @media(max-width:760px){
- .leaf.paired,.leaf.paired:nth-child(even){display:flex;flex-direction:column;align-items:center;gap:24px}
- .leaf.paired .text {flex:auto;width:100%;min-width:0}
- .leaf.paired .beside{flex:none;width:77%;max-width:320px}
- [data-page=america] .desk:has(> :nth-child(6)){aspect-ratio:1/1.91}
- .leaf.paired .set2{width:91%;max-width:350px}
- [data-slot=a]{width:83%}
- [data-slot=b]{width:73%;margin:1% 0 0 auto}
+ [data-page=america] .desk{aspect-ratio:1/1.91}
  .usa-view[open]{align-content:safe center}
  .usa-view .stage{aspect-ratio:auto}
  .usa-view .stage .exhibit{width:100%;position:relative;translate:none;left:auto;top:auto}
@@ -205,63 +189,68 @@ output{display:block;margin:10px 0;color:#ebd098}
 [data-page=america] .text>.paper{cursor:grab;touch-action:none}
 [data-page=america] .moving,[data-page=america] .moving *{cursor:grabbing;user-select:none}
 [data-page=america] [data-slot]{position:relative}
-@media(min-width:761px){
- [data-page=america] .leaf.paired{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,25fr);column-gap:13%;margin-inline:0}
- [data-page=america] .leaf.paired .text{min-width:0}
- [data-page=america] .leaf.paired:not(.bare) .text{padding-inline:clamp(25px,3vw,56px)}
- [data-page=america] .leaf:nth-child(2){grid-template-columns:minmax(0,24fr) minmax(0,63fr)}
- [data-page=america] .leaf:nth-child(2) .text{grid-column:2;grid-row:1}
- [data-page=america] .set1{grid-column:1;grid-row:1;margin-top:5%}
- [data-page=america] .set2{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;gap:1.7rem}
- [data-page=america] [data-slot=a]{top:clamp(-100px,-5vw,-32px)}
- [data-page=america] [data-slot=b]{top:clamp(10px,2vw,34px)}
- [data-page=america] .leaf:nth-child(4) .text{width:70%}
- [data-page=america] .leaf:nth-child(2) .paper{rotate:1.8deg}
- [data-page=america] .leaf:nth-child(3) .paper{rotate:-1.6deg}
+
+/* Use the same wide leaves and alternating margins as the other journal papers. */
+[data-page=america] .leaf.paired {
+  align-items:center;
+  gap:2vw;
 }
-@media(max-width:760px){
- [data-page=america] .leaf.paired{gap:12px}
- [data-page=america] .set0{align-self:end;margin-right:3%}
- [data-page=america] .set1{align-self:start;margin-left:4%}
- [data-page=america] .set2{display:grid;gap:14px}
+@media(min-width:1101px){
+  [data-page=america] .leaf.paired{--shift:max(24vw,min(32vw,490px))}
+  [data-page=america] .leaf.paired:first-child{--shift:max(24vw,min(28vw,440px))}
+  [data-page=america] .beside{max-width:530px}
+  [data-page=america] .leaf.paired:nth-child(2){flex-direction:row-reverse}
 }
 [data-page=america] .leaf:nth-child(4) .text>.clip{--clip-x:42%}
-
-.america-heading{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;position:relative}
-.america-heading h1{grid-column:2;margin:0;font-size:clamp(50px,8.7vw,170px)}
-.america-flag-card{grid-column:1;grid-row:1;justify-self:center;position:relative;display:block;width:clamp(54px,12vw,180px);padding:0;background:var(--grain) #f3eee3;rotate:-8deg;filter:var(--lift);cursor:grab;touch-action:none;user-select:none;z-index:4}
-.america-flag-card.held{cursor:grabbing}
-.america-flag-card .tape{--w:47%;--tape-x:51%;--tape-turn:-7deg}
-.america-flag{position:relative;display:block;aspect-ratio:1.9;background:repeating-linear-gradient(#91433d 0 7.6923%,#efe2ca 7.6923% 15.3846%);border:1px solid #6d594566;overflow:hidden}
-.america-flag::after{position:absolute;inset:0;content:"";background:var(--grain);opacity:.8;mix-blend-mode:multiply}
-.america-stars{position:absolute;inset:0 auto auto 0;width:40%;height:53.846%;display:grid;grid-template-rows:repeat(9,1fr);justify-items:center;background:#404c5d;color:#f3e5d0;font:clamp(2px,.3vw,4px)/.75 Georgia;letter-spacing:.09em;padding:1px 0}
-.america-stamp-space{display:grid;grid-template-columns:min(55%,var(--stamp-offset)) max-content;align-items:center;min-height:clamp(75px,9vw,126px);margin-top:.65rem;pointer-events:none}
-.america-stamp-space > *{grid-column:2;rotate:var(--stamp-angle)}
-.america-stamp-space .america-arrival{position:relative;width:clamp(64px,8vw,112px);opacity:.82}
+[data-page=america] .beside {
+  position:relative;
+  flex:1;
+  min-width:0;
+  isolation:isolate;
+}
+.set0 {padding-block:2% 1%}
+[data-slot=post]{aspect-ratio:1.5;width:96%;margin-left:auto}
+.set0 .america-flag-card {
+  position:absolute;width:39%;max-width:200px;top:-15%;left:-3%;rotate:-8deg;
+}
+.set0 .america-arrival,.set1 .america-banned {
+  position:absolute;pointer-events:none;z-index:-1;opacity:.85;
+}
+.set0 .america-arrival {right:0;top:-18%;rotate:-14deg}
 .america-arrival svg text{font-size:21px;letter-spacing:.08em}
 .america-arrival svg .middle{font-size:37px}
-.america-banned{display:block;width:max-content;padding:.18em .42em;border:.14em double currentColor;border-radius:2px;color:#9e2f26;font:bold clamp(15px,1.6vw,27px)/1.1 Georgia,serif;letter-spacing:.10em;text-transform:uppercase;mix-blend-mode:multiply;opacity:.82}
-[data-page=america] .leaf.wide:has(>.america-stamp-space){flex-wrap:wrap}
-[data-page=america] .leaf.wide>.america-stamp-space{width:100%}
-@media(min-width:761px){
- [data-page=america] .leaf.wide>.america-stamp-space{position:absolute;left:0;top:16%;width:23%}
- [data-page=america] .leaf.wide>.america-stamp-space,.beside .america-stamp-space{grid-template-columns:min(3vw,var(--stamp-offset)) max-content}
+.set1 .america-banned {
+  top:-4%;right:-5%;rotate:-4deg;border:4px double #9e2f26;color:#9e2f26;
+  padding:.12em .38em;font:bold clamp(16px,1.65vw,29px)/1.1 Georgia;
+  letter-spacing:.1em;text-transform:uppercase;mix-blend-mode:multiply;
 }
-@media(max-width:760px){
- .america-heading h1{font-size:clamp(38px,12vw,68px)}
- .america-stamp-space{grid-template-columns:min(45%,var(--stamp-offset)) max-content}
+.set1,.set2 {display:grid;grid-template-columns:repeat(10,1fr);align-content:center}
+.set1>*[data-slot],.set2>*[data-slot]{grid-row:1;min-width:0}
+[data-slot=map]{grid-column:5/11;rotate:5deg}
+[data-slot=c]{grid-column:1/6;margin-top:38%;rotate:-6deg}
+[data-slot=a]{grid-column:1/7;rotate:5deg;z-index:1}
+[data-slot=b]{grid-column:5/11;rotate:-6deg;margin-top:76%}
+.item.post {perspective:1200px}
+@media(hover:hover){
+  .sheet:not(.held):hover .item.post .reverse{transform:rotateY(180deg)}
+}
+@media(max-width:1100px){
+  [data-page=america] .leaf.wide.paired {display:flex;flex-direction:column;align-items:stretch;gap:30px}
+  [data-page=america] .leaf.paired .text{width:100%;flex:none}
+  [data-page=america] .beside{flex:none;width:min(78%,460px);align-self:end;margin-right:3%}
+  [data-page=america] .set1{align-self:start;margin-left:3%}
+  [data-page=america] .set0{margin-top:28px}
+  .set0 .america-arrival{width:min(24vw,150px)}
 }
 
-/* Let the closing paper sit over the folded statute, with its left edge exposed. */
+/* Expose the left edge of the statute beneath the closing paper. */
 [data-page=america] .law-layer .text{z-index:1;margin-left:auto}
-.law-layer .set3{
- position:absolute;left:0;top:12%;width:39%;rotate:2deg;
-}
-[data-page=america] .desk {aspect-ratio:1/.53}
+.law-layer .set3{position:absolute;left:0;top:12%;width:39%;rotate:2deg}
+[data-page=america] .desk{aspect-ratio:1/.53}
 @media(max-width:760px){
- [data-page=america] .law-layer {display:flex;flex-direction:column;gap:0}
- [data-page=america] .law-layer .set3 {
+ [data-page=america] .law-layer{display:flex;flex-direction:column;gap:0}
+ [data-page=america] .law-layer .set3{
   position:relative;order:-1;align-self:flex-start;top:auto;width:77%;margin:0 0 -20px 3%;
  }
- [data-page=america] .desk:has(> :nth-child(6)){aspect-ratio:1/1.84}
+ [data-page=america] .desk{aspect-ratio:1/1.66}
 }
