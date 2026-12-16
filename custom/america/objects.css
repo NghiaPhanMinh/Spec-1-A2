@@ -212,7 +212,7 @@ output{display:block;margin:10px 0;color:#ebd098}
   isolation:isolate;
 }
 .set0 {padding-block:2% 1%}
-[data-slot=post]{aspect-ratio:1.5;width:100%;margin-left:auto;rotate:3deg}
+[data-slot=post]{aspect-ratio:1.5;width:81%;margin-inline:auto;rotate:3deg}
 .set0{z-index:2}
 .set2{z-index:1}
 .america-flag-card {
@@ -226,8 +226,8 @@ output{display:block;margin:10px 0;color:#ebd098}
 .america-arrival svg .middle{font-size:37px}
 .set1,.set2 {display:grid;grid-template-columns:repeat(10,1fr);align-content:center}
 .set1>*[data-slot],.set2>*[data-slot]{grid-row:1;min-width:0}
-[data-slot=map]{grid-column:4/11;rotate:5deg;width:115%;margin-top:-14%;z-index:0}
-[data-slot=c]{grid-column:1/7;margin-top:28%;rotate:-6deg;z-index:1}
+[data-slot=map]{grid-column:5/11;rotate:5deg;width:100%;margin-top:-5%;z-index:0}
+[data-slot=c]{grid-column:1/6;margin-top:34%;rotate:-6deg;z-index:1}
 [data-slot=a]{grid-column:1/7;rotate:5deg;z-index:1}
 [data-slot=b]{grid-column:5/11;rotate:-6deg;margin-top:76%}
 .item.post {perspective:1200px}

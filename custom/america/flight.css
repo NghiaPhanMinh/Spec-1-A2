@@ -9,16 +9,6 @@
  opacity:1;
  filter:drop-shadow(2px 3px 2px rgb(26 13 11 / .35));
 }
-.america-wire-anchor {
- position:absolute;
- left:clamp(12px,1.5vw,30px);
- width:0;
- height:0;
- pointer-events:none;
-}
-.america-wire-anchor.right {left:auto;right:clamp(12px,1.5vw,30px)}
-.america-wire-anchor.top {top:clamp(12px,1.35vw,28px)}
-.america-wire-anchor.bottom {bottom:clamp(12px,1.35vw,28px)}
 .america-wire-pin {
  position:absolute;
  z-index:56;
@@ -35,7 +25,7 @@
  left:0;
  top:0;
  z-index:55;
- width:clamp(48px,5.8vw,99px);
+ width:clamp(46px,5.3vw,90px);
  pointer-events:none;
 }
 
@@ -57,10 +47,21 @@
  display:block;
  width:75%;
  transform:translateX(-50%) rotate(var(--flight-angle,0deg));
- transform-origin:50% 7%;
+ transform-origin:50% 28%;
  stroke-linecap:round;
  stroke-linejoin:round;
 }
 .airplane-cutout .cut-edge {fill:#f1e7cf;stroke:#f1e7cf;stroke-width:5}
 .airplane-outline {fill:none;stroke:#59463d;stroke-width:1.55}
 .airplane-scribble {fill:none;stroke:#705f56;stroke-width:1;opacity:.85}
+
+.america-plane.above-wire .america-flight-tag {
+ transform:translate(-50%,-73%) scaleY(-1);
+}
+.america-plane.above-wire .airplane-cutout {
+ top:auto;
+ bottom:clamp(12px,1.5vw,25px);
+}
+.america-plane.compact-cutout .airplane-cutout {
+ width:49%;
+}

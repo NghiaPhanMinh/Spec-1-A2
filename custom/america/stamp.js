@@ -22,7 +22,7 @@ function americaStamp(page, desk) {
   tool.type = 'button';
   tool.className = 'banned-stamp-tool';
   tool.setAttribute('aria-label', 'Banned stamp. Drag and release to stamp');
-  tool.innerHTML = '<span class="block-face"></span><span class="rubber"></span><span class="label">BANNED</span>';
+  tool.innerHTML = '<span class="grip"></span><span class="wood"></span><span class="label">BANNED</span>';
   socket.append(tool);
   desk.after(socket);
 
@@ -93,14 +93,16 @@ function americaStamp(page, desk) {
     return ink;
   }
 
-  // One background impression peeks out at each seam.
+  // A lightly doubled impression peeks out from each seam.
   const leaves = [...page.querySelectorAll('.copy .leaf')];
   [[64,97,8],[33,98,-10],[62,97,4]].forEach(([x,y,rotation],index) => {
-    const impression = inkPrint(350);
-    impression.className = 'america-background-stamp';
-    impression.style.cssText = 'left:' + x + '%;top:' + y + '%;rotate:' + rotation + 'deg';
-    impression.setAttribute('aria-hidden','true');
-    leaves[index]?.prepend(impression);
+    for(const offset of [0,1]){
+      const impression = inkPrint(350);
+      impression.className = 'america-background-stamp';
+      impression.style.cssText = 'left:' + (x+offset*3) + '%;top:' + (y+offset*1.6) + '%;rotate:' + (rotation+offset*3) + 'deg';
+      impression.setAttribute('aria-hidden','true');
+      leaves[index]?.prepend(impression);
+    }
   });
 
   function stamp(x, y) {
