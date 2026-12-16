@@ -126,3 +126,14 @@
 /* the walks are footprints now (objects.js): the route line only guides them */
 .ice-map .walk, .exhibit.ice-route[data-year="2025"] .walk {opacity:0; animation:none}
 .exhibit.ice-route[data-year="2025"] .trail .foot {animation-delay:var(--d)}
+
+/* ---------- the photo of the march's footprints ---------- */
+.sheet.ice-march .ice-print {width:100%}
+.exhibit.ice-march {width:min(52%,52svh); cursor:pointer}
+.ice-march .turnover {position:relative}
+.ice-march .march-back {position:absolute; inset:0; display:none; box-sizing:border-box; padding:12% 10%; background:var(--grain) #EFE6D8; color:var(--brick); font:normal 9cqi/1.25 var(--note)}
+.exhibit.ice-march.turned .ice-print {visibility:hidden}
+.exhibit.ice-march.turned .march-back {display:block}
+/* the water the 2025 walk followed: lake, buried stream, sea */
+.ice-map .stream {fill:none; stroke:#505B3F; stroke-width:5; stroke-dasharray:2 9; stroke-linecap:round}
+.ice-map text.water {fill:#505B3F; font-style:italic}
