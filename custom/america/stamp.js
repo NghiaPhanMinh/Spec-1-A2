@@ -22,7 +22,7 @@ function americaStamp(page, desk) {
   tool.type = 'button';
   tool.className = 'banned-stamp-tool';
   tool.setAttribute('aria-label', 'Banned stamp. Drag and release to stamp');
-  tool.innerHTML = '<span class="grip"></span><span class="wood"></span><span class="rubber"></span><span class="label">BANNED</span>';
+  tool.innerHTML = '<span class="block-side"></span><span class="block-front"></span><span class="block-face"></span><span class="rubber"></span><span class="label">BANNED</span>';
   socket.append(tool);
   desk.after(socket);
 
@@ -93,16 +93,20 @@ function americaStamp(page, desk) {
     return ink;
   }
 
-  const seams = [[0, 31, 97, -8], [0, 66, 100, 10], [1, 15, 96, -13],
-    [1, 62, 101, 5], [2, 25, 100, 11], [2, 60, 101, -7], [3, 49, 100, 8]];
+  // Three passes trail right, down, then left at every paper seam.
+  const offsets = [[0,0,-6], [12,1,2], [20,3,7], [16,6,3], [7,7,-4]];
   const leaves = [...page.querySelectorAll('.copy .leaf')];
-  for (const [index, x, y, rotation] of seams) {
-    const impression = inkPrint(350);
-    impression.className = 'america-background-stamp';
-    impression.style.cssText = 'left:' + x + '%;top:' + y + '%;rotate:' + rotation + 'deg';
-    impression.setAttribute('aria-hidden','true');
-    leaves[index]?.prepend(impression);
-  }
+  leaves.forEach((leaf,index) => {
+    const left = index%2 ? 24 : 49;
+    offsets.forEach(([x,y,rotation],print) => {
+      const impression = inkPrint(350);
+      impression.className = 'america-background-stamp';
+      impression.style.cssText = 'left:' + (left+x) + '%;top:' + (95+y) + '%;rotate:' + rotation + 'deg';
+      impression.style.opacity = print%2 ? '.34' : '.56';
+      impression.setAttribute('aria-hidden','true');
+      leaf.prepend(impression);
+    });
+  });
 
   function stamp(x, y) {
     const width = Math.round(tool.offsetWidth * .95);

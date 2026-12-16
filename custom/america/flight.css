@@ -1,45 +1,67 @@
 .america-wire.thread {
  --unit:.65;
- z-index:2;
+ z-index:54;
 }
+.america-wire.thread path:nth-child(odd) {
+ stroke:var(--earth);
+ stroke-width:calc(4.5px*var(--unit));
+ stroke-dasharray:none;
+ opacity:1;
+ filter:drop-shadow(2px 3px 2px rgb(26 13 11 / .35));
+}
+.america-wire-anchor {
+ position:absolute;
+ left:clamp(12px,1.5vw,30px);
+ width:0;
+ height:0;
+ pointer-events:none;
+}
+.america-wire-anchor.right {left:auto;right:clamp(12px,1.5vw,30px)}
+.america-wire-anchor.top {top:clamp(12px,1.35vw,28px)}
+.america-wire-anchor.bottom {bottom:clamp(12px,1.35vw,28px)}
 .america-wire-pin {
  position:absolute;
- z-index:4;
- left:clamp(12px,1.5vw,30px);
+ z-index:56;
  width:clamp(9px,.85vw,16px);
  aspect-ratio:1;
+ translate:-50% -50%;
  border-radius:50%;
  background:radial-gradient(circle at 34% 26%,#b97e6b,#8f4e3a 47%,#5c3025 83%);
  box-shadow:1px 2px 3px #49281b88,inset 0 1px 1px #e6bba2a0;
  pointer-events:none;
 }
-.america-wire-pin.right {left:auto;right:clamp(12px,1.5vw,30px)}
-.america-wire-pin.top {top:clamp(12px,1.35vw,28px)}
-.america-wire-pin.bottom {bottom:clamp(12px,1.35vw,28px)}
 .america-plane {
  position:absolute;
  left:0;
  top:0;
- z-index:3;
- width:clamp(45px,6vw,110px);
- transform-origin:0 0;
+ z-index:55;
+ width:clamp(48px,5.8vw,99px);
  pointer-events:none;
-}
-.america-plane svg {
- display:block;
- width:100%;
- transform:translate(-43%,-51%) rotate(-7deg);
- filter:drop-shadow(2px 3px 2px #452b2055);
 }
 .america-flight-tag {
  position:absolute;
- right:92%;
- top:-.7em;
- width:2.8em;
- height:1em;
+ left:0;
+ top:0;
+ width:2.65em;
+ height:1.32em;
  padding:0;
- rotate:8deg;
- opacity:.88;
- font-size:clamp(13px,1.5vw,24px);
+ font-size:clamp(12px,1.25vw,21px);
+ transform-origin:calc(100% - .73em) 50%;
+ transform:translate(calc(-100% + .73em),-50%) rotate(90deg);
+ mask-image:radial-gradient(circle at calc(100% - .73em) 50%, transparent .22em, black .25em);
 }
-.america-lead-pin {translate:-50% -50%;z-index:3}
+.airplane-cutout {
+ position:absolute;
+ left:0;
+ top:0;
+ display:block;
+ width:100%;
+ transform:translate(-43%,12%) rotate(-9deg);
+ filter:drop-shadow(1px 2px 2px #452b2066);
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+.airplane-cutout .cut-edge {fill:#e9dcc2;stroke:#fbf3e3;stroke-width:6}
+.airplane-outline {fill:none;stroke:#58443b;stroke-width:1.8}
+.airplane-detail {fill:none;stroke:#6c8794;stroke-width:1.5}
+.airplane-windows {fill:#9ab2b9;stroke:#667b82;stroke-width:1}
