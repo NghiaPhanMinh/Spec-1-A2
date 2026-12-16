@@ -8,7 +8,7 @@
 [data-page=iceland] .leaf.wide .spot.for-4 {left:auto; right:-4vw; width:clamp(152px,15vw,230px); top:3%}
 [data-page=iceland] .leaf.wide .spot.for-7 {left:auto; right:-3vw; width:clamp(152px,10.5vw,160px); top:52%}
 /* the saved lakes in a row under the tear, none lying on another */
-.lake-spot {position:absolute; pointer-events:none; width:max(18%,152px); aspect-ratio:3/2}
+.lake-spot {position:absolute; pointer-events:none; width:max(18%,152px); aspect-ratio:24/13.9}   /* the shape of a saved lake with its thin print margin */
 .lake-spot.for-0 {left:11%; top:104%}
 .lake-spot.for-1 {left:33%; top:106%}
 .lake-spot.for-2 {left:55%; top:103%}
@@ -17,7 +17,34 @@
 @media (min-width:1101px) {[data-page=iceland] .leaf.wide .spot.for-7 {display:block}   /* custom/afghanistan/pieces.css hides every .for-7 */
   [data-page=iceland] .desk {aspect-ratio:1/.14}
   .ice-lake {margin-bottom:clamp(120px,13vw,220px)}}
-@media (max-width:1100px) {.lake-spot {display:none} [data-page=iceland] .desk {aspect-ratio:1/1.3}}   /* no room beside the words: the papers lie two by two below */
+/* a narrower screen has no room beside the words: each pair lies just under its own sheet, side by side, never on it */
+@media (max-width:1100px) {
+  /* each pair about the same height, side by side, tops in line (widths are shares of the sheet) */
+  [data-page=iceland] .leaf.wide:has(.spot.for-6) {margin-bottom:calc(max(207px, 41%) + 70px)}   /* room for the washi on the next sheet too */
+  [data-page=iceland] .leaf.wide:has(.spot.for-4) {margin-bottom:calc(max(207px, 41%) + 170px)}  /* and for the doily over the lake */
+  [data-page=iceland] .leaf.wide .spot {display:block; top:calc(100% + 22px)}
+  [data-page=iceland] .leaf.wide .spot.for-6 {left:4%; right:auto; width:max(152px,30%); top:calc(100% + 22px)}
+  [data-page=iceland] .leaf.wide .spot.for-5 {left:auto; right:2%; width:max(152px,min(56%, calc(88% - 152px))); top:calc(100% + 22px)}
+  [data-page=iceland] .leaf.wide .spot.for-4 {left:4%; right:auto; width:max(152px,50%); top:calc(100% + 22px)}
+  [data-page=iceland] .leaf.wide .spot.for-7 {left:auto; right:6%; width:max(152px,30%); top:calc(100% + 22px)}
+  .ice-lake {margin-bottom:calc(max(152px,30vw) * 1.6 + 40px)}
+  .lake-spot {width:max(152px,30vw)}
+  .lake-spot.for-0 {left:4%; top:calc(100% + 28px)}
+  .lake-spot.for-1 {left:auto; right:4%; top:calc(100% + 40px)}
+  .lake-spot.for-2 {left:4%; top:calc(100% + 28px + max(152px,30vw) * .78)}
+  .lake-spot.for-3 {left:auto; right:4%; top:calc(100% + 40px + max(152px,30vw) * .78)}
+  [data-page=iceland] .desk {aspect-ratio:1/.14}
+}
+/* a phone: the second of each pair goes under the first */
+@media (max-width:480px) {
+  [data-page=iceland] .leaf.wide:has(.spot.for-6) {margin-bottom:calc(152px * 1.42 + 152px * .75 + 60px)}
+  [data-page=iceland] .leaf.wide:has(.spot.for-4) {margin-bottom:calc(152px * .85 + 152px * 1.3 + 150px)}
+  [data-page=iceland] .leaf.wide .spot.for-5 {right:auto; left:30%; top:calc(100% + 18px + 152px * 1.42 + 14px)}
+  [data-page=iceland] .leaf.wide .spot.for-4 {width:152px}
+  [data-page=iceland] .leaf.wide .spot.for-7 {right:auto; left:40%; top:calc(100% + 18px + 152px * .85 + 14px)}
+  .lake-spot.for-0, .lake-spot.for-2 {left:0}
+  .lake-spot.for-1, .lake-spot.for-3 {right:0}
+}
 
 /* the living lake, seen through a tear in the page under its text; pressed, it opens large */
 .ice-lake {position:relative; z-index:4; width:min(92%,1100px); margin:clamp(50px,8vh,90px) auto clamp(20px,4vh,50px)}
@@ -67,3 +94,6 @@
   .ice-scrap .piece-kraft-doily {width:150px!important}
   .ice-scrap .piece-ink-sprig {width:60px!important}
 }
+
+/* the saved lakes: a thin print margin (style.css gives 2.2% of the whole desk, too thick on a small print) */
+[data-page=iceland] .desk > .sheet.has-image {padding:clamp(5px,.6vw,10px)}
