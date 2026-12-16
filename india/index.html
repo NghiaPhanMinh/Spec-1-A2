@@ -1,40 +1,224 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.4.2/dist/p5.sound.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Reenie+Beanie&display=swap">
-    <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
-    <link rel="stylesheet" type="text/css" href="style.css">
-    <meta charset="utf-8" />
-    <title>India: old journal page</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>India</title>
+    <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
+    <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <!-- one 1920-wide page, scaled to the window width, scrolls down -->
-    <main id="frame">
-      <div id="art"></div>        <!-- p5 canvas: the paper (back layer) -->
-      <div id="content">          <!-- webpage text goes here (front layer) -->
-        <h1 id="title">India</h1>
-        <p class="t" id="p1">In Jodhpur, India, I kept reading old reports about Santadevi while a <span class="mark">wedding band blasted drums and brass past midnight</span>. The woman at the guesthouse mentioned the family court handles annulments as casually as giving directions to a bus stop. Later, I saw a woman in a shop holding a <span class="mark">one-year-old baby</span> with its fist wrapped around her scarf. All I could think was that a baby that small can't even hold a cup,</p>
-        <p class="t" id="p2">In 1997, Santadevi was eleven months old</p>
-        <p class="t" id="n2">when they married her to a nine-year-old boy,</p>
-        <p class="t" id="p3">The worst part is picturing aunts and uncles in their good clothes, not monsters, just relatives going along with a custom like it's nothing. Back home I looked at old photos of myself at nine, and at sixteen, when my biggest problem was hating my hair. When Santadevi found out at sixteen and said no, <span class="mark">he harassed her at school</span>, and the panchayat told her family to hand her over or pay Rs 16 lakh before <span class="mark">boycotting them out of the village</span>.</p>
-        <p class="t" id="p4">A teacher showing her a newspaper clipping led her to Kriti Bharti and a bus to Jodhpur. I took a bus there too, and I keep wondering what that ride was like for her. Bharti funded the case, and in October 2015 a judge cancelled the marriage. "I never imagined this day would come," she said, though even after winning, <span class="mark">she still couldn't go back to her village</span>.</p>
-        <p class="t" id="p5">Next to those notes sits the RG Kar file, and I can't put it down and can't get through it either. She was thirty-one, <span class="mark">a trainee doctor</span> who'd worked <span class="mark">thirty-six hours with no proper rest room</span>, so on 9 August 2024 she lay down in her hospital's seminar room, <span class="mark">the one place she should have been safe enough to close her eyes</span> for a bit.</p>
-        <p class="t" id="p6">Before sharing the post-mortem findings,</p>
-        <p class="t" id="p7">Someone actually looked at what was done to her and chose to feed that word to a mother and a father first. When doctors halted non-urgent work and women marched to Reclaim the Night, I felt that at least something had finally ground to a halt.</p>
-        <p class="t" id="p8">One man got a life sentence, yet her parents believe others were involved, went to the High Court after losing faith in the CBI, and refused the Rs 17 lakh compensation.</p>
-        <p class="t" id="n3">and I honestly don't know what anyone thought money like that was supposed to fix, while they're still asking who else was in that room.</p>
-        <p class="t" id="p9">Looking back over everything I brought home from India, it feels like neither end of a woman's life is ever really left alone. The whole thing just leaves</p>
-        <div id="taj"><iframe title="My generative piece: the Taj Mahal built from a sari" data-src="https://editor.p5js.org/tieu.xay.hanoi/full/ZC1-BdPvM" scrolling="no"></iframe></div>
-        <div id="lastWords"></div>
+    <article>
+      <h1>India</h1>
+
+      <!-- One .leaf is one sheet of paper. left / right = where it lies.
+           lined / kraft = kind of paper, sticky = handwritten note tucked over the sheet before, art = a picture. -->
+      <div class="copy">
+
+        <div class="leaf left">
+          <p>In Jodhpur, India, I kept reading old reports about Santadevi while a wedding band blasted drums and brass past midnight. The woman at the guesthouse mentioned the family court handles annulments as casually as giving directions to a bus stop. Later, I saw a woman in a shop holding a one-year-old baby with its fist wrapped around her scarf. All I could think was that a baby that small can't even hold a cup, let alone tell anyone no.</p>
+          <p>In 1997, Santadevi was eleven months old when they married her to a nine-year-old boy, one of forty-two children married that day.</p>
+        </div>
+
+        <!-- .board.loose = pieces scattered beside the sheets. Every piece can be dragged over the whole page; its place is in style.css -->
+        <aside class="board loose one">
+          <div class="note ruled kid"><span>she was a kid. <b>somebody's</b> kid.</span><i class="clip"></i></div>
+          <div class="note scrap custom"><span>i'm so tired of being told it's <b>tradition</b>.</span><i class="tape"></i></div>
+          <figure><canvas width="720" height="405" data-saree="40"></canvas><i class="tape"></i></figure>
+          <button class="invite" data-open="wedding" aria-label="Open the wedding card: child marriage in India"></button>
+        </aside>
+
+        <div class="leaf right">
+          <p>The worst part is picturing aunts and uncles in their good clothes, not monsters, just relatives going along with a custom like it's nothing. Back home I looked at old photos of myself at nine, and at sixteen, when my biggest problem was hating my hair. When Santadevi found out at sixteen and said no, he harassed her at school, and the panchayat told her family to hand her over or pay Rs 16 lakh before boycotting them out of the village. Imagine being fined and run out of your own home just because a sixteen-year-old girl said no.</p>
+          <p>A teacher showing her a newspaper clipping led her to Kriti Bharti and a bus to Jodhpur. I took a bus there too, and I keep wondering what that ride was like for her. Bharti funded the case, and in October 2015 a judge cancelled the marriage. "I never imagined this day would come," she said, though even after winning, she still couldn't go back to her village.</p>
+          <p>Next to those notes sits the RG Kar file, and I can't put it down and can't get through it either. She was thirty-one, a trainee doctor who'd worked thirty-six hours with no proper rest room, so on 9 August 2024 she lay down in her hospital's seminar room, the one place she should have been safe enough to close her eyes for a bit. She was raped and killed there.</p>
+        </div>
+
+        <div class="leaf sticky left">
+          <p>Before sharing the post-mortem findings, staff called her parents and said it was suicide.</p>
+        </div>
+
+        <div class="leaf lined right">
+          <p>Someone actually looked at what was done to her and chose to feed that word to a mother and a father first. When doctors halted non-urgent work and women marched to Reclaim the Night, I felt that at least something had finally ground to a halt.</p>
+          <p>One man got a life sentence, yet her parents believe others were involved, went to the High Court after losing faith in the CBI, and refused the Rs 17 lakh compensation.</p>
+        </div>
+
+        <aside class="board loose two">
+          <button class="file" data-open="rgkar" aria-label="Open the RG Kar file: rape cases registered in India"></button>
+          <button class="letter" data-open="reports" aria-label="Open what the reports say about the RG Kar case"></button>
+          <div class="note ruled rest"><span>somewhere to rest should not be <b>luck</b>.</span><i class="clip"></i></div>
+        </aside>
+
+        <div class="leaf kraft left">
+          <p>Rs 16 lakh to punish a girl's family for saying no, and Rs 17 lakh offered to parents whose daughter was murdered at work,</p>
+        </div>
+
+        <div class="leaf sticky rose right">
+          <p>and I honestly don't know what anyone thought money like that was supposed to fix, while they're still asking who else was in that room.</p>
+        </div>
+
+        <aside class="board loose three">
+          <div class="note scrap cost"><span>why does a girl's <b>no</b> always cost so much?</span><i class="tape"></i></div>
+          <button class="lift" aria-expanded="false">
+            <span class="slip"><small>Gender equality in India, 2026</small><b class="data">64.5%</b><span>131st out of 145 countries</span><em>we all know. so why is nothing changing?</em></span>
+            <span class="slip lid"><em>how equal is India?</em><small>lift to see</small></span>
+            <i class="tape"></i>
+          </button>
+        </aside>
+
+        <div class="leaf left">
+          <p>Looking back over everything I brought home from India, it feels like neither end of a woman's life is ever really left alone. The whole thing just leaves a bitter, heavy quiet aftertaste behind.</p>
+        </div>
+
+        <!-- my generative art. Finished ones (data-saree = which fabric); every piece can be dragged.
+             The written card opens the art, and only then does it play. The clipping opens the old report. -->
+        <div class="board cluster">
+          <figure><canvas width="720" height="405" data-saree="10"></canvas><i class="tape"></i></figure>
+          <figure><canvas width="720" height="405" data-saree="18"></canvas><i class="tape"></i></figure>
+          <figure><canvas width="800" height="450" data-saree="12"></canvas><i class="clip"></i></figure>
+          <button class="card" id="open">Your own<br>saree creation<i class="tape"></i></button>
+          <button class="report" data-open="clipping" aria-label="Open the newspaper clipping about Santadevi"><i class="clip"></i></button>
+        </div>
+
       </div>
-    </main>
-    <script src="group-tools.js"></script>  <!-- teammates' paper, stain and note code -->
-    <script src="sketch.js"></script>       <!-- my page: what goes where -->
-    <script src="words.js"></script>        <!-- my words: random marks and painted last words -->
-    <script src="letters.js"></script>      <!-- hand lettering paths and the lazy Taj iframe -->
+    </article>
+
+    <!-- the opened art -->
+    <dialog class="stage" id="stage" aria-labelledby="name">
+      <div class="print"><div id="taj" role="img" aria-label="A painted Taj Mahal, built out of three streams of saree fabric"></div><i class="clip"></i></div>
+      <div class="side">
+        <h2 id="name">Your own saree creation</h2>
+        <p class="quiet" id="number"></p>
+        <div class="tools"><button class="boxed" id="again">New</button><button id="take">Take the piece</button></div>
+        <button class="back">Back</button>
+      </div>
+    </dialog>
+
+    <!-- the opened clipping: .front also lies on the board, .under unfolds from below it. .cols = grey lines instead of an article -->
+    <dialog class="stage" id="clipping" aria-labelledby="report">
+      <div class="fold opens">
+        <div class="news front cover">
+          <p class="mast"><span>Family court</span><span>October 2015</span></p>
+          <h3>Child marriage cancelled in Jodhpur</h3>
+          <p class="deck">She was eleven months old when they married her.</p>
+          <div class="cols"></div>
+        </div>
+        <div class="flap"><div class="news under">
+          <div class="cols"></div>
+          <div class="pencil">
+            <p>what the report leaves out:</p>
+            <p>he harassed her at school</p>
+            <p>Rs 16 lakh, or be boycotted</p>
+            <p>she still couldn't go back to her village</p>
+            <p class="circled">"I never imagined<br>this day would come"</p>
+            <p>Santadevi</p>
+          </div>
+        </div></div>
+        <i class="clip"></i>
+      </div>
+      <div class="side">
+        <h2 id="report">One of the old reports</h2>
+        <p class="quiet">about Santadevi</p>
+        <div class="tools"><button class="boxed" autofocus data-words="Fold">Unfold</button></div>
+        <button class="back">Back</button>
+      </div>
+    </dialog>
+    <!-- the wedding card: .cover is printed on two doors (data-twin = the same again), the data is behind them -->
+    <dialog class="stage" id="wedding" aria-labelledby="wedding-name">
+      <div class="invite opens">
+        <div class="inside">
+          <small>Married before 18</small>
+          <b class="data">20.1%</b>
+          <p>of women in India aged 20 to 24 were married before they turned 18.</p>
+          <p class="fine">National survey, 2023-24.<br>In 2019-21 it was 23.3%.</p>
+          <em>one in five. <u>still.</u></em>
+        </div>
+        <div class="door"><div class="cover">
+          <small>Wedding invitation</small>
+          <p>The bride is<br>eleven months old</p>
+          <p>The groom is<br>nine years old</p>
+          <small>1997<br>One of forty-two children married that day</small>
+        </div></div>
+        <div class="door right" data-twin></div>
+      </div>
+      <div class="side">
+        <h2 id="wedding-name">The wedding card</h2>
+        <p class="about">Not a real invitation. I made it from what happened to Santadevi. Open it for how many girls it still happens to.</p>
+        <p class="sources"><a href="https://www.oneindia.com/india/child-marriage-rate-drops-in-india-national-family-health-survey-8103343.html" target="_blank" rel="noopener">National Family Health Survey 6, 2023-24 ↗</a></p>
+        <div class="tools"><button class="boxed" autofocus data-words="Close it">Open it</button></div>
+        <button class="back">Back</button>
+      </div>
+    </dialog>
+
+    <!-- the RG Kar file: the page slides out of its pocket, folds open, then 81 marks are drawn -->
+    <dialog class="stage" id="rgkar" aria-labelledby="rgkar-name">
+      <div class="file opens">
+        <div class="half"><div class="page">
+          <small><span>Registered in India, 2024</span><span>One day</span></small>
+          <b class="data">81</b>
+          <p>rape cases, every day of the year.</p>
+          <p class="fine">29,536 in 2024. These are only the cases the police registered.</p>
+          <svg class="tally" viewBox="0 0 100 25" role="img" aria-label="81 marks, one for each case"></svg>
+          <em>one mark, one case.<br>and 81 more tomorrow.</em>
+        </div></div>
+        <div class="half low" data-twin></div>
+        <div class="pocket cover"><span class="label">RG Kar<small>9 August 2024</small></span><em>can't put it down</em></div>
+      </div>
+      <div class="side">
+        <h2 id="rgkar-name">The RG Kar file</h2>
+        <p class="about">Hers was the case everyone heard about. This is one ordinary day in the same year. Cases where she is also killed are counted on a separate list.</p>
+        <p class="sources"><a href="https://theprint.in/india/ncrb-report-out-crimes-against-women-saw-minor-dip-in-2024-maximum-cases-were-cruelty-by-husband/2924248/" target="_blank" rel="noopener">Crime in India 2024, NCRB ↗</a></p>
+        <div class="tools"><button class="boxed" autofocus data-words="Put it back">Take it out</button></div>
+        <button class="back">Back</button>
+      </div>
+    </dialog>
+
+    <!-- what the reports say about RG Kar: one page folded in three, like a letter. The same print is on all three parts -->
+    <dialog class="stage" id="reports" aria-labelledby="reports-name">
+      <div class="letter opens">
+        <div class="third"><div class="page">
+          <h3>The RG Kar case</h3>
+          <h4>What the reports say</h4>
+          <small>Kolkata, 9 August 2024 / summary of news reports</small>
+          <em>who was looking after <u>her</u>?</em>
+          <h5>The shift.</h5>
+          <p>She was nearly 20 hours into a 36-hour shift. With no proper rest room, she lay down in the seminar room. In a survey that month, <mark>45%</mark> of 3,885 doctors had no duty room at night.</p>
+          <div class="ring">
+            <h5>The phone calls.</h5>
+            <p>Staff rang her parents three times. She is not well. She is critical. Then, that she might have died by suicide.</p>
+          </div>
+          <h5>The delay.</h5>
+          <p><u>It took at least <b>14 hours</b> to register the police case.</u> The Supreme Court asked why.</p>
+          <h5>The sentence.</h5>
+          <p>One man, a civic volunteer, got life in prison in January 2025. The court ordered <mark>Rs 17 lakh</mark> for her parents. They refused it.</p>
+          <h5>Still open.</h5>
+          <p>In May 2026 the High Court ordered a CBI-led team to look again, this time at an alleged cover-up.</p>
+          <small class="foot">Not an official document. Indian law does not allow her name to be printed, so it is not here.</small>
+        </div></div>
+        <div class="third low" data-twin></div>
+        <div class="third top" data-twin><div class="cover"><b>RG Kar</b><small>What the reports say</small><em>read this twice</em></div></div>
+      </div>
+      <div class="side">
+        <h2 id="reports-name">What the reports say</h2>
+        <p class="about">I put the reports about her on one page, because every time I read one I forgot how many things went wrong before it.</p>
+        <p class="sources">
+          <a href="https://www.thestar.com.my/news/world/2024/08/16/indian-rape-and-murder-case-shows-doctors039-vulnerability-medics-say" target="_blank" rel="noopener">The shift, Reuters ↗</a>
+          <a href="https://www.medrxiv.org/content/10.1101/2024.09.03.24312775v1" target="_blank" rel="noopener">Doctors' survey, IMA Kerala ↗</a>
+          <a href="https://www.businesstoday.in/india/story/from-your-daughter-is-not-well-to-she-died-by-suicide-3-frantic-calls-received-by-kolkata-rg-kar-rape-muder-victims-family-on-aug-9-443554-2024-08-29" target="_blank" rel="noopener">The calls, Business Today ↗</a>
+          <a href="https://www.businesstoday.in/india/story/why-delay-of-14-hours-in-filing-fir-chief-justice-dy-chandrachud-pulls-up-mamata-banerjee-led-wb-govt-over-rg-kar-case-445075-2024-09-09" target="_blank" rel="noopener">The delay, Business Today ↗</a>
+          <a href="https://kalingatv.com/nation/rg-kar-case-victims-parents-refuse-compensation-of-rs-17-lakh-know-why/" target="_blank" rel="noopener">The sentence, Kalinga TV ↗</a>
+          <a href="https://www.etvbharat.com/en/state/rg-kar-rape-murder-case-calcutta-hc-orders-setting-up-sit-of-cbi-to-probe-hushing-up-charges-enn26052104524" target="_blank" rel="noopener">Still open, ETV Bharat ↗</a>
+        </p>
+        <div class="tools"><button class="boxed" autofocus data-words="Fold">Unfold</button></div>
+        <button class="back">Back</button>
+      </div>
+    </dialog>
+    <script src="sketch.js"></script>     <!-- builds the sheets -->
+    <!-- my generative art: the Taj Mahal made from a sari -->
+    <script src="patterns.js"></script>
+    <script src="cloth.js"></script>
+    <script src="scene.js"></script>
+    <script src="carpet.js"></script>
+    <script src="taj.js"></script>
   </body>
 </html>

@@ -1,98 +1,330 @@
-html, body {
-  margin: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  background: #2a2a2a;
+/* India, in the layout of the group's Afghanistan and Vietnam pages.
+   The rules come from our shared site (style.css and publication.js, NghiaPhanMinh/Spec-1-A2). */
+
+@font-face {font-family:'Darker Grotesque'; src:url('https://nghiaphanminh.github.io/Spec-1-A2/fonts/DarkerGrotesque.ttf') format('truetype'); font-weight:300 900; font-display:swap}
+@font-face {font-family:'IM Fell English'; src:url('https://cdn.jsdelivr.net/npm/@fontsource/im-fell-english@5/files/im-fell-english-latin-400-normal.woff2') format('woff2'); font-display:swap}
+@font-face {font-family:'IM Fell English'; font-style:italic; src:url('https://cdn.jsdelivr.net/npm/@fontsource/im-fell-english@5/files/im-fell-english-latin-400-italic.woff2') format('woff2'); font-display:swap}
+@font-face {font-family:'Reenie Beanie'; src:url('https://cdn.jsdelivr.net/npm/@fontsource/reenie-beanie@5/files/reenie-beanie-latin-400-normal.woff2') format('woff2'); font-display:swap}
+
+:root {
+  --brick:#472C23; --black:#1A0D0B; --red:#823730;
+  --type:'Darker Grotesque', sans-serif;      /* reading text */
+  --title:'IM Fell English', Georgia, serif;  /* title */
+  --note:'Reenie Beanie', cursive;            /* handwriting: sticky notes */
+  --lift:drop-shadow(0 1px 0 rgb(26 13 11 / .22)) drop-shadow(5px 9px 9px rgb(26 13 11 / .24));
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75 .5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .04 .5 .3 0 0 -.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");
+}
+* {box-sizing:border-box}
+body {margin:0; background:#F1EBE0; container-type:inline-size; overflow-x:clip}   /* 1cqw = 1% of the page width. The colour is only a stand-in: the notebook has its own paper */
+.in-notebook, .in-notebook body {background:none; overflow:hidden}
+
+/* ---------- title and text ---------- */
+article {position:relative; padding:64px 5.49cqw 0 8.78cqw}
+h1 {margin:0 -5.49cqw 0 -8.78cqw; text-align:center; font:normal clamp(60px,9.88cqw,170px)/1 var(--title); letter-spacing:-.01em; color:var(--red)}
+.copy {margin:clamp(48px,6.5cqw,90px) 0 0; padding-bottom:clamp(60px,8cqw,110px); color:var(--black); font:500 clamp(21px,1.65cqw,23px)/1.48 var(--type)}
+.copy p {margin:0 0 1em}                /* the space between two paragraphs on one sheet */
+.copy p:last-of-type {margin-bottom:0}
+
+/* ---------- sheets of paper: laid out on 12 columns, with three sizes of page ---------- */
+.copy {display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:start; row-gap:var(--gap); --gap:clamp(38px,4.2cqw,60px)}
+.leaf {--pad:clamp(28px,3.6cqw,58px); --side:clamp(24px,3.8cqw,58px)}
+.text {position:relative; isolation:isolate; padding:var(--pad) var(--side)}
+.paper {position:absolute; z-index:-1; inset:0; filter:var(--lift); rotate:var(--lean)}
+.paper i {position:absolute; inset:0; background:var(--grain) var(--tone)}
+.leaf.left {--tone:#F5EFE4; --lean:-.5deg}
+.leaf.right {--tone:#EFE6D8; --lean:.7deg}
+
+.lined {--lean:0deg}   /* ruled paper, as on the Vietnam page */
+.lined .text {rotate:1deg; padding-left:calc(var(--side) + 26px)}
+.lined p:not(:last-of-type) {margin-bottom:1lh}   /* one empty line, so the text stays on the rules */
+.lined .paper i {--tone:#F6F1E6; background:
+  radial-gradient(circle,rgb(60 40 30 / .28) 0 5.5px,#E9DFCF 6px 7.5px,transparent 8px) 12px 34px/22px 33.3% repeat-y,
+  linear-gradient(90deg,transparent calc(var(--side) + 12px),rgb(190 90 80 / .55) 0 calc(var(--side) + 13.5px),transparent 0),
+  repeating-linear-gradient(transparent 0 calc(1lh - 1.4px),rgb(110 140 165 / .38) 0 1lh) 0 calc(var(--pad) + .14lh)/100% 1lh,
+  var(--grain) var(--tone)}
+.kraft .paper {--tone:#CDB08E; --lean:-1.1deg}
+.kraft .paper i {background:linear-gradient(100deg,transparent 48.6%,rgb(255 245 230 / .32) 49.4%,rgb(70 45 30 / .12) 50.3%,transparent 51.2%),var(--grain) var(--tone)}
+
+.sticky .text {   /* handwritten note */
+  padding:1.9em 1.3em 1.4em 1.5em; font:normal clamp(25px,1.15rem + .93cqw,36px)/1.1 var(--note); color:var(--brick);
+  filter:var(--lift); rotate:-2deg; z-index:2;
+}
+.sticky.right .text {rotate:2.5deg}
+.sticky .text::before {content:''; position:absolute; z-index:-1; inset:0; background:var(--grain) #E9D7A1; clip-path:polygon(0 1%,100% 0,99% 97%,100% 100%,2% 99%)}
+.sticky.rose .text::before {background:var(--grain) #E3BDB3}
+
+/* ---------- my generative art: a small cluster of pictures, as on the Iceland page. The written card opens it ---------- */
+.board {grid-column:1/13; position:relative; z-index:3; pointer-events:none}   /* only the pieces themselves can be touched, not the space between */
+.cluster {aspect-ratio:1/.58}
+.loose {align-self:stretch}
+.board > * {pointer-events:auto; position:absolute; margin:0; left:var(--x); top:var(--y); width:var(--w); rotate:var(--r); cursor:grab; user-select:none; -webkit-user-select:none; touch-action:pan-y; background:var(--grain) var(--tone); box-shadow:0 1px 0 rgb(26 13 11 / .22),5px 9px 14px rgb(26 13 11 / .26)}
+.board > :active {cursor:grabbing}
+.board canvas {display:block; width:100%; background:#EDE4D3; border-radius:1.5px}
+.board figure {padding:2.3%}
+.cluster figure:nth-child(1) {--x:1%; --y:4%; --w:34%; --r:-5deg; --tone:#946C52}
+.cluster figure:nth-child(2) {--x:58%; --y:40%; --w:41%; --r:1.5deg; --tone:#CAB277}
+.cluster figure:nth-child(3) {--x:8%; --y:44%; --w:43%; --r:-2deg; --tone:#505B3F}
+.card {
+  --x:37%; --y:5%; --w:39%; --r:6deg; --tone:#F3ECDF; aspect-ratio:1.66; padding:0; white-space:nowrap; border:0; transition:translate .25s;
+  font:normal clamp(34px,5.7cqw,94px)/.95 var(--note); word-spacing:-.14em; color:var(--brick);
+}
+.card:hover {translate:0 -5px}
+.loose figure {--x:-5%; --y:46%; --w:24%; --r:-4deg; --tone:#734358; padding:1.6%}
+
+/* ---------- the art when it is open: the layout of the opened lake on our Iceland page ---------- */
+.stage {
+  --tall-1:calc(var(--tall,100dvh)/100);   /* 1% of the height on the screen */
+  position:fixed; inset:var(--top,0) 0 auto; width:100%; height:var(--tall,100dvh); max-width:none; max-height:none; margin:0; border:0;
+  padding:calc(var(--tall-1)*4) 4cqw calc(var(--tall-1)*4) 5.5cqw; overflow:hidden auto; color:#EFE6D8; background:rgb(36 19 14 / .72); backdrop-filter:blur(13px);
+}
+.stage::backdrop {background:none}
+.stage[open] {display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,21cqw); gap:6cqw; align-items:center}
+.print {--edge:clamp(10px,1.4cqw,22px); position:relative; justify-self:end; width:min(100%,calc(var(--tall-1)*118)); padding:var(--edge); rotate:-.6deg; background:var(--grain) #DFD2C2; box-shadow:0 1px 0 rgb(26 13 11 / .3),.6cqw 1.2cqw 2.4cqw rgb(0 0 0 / .45)}
+.print .clip {left:8%; width:clamp(26px,2.6cqw,42px); translate:0 -36%}
+#taj {aspect-ratio:16/9; background:#EDE4D3; cursor:pointer; overflow:hidden; border-radius:1.5px}   /* the tiny radius keeps a tilted edge smooth */
+#taj canvas {display:block; width:100% !important; height:100% !important; object-fit:cover}   /* small screens crop the sides, never the building */
+.stage h2 {margin:0; font:normal clamp(36px,3.4cqw,58px)/1 var(--title)}
+.quiet {margin:.3em 0 1em; font:normal clamp(24px,1.9cqw,30px)/1 var(--note); opacity:.8}
+.tools {display:flex; flex-wrap:wrap; gap:.2em 1.6em; margin-top:.4em}
+.stage button {padding:0; border:0; background:none; color:inherit; font:normal clamp(30px,2.5cqw,40px)/1.2 var(--note); cursor:pointer; transition:opacity .3s}
+.stage button:hover {opacity:.85}
+.boxed {position:relative}
+.boxed::after {content:''; position:absolute; inset:-.3em -.22em; border:2px solid}   /* the box round New and Unfold */
+.stage .back {display:block; margin-top:1em}
+:focus-visible {outline:2px solid #C3AD5D; outline-offset:5px}
+
+/* ---------- papers with writing on them. 1cqi = 1% of a paper's own width ---------- */
+.report, .fold, .invite, .file, .letter, .lift, .note {container-type:inline-size; filter:var(--lift)}
+.board > :is(.report, .invite, .file, .letter, .lift, .note) {padding:0; border:0; background:none; box-shadow:none; text-align:left; color:var(--brick)}
+.data {display:block; font:900 38cqi/.78 var(--type); letter-spacing:-.045em; color:var(--red)}   /* the number is always the heaviest thing on the paper */
+.inside small, .door small, .page small, .slip small, .invite small {display:block; font:600 4.2cqi/1.35 var(--type); letter-spacing:.12em; text-transform:uppercase}
+.inside em, .page em, .slip em, .pocket em {display:block; font:normal 9cqi/1 var(--note); rotate:-2deg}
+.about {margin:.9em 0; font:500 clamp(18px,1.45cqw,22px)/1.45 var(--type)}
+.sources {display:grid; gap:.3em; margin:0 0 1em; font:normal clamp(20px,1.6cqw,26px)/1.1 var(--note)}
+.sources a {color:inherit}
+
+/* ---------- small handwritten thoughts: ruled = a notebook page (the group's rule), scrap = torn plain paper ---------- */
+.note b {font-weight:normal; color:var(--red)}
+.note span {display:block; font:normal 13.5cqi/16cqi var(--note); text-wrap:balance}
+.note .clip {width:22px; left:78%}
+.note .tape {--w:64px}
+.ruled span {aspect-ratio:12/15.2; padding:29cqi 5cqi 0 22cqi; background:
+  linear-gradient(315deg,#EDE6DA 50%,#DCD0BD 50%) 100% 100%/15% 12% no-repeat,
+  linear-gradient(90deg,transparent 17%,rgb(166 76 64 / .6) 17% calc(17% + 1.5px),transparent 0),
+  linear-gradient(transparent calc(100% - 1px),rgb(110 100 100 / .3) 0) 0 7%/100% 12.6%,
+  var(--grain) #F2ECE1}
+.scrap span {padding:13cqi 9cqi 12cqi; line-height:1.05; background:var(--grain) #EFE6D8; clip-path:polygon(0 4%,9% 0,31% 2%,56% 0,81% 3%,100% 0,98% 28%,100% 55%,97% 80%,100% 100%,71% 97%,46% 100%,21% 96%,0 100%,2% 72%,0 41%)}
+.kid {--x:85%; --y:5%; --w:17%; --r:4deg}
+.custom {--x:87%; --y:31%; --w:16%; --r:-3deg}
+.rest {--x:25%; --y:52%; --w:15%; --r:5deg}
+.cost {--x:24%; --y:38%; --w:21%; --r:-3deg}
+
+/* ---------- gender equality: a slip of paper under a taped lid, which lifts in place ---------- */
+.lift {--x:79%; --y:56%; --w:21%; --r:3deg; perspective:900px; cursor:pointer}
+.slip {display:grid; gap:4cqi; padding:13cqi 9cqi 9cqi; aspect-ratio:1/1.02; align-content:center; background:var(--grain) #EFE6D8; font:600 7cqi/1.15 var(--type)}
+.slip small {font-size:5.6cqi}
+.slip .data {font-size:34cqi}
+.slip em {margin-top:2cqi; font-size:11cqi; color:var(--brick)}
+.lid {position:absolute; inset:0; background:var(--grain) #E3BDB3; transform-origin:50% 0; backface-visibility:hidden; transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+.lid em {font-size:17cqi}
+.lift.opened .lid {transform:rotateX(100deg)}   /* past 90 degrees it is out of sight, so it never covers the sheet above */
+
+/* ---------- the wedding card (Santadevi): two doors that open to the sides ---------- */
+.invite {aspect-ratio:4/5}
+.loose .invite {--x:-3%; --y:68%; --w:19%; --r:3deg}
+.invite.opens {position:relative; justify-self:center; width:min(58%,calc(var(--tall-1)*62)); perspective:1900px; rotate:-1deg; cursor:pointer}
+.invite .cover, .inside {position:absolute; inset:0; display:grid; align-content:space-evenly; justify-items:center; padding:13cqi 8cqi; text-align:center}
+.invite .cover {
+  color:#E9D7A1; font:normal 9cqi/1.08 var(--title); background:
+  conic-gradient(from 135deg at 50% 0,#CAB277 90deg,transparent 0) 0 5cqi/5cqi 2.5cqi repeat-x,
+  conic-gradient(from -45deg at 50% 100%,#CAB277 90deg,transparent 0) 0 calc(100% - 5cqi)/5cqi 2.5cqi repeat-x,
+  linear-gradient(90deg,transparent 49.7%,rgb(26 13 11 / .55) 0 50.3%,transparent 0),
+  var(--grain) #7A2F2A;
+}
+.invite .cover p, .inside p {margin:0; text-wrap:balance}
+.door {position:absolute; inset:0; transform-origin:0 50%; transform-style:preserve-3d; transition:transform 1.4s cubic-bezier(.45,.05,.2,1)}
+.door.right {transform-origin:100% 50%}
+.door .cover {clip-path:inset(0 50% 0 0); backface-visibility:hidden}
+.door.right .cover {clip-path:inset(0 0 0 50%)}
+.door::after {content:''; position:absolute; inset:0 50% 0 0; background:linear-gradient(90deg,rgb(26 13 11 / .3),transparent),var(--grain) #D9C7A8; transform:rotateY(180deg); backface-visibility:hidden}
+.door.right::after {inset:0 0 0 50%}
+.opened > .door {transform:rotateY(-124deg)}
+.opened > .door.right {transform:rotateY(124deg)}
+.inside {color:var(--brick); background:var(--grain) #EFE6D8; font:600 6.6cqi/1.2 var(--type)}
+.inside .data {font-size:36cqi}
+.fine {font-size:4.6cqi; font-weight:500; opacity:.85}
+.inside em {font-size:13cqi}
+.inside u {text-decoration-color:var(--red); text-decoration-thickness:.6cqi; text-underline-offset:1cqi}
+
+/* ---------- the RG Kar file: the page slides out of a pocket, folds open, then 81 marks are drawn ---------- */
+.loose .file {--x:1%; --y:34%; --w:25%; --r:-4deg; aspect-ratio:1/.74}
+.loose .file::before {content:''; position:absolute; inset:0 5% 20%; background:var(--grain) #F4EEE2}
+.pocket {position:absolute; inset:13% 0 0; display:grid; place-content:center; justify-items:center; gap:4cqi; border-radius:0 0 1.5cqi 1.5cqi; background:var(--grain) #C5A27B; -webkit-mask:radial-gradient(circle at 50% -3cqi,transparent 11cqi,#000 11.4cqi); mask:radial-gradient(circle at 50% -3cqi,transparent 11cqi,#000 11.4cqi)}
+.label {padding:3cqi 7cqi 2.6cqi; text-align:center; font:normal 12cqi/1 var(--title); color:var(--red); background:var(--grain) #F2ECE1; outline:.4cqi solid rgb(130 55 48 / .6); outline-offset:-1.6cqi}
+.label small {display:block; margin-top:1cqi; font:600 4.2cqi/1.2 var(--type); letter-spacing:.1em; text-transform:uppercase; color:var(--brick)}
+.file.opens {position:relative; justify-self:center; aspect-ratio:1/1.46; width:min(74%,calc(var(--tall-1)*61)); perspective:1900px; translate:0 20%; rotate:-1deg; cursor:pointer; transition:translate .8s .35s}
+.half {position:absolute; inset:0; transform-style:preserve-3d}
+.half .page {position:absolute; inset:0; padding:8cqi 8cqi 0; background:var(--grain) #F4EEE2; color:var(--brick); font:600 7cqi/1.15 var(--type); clip-path:inset(0 0 50%); backface-visibility:hidden}
+.half.low {transform:rotateX(179.5deg); transition:transform .7s ease-in-out}
+.half.low .page {clip-path:inset(50% 0 0)}
+.half.low::after {content:''; position:absolute; inset:50% 0 0; background:var(--grain) #E6DCCB; transform:rotateX(180deg); backface-visibility:hidden}
+.page small {display:flex; justify-content:space-between; padding-bottom:1.6cqi; border-bottom:.5cqi double}
+.page .data {margin:5.5cqi 0 3cqi; font-size:48cqi}
+.page p {margin:0}
+.half p {text-wrap:balance}
+.page .fine {margin-top:1.4cqi}
+.tally {display:block; width:100%; margin:6cqi 0 4cqi; overflow:visible; fill:none; stroke:var(--red); stroke-width:.75; stroke-linecap:round}
+.tally path {stroke-dasharray:1; stroke-dashoffset:1}
+.file.opens .pocket {inset:7% -3% 41%; transition:translate .8s .35s cubic-bezier(.4,0,.7,.6),opacity .5s .35s}
+.file.opened {translate:none; transition-delay:0s}
+.file.opened .pocket {translate:0 60%; opacity:0; transition-delay:0s,.35s}
+.file.opened .low {transform:none; transition-delay:.75s}
+.file.opened .tally path {stroke-dashoffset:0; transition:stroke-dashoffset .14s calc(1.5s + var(--i)*30ms)}
+
+/* ---------- what the reports say (RG Kar): a page folded in three, the top opens first, then the bottom ---------- */
+.letter {aspect-ratio:1/.4867}
+.loose .letter {--x:72%; --y:95%; --w:24%; --r:-3deg}
+.letter .cover {position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:1.5cqi; color:var(--brick); background:linear-gradient(rgb(70 45 30 / .12),transparent 12% 90%,rgb(70 45 30 / .16)),var(--grain) #E9E1D0}
+.cover b {font:normal 12cqi/1 var(--title); color:var(--red)}
+.letter .cover small {font:600 4.4cqi/1.2 var(--type); letter-spacing:.1em; text-transform:uppercase}
+.letter .cover em {font:normal 9cqi/1 var(--note); rotate:-3deg}
+.letter.opens {position:relative; justify-self:center; aspect-ratio:1/1.46; width:min(82%,calc(var(--tall-1)*62)); perspective:1900px; rotate:-1deg; cursor:pointer}
+.third {position:absolute; inset:0; transform-style:preserve-3d}
+.third .page {
+  position:absolute; inset:0; padding:5.5cqi 8cqi; clip-path:inset(33.33% 0); backface-visibility:hidden; color:var(--brick); font:normal 3.75cqi/1.2 var(--title); background:
+  linear-gradient(transparent 32.2%,rgb(70 45 30 / .17) 33.3%,rgb(255 255 255 / .4) 33.5%,transparent 35% 65.5%,rgb(70 45 30 / .17) 66.6%,rgb(255 255 255 / .4) 66.8%,transparent 68.5%),
+  var(--grain) #F1EADB;
+}
+.third.top, .third.low {transition:transform .8s cubic-bezier(.45,.05,.3,1)}
+.top .page {clip-path:inset(0 0 66.6%)}
+.low .page {clip-path:inset(66.6% 0 0)}
+.top {transform-origin:50% 33.33%; transform:rotateX(-180deg)}
+.low {transform-origin:50% 66.67%; transform:rotateX(180deg)}
+.third .cover, .low::after {inset:0 0 66.67%; transform:rotateX(180deg); backface-visibility:hidden}
+.low::after {content:''; position:absolute; inset:66.67% 0 0; background:var(--grain) #E6DCCB}
+.opened > .third {transform:none}
+.opened > .low {transition-delay:.6s}
+.third :is(h3, h4, h5) {margin:0; font-weight:normal; text-transform:uppercase}
+.third h3 {text-align:center; font-size:7.6cqi; line-height:1}
+.third h4 {text-align:center; font-size:4.6cqi; line-height:1.2}
+.third h5 {margin-top:2.4cqi; font-size:4.1cqi; line-height:1.15}
+.third .page small {display:block; padding:0; border:0; text-align:center; font:500 2.7cqi/1.3 var(--type)}
+.third .page em {margin:2.4cqi 0 0; text-align:center; font-size:7.4cqi; color:var(--red)}
+.third u {text-decoration:underline var(--red) .3cqi; text-underline-offset:.7cqi}
+.third .page .foot {margin-top:3cqi; letter-spacing:0; text-transform:none; opacity:.85}
+.third mark, .page p b {font:800 1.28em/1 var(--type); letter-spacing:-.01em; color:inherit}   /* the figures, in the heavy type so they are found first */
+.third mark {padding:0 .18em; background:#E3CF8F}
+.ring {position:relative}
+.ring::before {content:''; position:absolute; inset:.2cqi -5cqi -2.2cqi; border:.35cqi solid var(--red); border-radius:50%; rotate:-1.5deg}
+.ring::after {content:'?'; position:absolute; left:-6.4cqi; top:2cqi; font:normal 9cqi/1 var(--note); color:var(--red); rotate:-8deg}
+
+/* ---------- the newspaper clipping: folded on the board, unfolds in its opened view, as on our Iceland page. 1cqi = 1% of its width ---------- */
+.report {--x:75%; --y:1%; --w:25%; --r:4deg; aspect-ratio:15/12}
+.news {padding:7cqi; color:var(--brick); background:var(--grain) #E9DFCD}
+.front {position:relative; z-index:1; aspect-ratio:15/12}
+.news .mast {display:flex; justify-content:space-between; margin:0 0 3cqi; padding:0 15cqi 1.6cqi 0; border-bottom:.5cqi double; font:600 4.2cqi/1 var(--type); letter-spacing:.12em; text-transform:uppercase}
+.news h3 {margin:0; font:normal 9.6cqi/1 var(--title); color:var(--red)}
+.news .deck {margin:2.4cqi 0 0; font:italic 5.2cqi/1.2 var(--title); text-wrap:balance}
+.cols {display:grid; grid-template-columns:1fr 1fr; gap:2.3cqi 5cqi; margin-top:3.6cqi}
+.cols i {height:1.7cqi; border-radius:1px; background:rgb(71 44 35 / .3)}
+.pencil {margin:7cqi 0 0; rotate:-3deg; font:normal 6.3cqi/1.1 var(--note); color:var(--red)}
+.pencil p {margin:0 0 2cqi}
+.pencil p:first-child, .pencil p:last-child {color:var(--brick)}
+.pencil .circled {width:max-content; margin:4cqi 0 3cqi; padding:2.6cqi 8cqi; font-size:8.4cqi; line-height:.95; text-align:center; border:.5cqi solid; border-radius:50%; rotate:-2deg}
+.fold {display:grid; grid-template-rows:auto 0fr; align-content:start; justify-self:center; width:min(100%,calc(var(--tall-1)*49)); rotate:-1.5deg; cursor:pointer; transition:grid-template-rows 1s cubic-bezier(.3,.1,.2,1)}
+.flap {min-height:0}
+.under {margin-top:-2cqi; padding-top:2cqi; transform-origin:top; scale:1 0; filter:brightness(.7); transition:scale 1s cubic-bezier(.3,.1,.2,1),filter 1s}
+.opened {grid-template-rows:auto 1fr}
+.opened .under {scale:1 1; filter:none}
+@media (prefers-reduced-motion:reduce) {.opens, .opens *, .lid {transition:none !important}}
+
+/* ---------- clip and tape ---------- */
+.clip {
+  position:absolute; z-index:3; left:7%; top:0; width:clamp(17px,1.76cqw,26px); aspect-ratio:128/524; translate:0 -52%; rotate:-4deg; pointer-events:none;
+  background:url('https://nghiaphanminh.github.io/Spec-1-A2/assets/kit/clip.webp') 0 0/390.6% auto no-repeat;
+  filter:grayscale(1) sepia(.1) hue-rotate(170deg) brightness(1.34) contrast(1.2);
+}
+.right .clip, .report .clip, .fold .clip {left:86%; rotate:4deg}
+.fold .clip {width:clamp(26px,2.6cqw,42px); translate:0 -36%}
+.tape {
+  --w:clamp(80px,7.69cqw,120px); position:absolute; z-index:3; left:46%; top:0; width:var(--w); height:calc(var(--w)*.24);
+  translate:-50% -50%; rotate:-3deg; pointer-events:none; opacity:.78;
+  background:repeating-linear-gradient(90deg,rgb(255 255 255 / .16) 0 6px,transparent 6px 12px),#D9C99B;
+  clip-path:polygon(0 8%,4% 0,96% 4%,100% 0,98% 22%,100% 40%,97% 58%,100% 78%,96% 100%,3% 94%,0 100%,2% 76%,0 55%,3% 36%,0 18%);
+}
+.rose .tape {left:30%; rotate:6deg}
+
+/* ---------- desktop: short sheets share a row ---------- */
+.leaf:nth-of-type(1) {grid-area:1/1/auto/11}
+.leaf:nth-of-type(2) {grid-area:2/3/auto/13}
+.leaf:nth-of-type(3) {grid-area:3/1/auto/6; margin-top:calc(-1*var(--gap) - 26px); z-index:2}   /* tucked over the sheet before, below its last words */
+.leaf:nth-of-type(4) {grid-area:3/6/auto/13}
+.leaf:nth-of-type(5) {grid-area:4/1/auto/8}
+.leaf:nth-of-type(6) {grid-area:4/8/auto/13; margin:64px 0 0 -26px; z-index:2}   /* starts lower than the note beside it, so the eye reads on */
+.leaf:nth-of-type(7) {grid-area:5/2/auto/10}
+.one {grid-row:1/3}   /* the scattered pieces lie over the rows of the sheets beside them */
+.two {grid-row:3}
+.three {grid-row:4/6}
+
+/* ---------- tablet ---------- */
+@media (max-width:1000px) {
+  .leaf:nth-of-type(1) {grid-column:1/12}
+  .leaf:nth-of-type(n), .copy > .loose {grid-row:auto}   /* no empty space beside the sheets any more: the scattered pieces get rows of their own */
+  .leaf:nth-of-type(2) {grid-column:2/13}
+  .one {aspect-ratio:1/.62}
+  .loose figure {--x:0%; --y:2%; --w:40%}
+  .kid {--x:72%; --y:3%; --w:26%}
+  .custom {--x:4%; --y:56%; --w:26%}
+  .loose .invite {--x:40%; --y:16%; --w:31%}
+  .two {aspect-ratio:1/.34}
+  .loose .file {--x:1%; --y:6%; --w:34%}
+  .loose .letter {--x:34%; --y:38%; --w:37%}
+  .rest {--x:75%; --y:2%; --w:24%}
+  .three {aspect-ratio:1/.32}
+  .cost {--x:6%; --y:14%; --w:34%}
+  .lift {--x:56%; --y:4%; --w:29%}
+  .leaf:nth-of-type(3) {grid-column:1/7}
+  .leaf:nth-of-type(4) {grid-column:3/13}
+  .leaf:nth-of-type(7) {grid-column:1/11}
+}
+@media (max-width:900px) and (orientation:portrait), (max-width:760px) {   /* the opened art: picture above, words below */
+  .stage {padding:30px 22px}
+  .stage[open] {grid-template-columns:minmax(0,1fr); align-content:safe center; gap:30px}
+  .print {justify-self:center; width:min(100%,calc((var(--tall,100dvh) - 300px)*1.3))}
+  .invite.opens {width:min(62%,calc((var(--tall,100dvh) - 360px)*.8))}
+  .file.opens {width:min(92%,calc((var(--tall,100dvh) - 380px)/1.46))}
+  .letter.opens {width:100%}
+  .fold {width:min(84%,calc((var(--tall,100dvh) - 300px)/1.75))}
+  #taj {aspect-ratio:4/3}
 }
 
-#frame {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1920px;
-  height: 10360px;
-  background: #ede3cc;
-  overflow: hidden;
-  transform-origin: top left;
-}
-
-#art, #content {
-  position: absolute;
-  inset: 0;
-}
-
-#art {
-  z-index: 1;
-}
-
-#content {
-  z-index: 2;
-  pointer-events: none;
-}
-
-#art canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* the title: real text, Google font IM Fell English (loaded in index.html) */
-#title {
-  position: absolute;
-  left: 220px;
-  top: 139px;                 /* puts the baseline near y=330; nudge if needed */
-  margin: 0;
-  font-family: 'IM Fell English', Georgia, serif;
-  font-weight: 400;
-  font-size: 230px;
-  line-height: 1;
-  color: rgb(43, 26, 20);
-}
-
-/* text blocks: same look as the old story paragraph; positions per id */
-.t {
-  position: absolute;
-  margin: 0;
-  font-family: 'Reenie Beanie', cursive;
-  font-size: 48px;
-  line-height: 1.2;
-  color: rgb(43, 26, 20);
-}
-#p1 { left: 220px; top: 450px; width: 800px; }
-#p2 { left: 1140px; top: 1513px; width: 520px; text-align: right; }
-#p3 { left: 777px; top: 3513px; width: 770px; }
-#p4 { left: 235px; top: 4780px; width: 590px; }
-#p5 { left: 417px; top: 5440px; width: 880px; text-align: center; }
-#p6 { left: 509px; top: 6000px; width: 900px; text-align: center; }
-#p7 { left: 900px; top: 6320px; width: 760px; text-align: right; }
-#p8 { left: 235px; top: 6740px; width: 760px; }
-#p9 { left: 442px; top: 8680px; width: 780px; }
-/* notes: box = note centre, rotated like the note (0.15 rad) */
-#n2, #n3 {
-  display: flex; align-items: center; justify-content: center;
-  width: 370px; height: 370px; text-align: center;
-  font-size: 44px; transform: rotate(0.15rad);
-}
-#n2 { left: 562px; top: 1823px; }
-#n3 { left: 1036px; top: 8076px; }
-.lt { position: absolute; overflow: visible; pointer-events: none; }
-.lt path { fill-rule: evenodd; stroke-linecap: round; stroke-linejoin: round; }
-/* the Taj sketch: 1920x1080 canvas scaled to 1400 wide; BAR hides the p5 toolbar */
-#taj { --bar: 42px; --k: 0.72917; position: absolute; left: 260px; top: 9340px; width: 1400px; height: 787px;
-  overflow: hidden; background: #EFE6D8; pointer-events: auto; }
-#taj iframe { position: absolute; left: 0; top: calc(var(--bar) * var(--k) * -1); width: 1920px;
-  height: calc(1080px + var(--bar)); border: 0; transform: scale(var(--k)); transform-origin: 0 0; }
-
-/* the painted last words, under the paragraph (top is set by words.js too) */
-#lastWords {
-  position: absolute;
-  left: 447px;
-  top: 1107px;
-  width: 922px;
-  transform: rotate(-6deg);
-}
-#lastWords svg {
-  display: block;
-  width: 100%;
-  height: auto;
+/* ---------- mobile: one column ---------- */
+@media (max-width:640px) {
+  article {padding:34px 16px 0 30px}
+  h1 {margin:0 -16px 0 -30px; font-size:min(64px,16cqw)}   /* the longest name fits a phone */
+  .copy {--gap:34px; margin-left:-10px; margin-right:-8px; font-size:20px}
+  .leaf:nth-of-type(n) {grid-column:1/13}
+  .leaf.sticky:nth-of-type(n) {grid-column:1/12; margin:calc(-1*var(--gap) - 4px) 0 0}
+  .leaf.sticky.right:nth-of-type(n) {grid-column:2/13}
+  .text {padding:30px 20px 28px}
+  .cluster {aspect-ratio:1/1.75}
+  .cluster figure:nth-child(1) {--x:0%; --y:1%; --w:58%}
+  .cluster figure:nth-child(2) {--x:38%; --y:57%; --w:60%}
+  .cluster figure:nth-child(3) {--x:2%; --y:37%; --w:64%}
+  .one {aspect-ratio:1/1.5}
+  .loose figure {--x:0%; --y:1%; --w:60%}
+  .kid {--x:57%; --y:17%; --w:42%}
+  .loose .invite {--x:1%; --y:32%; --w:54%}
+  .custom {--x:46%; --y:76%; --w:46%}
+  .two {aspect-ratio:1/1.12}
+  .loose .file {--x:0%; --y:4%; --w:62%}
+  .rest {--x:58%; --y:22%; --w:40%}
+  .loose .letter {--x:4%; --y:69%; --w:74%}
+  .three {aspect-ratio:1/.86}
+  .cost {--x:0%; --y:4%; --w:52%}
+  .lift {--x:44%; --y:38%; --w:52%}
+  .report {--x:5%; --y:75%; --w:58%}
+  .card {--x:31%; --y:17%; --w:66%; font-size:11.6cqw}
+  #taj {aspect-ratio:1}
+  .print {width:min(100%,calc(var(--tall,100dvh) - 320px))}
 }
