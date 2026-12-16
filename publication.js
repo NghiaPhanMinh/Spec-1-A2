@@ -79,10 +79,10 @@ const documents = {
   ],
   America:[],
   Iceland:[                                           // four lakes from custom/aurora/, saved as pictures (the living one is on the page: custom/iceland/layout.js)
-    {image:'assets/iceland/1-aurora-4321.jpg', caption:'', rest:[27,40,-3]},
-    {image:'assets/iceland/2-aurora-1111.jpg', caption:'', rest:[70,41,2]},
-    {image:'assets/iceland/3-aurora-2468.jpg', caption:'', rest:[27,53,3]},
-    {image:'assets/iceland/4-aurora-8080.jpg', caption:'', rest:[70,54,-2]},
+    {image:'assets/iceland/1-aurora-4321.jpg', caption:'', width:24, height:13.9, rest:[27,40,-3]},
+    {image:'assets/iceland/2-aurora-1111.jpg', caption:'', width:24, height:13.9, rest:[70,41,2]},
+    {image:'assets/iceland/3-aurora-2468.jpg', caption:'', width:24, height:13.9, rest:[27,53,3]},
+    {image:'assets/iceland/4-aurora-8080.jpg', caption:'', width:24, height:13.9, rest:[70,54,-2]},
     // keepsakes made in code from the group's kit: custom/iceland/objects.js
     {ice:'ranking', width:15, height:12, rest:[27,25,-2]},
     {ice:'route', width:21, height:14.7, rest:[70,10,3]},
