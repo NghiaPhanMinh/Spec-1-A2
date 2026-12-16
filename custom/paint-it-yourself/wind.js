@@ -37,7 +37,7 @@ function forestWind(holder) {
       float h = clamp(1. - uv.y, 0., 1.), t = u_t * u_speed;       // h: height from the bottom of the plane
       // One wind, from the left: a gust bends everything over to the right, lets it spring back
       // upright, then comes again. Each gust reaches the left of the picture a moment before the right.
-      float p = t * .70 - uv.x * .10;
+      float p = t * .75 - uv.x * .20;
       float gust = pow(.5 + .5 * sin(p), 2.) * (.75 + .25 * sin(t * .17));   // 0: upright, 1: bent right over
       float flutter = .12 * sin(t * 3.3 + uv.x * 11. + uv.y * 5. + u_seed) * gust;   // leaves shiver while it blows
       float dx = u_amp * u_depth * pow(h, 1.5) * (gust + flutter);   // branches: more the higher they are
