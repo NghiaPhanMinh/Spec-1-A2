@@ -58,6 +58,22 @@ const afghanTools = (() => {
       return `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${(hw * 2 * scale).toFixed(2)}%;rotate:${Math.round(r() * 360)}deg;--d:${(i % 30) * 6}ms${r() < .3 ? ';--back:#8A5D70' : ''}"></i>`;   // some fell face down: the paler back
     }).join('');
     desk.append(heap);
+    // the mouse pushes them about, as a hand brushing over them would
+    const bits = [...heap.children].map(el => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top), turn: parseFloat(el.style.rotate) }));
+    const push = e => {
+      const b = heap.getBoundingClientRect(), reach = b.width * .12;
+      const px = e.clientX - b.left, py = e.clientY - b.top;
+      if (px < -reach || py < -reach || px > b.width + reach || py > b.height + reach) return;
+      bits.forEach(s => {
+        const dx = s.x / 100 * b.width - px, dy = s.y / 100 * b.height - py, d = Math.hypot(dx, dy);
+        if (d >= reach) return;
+        const by = (reach - d) * .7 / (d || 1);
+        s.x += dx * by / b.width * 100; s.y += dy * by / b.height * 100; s.turn += (r() - .5) * 30;
+        s.el.style.left = s.x.toFixed(1) + '%'; s.el.style.top = s.y.toFixed(1) + '%'; s.el.style.rotate = Math.round(s.turn) + 'deg';
+      });
+    };
+    desk.addEventListener('pointermove', push);
+    heap.unpush = () => desk.removeEventListener('pointermove', push);
     return heap;
   }
 
@@ -85,6 +101,6 @@ const afghanTools = (() => {
       done.cut = true; tools.classList.add('cutting'); show();
     };
     show();
-    return () => { tools.remove(); heap?.remove(); };
+    return () => { tools.remove(); heap?.unpush(); heap?.remove(); };
   };
 })();
