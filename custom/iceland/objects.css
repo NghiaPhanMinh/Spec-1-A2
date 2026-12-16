@@ -62,8 +62,8 @@
 .ice-map .key {font-size:16px; opacity:.7}
 .ice-map .ring {fill:none; stroke:var(--red); stroke-width:2.2; stroke-linecap:round}
 .ice-map .y1975 text, .ice-map .y2025 text {fill:var(--red); font-size:23px}
-.ice-map .crowd circle {fill:var(--plum)}
-.ice-map .y1975 .crowd circle {fill:var(--red)}
+.ice-map .foot {fill:var(--plum)}
+.ice-map .y1975 .foot, .ice-map .y1975 .crowd .foot {fill:var(--red)}
 .ice-map .walk {fill:none; stroke:var(--plum); stroke-width:3; stroke-dasharray:7 7; stroke-linecap:round}
 /* on the desk both years are drawn; opened, only the chosen one */
 .exhibit.ice-route {width:min(84%,112svh); rotate:1deg; aspect-ratio:600/420}
@@ -71,9 +71,9 @@
 .exhibit.ice-route:not([data-year]) :is(.y1975,.y2025),
 .exhibit.ice-route[data-year="1975"] .y2025,
 .exhibit.ice-route[data-year="2025"] .y1975 {display:none}
-.exhibit.ice-route[data-year] .crowd circle {opacity:0; animation:ice-gather .5s var(--ease) forwards; animation-delay:calc(var(--d) + .2s)}
+.exhibit.ice-route[data-year] .foot {opacity:0; animation:ice-gather .5s var(--ease) forwards; animation-delay:calc(var(--d) + .2s)}
 .exhibit.ice-route[data-year="2025"] .walk {stroke-dasharray:none; stroke-dashoffset:0; animation:ice-walk 2.4s ease-in-out both}
-.exhibit.ice-route[data-year="2025"] .crowd circle {animation-delay:calc(var(--d) + 2.2s)}
+.exhibit.ice-route[data-year="2025"] .foot {animation-delay:calc(var(--d) + 2.2s)}
 .exhibit.ice-route[data-year] .ring {stroke-dasharray:300; animation:ice-walk 1s ease-out both}
 .exhibit.ice-route[data-year="2025"] .ring {animation-delay:2.6s}
 @keyframes ice-gather {from {opacity:0; scale:.2} to {opacity:.9; scale:1}}
@@ -122,3 +122,7 @@
 
 /* ---------- the pen-and-wash drawing after the story: custom/iceland/lakeside.html ---------- */
 .lakeside-art {display:block; width:min(100%,1500px); aspect-ratio:16/10; margin:clamp(10px,3vw,50px) auto 0; border:0; background:transparent; color-scheme:normal; mix-blend-mode:multiply; pointer-events:none}
+
+/* the walks are footprints now (objects.js): the route line only guides them */
+.ice-map .walk, .exhibit.ice-route[data-year="2025"] .walk {opacity:0; animation:none}
+.exhibit.ice-route[data-year="2025"] .trail .foot {animation-delay:var(--d)}
