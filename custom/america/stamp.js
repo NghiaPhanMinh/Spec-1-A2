@@ -66,12 +66,8 @@ function americaStamp(page, desk) {
     ]).inverse();
   }
 
-  function stamp(x, y) {
-    const ticket = desk.querySelector('.item.pass')?.closest('.sheet');
-    const width = Math.round((ticket?.offsetWidth || desk.clientWidth * .29) * .91);
+  function inkPrint(width) {
     const height = Math.round(width * .36);
-    const left = Math.round(x - width / 2);
-    const top = Math.round(y - height / 2);
     const ink = document.createElement('canvas');
     ink.width = width * 2;
     ink.height = height * 2;
@@ -93,6 +89,27 @@ function americaStamp(page, desk) {
     for (let i = 0; i < width * height / 3; i++) {
       ctx.fillRect((Math.random() - .5) * width, (Math.random() - .5) * height, .8, .6);
     }
+
+    return ink;
+  }
+
+  const seams = [[0, 31, 97, -8], [0, 66, 100, 10], [1, 15, 96, -13],
+    [1, 62, 101, 5], [2, 25, 100, 11], [2, 60, 101, -7], [3, 49, 100, 8]];
+  const leaves = [...page.querySelectorAll('.copy .leaf')];
+  for (const [index, x, y, rotation] of seams) {
+    const impression = inkPrint(350);
+    impression.className = 'america-background-stamp';
+    impression.style.cssText = 'left:' + x + '%;top:' + y + '%;rotate:' + rotation + 'deg';
+    impression.setAttribute('aria-hidden','true');
+    leaves[index]?.prepend(impression);
+  }
+
+  function stamp(x, y) {
+    const width = Math.round(tool.offsetWidth * .95);
+    const ink = inkPrint(width);
+    const height = ink.height / 2;
+    const left = Math.round(x - width / 2);
+    const top = Math.round(y - height / 2);
 
     // Sample the visible surface at each point before adding any ink. An
     // impression crossing an edge creates a separate mask on each surface.
@@ -157,6 +174,7 @@ function americaStamp(page, desk) {
     tool.style.translate = '-50% -50%';
     tool.style.pointerEvents = 'none';
     tool.classList.add('is-lifted');
+    lift(tool);
     currentPoint = event;
     move(event);
     tool.setPointerCapture(pointer);
@@ -177,6 +195,7 @@ function americaStamp(page, desk) {
       stamp(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
       tool.animate([{scale:'.93'}, {scale:'1'}], {duration:140, easing:'ease-out'});
       tool.style.removeProperty('pointer-events');
+      lift(tool);
     } else if (previousPosition === null) {
       tool.removeAttribute('style');
       socket.append(tool);

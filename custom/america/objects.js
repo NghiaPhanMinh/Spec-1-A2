@@ -66,21 +66,18 @@ const beside=[['post'],['map','c'],['a','b'],['law']]
 function flagCard(){   // the flag painted for About (custom/world-map.js)
  const flag=titleFlag('America',1)
  flag.classList.add('america-flag-card')
+ movable(flag,flag)
  return flag
 }
 function markings(copy){
- const [greetings,travel]=copy.querySelectorAll('.beside')
+ const greetings=copy.querySelector('.set0')
  greetings.append(flagCard())
  const arrival=rubberStamp(['United States','America','arrived'])
  arrival.classList.add('america-arrival')
  const countryName=arrival.querySelector('textPath')
  countryName.setAttribute('textLength','188')
  countryName.setAttribute('lengthAdjust','spacingAndGlyphs')
- const banned=document.createElement('span')
- banned.className='america-banned'
- banned.textContent='Banned'
  greetings.prepend(arrival)
- travel.prepend(banned)
 }
 function margin(sheet,i){
  sheet.classList.add("wide")
@@ -114,9 +111,8 @@ function bundle(copy){
  }]
 }
 // Keep each note's place in the layout while moving the paper.
-let level=6
 function movable(el,handle){
- let grip,dx=0,dy=0,dragged=false
+ let grip,dx=0,dy=0,dragged=false,raised=false
  handle.onpointerdown=e=>{
   if(e.button||grip)return
   dragged=false
@@ -131,8 +127,33 @@ function movable(el,handle){
   const [l,r,t,b]=grip.edge
   dx=Math.max(l,Math.min(r,grip.dx+x))
   dy=Math.max(t,Math.min(b,grip.dy+y))
-  if(!dragged){el.style.zIndex=++level;el.classList.add('moving');dragged=true}
+  if(!dragged){
+   if(!raised && !el.classList.contains('text') && !el.parentElement.matches('main')){
+    const page=el.closest('main'), box=el.getBoundingClientRect(), bounds=page.getBoundingClientRect()
+    const width=el.offsetWidth, height=el.offsetHeight
+    if(getComputedStyle(el).position!=='absolute'){
+     const blank=el.cloneNode(false)
+     blank.style.height=height+'px'
+     blank.style.visibility='hidden'
+     blank.setAttribute('aria-hidden','true')
+     el.before(blank)
+    }
+    page.append(el)
+    Object.assign(el.style,{
+     position:'absolute',margin:'0',right:'auto',bottom:'auto',
+     width:width/bounds.width*100+'%',
+     left:(box.x+box.width/2-width/2-bounds.left-dx)/bounds.width*100+'%',
+     top:box.y+box.height/2-height/2-bounds.top-dy+'px'
+    })
+    handle.setPointerCapture(e.pointerId)
+    raised=true
+   }
+   lift(el)
+   el.classList.add('moving')
+   dragged=true
+  }
   el.style.translate=dx+'px '+dy+'px'
+  el.closest('main').dispatchEvent(new Event('america-paper-moved'))
  }
  handle.onlostpointercapture=()=>{el.classList.remove('moving');grip=null}
  handle.addEventListener('click',e=>{

@@ -397,7 +397,7 @@ let layers=[];
 function lift(el) {
   layers=layers.filter(e=>e!==el && e.isConnected);
   layers.push(el);
-  layers.forEach((e,i)=>e.style.zIndex=5+i);           // above the desk (3) and the loose pieces not yet moved (4)
+  layers.forEach((e,i)=>e.style.zIndex=(document.body.dataset.page==='america'?24:5)+i);           // above the desk (3) and the loose pieces not yet moved (4)
 }
 // Lets a pinned thing (the sticky note) be dragged anywhere, by moving it from where it was laid out.
 // Given a caption, a press that does not move it opens it in the viewer: it sends an 'inspect' event, which collection() hears.
@@ -570,7 +570,7 @@ function collection(desk,country) {
         try {button.setPointerCapture(e.pointerId)} catch {}   // the pointer may already be gone
         button.classList.add('held');
         button.style.zIndex=asset.level=Math.max(...assets.map(a=>a.level))+1;
-        lift(desk);                          // the desk, and so this sheet, over the loose pieces beside the text
+        lift(country.name==='America'?button:desk); // America shares stacking order across individual papers
         addEventListener('scroll',scrolled,{passive:true});
         edge=requestAnimationFrame(nearEdge);
       }
@@ -974,6 +974,7 @@ function countryPage(country) {
   if(usa) america.markings(copy);
   const closeBack=backTag();
   const closeStamp=usa?americaStamp(main,main.querySelector('.desk')):null;
+  const closeFlight=usa?americaFlight(main,copy):null;
   const closePainting=usa?notebookIllustration(main,permissionStudio):null;
   const closeLake=country.name==='Iceland'?icelandLake(main,country):null;   // the living lake under its text: custom/iceland/layout.js
   const closeScrap=country.name==='Iceland'?icelandScrapbook(main):null;   // pressed flowers, washi, a stamp: custom/iceland/scrapbook.js
@@ -985,7 +986,7 @@ function countryPage(country) {
   });
   else closeDesk=collection(desk,country);
   const closeTuck=noteSheets[country.name]?tuckStickies(copy):null;
-  return ()=>{closeBack();closeStamp?.();closePainting?.();closeLake?.();closeScrap?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
+  return ()=>{closeBack();closeStamp?.();closeFlight?.();closePainting?.();closeLake?.();closeScrap?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
 }
 tornEdge(document.querySelector('.background'),3);
 let cleanup, turn=0;

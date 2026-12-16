@@ -1,0 +1,45 @@
+.america-wire.thread {
+ --unit:.65;
+ z-index:2;
+}
+.america-wire-pin {
+ position:absolute;
+ z-index:4;
+ left:clamp(12px,1.5vw,30px);
+ width:clamp(9px,.85vw,16px);
+ aspect-ratio:1;
+ border-radius:50%;
+ background:radial-gradient(circle at 34% 26%,#b97e6b,#8f4e3a 47%,#5c3025 83%);
+ box-shadow:1px 2px 3px #49281b88,inset 0 1px 1px #e6bba2a0;
+ pointer-events:none;
+}
+.america-wire-pin.right {left:auto;right:clamp(12px,1.5vw,30px)}
+.america-wire-pin.top {top:clamp(12px,1.35vw,28px)}
+.america-wire-pin.bottom {bottom:clamp(12px,1.35vw,28px)}
+.america-plane {
+ position:absolute;
+ left:0;
+ top:0;
+ z-index:3;
+ width:clamp(45px,6vw,110px);
+ transform-origin:0 0;
+ pointer-events:none;
+}
+.america-plane svg {
+ display:block;
+ width:100%;
+ transform:translate(-43%,-51%) rotate(-7deg);
+ filter:drop-shadow(2px 3px 2px #452b2055);
+}
+.america-flight-tag {
+ position:absolute;
+ right:92%;
+ top:-.7em;
+ width:2.8em;
+ height:1em;
+ padding:0;
+ rotate:8deg;
+ opacity:.88;
+ font-size:clamp(13px,1.5vw,24px);
+}
+.america-lead-pin {translate:-50% -50%;z-index:3}

@@ -187,6 +187,7 @@ output{display:block;margin:10px 0;color:#ebd098}
 [data-page=america] .text>.paper{cursor:grab;touch-action:none}
 [data-page=america] .moving,[data-page=america] .moving *{cursor:grabbing;user-select:none}
 [data-page=america] [data-slot]{position:relative}
+[data-page=america] .law-layer .text{margin-left:auto}
 
 /* Use the same wide leaves and alternating margins as the other journal papers. */
 [data-page=america] .leaf.paired {
@@ -214,20 +215,15 @@ output{display:block;margin:10px 0;color:#ebd098}
 [data-slot=post]{aspect-ratio:1.5;width:100%;margin-left:auto;rotate:3deg}
 .set0{z-index:2}
 .set2{z-index:1}
-.set0 .america-flag-card {
+.america-flag-card {
   position:absolute;width:39%;max-width:200px;top:-15%;left:-3%;rotate:-8deg;
 }
-.set0 .america-arrival,.set1 .america-banned {
+.set0 .america-arrival {
   position:absolute;pointer-events:none;z-index:-1;opacity:.85;
 }
 .set0 .america-arrival {right:0;top:-18%;rotate:-14deg}
 .america-arrival svg text{font-size:21px;letter-spacing:.08em}
 .america-arrival svg .middle{font-size:37px}
-.set1 .america-banned {
-  top:-4%;right:-5%;rotate:-4deg;border:4px double #9e2f26;color:#9e2f26;
-  padding:.12em .38em;font:bold clamp(16px,1.65vw,29px)/1.1 Georgia;
-  letter-spacing:.1em;text-transform:uppercase;mix-blend-mode:multiply;
-}
 .set1,.set2 {display:grid;grid-template-columns:repeat(10,1fr);align-content:center}
 .set1>*[data-slot],.set2>*[data-slot]{grid-row:1;min-width:0}
 [data-slot=map]{grid-column:4/11;rotate:5deg;width:115%;margin-top:-14%;z-index:0}
@@ -249,7 +245,8 @@ output{display:block;margin:10px 0;color:#ebd098}
 /* Expose the left edge of the statute beneath the closing paper. */
 [data-page=america] .law-layer .text{z-index:1;margin-left:auto}
 .law-layer .set3{position:absolute;left:0;top:12%;width:39%;rotate:2deg}
-[data-page=america] .desk{aspect-ratio:1/.53}
+[data-page=america] .desk{aspect-ratio:1/.53;z-index:auto;isolation:auto}
+[data-page=america] .leaf .text{z-index:1}
 @media(max-width:760px){
  [data-page=america] .leaf.wide.law-layer{display:flex;flex-direction:column;gap:0}
  [data-page=america] .law-layer .set3{

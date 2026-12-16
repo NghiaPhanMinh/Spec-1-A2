@@ -42,33 +42,37 @@
  user-select:none;
  filter:drop-shadow(1px 4px 4px #36221562);
  transition:filter .16s;
+ width:clamp(140px,23vw,390px);
+ aspect-ratio:2.45;
 }
 .banned-stamp-tool.is-lifted {cursor:grabbing;filter:drop-shadow(4px 10px 7px #36221555)}
 .banned-stamp-tool>* {position:absolute;display:block;pointer-events:none}
-.banned-stamp-tool .wood {
- inset:51% 0 9%;
- border-radius:9% / 24%;
- background:var(--grain),linear-gradient(175deg,#c39061 1%,#ad704a 21%,#915737 74%,#774028);
- box-shadow:inset 0 1px 2px #fcce9cb0,inset 1px -2px 4px #55332288;
-}
 .banned-stamp-tool .grip {
- inset:1% 26% 38%;
- border-radius:48% 48% 26% 26% / 53% 53% 32% 32%;
- background:var(--grain),radial-gradient(ellipse at 35% 16%,#c88c5c,#9a5e3d 58%,#653a29 100%);
- box-shadow:inset 0 2px 3px #f4c79775, 1px 2px 3px #4f2c2680;
+ inset:1% 31% 39%;
+ border-radius:46% 46% 21% 21% / 56% 56% 40% 40%;
+ background:var(--grain),linear-gradient(106deg,#35221b,#845338 35%,#6b3d29 64%,#422820);
+ box-shadow:inset 0 2px 4px #e0aa7790, 0 4px 7px #30191170;
+}
+.banned-stamp-tool .wood {
+ inset:51% 0 12%;
+ border-radius:3% / 20%;
+ background:var(--grain),linear-gradient(178deg,#d6a978 0%,#bf8c56 29%,#895531 100%);
 }
 .banned-stamp-tool .rubber {
- inset:88% 1.5% 3%;
- border-radius:0 0 10% 10% / 0 0 48% 48%;
- background:var(--grain),linear-gradient(#8f3930,#632522);
+ inset:85% 1.4% 2%;
+ border-radius:0 0 7% 7% / 0 0 45% 45%;
+ background:var(--grain),linear-gradient(#963d35,#492722);
 }
 .banned-stamp-tool .label {
  inset:62% 7% auto;
  color:#482619;
  text-shadow:0 1px #e4b28288;
  text-align:center;
- font:bold clamp(10px,1.15vw,20px)/1 Georgia,serif;
+ font:bold clamp(15px,2.25vw,38px)/1 Georgia,serif;
  letter-spacing:.11em;
+ inset:57% 11% auto;
+ padding:.05em .25em;
+ border:1px solid #6435239c;
 }
 .america-stamp-marks,
 .america-stamp-layer {
@@ -104,4 +108,13 @@ html:has(body[data-page=america]){overflow-x:clip}
  .remark-metrics,.remark-law{width:27%;min-width:0;top:-2%;font-size:clamp(13px,4vw,20px)}
  .remark-metrics{left:4%}
  .remark-law{right:4%}
+}
+.america-background-stamp {
+ position:absolute;
+ width:clamp(126px,22vw,380px);
+ height:auto;
+ translate:-50% -50%;
+ opacity:.66;
+ pointer-events:none;
+ mix-blend-mode:multiply;
 }
