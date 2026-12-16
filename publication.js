@@ -78,16 +78,14 @@ const documents = {
     {width:12,height:15.2, note:'i never saw who filled the cup.', caption:'The tea cup, again.', rest:[62,43,-3]}   // pressing it plays vietnam/
   ],
   America:[],
-  Iceland:[                                           // four lakes from custom/aurora/, saved as pictures (the living one is on the page: custom/iceland/layout.js)
-    {image:'assets/iceland/1-aurora-4321.jpg', caption:'', width:24, height:13.9, rest:[27,40,-3]},
-    {image:'assets/iceland/2-aurora-1111.jpg', caption:'', width:24, height:13.9, rest:[70,41,2]},
-    {image:'assets/iceland/3-aurora-2468.jpg', caption:'', width:24, height:13.9, rest:[27,53,3]},
-    {image:'assets/iceland/4-aurora-8080.jpg', caption:'', width:24, height:13.9, rest:[70,54,-2]},
+  Iceland:[                                           // two lakes from custom/aurora/, saved as pictures (the living one is on the page, and the shots people take join them: custom/iceland/layout.js)
+    {image:'assets/iceland/1-aurora-4321.jpg', caption:'Lake no. 4321, saved from the lake below. One long curtain, and where it reaches the bank it breaks.', width:24, height:13.9, rest:[27,40,-3]},
+    {image:'assets/iceland/4-aurora-8080.jpg', caption:'Lake no. 8080. From far away the band looks whole. Up close, the light is in pieces.', width:24, height:13.9, rest:[70,41,2]},
     // keepsakes made in code from the group's kit: custom/iceland/objects.js
     {ice:'ranking', width:15, height:12, rest:[27,25,-2]},
     {ice:'route', width:21, height:14.7, rest:[70,10,3]},
     {ice:'flyer', width:11, height:15, rest:[27,8,-4]},
-    {width:11,height:14, note:'we will show up until we no longer must show up.', rest:[70,27,4]}   // a smaller screen: these are where they lie, two by two, none on another
+    {width:11,height:14, note:'we will show up until we no longer must show up.', caption:'Said to the crowd in Reykjavík on 24 October 2025, fifty years after the first women\u2019s strike, when women walked off work again.', rest:[70,27,4]}   // a smaller screen: these are where they lie, two by two, none on another
   ]
 };
 const countries = ['Afghanistan','India','Vietnam','America','Iceland'].map(name=>({
@@ -200,7 +198,7 @@ const pinned={
     2:{picture:2, unclipped:true},
     3:{picture:7}                                        // the last note, under the red picture
   },
-  Iceland:{1:{picture:[6,5]}, 2:{picture:[4,7]}}          // beside the gap: the 1975 flyer and the route map; beside the lake: the ranking and the march's words (custom/iceland/layout.css)
+  Iceland:{1:{picture:[4,3]}, 2:{picture:[2,5]}}          // beside the gap: the 1975 flyer and the route map; beside the lake: the ranking and the march's words (custom/iceland/layout.css)
 };
 // A rubber stamp in red ink, drawn as SVG; the ink is broken up by noise so it looks pressed by hand.
 let stamps=0;
