@@ -1,21 +1,20 @@
 function americaFlight(page, copy) {
-  const papers = [...copy.querySelectorAll('.leaf > .text')];
-  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const papers=[...copy.querySelectorAll('.leaf > .text')];
+  const desk=page.querySelector('.desk');
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.classList.add('thread','america-wire');
   svg.setAttribute('aria-hidden','true');
-  svg.innerHTML = '<defs><mask id="america-wire-text-mask" maskUnits="userSpaceOnUse"><rect fill="white"/></mask></defs><g mask="url(#america-wire-text-mask)"><path/><path/></g>';
+  svg.innerHTML='<path/><path/>';
   page.append(svg);
-  const stroke = svg.querySelector('path');
-  const mask = svg.querySelector('mask');
-  const pins = papers.map(() => {
-    const pin = document.createElement('i');
-    pin.className = 'america-wire-pin';
+  const pins=[...papers,null].map(()=>{
+    const pin=document.createElement('i');
+    pin.className='america-wire-pin';
     pin.setAttribute('aria-hidden','true');
     page.append(pin);
     return pin;
   });
-  const slider = document.createElement('div');
-  slider.className = 'america-plane';
+  const slider=document.createElement('div');
+  slider.className='america-plane';
   slider.setAttribute('aria-hidden','true');
   slider.innerHTML = `<span class="america-flight-tag"></span>
     <svg class="airplane-cutout" viewBox="0 0 120 80">
@@ -25,140 +24,84 @@ function americaFlight(page, copy) {
     </svg>`;
   page.append(slider);
 
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let pending = 0, reflow = true, textBounds = [];
-
-  // Test the open interior, so touching a corner or sliding along a safe
-  // margin does not count as running through the paragraph.
-  const contains = (r,p) => r.left < p.x && p.x < r.right && r.top < p.y && p.y < r.bottom;
-  function crosses(a,b,r) {
-    let entry = 0, exit = 1;
-    for (const [start,delta,min,max] of [
-      [a.x,b.x-a.x,r.left+.05,r.right-.05],
-      [a.y,b.y-a.y,r.top+.05,r.bottom-.05]
-    ]) {
-      if (Math.abs(delta)<.001) {
-        if (start<=min || start>=max) return false;
-      } else {
-        const t1 = (min-start)/delta, t2 = (max-start)/delta;
-        entry = Math.max(entry,Math.min(t1,t2));
-        exit = Math.min(exit,Math.max(t1,t2));
-        if (entry>=exit) return false;
-      }
-    }
-    return entry<exit;
-  }
-
-  function avoidText(start,end,boxes) {
-    const points = [start,end,...boxes.flatMap(r => [
-      {x:r.left,y:r.top}, {x:r.right,y:r.top}, {x:r.right,y:r.bottom}, {x:r.left,y:r.bottom}
-    ]).filter(p => !boxes.some(r => contains(r,p)))];
-    const costs = points.map((_,i) => i===0 ? 0 : Infinity);
-    const from = points.map(() => -1);
-    const open = new Set(points.keys());
-    while(open.size) {
-      let current = -1;
-      for (const i of open) if (current===-1 || costs[i]<costs[current]) current=i;
-      if (current===1 || !Number.isFinite(costs[current])) break;
-      open.delete(current);
-      for (const i of open) {
-        const a = points[current], b = points[i];
-        if (boxes.some(r => crosses(a,b,r))) continue;
-        const cost = costs[current]+Math.hypot(a.x-b.x,a.y-b.y);
-        if (cost<costs[i]) { costs[i]=cost; from[i]=current; }
-      }
-    }
-    if (from[1]===-1) return [start,end]; // the text mask handles completely covered corners
-    const chain = [];
-    for (let i=1;i!==-1;i=from[i]) chain.unshift(points[i]);
-    return chain;
-  }
-
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let pending=0, dirty=true, scrollStart=0, scrollDistance=1, length=0, samples=[];
+  let artwork=desk.querySelector('.sheet.has-image');
   function route() {
-    const origin = page.getBoundingClientRect();
-    const local = element => {
-      const r = element.getBoundingClientRect();
-      return {left:r.left-origin.left,right:r.right-origin.left,top:r.top-origin.top,bottom:r.bottom-origin.top};
-    };
-    textBounds = papers.flatMap(paper => [...paper.querySelectorAll('p')].map(local));
-    const buffer = textBounds.map(r => ({left:r.left-14,right:r.right+14,top:r.top-16,bottom:r.bottom+16}));
-    const pinInset = Math.min(26,Math.max(11,origin.width*.014));
-    const points = papers.map((paper,index) => {
-      const r=local(paper);
-      const left=r.left+pinInset, right=r.right-pinInset;
-      const top=r.top+pinInset, bottom=r.bottom-pinInset;
-      const x=index%2 ? right:left, other=index%2 ? left:right;
-      const corners=[{x,y:top},{x:other,y:top},{x,y:bottom},{x:other,y:bottom}];
-      const point=corners.find(p=>!buffer.some(box=>contains(box,p))) ?? corners[0];
-      pins[index].style.left=point.x+'px';
-      pins[index].style.top=point.y+'px';
-      return point;
-    });
-    const polyline = points.slice(1).flatMap((end,i) => avoidText(points[i],end,buffer).slice(i?1:0));
-    const path = polyline.map(({x,y},i)=>(i?'L':'M')+x+','+y).join(' ');
-    for (const line of svg.querySelectorAll('path')) line.setAttribute('d',path);
-
-    // Fully overlapped sheets can leave no clear route out of a pin.
-    // In that case, the wire yields to the paragraph ink.
-    const rect = (box,fill) => {
-      const el=document.createElementNS(svg.namespaceURI,'rect');
-      const {left,top,right,bottom}=box;
-      for (const [key,value] of Object.entries({x:left,y:top,width:right-left,height:bottom-top,fill})) el.setAttribute(key,value);
-      return el;
-    };
-    mask.setAttribute('x',-40);mask.setAttribute('y',-40);
-    mask.setAttribute('width',origin.width+80);mask.setAttribute('height',origin.height+80);
-    mask.replaceChildren(rect({left:-40,top:-40,right:origin.width+40,bottom:origin.height+40},'white'),...buffer.map(r=>rect(r,'black')));
-    reflow=false;
-  }
-
-  function draw() {
-    pending=0;
-    if(reflow) route();
-    const range=copy.getBoundingClientRect();
-    const progress=reducedMotion.matches?0:Math.max(0,Math.min(1,(innerHeight*.54-range.top)/Math.max(1,range.height)));
-    const length=stroke.getTotalLength();
-    const inset=Math.min(14,length*.15);
-    const distance=inset+(length-2*inset)*progress;
-    const point=stroke.getPointAtLength(distance);
-    const ahead=stroke.getPointAtLength(Math.min(length,distance+4));
-    const behind=stroke.getPointAtLength(Math.max(0,distance-4));
-    const angle=Math.atan2(ahead.y-behind.y,ahead.x-behind.x)*180/Math.PI;
-    // The hand-drawn jet points left in its paper cutout.
-    slider.style.setProperty('--flight-angle',(angle+180)+'deg');
-    slider.style.translate=point.x+'px '+point.y+'px';
-
     const origin=page.getBoundingClientRect();
-    const cutout=slider.querySelector('.airplane-cutout');
-    function coversText() {
-      const r=slider.firstElementChild.getBoundingClientRect();
-      const art=cutout.getBoundingClientRect();
-      return [r,art].some(bounds=>textBounds.some(box=>
-        bounds.left-origin.left<box.right && bounds.right-origin.left>box.left &&
-        bounds.top-origin.top<box.bottom && bounds.bottom-origin.top>box.top));
+    const point=(element,x,y)=>{
+      const r=element.getBoundingClientRect();
+      return {x:r.left-origin.left+r.width*x,y:r.top-origin.top+r.height*y};
+    };
+    // Match the reference: first left edge, second left edge, third left edge,
+    // fourth right edge, then down to the print.
+    const sides=[[.012,.48],[.015,.29],[.012,.35],[.985,.27]];
+    const anchors=papers.map((paper,i)=>point(paper,...sides[i]));
+    anchors.push(artwork ? point(artwork,.5,.038) : point(desk,.51,.12));
+    pins.forEach((pin,i)=>{
+      pin.style.left=anchors[i].x+'px';
+      pin.style.top=anchors[i].y+'px';
+    });
+    const range=copy.getBoundingClientRect();
+    const first=anchors[0], last=anchors.at(-1);
+    scrollStart=scrollY+origin.top+first.y-innerHeight*.47;
+    scrollDistance=Math.max(range.height*.85,last.y-first.y);
+    samples=[{...first,distance:0}];
+    length=0;
+    let path='M'+first.x+','+first.y;
+    for(let i=1;i<anchors.length;i++){
+      const a=anchors[i-1], b=anchors[i], dx=b.x-a.x, dy=b.y-a.y;
+      const c={x:a.x+dx*.16,y:a.y+dy*.56};
+      const d={x:b.x-dx*.18,y:b.y-dy*.22};
+      path+=` C${c.x},${c.y} ${d.x},${d.y} ${b.x},${b.y}`;
+      for(let step=1;step<=20;step++){
+        const t=step/20, u=1-t;
+        const x=u*u*u*a.x+3*u*u*t*c.x+3*u*t*t*d.x+t*t*t*b.x;
+        const y=u*u*u*a.y+3*u*u*t*c.y+3*u*t*t*d.y+t*t*t*b.y;
+        const previous=samples.at(-1);
+        length+=Math.hypot(x-previous.x,y-previous.y);
+        samples.push({x,y,distance:length});
+      }
     }
-    slider.classList.remove('above-wire','compact-cutout');
-    if(coversText()) slider.classList.add('above-wire');
-    if(coversText()) {
-      slider.classList.add('compact-cutout');
-      if(coversText()) slider.classList.remove('above-wire');
-    }
-    slider.style.visibility=coversText()?'hidden':'visible';
+    for(const line of svg.children) line.setAttribute('d',path);
+    dirty=false;
+  }
+  function draw(){
+    pending=0;
+    if(dirty)route();
+    const progress=reducedMotion.matches?0:Math.max(0,Math.min(1,(scrollY-scrollStart)/Math.max(1,scrollDistance)));
+    const inset=Math.min(12,length*.12);
+    const distance=inset+(length-2*inset)*progress;
+    const next=Math.max(1,samples.findIndex(p=>p.distance>=distance));
+    const a=samples[next-1], b=samples[next];
+    const fraction=(distance-a.distance)/Math.max(.001,b.distance-a.distance);
+    slider.style.translate=(a.x+(b.x-a.x)*fraction)+'px '+(a.y+(b.y-a.y)*fraction)+'px';
+    slider.style.setProperty('--flight-angle',(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+180)+'deg');
   }
   const schedule=()=>{if(!pending)pending=requestAnimationFrame(draw)};
-  const reroute=()=>{reflow=true;schedule()};
+  const reroute=()=>{dirty=true;schedule()};
   const sizes=new ResizeObserver(reroute);
   papers.forEach(paper=>sizes.observe(paper));
+  sizes.observe(desk);
   sizes.observe(page);
+  const pictures=new MutationObserver(()=>{
+    const image=desk.querySelector('.sheet.has-image');
+    if(image===artwork)return;
+    if(artwork)sizes.unobserve(artwork);
+    artwork=image;
+    if(artwork)sizes.observe(artwork);
+    reroute();
+  });
+  pictures.observe(desk,{childList:true});
   page.addEventListener('america-paper-moved',reroute);
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',reroute);
   reducedMotion.addEventListener('change',schedule);
   draw();
-
   return ()=>{
     cancelAnimationFrame(pending);
     sizes.disconnect();
+    pictures.disconnect();
     page.removeEventListener('america-paper-moved',reroute);
     window.removeEventListener('scroll',schedule);
     window.removeEventListener('resize',reroute);

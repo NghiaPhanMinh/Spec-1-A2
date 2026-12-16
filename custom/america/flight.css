@@ -7,7 +7,7 @@
  stroke-width:calc(4.5px*var(--unit));
  stroke-dasharray:none;
  opacity:1;
- filter:drop-shadow(2px 3px 2px rgb(26 13 11 / .35));
+ filter:none;
 }
 .america-wire-pin {
  position:absolute;
@@ -55,13 +55,13 @@
 .airplane-outline {fill:none;stroke:#59463d;stroke-width:1.55}
 .airplane-scribble {fill:none;stroke:#705f56;stroke-width:1;opacity:.85}
 
-.america-plane.above-wire .america-flight-tag {
- transform:translate(-50%,-73%) scaleY(-1);
+
+/* Use the pre-rendered notebook texture while this journal is open. */
+body[data-page=america] .document {
+ filter:none;
+ box-shadow:0 2px 5px rgb(26 13 11 / .3);
 }
-.america-plane.above-wire .airplane-cutout {
- top:auto;
- bottom:clamp(12px,1.5vw,25px);
+body[data-page=america] .background {
+ background: url(../../assets/america/notebook-paper.webp) center top / 100% auto repeat-y;
 }
-.america-plane.compact-cutout .airplane-cutout {
- width:49%;
-}
+body[data-page=america] .background > canvas {display:none}

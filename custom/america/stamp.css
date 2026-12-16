@@ -34,15 +34,14 @@
 }
 .banned-stamp-tool {
  position:relative;
- width:clamp(70px,8.5vw,155px);
- aspect-ratio:1.46;
+  aspect-ratio:1.46;
  cursor:grab;
  touch-action:none;
  z-index:12;
  user-select:none;
  filter:drop-shadow(1px 4px 4px #36221562);
  transition:filter .16s;
- width:clamp(96px,12vw,220px);
+ width:clamp(124px,22vw,375px);
  aspect-ratio:1.42;
 }
 .banned-stamp-tool.is-lifted {cursor:grabbing;filter:drop-shadow(4px 10px 7px #36221555)}
@@ -63,7 +62,7 @@
  inset:61% 14% 13%;
  color:#512c20;
  text-align:center;
- font:bold clamp(12px,1.45vw,25px)/1 Georgia,serif;
+ font:bold clamp(14px,2.3vw,35px)/1 Georgia,serif;
  letter-spacing:.08em;
 }
 .america-stamp-marks,
@@ -103,7 +102,7 @@ html:has(body[data-page=america]){overflow-x:clip}
 }
 .america-background-stamp {
  position:absolute;
- width:clamp(126px,22vw,380px);
+ width:clamp(170px,30vw,500px);
  height:auto;
  translate:-50% -50%;
  opacity:.66;

@@ -37,7 +37,10 @@ p.setup = () => {
   p.createCanvas(1, 1).hide();
   start();
   new ResizeObserver(() => p.loop()).observe(host);   // the page became taller or shorter
-  window.addEventListener('scroll', () => p.loop(), { passive: true });
+  window.addEventListener('scroll', () => {
+    if (document.body.dataset.page !== 'america') p.loop();
+  }, { passive: true });
+  new MutationObserver(() => p.loop()).observe(document.body,{attributes:true,attributeFilter:['data-page']});
   window.addEventListener('resize', () => {
     // Phones resize the window whenever the address bar moves: only a new width needs a new sheet.
     clearTimeout(resizing);
@@ -54,6 +57,7 @@ function start() {
   p.loop();
 }
 p.draw = () => {
+  if (document.body.dataset.page === 'america') { p.noLoop(); return; }
   if (!job) {
     const i = nextSection();
     if (i < 0) { p.noLoop(); return; }

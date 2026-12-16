@@ -539,6 +539,7 @@ function collection(desk,country) {
         lean
       ];
       place(button,asset);
+      if(country.name==='America' && asset.image) main.dispatchEvent(new Event('america-paper-moved'));
     };
     const follow=()=>{
       const [cx,cy]=pointer, w=desk.clientWidth, [x,y,lean]=grip.rest;

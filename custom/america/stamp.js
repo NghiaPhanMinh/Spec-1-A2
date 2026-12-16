@@ -66,7 +66,7 @@ function americaStamp(page, desk) {
     ]).inverse();
   }
 
-  function inkPrint(width) {
+  function makeImpression(width) {
     const height = Math.round(width * .36);
     const ink = document.createElement('canvas');
     ink.width = width * 2;
@@ -74,7 +74,6 @@ function americaStamp(page, desk) {
     const ctx = ink.getContext('2d');
     ctx.scale(2, 2);
     ctx.translate(width / 2, height / 2);
-    ctx.rotate((Math.random() - .5) * .15);
     ctx.strokeStyle = ctx.fillStyle = '#94352d';
     ctx.lineWidth = Math.max(1, width * .013);
     ctx.strokeRect(-width * .46, -height * .34, width * .92, height * .68);
@@ -93,11 +92,28 @@ function americaStamp(page, desk) {
     return ink;
   }
 
+  const impressionSource=makeImpression(360);
+  const backdropUrl=impressionSource.toDataURL('image/png');
+  let stampAngle=-10;
+  function inkPrint(width,angle){
+    const ink=document.createElement('canvas');
+    ink.width=width*2;
+    // Allow room for the rotated corners before splitting the print by surface.
+    ink.height=Math.ceil(width*.54)*2;
+    const context=ink.getContext('2d');
+    context.translate(ink.width/2,ink.height/2);
+    context.rotate(angle*Math.PI/180);
+    const height=width*.36*2;
+    context.drawImage(impressionSource,-width,-height/2,width*2,height);
+    return ink;
+  }
   // A lightly doubled impression peeks out from each seam.
   const leaves = [...page.querySelectorAll('.copy .leaf')];
   [[64,97,8],[33,98,-10],[62,97,4]].forEach(([x,y,rotation],index) => {
     for(const offset of [0,1]){
-      const impression = inkPrint(350);
+      const impression = new Image();
+      impression.src=backdropUrl;
+      impression.alt='';
       impression.className = 'america-background-stamp';
       impression.style.cssText = 'left:' + (x+offset*3) + '%;top:' + (y+offset*1.6) + '%;rotate:' + (rotation+offset*3) + 'deg';
       impression.setAttribute('aria-hidden','true');
@@ -107,7 +123,9 @@ function americaStamp(page, desk) {
 
   function stamp(x, y) {
     const width = Math.round(tool.offsetWidth * .95);
-    const ink = inkPrint(width);
+    stampAngle=-stampAngle;
+    tool.style.rotate=stampAngle+'deg';
+    const ink = inkPrint(width,stampAngle);
     const height = ink.height / 2;
     const left = Math.round(x - width / 2);
     const top = Math.round(y - height / 2);
@@ -115,7 +133,7 @@ function americaStamp(page, desk) {
     // Sample the visible surface at each point before adding any ink. An
     // impression crossing an edge creates a separate mask on each surface.
     const fragments = new Map();
-    const step = Math.max(2, Math.ceil(width / 140));
+    const step = Math.max(2, Math.ceil(width / 110));
     for (let row = 0; row < height; row += step) {
       for (let col = 0; col < width; col += step) {
         const hit = document.elementFromPoint(left + col + step / 2, top + row + step / 2);
