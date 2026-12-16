@@ -28,7 +28,6 @@ const vietnamPieces = (() => {
   const front = `
     <div class="vn-card-front">
       <img src="assets/vietnam/scratch-door.jpg" alt="" draggable="false">
-      <span class="vn-greeting"><small>greetings from</small>the front door</span>
     </div>`;
   const postcard = {
     face: () => `<div class="vn-postcard vn-on-desk">${front}<span class="vn-scratch-me">scratch me</span><i class="tape" data-hue="1" style="--tape-x:18%;--tape-turn:-28deg"></i></div>`,
@@ -38,7 +37,6 @@ const vietnamPieces = (() => {
           <img src="assets/vietnam/scratch-kitchen.jpg" alt="The worn, broken floor at the kitchen end" draggable="false">
           <div class="vn-kitchen-words" aria-hidden="true"><p>Is the rice ready?</p><p>Where’s my charger?</p><p>Did you call your mother?</p><p>Who has time to be tired?</p></div>
           <canvas role="img" aria-label="Clean patterned tiles. Scratch them: by the front door they hold, by the kitchen they wear away."></canvas>
-          <span class="vn-greeting"><small>greetings from</small>the front door</span>
           <span class="vn-end vn-end-door">front door</span><span class="vn-end vn-end-kitchen">kitchen</span>
         </div></div>`);
       const canvas = card.querySelector('canvas'), ctx = canvas.getContext('2d'), tiles = new Image();
@@ -116,9 +114,9 @@ const vietnamPieces = (() => {
   const treeLeft = `
     <div class="vn-page-in vn-tree vn-tree-l">
       <svg class="vn-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 21.5V26.5M50 37.5V44.5M50 55V64H100"/></svg>
-      <div class="vn-gen vn-g1"><b>${H('Tổ tiên')}</b><small>the ancestors · on the altar wall</small><i class="vn-incense" aria-hidden="true"></i></div>
+      <div class="vn-gen vn-g1"><b>${H('Tổ tiên')}</b><small>ancestors</small><i class="vn-incense" aria-hidden="true"></i></div>
       <div class="vn-gen vn-g2"><b>${H('Ông bà')}</b><small>grandparents</small></div>
-      <div class="vn-gen vn-g3"><b>${H('Bác trai')} <em>═ ${H('bác gái')}</em></b><small>the uncle · the aunt</small></div>
+      <div class="vn-gen vn-g3"><b>${H('Bác trai')} <em>═ ${H('bác gái')}</em></b><small>uncle · aunt</small></div>
       <span class="vn-folio">2</span>
     </div>`;
   // nối dõi, in the red rubber stamp of the Afghanistan page (rubberStamp() in publication.js)
@@ -130,10 +128,9 @@ const vietnamPieces = (() => {
       <svg class="vn-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 64H50V67H28V71"/><path class="vn-pencil-line" d="M50 67H72V71"/></svg>
       <p class="vn-next"><b>${H('Thế hệ sau')}</b><small>the next generation</small></p>
-      <div class="vn-gen vn-son"><b>${H('Con trai')}</b><small>the son · “one day he’ll light that”</small>${seal()}</div>
-      <button class="vn-gen vn-daughter" aria-pressed="false"><b>${H('Con gái')}</b><small>the daughter · older · keeps the books</small>
-        <span class="vn-pencil-note"><span>${H('con người ta')}</span> = belongs to another family?</span></button>
-      <p class="vn-hint">click her name to write it in ink</p>
+      <div class="vn-gen vn-son"><b>${H('Con trai')}</b><small>the son</small>${seal()}</div>
+      <button class="vn-gen vn-daughter" aria-pressed="false"><b>${H('Con gái')}</b><small>the daughter</small>
+        <span class="vn-pencil-note">${H('con người ta')}?</span></button>
       <span class="vn-folio">3</span>
     </div>`;
   const register = {

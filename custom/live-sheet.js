@@ -20,7 +20,11 @@ function liveSheet(sheet, asset) {
     </div>
     <div class="caption">
       <h2></h2>
-      <p class="which"></p>
+      <p class="which" aria-live="polite"></p>
+      <div class="tools" hidden>
+        <button class="new" data-stroke>New</button>
+        <button class="take" data-stroke>Take the piece</button>
+      </div>
       <button class="close" data-stroke>Back</button>
     </div>`;
   dialog.querySelector('h2').textContent = title;
@@ -43,6 +47,24 @@ function liveSheet(sheet, asset) {
     dialog.close();
     frame?.remove(); frame = null;          // stop the sketch; the next press starts it again
     sheet.focus({ preventScroll: true });
+  }
+  // asset.number (e.g. 'Floor no.'): the same tools as "Paint it yourself" and the lake: a new piece, and
+  // take the piece (save it as a picture). The page's sketch must have GEN_SEED and generate() (vietnam/).
+  if (asset.number) {
+    const tools = dialog.querySelector('.tools'), which = dialog.querySelector('.which');
+    tools.hidden = false;
+    const run = code => { try { return frame?.contentWindow?.eval(code); } catch { return undefined; } };
+    const label = () => { const n = run('GEN_SEED'); if (n) which.textContent = asset.number + ' ' + n; };
+    dialog.querySelector('.new').onclick = () => { run('generate()'); label(); };
+    dialog.querySelector('.take').onclick = () => {
+      const canvas = frame?.contentDocument?.querySelector('canvas');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.download = (asset.number.replace(/\W+/g, '-').replace(/-$/, '') + '-' + (run('GEN_SEED') || 'piece')).toLowerCase() + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    };
+    setInterval(() => { if (dialog.open) label(); }, 1000);
   }
   dialog.querySelector('.close').onclick = close;
   dialog.oncancel = e => { e.preventDefault(); close(); };

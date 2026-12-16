@@ -59,18 +59,22 @@ const documents = {
     // The first three lie beside the text (deskSpots) on a wide screen, in frames made with custom/asset-kit/:
     // the floor at the door, clean (an aged postcard), then broken at the kitchen end (torn paper),
     // both cut from the live sketch in vietnam/ (seed 630164), and the old kitchen photo, drawn on every visit.
-    {image:'assets/vietnam/2-clean-tiles.webp', framed:true, caption:'The front door: the patterned tiles, swept and still perfect. A still from my generative floor (seed 630164).', width:22, height:18, rest:[85,21,-3], lean:-3},
+    {image:'assets/vietnam/2-clean-tiles.webp', framed:true, caption:'The front door: the patterned tiles, swept and still perfect.', width:22, height:18, rest:[85,21,-3], lean:-3},
     {image:'assets/vietnam/3-broken-tiles.webp', framed:true, caption:'The corridor: the same floor later on, scuffed, chipped and cracked.', width:21, height:18, rest:[86,45,4], lean:4},
-    {draw:()=>kitchenPhoto(), framed:true, caption:'The kitchen at the very end, as an old photograph. Drawn in code, a new one every time the page opens.', width:13, height:16.7, rest:[63,47,-2], lean:-2},   // custom/vietnam-kitchen.js
+    {draw:()=>kitchenPhoto(), framed:true, caption:'The kitchen at the very end, as an old photograph.', width:13, height:16.7, rest:[63,47,-2], lean:-2},   // custom/vietnam-kitchen.js
     vnPiece('register', {width:24, height:16.44, rest:[15,40,-4], caption:'The family register (gia phả). Turn the page, then click the daughter’s name to write it in ink.'}),   // beside the yellow note (deskSpots)
     vnPiece('cup', {width:14, height:14.96, rest:[30,14,0], lean:3, caption:'A traditional tea cup set, as in almost any Vietnamese household. Drink it, and it is filled again.'}),   // beside the second text (deskSpots)
     vnPiece('postcard', {width:28, height:18.67, rest:[43,40,-3], caption:'Greetings from the front door. Scratch the card: by the door the tiles hold, by the kitchen they wear away.'}),
-    vnPiece('hours', {width:30, height:20.27, rest:[20,15,-3], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the newspaper to open it.'}),
-    {...papers[4], rest:[54,20,4], cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', which:'Each press lays a new floor.'},
+    vnPiece('hours', {width:30, height:20.27, rest:[17,13,-3], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the newspaper to open it.'}),
+    {...papers[4], rest:[50,17,4], cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', number:'Floor no.', which:''},
     // stills of the sketch in vietnam/, beside it on the desk: three floors (seeds 214735, 458103, 907261), each caught part way through its wear
-    {image:'assets/vietnam/still-214735.jpg', caption:'A floor from my generative sketch (seed 214735), caught as the wear begins: the clean tiles at the door, the collage spreading towards the kitchen.', width:31, height:17.44, rest:[84,16,4]},
-    {image:'assets/vietnam/still-458103.jpg', caption:'Another floor (seed 458103), further into its wear: the pattern holds at the door; by the kitchen, brushstrokes and broken pieces.', width:31, height:17.44, rest:[25,44,-3]},
-    {image:'assets/vietnam/still-907261.jpg', caption:'A third floor (seed 907261), near the end of its run, before a new floor is laid.', width:31, height:17.44, rest:[76,45,3]}   // pressing it plays vietnam/
+    {image:'assets/vietnam/still-214735.jpg', caption:'As the wear begins: the clean tiles at the door, the collage spreading towards the kitchen.', width:34, height:19.12, rest:[82,14,4]},
+    {image:'assets/vietnam/still-458103.jpg', caption:'Further into the wear: the pattern holds at the door; by the kitchen, brushstrokes and broken pieces.', width:34, height:19.12, rest:[21,44,-3]},
+    {image:'assets/vietnam/still-907261.jpg', caption:'Near the end, just before a new floor is laid.', width:34, height:19.12, rest:[65,45,3]},
+    // small notes torn from a notebook, as on the Afghanistan desk
+    {width:12,height:15.2, note:'the front of the house is for guests. the back is for her.', caption:'Written on the way home from the house.', rest:[9,29,-5]},
+    {width:12,height:15.2, note:'who has time to be tired?', caption:'What the aunt said when I asked if she was tired.', rest:[91,44,5]},
+    {width:12,height:15.2, note:'i never saw who filled the cup.', caption:'The tea cup, again.', rest:[41,37,-4]}   // pressing it plays vietnam/
   ],
   America:[],
   Iceland:[                                           // four lakes from custom/aurora/, saved as pictures
