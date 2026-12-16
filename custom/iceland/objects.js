@@ -209,7 +209,7 @@ const iceland = (() => {
     button.classList.add('ice-art', 'ice-' + id);
     button.setAttribute('aria-label', plans[id].name);
     if (id === 'prints') button.innerHTML = print(2) + print(1);
-    if (id === 'ranking') { button.innerHTML = ranking.top; button.append(clip()); }
+    if (id === 'ranking') { button.innerHTML = ranking.top; button.append(tape()); }
     if (id === 'route') { button.innerHTML = '<div class="map-paper">' + map() + '</div>'; route(button); button.append(tape()); }
     if (id === 'flyer') { button.innerHTML = flyer.front; button.append(tape()); }
   }
@@ -249,7 +249,7 @@ const iceland = (() => {
     }
     if (id === 'ranking') {
       exhibit.innerHTML = `<div class="fold">${ranking.top}<div class="flap"><div class="side">${ranking.bottom}</div><div class="side outside"></div></div></div>`;
-      exhibit.append(clip());
+      exhibit.append(tape());
       // group rule: what folds opens by itself once inspected, no one has to press it
       exhibit.classList.remove('opened'); setTimeout(() => exhibit.classList.add('opened'), 450);
     }
