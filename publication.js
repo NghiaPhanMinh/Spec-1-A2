@@ -37,14 +37,14 @@ const vnPiece=(name,more)=>typeof vietnamPieces==='undefined'?{image:'',...more}
 const documents = {
   // phone: where a sheet lies on a phone, [x, y, lean, width], in a pile; room: the least width beside the text it will lie in (150 px).
   Afghanistan:[                                       // web copies (2000 px) of the originals in picture/afghanistan/
-    {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', at:[25.3,39.2,5], tone:'#BE847F', phone:[71.8,43.1,3,55]},
-    {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', at:[15.6,27.7,-3], tone:'#CAB277', phone:[31.6,41.8,-5,55]},
+    {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', at:[25.3,39.2,5], mid:[26.1,46.2,5], tone:'#BE847F', phone:[71.8,43.1,3,55]},
+    {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', at:[15.6,27.7,-3], mid:[15.3,33,-3], tone:'#CAB277', phone:[31.6,41.8,-5,55]},
     {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3], tone:'#823730', room:90},   // between the third and fourth texts, where there is room
     {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[83.9,15.3,0], phone:[73.3,28.1,4,55]},
     {paint:true, at:[80.2,55.5,-4], phone:[57.5,50.6,-3,55]},
     {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, at:[54,24.1,1], phone:[44.5,14.6,-2,60],   // diamonds cut out: drag it over the pictures
       arrows:[{to:'up', from:[-.24,-.34], bow:.04}, {to:3, from:[1,-.6], bow:-.3}, {to:1, from:[-1,-.1], bow:.03}, {to:0, from:[-1,.5], bow:-.03}, {to:4, from:[.3,1], bow:.32}]},   // pencil arrows on the desk: up to the text, and to the pictures by number
-    {width:12,height:15.2, note:'no women is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5], phone:[17.2,50.9,-6,26]},
+    {width:12,height:15.2, note:'no women is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5], mid:[38.7,55.1,-4], phone:[17.2,50.9,-6,26]},
     {width:12,height:15.2, note:'i still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2, phone:[87.6,9.1,6,26]},  // under the fourth picture; beside the last text, under the red picture, where there is room
     {width:30,height:30*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[22.7,12.1,1], level:0, phone:[30,29.4,-3,55]}   // the cover of an A4 page; it unfolds
   ],
@@ -542,11 +542,11 @@ function collection(desk,country) {
   });
   // Where a sheet lies until it is moved, [x, y, lean, width]. phone: on a phone, where it lies in the
   // pile there. at: from the page's width to the desk's, since the desk is centred on the page.
-  const phone=matchMedia('(max-width:760px)');
+  const phone=matchMedia('(max-width:760px)'), mid=matchMedia('(min-width:1600px) and (max-width:1899px)');   // mid: a screen of about 1667px, as in its reference
   function home(asset) {
     if(phone.matches && asset.phone) return asset.phone;
     if(asset.at) {
-      const [x,y,lean]=asset.at;
+      const [x,y,lean]=mid.matches && asset.mid || asset.at;
       return [50+(x-50)*desk.parentElement.clientWidth/desk.clientWidth, y, lean, asset.base.width];
     }
     return [...asset.base.rest, asset.base.width];

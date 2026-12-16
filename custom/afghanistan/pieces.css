@@ -140,6 +140,19 @@
   .spot.for-2 {left:calc(100% - var(--shift) - 4.3vw); right:auto; width:25vw; top:auto; bottom:6.6vw}   /* its middle in the gap between the texts */
   .spot.for-7 {display:block; left:calc(100% - var(--shift) + 11.4vw); right:auto; width:max(150px,11.4vw); top:10vw}
 }
+/* A screen of about 1667px (the reference: 2000 pixels at 120%): the flag, the sticky note and the swatch
+   go down in a slant, the flag over only the bottom of the rubber stamp; the walls under the postmark,
+   above the third text; the red picture between the third and fourth texts, the last note under it. */
+@media (min-width:1600px) and (max-width:1899px) {
+  .piece-flag {right:-3vw; top:-2.9vw; width:18.5vw}
+  .beside-note .sticky {right:.7vw; top:6.8vw; width:15vw}
+  .piece-swatch {right:8vw; top:17.5vw; width:12.9vw}
+  .beside-tags .postmark-stamp {left:-5.1vw; top:10.9vw}
+  .beside-tags .index-tags {top:4.9vw}
+  .piece-walls {right:auto; left:3.1vw; top:19.7vw; width:11.6vw}
+  .spot.for-2 {left:calc(100% - var(--shift) - 1.5vw); right:auto; width:24.5vw; top:auto; bottom:5.7vw}
+  .spot.for-7 {display:block; left:calc(100% - var(--shift) + 9.8vw); right:auto; width:max(150px,9.7vw); top:14.8vw}
+}
 /* A phone, as in the reference: the first three in a slant under the rubber stamp, then the walls
    with the postmark and the tags; the red picture between the third and fourth texts. */
 @media (max-width:760px) {
