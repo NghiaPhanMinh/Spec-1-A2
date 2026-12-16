@@ -13,9 +13,6 @@ function generate(id){
  sources=[[0],[1,8],[2,3]][i]
  }else if(id==='post'){
  face=sheet('front',greeting(g),.9)
- open=`<div class="reverse">${face}${sheet('verso',back(g),.9)}</div>`
- face=open
- info='<button id="flip">Turn postcard over ↻</button>'
  }else if(id==='pay'){
  let slips=[0,1].map(i=>sheet('slip s'+i,pay(i,g)))
  face=open=slips.join('')
@@ -110,7 +107,7 @@ function bundle(copy){
    return asset
  })
  return [...documents,{
-   image:'assets/america/permission-background.png',
+   image:'assets/america/permission-background.webp',
    caption:'The Architecture of Permission',
    tone:'#EFE6D8', tapeHue:2, width:50/.94, height:50/.94*960/1536,
    rest:[51,23,-1], phone:[51,20,-1,50/.94], level:3
@@ -173,7 +170,7 @@ function show(dialog,asset,go){
  const more=document.createElement('div')
  more.className='more'
  more.innerHTML=info
- caption.querySelector('.close').before(more)
+ if(info)caption.querySelector('.close').before(more)
  const select=k=>{
    dialog.querySelectorAll('[data-state]').forEach(el=>el.classList.toggle('chosen',el.dataset.state===k))
    const out=dialog.querySelector('output')
@@ -193,16 +190,15 @@ function show(dialog,asset,go){
    if(button?.dataset.map){go('map');select(id);return}
    const key=e.target.closest('[data-state]')?.dataset.state
    if(evidence.dest[key])select(key)
-   if(kind==='post'&&(button?.id==='flip'||exhibit.contains(e.target)))exhibit.querySelector('.reverse').classList.toggle('frontUp')
-   if(kind==='pay'&&exhibit.contains(e.target))exhibit.classList.toggle('opened')
+     if(kind==='pay'&&exhibit.contains(e.target))exhibit.classList.toggle('opened')
  }
  if(dialog.open && !dialog.contains(document.activeElement))dialog.querySelector('.next').focus({preventScroll:true})
  more.onclick=exhibit.onclick=action
  requestAnimationFrame(()=>{
-   if(!more.isConnected)return
+   if(!exhibit.isConnected)return
    void exhibit.offsetWidth
    exhibit.classList.add('opened')
  })
 }
-return {ready,passages,margin,markings,bundle,decorate,layout,show}
+return {ready,passages,margin,markings,bundle,decorate,layout,show,movable}
 })()

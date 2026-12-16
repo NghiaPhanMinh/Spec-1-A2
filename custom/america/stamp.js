@@ -1,19 +1,20 @@
 function americaStamp(page, desk) {
-  const remarks = document.createElement('div');
-  remarks.className = 'america-remarks';
-  for (const words of [
-    'when will women get to decide their own metrics?',
-    'The law value human life yet why the massive discrepancy for the people who create it?',
-    'imagine if this is a someone you know or your close ones.'
-  ]) {
+  const healthNotes = page.querySelector('.set2');
+  const notes = [
+    ['metrics', 'when will women get to decide their own metrics?', desk],
+    ['law', 'The law value human life yet why the massive discrepancy for the people who create it?', desk],
+    ['imagine', 'imagine if this is a someone you know or your close ones.', healthNotes]
+  ];
+  notes.forEach(([name, words, host], index) => {
     const note = document.createElement('p');
-    note.className = 'america-remark';
+    note.className = 'america-remark remark-' + name;
     note.textContent = words;
     const strip = tape();
-    strip.dataset.hue = remarks.children.length;
+    strip.dataset.hue = index;
     note.append(strip);
-    remarks.append(note);
-  }
+    host.append(note);
+    america.movable(note, note);
+  });
 
   const socket = document.createElement('div');
   socket.className = 'banned-stamp-socket';
@@ -21,10 +22,9 @@ function americaStamp(page, desk) {
   tool.type = 'button';
   tool.className = 'banned-stamp-tool';
   tool.setAttribute('aria-label', 'Banned stamp. Drag and release to stamp');
-  tool.innerHTML = '<span class="grip"></span><span class="wood"></span><span class="label">BANNED</span>';
+  tool.innerHTML = '<span class="grip"></span><span class="wood"></span><span class="rubber"></span><span class="label">BANNED</span>';
   socket.append(tool);
-  remarks.append(socket);
-  desk.after(remarks);
+  desk.after(socket);
 
   const notebookInk = document.createElement('div');
   notebookInk.className = 'america-stamp-marks';
@@ -34,7 +34,7 @@ function americaStamp(page, desk) {
   const printable = '.sheet, .pinned-note, .leaf:not(.bare) .text, .america-remark, .america-flag-card';
   const layers = new WeakMap();
   let pointer = null;
-  let currentPoint, scrollFrame;
+  let currentPoint, scrollFrame, grabOffset, previousPosition;
 
   function inkLayer(surface) {
     if (!surface) return notebookInk;
@@ -67,8 +67,9 @@ function americaStamp(page, desk) {
   }
 
   function stamp(x, y) {
-    const width = Math.round(tool.offsetWidth * .92);
-    const height = Math.round(width * .4);
+    const ticket = desk.querySelector('.item.pass')?.closest('.sheet');
+    const width = Math.round((ticket?.offsetWidth || desk.clientWidth * .29) * .91);
+    const height = Math.round(width * .36);
     const left = Math.round(x - width / 2);
     const top = Math.round(y - height / 2);
     const ink = document.createElement('canvas');
@@ -83,10 +84,10 @@ function americaStamp(page, desk) {
     ctx.strokeRect(-width * .46, -height * .34, width * .92, height * .68);
     ctx.lineWidth *= .55;
     ctx.strokeRect(-width * .43, -height * .27, width * .86, height * .54);
-    ctx.font = 'bold ' + height * .45 + 'px Georgia, serif';
+    ctx.font = 'bold ' + height * .60 + 'px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('BANNED', 0, height * .04, width * .77);
+    ctx.fillText('BANNED', 0, height * .04, width * .81);
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = '#0007';
     for (let i = 0; i < width * height / 3; i++) {
@@ -96,13 +97,14 @@ function americaStamp(page, desk) {
     // Sample the visible surface at each point before adding any ink. An
     // impression crossing an edge creates a separate mask on each surface.
     const fragments = new Map();
-    for (let row = 0; row < height; row += 2) {
-      for (let col = 0; col < width; col += 2) {
-        const hit = document.elementFromPoint(left + col + 1, top + row + 1);
+    const step = Math.max(2, Math.ceil(width / 140));
+    for (let row = 0; row < height; row += step) {
+      for (let col = 0; col < width; col += step) {
+        const hit = document.elementFromPoint(left + col + step / 2, top + row + step / 2);
         if (!hit || !page.contains(hit)) continue;
         const surface = hit.closest(printable);
         if (!fragments.has(surface)) fragments.set(surface, new Path2D());
-        fragments.get(surface).rect(col * 2, row * 2, 4, 4);
+        fragments.get(surface).rect(col * 2, row * 2, step * 2, step * 2);
       }
     }
 
@@ -124,8 +126,11 @@ function americaStamp(page, desk) {
 
   function move(event) {
     const bounds = page.getBoundingClientRect();
-    tool.style.left = event.clientX - bounds.left + 'px';
-    tool.style.top = event.clientY - bounds.top + 'px';
+    const halfWidth = tool.offsetWidth / 2, halfHeight = tool.offsetHeight / 2;
+    const x = Math.max(halfWidth, Math.min(bounds.width - halfWidth, event.clientX - bounds.left + grabOffset.x));
+    const y = Math.max(halfHeight, Math.min(bounds.height - halfHeight, event.clientY - bounds.top + grabOffset.y));
+    tool.style.left = x / bounds.width * 100 + '%';
+    tool.style.top = y / bounds.height * 100 + '%';
   }
 
   function scrollWithTool() {
@@ -144,8 +149,13 @@ function americaStamp(page, desk) {
     if (pointer !== null || event.button !== 0) return;
     event.preventDefault();
     pointer = event.pointerId;
-    page.append(tool);
-    tool.style.cssText = 'position:absolute;translate:-50% -50%;pointer-events:none';
+    const old = tool.getBoundingClientRect();
+    grabOffset = {x:old.x + old.width / 2 - event.clientX, y:old.y + old.height / 2 - event.clientY};
+    previousPosition = tool.getAttribute('style');
+    if (tool.parentNode !== page) page.append(tool);
+    tool.style.position = 'absolute';
+    tool.style.translate = '-50% -50%';
+    tool.style.pointerEvents = 'none';
     tool.classList.add('is-lifted');
     currentPoint = event;
     move(event);
@@ -161,17 +171,26 @@ function americaStamp(page, desk) {
     if (event.pointerId !== pointer) return;
     pointer = null;
     cancelAnimationFrame(scrollFrame);
-    if (print) stamp(event.clientX, event.clientY);
-    tool.removeAttribute('style');
+    if (print) {
+      move(event);
+      const bounds = tool.getBoundingClientRect();
+      stamp(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      tool.animate([{scale:'.93'}, {scale:'1'}], {duration:140, easing:'ease-out'});
+      tool.style.removeProperty('pointer-events');
+    } else if (previousPosition === null) {
+      tool.removeAttribute('style');
+      socket.append(tool);
+    } else tool.setAttribute('style', previousPosition);
     tool.classList.remove('is-lifted');
-    socket.append(tool);
   }
   tool.onpointerup = event => release(event, true);
   tool.onpointercancel = tool.onlostpointercapture = event => release(event, false);
   tool.onclick = event => {
     if (event.detail) return;
     const bounds = tool.getBoundingClientRect();
-    stamp(bounds.x + bounds.width / 2, bounds.y - 12);
+    tool.style.pointerEvents = 'none';
+    stamp(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    tool.style.removeProperty('pointer-events');
   };
   return () => cancelAnimationFrame(scrollFrame);
 }
