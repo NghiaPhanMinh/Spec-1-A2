@@ -410,10 +410,10 @@ html:has(.viewer[open]) {overflow:hidden}
 
 @media (max-width:600px) {article h1 {font-size:min(64px,14.5vw)}}   /* the longest name fits a phone */
 
-/* ---------- Paint it yourself: custom/paint-it-yourself/studio.js ---------- */
+/* ---------- Palimpsest: custom/paint-it-yourself/studio.js ---------- */
 .paint-sheet {display:grid; place-items:center; --tone:#F3ECDF}
 .paint-sheet > span {font:normal clamp(30px,4.6vw,84px)/1 var(--note); color:var(--brick); rotate:-3deg; pointer-events:none}
-.paint-sheet img.painted {position:absolute; inset:2.2%; width:95.6%; height:95.6%; object-fit:cover; pointer-events:none}   /* the forest last painted in the studio */
+.paint-sheet img.painted {position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none}   /* the card last painted in the studio, its woven border round it */
 .paint-sheet.has-painting > span {display:none}
 .studio .stage {aspect-ratio:1.6}
 .easel {position:absolute; inset:0; background:var(--grain) var(--cream); box-shadow:0 1px 0 rgb(26 13 11 / .3), .6vw 1.2vw 2.4vw rgb(0 0 0 / .45); rotate:-.6deg}
@@ -448,7 +448,7 @@ html:has(.viewer[open]) {overflow:hidden}
 .easel .canvas canvas.wind {position:absolute; inset:0}
 .easel .canvas.windy canvas:not(.wind) {visibility:hidden}
 
-/* ---------- Paint it yourself as a postcard (custom/paint-it-yourself/studio.js) ----------
+/* ---------- Palimpsest as a postcard (custom/paint-it-yourself/studio.js) ----------
    The painting is printed on the front, inside a narrow paper border; the card turns over about
    its upright axis to a postcard's back: the note on the left, the address side on the right with
    the stamp at its top. Each side hides once it is turned away, so the other never shows through. */
@@ -515,6 +515,36 @@ html:has(.viewer[open]) {overflow:hidden}
   .pc-cta {margin-top:10px; justify-self:center; text-align:center; font-size:16px}
 }
 @media (prefers-reduced-motion:reduce) {.postcard .card {transition:none} .postcard .face {transition:none}}
+
+/* Palimpsest: in the studio the card is a little smaller, so its notes have room around it. Each note
+   is a few words in pencil-cream with a thin line to what it is about (narrative.js, studio.js). */
+@media (min-width:601px) {
+  .paint-studio .stage {width:min(100%, calc((72svh - 116px) * 2.28)); padding:clamp(64px,10svh,130px) 0 clamp(56px,9svh,120px); justify-items:center}
+  .paint-studio .postcard {width:70%}
+  .paint-studio .pc-hint {width:70%; margin:0; text-align:right}
+}
+.pc-notes {position:absolute; inset:0; z-index:2; pointer-events:none}
+.pc-leads {position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+.pc-leads path {fill:none; stroke:#EFE6D8; stroke-width:1; stroke-linecap:round; stroke-linejoin:round; opacity:.6}
+.pc-note {position:absolute; margin:0; font:normal clamp(18px,1.3vw,22px)/1.02 var(--note); color:#EFE6D8; opacity:.86; text-wrap:pretty}
+.pc-note.top, .pc-note.bottom {text-align:center}
+.pc-note.left {text-align:right}
+.pc-notes.fresh .pc-note {animation:pc-note .9s var(--ease) both}
+.pc-notes.fresh .pc-leads path {stroke-dasharray:var(--len); stroke-dashoffset:var(--len); animation:pc-lead 1.1s .3s var(--ease) forwards}
+@keyframes pc-note {from {opacity:0; translate:0 5px}}
+@keyframes pc-lead {to {stroke-dashoffset:0}}
+.pc-mark {position:absolute; translate:-50% -50%; width:22px; height:22px; border-radius:50%; display:grid; place-items:center;
+  background:rgb(239 230 216 / .9); color:var(--brick); font:700 12px/1 var(--type); box-shadow:0 1px 3px rgb(0 0 0 / .35)}
+.pc-key {margin:4px 0 0; padding:0 0 0 1.3em; display:grid; gap:.55em; justify-self:stretch; font:normal 20px/1.02 var(--note); color:#EFE6D8; opacity:.86}
+.pc-key:empty, .paint-studio.writing .pc-key {display:none}
+/* beside the card: the story of this place on its front, the card's own message on its back */
+.pc-story, .pc-word {margin:0 0 1.1em; max-width:36ch}
+.pc-story[hidden], .pc-word[hidden] {display:none}
+.caption .pc-theme {margin:0 0 .55em; font:400 clamp(13px,.95vw,16px)/1.35 var(--title); letter-spacing:.16em; text-transform:uppercase; color:#E9D7A1}
+.caption .pc-theme i {display:block; margin-top:.15em; letter-spacing:.03em; text-transform:none; font-size:1.15em; opacity:.8}   /* the weather of the story */
+.caption .pc-tale {font:500 clamp(16px,1.1vw,19px)/1.42 var(--type); opacity:.92}
+.pc-turn {margin-top:.6em; font:normal clamp(22px,1.6vw,27px)/1.1 var(--note); color:#EFE6D8; opacity:.78}
+.pc-turn:hover {opacity:1}
 
 /* ---------- About: the text on four sheets, the question under the map ---------- */
 .title.static {text-align:center}   /* both lines centred on the page */

@@ -28,7 +28,7 @@ const papers = [
 // spread across the whole page keeps its shape when the desk is narrower than the page.
 // A sheet past the fifth gives its own width and height. note: a lined notebook page with those words; it is moved, not opened.
 // tone: the colour of the sheet's paper. level: which lies on top where they overlap (higher on top).
-// paint: true makes the sheet the "Paint it yourself" studio (custom/paint-it-yourself/) instead of a picture.
+// paint: true makes the sheet the "Palimpsest" studio (custom/paint-it-yourself/) instead of a picture.
 // lake: true makes the sheet open the living aurora (custom/aurora/) instead of a picture.
 // live: a page, plays that page's animation when the sheet is pressed (custom/live-sheet.js); image stays on the sheet.
 // A Vietnam desk piece from custom/vietnam/pieces.js: a face on the desk and a view of its own when opened.
@@ -338,12 +338,13 @@ function contents() {
     row.append(tag(name));
     main.querySelector('ol').append(row);
   });
+  // The passport first: its cover and lettering are there from the start, whatever the map and the rest still have to do.
+  const closePassport=passportBook(main.querySelector('.passport'));   // custom/passport.js
   const closeThread=thread(main.querySelector('.berg'));
   const edges=[...main.querySelectorAll('.map-sheet .paper i, .intro-sheet .paper i, .supporting .paper i')].map((el,i)=>tornEdge(el,i?4:5));
 
   const closeMap=worldMap(main.querySelector('.world-map'));
   const closeSuggestions=mapSuggestions(main.querySelector('.world-map'),main.querySelector('.map-question'));   // custom/world-map.js
-  const closePassport=passportBook(main.querySelector('.passport'));   // custom/passport.js
   return ()=>{closeMap?.();closeSuggestions();closePassport();closeThread();edges.forEach(close=>close())};
 }
 // The loose sheets: drag one anywhere on the page, click it to open it large.
@@ -460,7 +461,7 @@ function collection(desk,country) {
     if(asset.art) america.decorate(button,asset);
     else if(asset.ice) iceland.decorate(button,asset);   // the keepsakes on Iceland's desk: custom/iceland/objects.js
     else if(asset.paint || asset.lake || asset.cover) {   // the studio's (or the lake's, or a live piece's) sheet: its name, written on it
-      const name=asset.cover||(asset.paint?'Paint it yourself':'The lake at night');
+      const name=asset.cover||(asset.paint?'Palimpsest':'The lake at night');
       button.classList.add('paint-sheet');
       button.setAttribute('aria-label',name);
       const words=document.createElement('span');

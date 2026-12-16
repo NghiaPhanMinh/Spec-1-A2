@@ -331,6 +331,7 @@ const Forest = (() => {
     const job = { scene: s, planes, progress: 0, done: false };
     yield job;
     const things = plant(s);
+    job.things = things;                           // what was planted, for the reading of the place (narrative.js)
     yield* Atmosphere.sky(s, planes[0]);
     if (s.A.peaks && s.horizon > 60) yield* Atmosphere.mountains(s, planes[0]);
     if (s.horizon > 30) yield* Atmosphere.hills(s, planes[0]);

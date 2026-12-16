@@ -253,12 +253,14 @@ function paintCountryFlag(name) {
 // ---------- "which country should I go next?" ----------
 // Under the map, a question in pencil. Pressed, it opens a small card to write a country on; pinned, the
 // country goes onto the map as a little sticky note near the question, a little crooked, and stays there,
-// with every one left before it. They are kept in this browser (localStorage), so they are there next time.
-const SUGGEST = { key: 'about-suggestions', most: 24, longest: 40,
+// with every one left before it, for this visit only: they are kept in memory, not in the browser, so a
+// reload starts the map empty again (notes an earlier version kept in localStorage are cleared once).
+const SUGGEST = { key: 'about-suggestions', most: 24, longest: 40, left: [],
   tones: ['#E9D7A1', '#D7B3A8', '#B9C1A4', '#CAB277', '#BE847F', '#DFD2C2'] };   // sticky notes in the site's colours: yellow, pink, sage, straw, rose, cream
+try { localStorage.removeItem(SUGGEST.key); } catch {}   // what an earlier version kept between visits
 function mapSuggestions(host, question) {
-  const read = () => { try { return JSON.parse(localStorage.getItem(SUGGEST.key)) || []; } catch { return []; } };
-  const keep = list => { try { localStorage.setItem(SUGGEST.key, JSON.stringify(list.slice(-SUGGEST.most))); } catch {} };
+  const read = () => SUGGEST.left.slice();
+  const keep = list => { SUGGEST.left = list.slice(-SUGGEST.most); };
   // Where the n-th note lies: over the lower left of the map, above the question, in eight places a little
   // apart (four across, two down), each a little off; the next eight lie a little further on, and so on.
   function spot(n) {

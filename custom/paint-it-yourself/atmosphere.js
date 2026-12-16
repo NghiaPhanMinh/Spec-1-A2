@@ -96,6 +96,7 @@ const Atmosphere = (() => {
     for (let k = 0; k < n; k++) {   // the ranges sit near enough (z) that the air does not swallow them
       const f = k / Math.max(1, n - 1), z = .22 + k * .1, amp = tall * (1 - f * .55), base = horizon - 6 * (n - k), off = random(1000), pts = [];
       const peak = random(.15, .85), spread = random(.25, .55);
+      if (!k) s.summit = [peak * W, base - amp * .85];   // the highest range: where its peak stands, for narrative.js
       for (let x = -80; x <= W + 80; x += 24) {
         const u = x / W, r = 1 - Math.abs(noise(u * 3.2 + off, k * 3) * 2 - 1), r2 = 1 - Math.abs(noise(u * 9 + off, k * 3 + 1) * 2 - 1);
         pts.push([x, base - amp * (.35 + .65 * Math.exp(-(((u - peak) / spread) ** 2))) * (r * .78 + r2 * .22)]);

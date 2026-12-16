@@ -206,6 +206,8 @@
 .grille-veil {position:fixed; inset:-20px; z-index:58; pointer-events:none; filter:blur(2px); opacity:0; transition:opacity .3s ease-out}
 .grille-veil canvas {position:absolute; inset:0; width:100%; height:100%}
 .grille-veil.on {opacity:1}
+/* looking through the grille: the sheet is held up to the eye, so it is gone from the desk underneath */
+body.through-grille .grille-sheet {visibility:hidden}
 .look-hint {display:inline-block; margin-top:.6em; font:normal 1.15em/1.1 var(--note); opacity:.85}
 
 /* ---------- One physical scale for everything on the page ----------

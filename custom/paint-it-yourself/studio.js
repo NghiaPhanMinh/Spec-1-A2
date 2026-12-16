@@ -1,11 +1,14 @@
 /* =========================================================================
-   PAINT IT YOURSELF  (Afghanistan)
+   PALIMPSEST  (Afghanistan)
 
-   A small painting studio, opened from the "Paint it yourself" sheet on the desk.
+   A small painting studio, opened from the "Palimpsest" sheet on the desk.
    The forest is the Generative Forest (https://jjadeu.github.io/A2-Spec/). Its seven
-   generator files sit unchanged beside this one:
+   generator files sit beside this one (forestGenerator.js and atmosphere.js also note
+   what they planted and where the highest peak stands, for narrative.js):
      brush.js  palette.js  atmosphere.js  treeGenerator.js  flowerGenerator.js
      vegetationGenerator.js  forestGenerator.js
+   Each finished place is read by narrative.js, which gives it its part of the story:
+   a theme and its words beside the picture, and a few notes pointing into it.
    They were written for p5.js in global mode. Here they run inside the studio's own
    p5 instance: kit() reads them and hands them that instance's random(), noise(),
    createGraphics() and so on, so the site's other sketches are left alone.
@@ -18,7 +21,7 @@ const STUDIO = {
   files: ['brush', 'palette', 'atmosphere', 'treeGenerator', 'flowerGenerator', 'vegetationGenerator', 'forestGenerator'],
   exportUnit: 2.5,       // the saved picture is painted again at 2.5 x 1600 = 4000 pixels wide
   frameBudget: 26,       // milliseconds of painting per frame, as in the original
-  version: 8             // raise it when a generator file changes, so no browser keeps the old one
+  version: 9             // raise it when a generator file changes, so no browser keeps the old one
 };
 
 // The p5.js functions the forest calls, taken from the studio's instance.
@@ -233,10 +236,16 @@ function svgImage(svg, w, h, css = '') {
   });
 }
 
+// Beside the back of the card, where it is written on: what the card is for.
+const SPREAD_WORD = 'Every brushstroke here carries a story, as every voice carries something worth saying. ' +
+  'Take a piece of this landscape and write on it to someone you care about: what you believe, what you have seen, ' +
+  'what should not go unsaid. In Afghanistan, women keep speaking where it costs them far more. ' +
+  'Even the smallest voice deserves to be heard. Never lose the courage to speak.';
+
 function paintStudio(sheet) {
   const dialog = document.createElement('dialog');
   dialog.className = 'viewer studio paint-studio';
-  dialog.setAttribute('aria-label', 'Paint it yourself');
+  dialog.setAttribute('aria-label', 'Palimpsest');
   // The painting is the front of a postcard, inside a woven border (kilim.js). Turned over, its back is
   // a postcard's back: a note, who it is to and from, a stamp, and a line printed on it. Both sides are
   // always there; turning the card only shows one or the other, so nothing written or painted is lost.
@@ -260,10 +269,21 @@ function paintStudio(sheet) {
         </div>
       </div>
       <p class="pc-hint" aria-hidden="true">Click to turn it over</p>
+      <div class="pc-notes" aria-hidden="true"><svg class="pc-leads"></svg></div>
+      <ol class="pc-key" aria-label="Notes on this painting"></ol>
     </div>
     <div class="caption">
-      <h2>Paint it yourself</h2>
+      <h2>Palimpsest</h2>
       <p class="which" aria-live="polite"></p>
+      <div class="pc-story" aria-live="polite" hidden>
+        <p class="pc-theme"></p>
+        <p class="pc-tale"></p>
+        <button class="pc-turn" type="button" data-stroke>Turn it over and spread your word</button>
+      </div>
+      <div class="pc-word" hidden>
+        <p class="pc-theme">Spread your word</p>
+        <p class="pc-tale">${SPREAD_WORD}</p>
+      </div>
       <div class="tools">
         <button class="new" data-stroke>Take new one</button>
         <button class="take" data-stroke>Take the piece</button>
@@ -273,8 +293,10 @@ function paintStudio(sheet) {
   const find = s => dialog.querySelector(s);
   const holder = find('.canvas'), status = find('.which'), take = find('.take'), make = find('.new');
   const postcard = find('.postcard'), front = find('.front'), back = find('.back'), hint = find('.pc-hint'), printed = find('.pc-place');
+  const stage = find('.stage'), notesLayer = find('.pc-notes'), leads = find('.pc-leads'), key = find('.pc-key');
+  const story = find('.pc-story'), word = find('.pc-word');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let flipped = false, stampNow = -1, design = null, strikes = 0;
+  let flipped = false, stampNow = -1, design = null, strikes = 0, reading = null;
 
   // ---------- the woven border ----------
   const bandFor = w => Math.round(Math.max(18, Math.min(44, w * .042)));
@@ -312,8 +334,118 @@ function paintStudio(sheet) {
     postcard.classList.toggle('flipped', over);
     back.inert = !over; front.inert = over;
     hint.textContent = over ? 'Click to turn it back' : 'Click to turn it over';
+    // the painting's story and its notes belong to the front; the back has the card's own message
+    word.hidden = !over; story.hidden = over || !reading;
+    dialog.classList.toggle('writing', over);
     if (!still.matches) postcard.animate([{ transform: 'none' }, { transform: 'translateY(-1.2%) scale(1.035)', offset: .45 }, { transform: 'none' }], { duration: 900, easing: 'ease-in-out' });
+    if (over) placeNotes(); else setTimeout(placeNotes, still.matches ? 0 : 900);   // back on the front: once the card has turned
   }
+
+  // ---------- the story of this place, and notes pointing into it (narrative.js) ----------
+  // tell(): as soon as the generator has decided the place and planted it. annotate(): once it is painted.
+  function tell(scene, things) {
+    if (typeof Palimpsest === 'undefined') return;
+    reading = Palimpsest.read(scene, things);
+    const said = Palimpsest.tell(reading);
+    story.querySelector('.pc-theme').innerHTML = `${said.theme}<i>${said.mood}</i>`;
+    story.querySelector('.pc-tale').textContent = said.text;
+    story.dataset.story = said.key;
+    story.hidden = flipped;
+  }
+  let notes = [];
+  function annotate(scene, things) {
+    if (typeof Palimpsest === 'undefined') return;
+    reading = Palimpsest.read(scene, things);              // read again: the peaks are known only once painted
+    notes = Palimpsest.notes(reading);
+    placeNotes(true);
+  }
+  function forget() { reading = null; notes = []; story.hidden = true; placeNotes(); }
+  // Where a point of the picture (in its own pixels) is on the stage, as the card lies, before its slight turn.
+  function onStage([x, y]) {
+    const f = sketch?.studio?.frame(), h = holder.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    return f ? [h.left - s.left + f.ox + x * f.k, h.top - s.top + f.oy + y * f.k] : null;
+  }
+  // Each note in the margin nearest to what it is about, a thin line from it to that place. Where there
+  // is no margin (a phone), a small number on the picture, and the notes listed under the card.
+  function placeNotes(fresh = false) {
+    notesLayer.querySelectorAll('.pc-note, .pc-mark').forEach(n => n.remove());
+    leads.replaceChildren(); key.replaceChildren();
+    notesLayer.classList.toggle('fresh', fresh === true && !still.matches);
+    if (!notes.length || flipped || !dialog.open || sketch?.studio?.painting()) return;
+    const S = stage.getBoundingClientRect(), C = front.getBoundingClientRect(), H = hint.getBoundingClientRect();
+    const card = { l: C.left - S.left, t: C.top - S.top, r: C.right - S.left, b: C.bottom - S.top };
+    const room = { left: card.l, right: S.width - card.r, top: card.t, bottom: S.height - card.b };
+    const targets = notes.map(n => onStage(n.at));
+    if (targets.some(t => !t)) return;
+    leads.setAttribute('viewBox', `0 0 ${S.width} ${S.height}`);
+    const wide = room.top >= 48 && room.bottom >= 48 && S.width >= 620;
+    if (!wide) {                                         // numbers on the picture, the notes under the card
+      notes.forEach((n, i) => {
+        const m = document.createElement('span');
+        m.className = 'pc-mark'; m.textContent = i + 1;
+        Object.assign(m.style, { left: targets[i][0] + 'px', top: targets[i][1] + 'px' });
+        notesLayer.append(m);
+        const li = document.createElement('li'); li.textContent = n.text; key.append(li);
+      });
+      return;
+    }
+    const gap = Math.max(10, S.width * .012), width = Math.min(250, Math.max(150, S.width * .2));
+    const sides = { top: [], bottom: [], left: [], right: [] };
+    notes.forEach((n, i) => {
+      const [x, y] = targets[i];
+      const near = [['top', y - card.t], ['bottom', card.b - y], ['left', (x - card.l) * 1.6], ['right', (card.r - x) * 1.6]]
+        .filter(([side]) => side === 'top' || side === 'bottom' ? room[side] >= 48 : room[side] >= 120)
+        .sort((a, b) => a[1] + sides[a[0]].length * S.width * .3 - (b[1] + sides[b[0]].length * S.width * .3));   // spread over the sides
+      sides[near[0][0]].push(i);
+    });
+    const boxes = [];
+    for (const [side, list] of Object.entries(sides)) {
+      const across = side === 'top' || side === 'bottom';
+      list.sort((a, b) => targets[a][across ? 0 : 1] - targets[b][across ? 0 : 1]);
+      let reach = -Infinity;                               // where the last note on this side ends
+      for (const i of list) {
+        const el = document.createElement('p');
+        el.className = 'pc-note ' + side; el.textContent = notes[i].text;
+        const w = across ? width : Math.min(width, room[side] - gap * 1.5);
+        el.style.width = w + 'px';
+        notesLayer.append(el);
+        const h = el.offsetHeight, [tx, ty] = targets[i];
+        let x, y;
+        if (across) {
+          x = Math.max(reach + gap * 2, Math.min(S.width - w, Math.max(0, tx - w / 2)));
+          y = side === 'top' ? Math.max(0, card.t - gap - h) : card.b + gap;
+          if (side === 'bottom' && x + w > H.left - S.left - gap && y < H.bottom - S.top) y = Math.max(y, H.bottom - S.top + 4);   // below the hint
+          reach = x + w;
+        } else {
+          y = Math.max(reach + gap, Math.min(S.height - h, Math.max(0, ty - h / 2)));
+          x = side === 'left' ? card.l - gap - w : card.r + gap;
+          reach = y + h;
+        }
+        Object.assign(el.style, { left: x + 'px', top: y + 'px' });
+        boxes.push({ i, side, x, y, w, h });
+      }
+    }
+    // the leads: from the edge of each note to its place in the picture, ending in a small arrowhead
+    const ns = 'http://www.w3.org/2000/svg';
+    for (const { i, side, x, y, w, h } of boxes) {
+      const [tx, ty] = targets[i];
+      const from = side === 'top' ? [Math.max(x + 10, Math.min(x + w - 10, tx)), y + h + 3]
+        : side === 'bottom' ? [Math.max(x + 10, Math.min(x + w - 10, tx)), y - 3]
+        : side === 'left' ? [x + w + 3, Math.max(y + 8, Math.min(y + h - 8, ty))] : [x - 3, Math.max(y + 8, Math.min(y + h - 8, ty))];
+      const dx = tx - from[0], dy = ty - from[1], len = Math.hypot(dx, dy) || 1, bend = Math.min(26, len * .12) * (i % 2 ? 1 : -1);
+      const cx = (from[0] + tx) / 2 - dy / len * bend, cy = (from[1] + ty) / 2 + dx / len * bend;
+      const end = Math.atan2(ty - cy, tx - cx), a = 7;
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', `M${from[0].toFixed(1)} ${from[1].toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}` +
+        ` M${(tx - a * Math.cos(end - .45)).toFixed(1)} ${(ty - a * Math.sin(end - .45)).toFixed(1)} L${tx.toFixed(1)} ${ty.toFixed(1)} L${(tx - a * Math.cos(end + .45)).toFixed(1)} ${(ty - a * Math.sin(end + .45)).toFixed(1)}`);
+      path.style.setProperty('--len', Math.ceil(len * 1.2 + 20));
+      leads.append(path);
+    }
+  }
+  let placing = 0;
+  new ResizeObserver(() => { cancelAnimationFrame(placing); placing = requestAnimationFrame(() => placeNotes()); }).observe(stage);
+  find('.pc-turn').onclick = () => flip(true);
+
   front.onclick = () => flip(true);
   front.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(true); } };
   back.onclick = e => { if (!e.target.closest('input, textarea, label')) flip(false); };   // the paper turns it back, not the places to write
@@ -359,7 +491,7 @@ function paintStudio(sheet) {
       const format = formatNow(), [w, h] = Forest.FORMATS[format], need = Math.max(p.width / w, p.height / h) * p.pixelDensity();
       if (forest) forest.planes.forEach(g => g.remove());
       if (painting?.result && painting.result !== forest) painting.result.planes.forEach(g => g.remove());
-      wind?.stop();
+      wind?.stop(); forget();                                  // a new place: its story is not known yet
       forest = null; painting = { steps: Forest.paint(seed, format, p.constrain(need, .8, 1.5)) };
       p.clear(); p.loop();
     }
@@ -379,8 +511,10 @@ function paintStudio(sheet) {
           status.textContent = `Place no. ${seedNow}: ${forest.scene.name}`;
           printed.textContent = `No. ${seedNow}  ·  ${forest.scene.name}`;
         }
+        if (forest?.things && !painting.told) { painting.told = true; tell(forest.scene, forest.things); }   // planted: its story is known
         if (done) {
           painting = null;
+          annotate(forest.scene, forest.things);                  // painted: the notes can point into it
           if (!dialog.open) pin();                                // finished after the studio was closed
           wind?.start(forest.planes, place);                     // painted: now the wind may rise
           p.drawingContext.canvas.setAttribute('aria-label', `A painted place: ${forest.scene.name}, in ${forest.scene.family} colours. Place no. ${seedNow}.`);
@@ -417,9 +551,15 @@ function paintStudio(sheet) {
       c.width = w; c.height = Math.round(w * first.elt.height / first.elt.width);
       const x = c.getContext('2d');
       forest.planes.forEach(g => x.drawImage(g.elt, 0, 0, c.width, c.height));
-      return c.toDataURL('image/jpeg', .88);
+      return c;
     }
     p.studio = {
+      // where the picture lies in the canvas, as show() draws it with the eye at rest: its scale and offset
+      frame: () => {
+        if (!forest) return null;
+        const { W, H } = forest.scene, k = Math.max(p.width / W, p.height / H) * 1.035;
+        return { k, ox: (p.width - W * k) / 2, oy: (p.height - H * k) / 2 };
+      },
       fresh: () => (restamp(), begin(freshSeed())),
       snapshot,
       seed: () => seedNow,
@@ -577,7 +717,7 @@ function paintStudio(sheet) {
       const blob = await picture();
       if (!blob) throw new Error('no picture');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = `postcard-${sketch.studio.seed()}.png`;
+      a.href = URL.createObjectURL(blob); a.download = 'Palimpsest.png';
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 20000);
       say('Taken');
@@ -588,11 +728,24 @@ function paintStudio(sheet) {
   }
 
   function setBusy(on) { busy = on; make.disabled = take.disabled = on; }
-  // Out of the studio, the sheet on the desk shows the forest just painted; pressed, it opens the studio
-  // again on that same forest, with its card as it was left.
+  // Out of the studio, the sheet on the desk is the postcard as it was left: the forest just painted, inside
+  // its woven border, as on the card in the studio. Pressed, it opens the studio again on that same forest.
+  const grain = new Image();
+  grain.src = (getComputedStyle(document.documentElement).getPropertyValue('--grain').trim().match(/url\("?(.*?)"?\)$/s)?.[1] || '').replace(/\\"/g, '"');
   function pin() {
     const shot = sketch?.studio?.snapshot();
     if (!shot) return;
+    // the card at the sheet's own shape, 1200 pixels across, the border as wide as on the studio's card
+    const W = 1200, H = Math.round(W * (sheet.offsetHeight / sheet.offsetWidth || 1 / 1.6)), band = Math.round(W * .042), edge = band + Math.round(W * .015);
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = W; c.height = H;
+    x.fillStyle = '#F2EADC'; x.fillRect(0, 0, W, H);
+    if (grain.complete && grain.naturalWidth) { x.fillStyle = x.createPattern(grain, 'repeat'); x.fillRect(0, 0, W, H); }
+    if (design && typeof Kilim !== 'undefined') Kilim.paint(x, W, H, band, design);
+    const w = W - edge * 2, h = H - edge * 2, k = Math.max(w / shot.width, h / shot.height);   // the painting fills its window, as on the card
+    x.save(); x.beginPath(); x.rect(edge, edge, w, h); x.clip();
+    x.drawImage(shot, edge + (w - shot.width * k) / 2, edge + (h - shot.height * k) / 2, shot.width * k, shot.height * k);
+    x.restore();
     let img = sheet.querySelector('img.painted');
     if (!img) {
       img = new Image();
@@ -600,7 +753,7 @@ function paintStudio(sheet) {
       sheet.prepend(img);
       sheet.classList.add('has-painting');
     }
-    img.src = shot;
+    img.src = c.toDataURL('image/jpeg', .9);
   }
   async function fresh() {
     if (busy || !sketch?.studio) return;
@@ -619,6 +772,7 @@ function paintStudio(sheet) {
       .catch(() => { status.textContent = 'The forest could not be loaded.'; });
     requestAnimationFrame(weave);
     await both(0, 1, 280);
+    placeNotes();                            // the notes of a place painted before, where they belong
   }
   async function close() {
     if (stamping) return;

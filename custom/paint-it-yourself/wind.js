@@ -1,5 +1,5 @@
 /* =========================================================================
-   A LIGHT WIND OVER THE FINISHED FOREST  (Paint it yourself, Afghanistan)
+   A LIGHT WIND OVER THE FINISHED FOREST  (Palimpsest, Afghanistan)
 
    When the forest has been painted, its four planes (far to near) are not
    painted again. They are handed once to a WebGL canvas laid over the p5

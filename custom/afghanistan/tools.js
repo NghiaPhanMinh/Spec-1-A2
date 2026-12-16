@@ -2,8 +2,8 @@
    AFGHANISTAN: A BRUSH AND A PAIR OF SCISSORS ON THE DESK
    (as the pencil lies on the America page; their look is in pieces.css)
 
-   The brush opens "Paint it yourself" (custom/paint-it-yourself/); once it has
-   been used, its tip has paint on it. The scissors cut the diamonds out of the
+   The brush opens "Palimpsest" (custom/paint-it-yourself/); once it has
+   been used, its tip has moss-green paint on it. The scissors cut the diamonds out of the
    plum grille (pieces.js draws them in dashed lines until then); they open,
    and the cut diamonds fall as scraps on the desk, below, between the three
    pictures on the left and the painting on the right. Each change is a quick
@@ -39,14 +39,14 @@ const afghanTools = (() => {
       <path d="M70 6v14M76 6v14" stroke="#946C52" stroke-width="1" opacity=".6"/>
       <path d="M61 6.5 C42 5 18 9 2 13 C18 17 42 21 61 19.5 Z" fill="#2a1914"/>
       <path d="M58 9.5 C40 9.5 22 11 7 13 M58 16.5 C40 16.5 22 15 7 13" stroke="#472C23" stroke-width=".8" fill="none" opacity=".8"/>
-      ${painted ? `<path d="M34 8.2 C22 9.6 12 11 2 13 C12 15 22 16.4 34 17.8 Q38 13 34 8.2 Z" fill="#823730"/>
-      <circle cx="24" cy="16" r="1.4" fill="#505B3F"/>` : ''}
+      ${painted ? `<path d="M34 8.2 C22 9.6 12 11 2 13 C12 15 22 16.4 34 17.8 Q38 13 34 8.2 Z" fill="#505B3F"/>
+      <circle cx="24" cy="16" r="1.4" fill="#472C23" opacity=".5"/>` : ''}
      </g>
      <g opacity=".5" filter="url(#${id}-soft)">
       <path d="M100 17.5 L286 15.6" stroke="#1A0D0B" stroke-width="2.2"/>
       <path d="M100 9 L284 10.6" stroke="#FFF8EA" stroke-width="1.6" stroke-linecap="round"/>
       <path d="M63 8 H95" stroke="#FFF8EA" stroke-width="2" stroke-linecap="round"/>
-      ${painted ? `<path d="M30 10.5 C20 11.5 12 12.4 6 13" stroke="#F49AC1" stroke-width="1.4" fill="none"/>` : ''}
+      ${painted ? `<path d="M30 10.5 C20 11.5 12 12.4 6 13" stroke="#B9C1A4" stroke-width="1.4" fill="none"/>` : ''}
      </g>
     </g></svg>`;
   };
@@ -167,7 +167,7 @@ const afghanTools = (() => {
     const tools = document.createElement('div');
     tools.className = 'af-tools';
     tools.innerHTML = `
-      <button type="button" class="af-tool af-brush" aria-label="Pick up the brush: Paint it yourself">
+      <button type="button" class="af-tool af-brush" aria-label="Pick up the brush: Palimpsest">
         <span class="state clean">${brush(0)}</span><span class="state used">${brush(1)}</span></button>
       <button type="button" class="af-tool af-scissors" aria-label="Pick up the scissors: cut the diamonds out of the plum sheet">
         <span class="state shut">${scissors(0)}</span><span class="state open">${scissors(1)}</span></button>`;
@@ -232,10 +232,12 @@ afghanTools.look = () => {
   size();
   addEventListener('resize', size);
   requestAnimationFrame(() => veil.classList.add('on'));
+  document.body.classList.add('through-grille');   // the sheet is held up to the eye: it is no longer on the desk (pieces.css)
   const back = document.querySelector('.tag.back');
   back?.setAttribute('aria-label', 'Stop looking through the grille');
   const leave = () => {
     veil.classList.remove('on');
+    document.body.classList.remove('through-grille');
     setTimeout(() => veil.remove(), 300);
     back?.setAttribute('aria-label', 'Back to About');
     document.removeEventListener('click', onBack, true);

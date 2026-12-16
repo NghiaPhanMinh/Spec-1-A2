@@ -66,6 +66,12 @@ const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').repl
 function passportBook(button) {
   button.innerHTML = `<span class="cover">${passportCrest}<b>Passport</b><small>research journal</small></span><i class="band" aria-hidden="true"></i>`;
   button.setAttribute('aria-label', 'Open the passport');
+  // The lettering is in IM Fell English, which may still be on its way on a first visit. Once it is here,
+  // the cover is set again, so its words are drawn in it and never left blank behind the plum and the shadow.
+  document.fonts?.load('400 20px "IM Fell English"').then(() => {
+    const cover = button.querySelector('.cover');
+    cover?.replaceWith(cover.cloneNode(true));
+  }).catch(() => {});
 
   // a field: its text, or a blank line to fill in while it has none
   const escape = text => text.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]);
