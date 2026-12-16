@@ -201,4 +201,6 @@
 .vn-tool:focus-visible {outline:2px solid var(--brick); outline-offset:4px}
 .vn-washi {width:40%; translate:0 -30%; rotate:-7deg; transform-origin:0 50%}
 .vn-washi .state.pulled {width:100%}
-@media(max-width:760px) { .vn-washi {width:48%} }
+@media(min-width:761px) and (max-width:1279px) { .vn-washi {width:44%} }
+@media(max-width:760px) { .vn-washi {width:58%} }
+.desk .paint-sheet[aria-label="Walk to the kitchen"] > span {max-width:86%; text-align:center; font-size:min(clamp(30px,4.6vw,84px), 13cqw)}   /* on a smaller screen it keeps inside its card */

@@ -397,35 +397,46 @@ const vietnamPieces = (() => {
     const g = document.createElement('canvas'); g.width = u; g.height = v;
     const ctx = g.getContext('2d');
     // the wash: the photo blurred and warmed, laid down soft
-    const small = document.createElement('canvas'); small.width = Math.ceil(u / 4); small.height = Math.ceil(v / 4);
+    const small = document.createElement('canvas'); small.width = Math.ceil(u / 7); small.height = Math.ceil(v / 7);
     small.getContext('2d').drawImage(src, 0, 0, small.width, small.height);
-    ctx.filter = 'blur(3px)'; ctx.drawImage(small, -4, -4, u + 8, v + 8); ctx.filter = 'none';
+    ctx.filter = 'blur(6px)'; ctx.drawImage(small, -8, -8, u + 16, v + 16); ctx.filter = 'none';
+    // the colours the broad brush picks up: the photo softened, so it paints masses and not details
+    const soft = document.createElement('canvas'); soft.width = u; soft.height = v;
+    const sx = soft.getContext('2d'); sx.filter = 'blur(5px)'; sx.drawImage(src, 0, 0); const sd = sx.getImageData(0, 0, u, v).data;
+    const broad = (x, y) => { const i = ix(x, y) * 4; return [sd[i] * .92 + 18, sd[i + 1] * .92 + 10, sd[i + 2] * .88 + 2]; };
     ctx.fillStyle = 'rgba(120,80,40,.08)'; ctx.fillRect(0, 0, u, v);
     ctx.lineCap = 'round';
-    const stroke = (x, y, len, width, alpha) => {
+    const stroke = (x, y, len, width, alpha, pick = col) => {
       const gx = lum(x + 2, y) - lum(x - 2, y), gy = lum(x, y + 2) - lum(x, y - 2), edge = Math.hypot(gx, gy);
       const a = (edge > 0.02 ? Math.atan2(gy, gx) + Math.PI / 2 : vnoise(x * .01, y * .01) * Math.PI * 4) + (r() - .5) * .5;
-      const c = col(x, y), j = (r() - .5) * 14, dx = Math.cos(a) * len / 2, dy = Math.sin(a) * len / 2;
+      const c = pick(x, y), j = (r() - .5) * 26, dx = Math.cos(a) * len / 2, dy = Math.sin(a) * len / 2;
       ctx.strokeStyle = `rgba(${c[0] + j | 0},${c[1] + j | 0},${c[2] + j | 0},${alpha})`; ctx.lineWidth = width;
       ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.quadraticCurveTo(x + dy * .2, y - dx * .2, x + dx, y + dy); ctx.stroke();
     };
-    for (let i = 0; i < 2600; i++) stroke(r() * u, r() * v, 10 + r() * 12, 5 + r() * 4, .34);
-    for (let i = 0; i < 20000; i++) {
+    for (let i = 0; i < 4200; i++) stroke(r() * u, r() * v, 16 + r() * 22, 8 + r() * 7, .42, broad);   // broad, loaded strokes everywhere
+    for (let i = 0; i < 2400; i++) stroke(r() * u, r() * v, 9 + r() * 12, 4 + r() * 4, .5, broad);
+    for (let i = 0; i < 9000; i++) {
       const x = r() * u, y = r() * v, e = Math.hypot(lum(x + 2, y) - lum(x - 2, y), lum(x, y + 2) - lum(x, y - 2));
-      if (e < .03 && r() < .55) continue;                     // the fine brush goes where the detail is
-      stroke(x, y, 4 + r() * 6, 1.4 + r() * 2, .6);
+      if (e < .08) continue;                                   // a few fine marks, only where the cup's painting and edges are
+      stroke(x, y, 4 + r() * 7, 1.6 + r() * 2.2, .55);
     }
     const img = ctx.getImageData(0, 0, u, v), px = img.data;
     for (let y = 1; y < v - 1; y++) for (let x = 1; x < u - 1; x++) {
       const i = (y * u + x) * 4, dx = x / u - .5, dy = y / v - .5, vig = 1 - (dx * dx + dy * dy) * .5;   // a print's darker corners
       px[i] *= vig; px[i + 1] *= vig; px[i + 2] *= vig;
       const e = Math.hypot(L[y * u + x + 1] - L[y * u + x - 1], L[(y + 1) * u + x] - L[(y - 1) * u + x]);
-      if (e < .12) continue;
-      const f = Math.min(.42, (e - .12) * 1.5) * (.7 + vnoise(x * .05, y * .05) * .6);   // the edges drawn back in with umber
+      if (e < .16) continue;
+      const f = Math.min(.3, (e - .16) * 1.2) * (.7 + vnoise(x * .05, y * .05) * .6);   // the edges drawn back in with umber
       px[i] = px[i] * (1 - f) + 40 * f; px[i + 1] = px[i + 1] * (1 - f) + 26 * f; px[i + 2] = px[i + 2] * (1 - f) + 22 * f;
     }
     ctx.putImageData(img, 0, 0);
-    for (let i = 0; i < 260; i++) {                            // pigment pooled in the darks, the paper showing through in the lights
+    for (let i = 0; i < 14; i++) {                              // blooms: where the water ran back into the wash, a paler ring
+      const x = r() * u, y = r() * v, rr = 26 + r() * 50;
+      ctx.strokeStyle = `rgba(60,36,22,${.03 + r() * .04})`; ctx.lineWidth = 1 + r() * 1.5;
+      ctx.fillStyle = `rgba(250,240,222,${.02 + r() * .04})`;
+      ctx.beginPath(); for (let k = 0; k <= 18; k++) { const a = k / 18 * Math.PI * 2, j = .8 + r() * .35; ctx.lineTo(x + Math.cos(a) * rr * j, y + Math.sin(a) * rr * .8 * j); } ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    for (let i = 0; i < 360; i++) {                            // pigment pooled in the darks, the paper showing through in the lights
       const x = r() * u, y = r() * v, t = lum(x, y);
       if (t < .3) { ctx.fillStyle = `rgba(30,18,12,${.05 + r() * .08})`; ctx.beginPath(); ctx.ellipse(x, y, 6 + r() * 16, 4 + r() * 10, r() * 3, 0, Math.PI * 2); ctx.fill(); }
       else if (t > .8) { ctx.fillStyle = `rgba(250,244,232,${.1 + r() * .15})`; ctx.beginPath(); ctx.ellipse(x, y, 4 + r() * 10, 3 + r() * 6, r() * 3, 0, Math.PI * 2); ctx.fill(); }
