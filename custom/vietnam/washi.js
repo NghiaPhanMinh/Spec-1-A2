@@ -21,9 +21,31 @@ const vietnamWashi = (() => {
       <filter id="${id}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>
       <pattern id="${id}-tiles" patternUnits="userSpaceOnUse" x="0" y="118" width="${T * 6}" height="${T}"><image href="${TILES}" width="${T * 6}" height="${T}" preserveAspectRatio="none"/></pattern>
       <pattern id="${id}-wound" patternUnits="userSpaceOnUse" width="${T * 6}" height="${T}" patternTransform="rotate(90)"><image href="${TILES}" width="${T * 6}" height="${T}" preserveAspectRatio="none"/></pattern>
+      <pattern id="${id}-one" patternUnits="userSpaceOnUse" x="176" y="70" width="${T}" height="${T}"><image href="${TILES}" x="${-T * 2}" width="${T * 6}" height="${T}" preserveAspectRatio="none"/></pattern>
       <radialGradient id="${id}-core" cx=".5" cy=".5" r=".5"><stop offset=".72" stop-color="#A37E5C"/><stop offset=".86" stop-color="#C8A57E"/><stop offset="1" stop-color="#8C6648"/></radialGradient>
       <linearGradient id="${id}-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8EA" stop-opacity=".22"/><stop offset=".5" stop-color="#FFF8EA" stop-opacity=".08"/><stop offset="1" stop-color="#3D2A22" stop-opacity=".14"/></linearGradient>
     </defs>`;
+  // Two small scraps of paper torn off with it, lying half under the tape: a lined scrap with a word
+  // in pencil, and a bit of kraft with a torn corner of a tile on it. They are part of the same button.
+  const ragged = (pts, k) => pts.map(([x, y], i) => `${(x + Math.sin(i * 7.3 + k) * 1.6).toFixed(1)},${(y + Math.cos(i * 5.1 + k) * 1.6).toFixed(1)}`).join(' ');
+  const edge = (x0, y0, x1, y1, n) => Array.from({ length: n }, (_, i) => [x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]);
+  const scraps = id => {
+    const lined = [...edge(8, 66, 112, 58, 10), ...edge(112, 58, 120, 126, 8), ...edge(120, 126, 14, 132, 10), ...edge(14, 132, 8, 66, 8)];
+    const kraft = [...edge(150, 54, 238, 62, 9), ...edge(238, 62, 230, 130, 7), ...edge(230, 130, 168, 128, 6), ...edge(168, 128, 146, 100, 4), ...edge(146, 100, 150, 54, 5)];
+    return `<g class="scraps">
+      <g opacity=".45" filter="url(#${id}-soft)"><polygon points="${ragged(lined, 1)}" transform="translate(3 4)" fill="#1A0D0B"/><polygon points="${ragged(kraft, 2)}" transform="translate(3 4)" fill="#1A0D0B"/></g>
+      <g filter="url(#${id}-ink)">
+       <polygon points="${ragged(lined, 1)}" fill="#F6F1E6" stroke="#CDBFAA" stroke-width=".8"/>
+       <g stroke="#6E8CA5" stroke-width=".7" opacity=".55">${[74, 86, 98, 110, 122].map(y => `<path d="M12 ${y + 1} L116 ${y - 6}"/>`).join('')}</g>
+       <path d="M30 60 L33 130" stroke="#BE5A50" stroke-width=".9" opacity=".6"/>
+       <text x="40" y="100" transform="rotate(-5 40 100)" font-family="Reenie Beanie, cursive" font-size="17" fill="#3D2A22">the floor,</text>
+       <text x="44" y="115" transform="rotate(-5 44 115)" font-family="Reenie Beanie, cursive" font-size="17" fill="#3D2A22">kept.</text>
+       <polygon points="${ragged(kraft, 2)}" fill="#CDB08E" stroke="#A88A6A" stroke-width=".8"/>
+       <clipPath id="${id}-bit"><polygon points="${ragged(kraft, 2)}"/></clipPath>
+       <g clip-path="url(#${id}-bit)"><rect x="176" y="70" width="${T}" height="${T}" fill="url(#${id}-one)" transform="rotate(8 208 102)" opacity=".9"/></g>
+      </g>
+     </g>`;
+  };
   // the strip pulled out (four tiles, or five once pulled more), its end torn in a zigzag, and the roll it comes from
   const tape = (id, more) => {
     const len = (more ? 5 : 4) * T + 10, y0 = 118, y1 = y0 + T;
@@ -32,6 +54,7 @@ const vietnamWashi = (() => {
     tear += ` L${len} ${y1} Z`;
     return `<svg viewBox="-6 40 480 170" aria-hidden="true">${defs(id)}
      <g filter="url(#${id}-tooth)">
+      ${scraps(id)}
       <g filter="url(#${id}-ink)">
        <path d="${tear}" fill="url(#${id}-tiles)"/>
        <path d="${tear}" fill="url(#${id}-sheen)"/>

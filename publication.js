@@ -71,7 +71,7 @@ const documents = {
     {image:'assets/vietnam/still-214735.jpg', caption:'As the wear begins: the clean tiles at the door, the collage spreading towards the kitchen.', width:34, height:19.12, rest:[19,30,-2], tablet:[21,31,-2,38], phone:[33,30,-3,62]},
     {image:'assets/vietnam/still-907261.jpg', caption:'Near the end, just before a new floor is laid.', width:34, height:19.12, rest:[32,46,3], tablet:[36,47,3,38], phone:[36,50,2,62]},
     {image:'assets/vietnam/still-458103.jpg', caption:'Further into the wear: the pattern holds at the door; by the kitchen, brushstrokes and broken pieces.', width:34, height:19.12, rest:[72,27,2], tablet:[76,28,2,38], phone:[68,37,3,60]},
-    {...papers[4], rest:[45,34,2], tablet:[49,36,2,40], phone:[48,40,2,56], washi:true, cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', number:'Floor no.', which:''},
+    {...papers[4], rest:[45,34,2], tablet:[49,36,2,40], phone:[48,40,2,56], washi:true, cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', tools:true, keep:true},
     // small notes torn from a notebook, as on the Afghanistan desk
     {width:12,height:15.2, note:'the front of the house is for guests. the back is for her.', caption:'Written on the way home from the house.', rest:[89,27,4], tablet:[82,11,4,17], phone:[15,9,-4,26]},
     {width:12,height:15.2, note:'who has time to be tired?', caption:'What the aunt said when I asked if she was tired.', rest:[13,39,-2], tablet:[11,43,-2,17], phone:[85,12,5,26]},
@@ -776,11 +776,16 @@ function noteSheetStyle() {               // kept here with the code that needs 
     .note-leaf.look-kraft {--tone:#CDB08E; --lean:-1.1deg}
     .note-leaf.look-kraft .paper i {background:linear-gradient(100deg,transparent 48.6%,rgb(255 245 230 / .32) 49.4%,rgb(70 45 30 / .12) 50.3%,transparent 51.2%),var(--grain) var(--tone)}
     .note-leaf.look-kraft .text {color:#2A1A14}
+    @media (max-width:1279px) {   /* a smaller screen: smaller type */
+      .leaf.note-leaf .text {font-size:clamp(15px,.55rem + .95vw,20px)}
+      .leaf.note-leaf .text.sticky-text {font-size:clamp(19px,.75rem + 1.05vw,28px)}
+    }
     @media (max-width:760px) {
       .leaf.note-leaf.left, .leaf.note-leaf.right {flex-direction:column; align-items:flex-start}
       .leaf.note-leaf.right {align-items:flex-end}
-      .leaf.note-leaf .text {flex:none; width:92%}
-      .leaf.note-leaf .text.sticky-text {width:78%}
+      .leaf.note-leaf .text {flex:none; width:86%}
+      .leaf.note-leaf .text.sticky-text {width:74%}
+      .leaf.note-leaf.right .text {margin-left:auto}   /* left and right in turn, as on a wide screen */
       .leaf.note-leaf .spot-column {width:min(66vw,380px) !important; margin-top:-1vh !important; gap:3vh !important}   /* the pictures beside each sheet, stacked under it on the other side */
       .leaf.note-leaf.left .spot-column {align-self:flex-end}
       .leaf.note-leaf.right .spot-column {align-self:flex-start}
@@ -982,6 +987,7 @@ function countryPage(country) {
   if(usa) america.markings(copy);
   const closeBack=backTag();
   const closeStamp=usa?americaStamp(main,main.querySelector('.desk')):null;
+  const closeTileStamp=country.name==='Vietnam'&&typeof vietnamStamp==='function'?vietnamStamp(main):null;   // the tile stamp beside the newspaper: custom/vietnam/stamp.js
   const closeFlight=usa?americaFlight(main,copy):null;
   const closePainting=usa?notebookIllustration(main,permissionStudio):null;
   const closeLake=country.name==='Iceland'?icelandLake(main,country):null;   // the living lake under its text: custom/iceland/layout.js
@@ -994,7 +1000,7 @@ function countryPage(country) {
   });
   else closeDesk=collection(desk,country);
   const closeTuck=noteSheets[country.name]?tuckStickies(copy):null;
-  return ()=>{closeBack();closeStamp?.();closeFlight?.();closePainting?.();closeLake?.();closeScrap?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
+  return ()=>{closeBack();closeStamp?.();closeTileStamp?.();closeFlight?.();closePainting?.();closeLake?.();closeScrap?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
 }
 tornEdge(document.querySelector('.background'),3);
 let cleanup, turn=0;
