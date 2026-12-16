@@ -30,17 +30,18 @@ const articles = {
     "What kept me from despair was that the push for change wasn't coming from outside. Women who were denied care sued together, knowing the odds, and when they lost, they kept talking. A mother who lost her daughter has taken the fight to the ballot box. Voters in more than a dozen states have decided abortion questions themselves since the ruling. Even the people who defend the ban say they are protecting unborn life, and they agreed that doctors were afraid and needed clarity. A bipartisan fix passed in 2025, though the woman at the center of the case called it a tiny step forward and said it didn't make her feel safer. I left thinking about how much of what I saw moving forward was carried by women who spoke up when silence would have been easier. This notebook is my small response to them."
   ],
   "Iceland": [
-    "**Looking up**",
-    "The first night, the aurora came out over the harbour. One green band, unbroken, across the whole sky. I stood there a long time. It looked finished.",
-    "Iceland looks finished too. First in the world for gender equality, seventeen years in a row. 93% of the gap closed.",
-    "**The gap**",
-    "But 93% is not 100. The longer I watched, the more the band split and slid, then tried to close again.",
-    "The picture did not come by itself. In 1975, 90% of women stopped working for one day so the country would see them. Fifty years later they walked the same route again, because the gap is still there: women’s work is still paid less, and the ranking does not count violence against women at all. A professor here, asked how Iceland became a paradise for women, answered: “It isn’t.”",
-    "Being first is not the same as being equal.",
-    "**The lake**",
-    "I could not reach the sky. But the lake held the same light, and the lake was close enough to touch.",
-    "Along the bank there were footprints. 1975, and 2025: the same walk, fifty years apart.",
-    "When I touched the water, the light moved with my hand. The gaps could be pulled closed, but only while someone was holding them.",
-    "Maybe that is what the gap is. Not something far away to admire, but something within our power. The light holds because people walk, and keep holding it."
+    "**First in the world**",
+    "The first night, the aurora stretched over the harbour as one unbroken green band. It looked finished.",
+    "Iceland looks finished too: first in the world for gender equality, seventeen years in a row, with 93% of its gender gap closed.",
+    "**1975: the day women stopped**",
+    "On 24 October 1975 about 90% of Iceland’s women stopped working, paid and unpaid.",
+    "About 25,000 of them filled the main square in Reykjavík. For one day, the country saw how much they carried.",
+    "**2025: still walking**",
+    "Fifty years later, about 50,000 people came back. A history walk led along the water: past the city lake, over a buried stream, to a hill by the sea. Women are still paid less, and the ranking does not count violence against women.",
+    "A professor of gender studies, asked how Iceland became a paradise for women, answered: “It isn’t.”",
+    "**The lake: your turn**",
+    "By night the march had gone home. There were only footprints along the bank, and gaps in the light on the water.",
+    "When I touched it, the gaps closed, but only while I held them.",
+    "Equality is like that. It is within our power, and someone has to keep holding it."
   ]
 };
