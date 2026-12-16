@@ -268,7 +268,6 @@ function paintStudio(sheet) {
           </div>
         </div>
       </div>
-      <p class="pc-hint" aria-hidden="true">Click to turn it over</p>
       <div class="pc-notes" aria-hidden="true"><svg class="pc-leads"></svg></div>
       <ol class="pc-key" aria-label="Notes on this painting"></ol>
     </div>
@@ -292,7 +291,7 @@ function paintStudio(sheet) {
     </div>`;
   const find = s => dialog.querySelector(s);
   const holder = find('.canvas'), status = find('.which'), take = find('.take'), make = find('.new');
-  const postcard = find('.postcard'), front = find('.front'), back = find('.back'), hint = find('.pc-hint'), printed = find('.pc-place');
+  const postcard = find('.postcard'), front = find('.front'), back = find('.back'), printed = find('.pc-place');
   const stage = find('.stage'), notesLayer = find('.pc-notes'), leads = find('.pc-leads'), key = find('.pc-key');
   const story = find('.pc-story'), word = find('.pc-word');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -333,7 +332,6 @@ function paintStudio(sheet) {
     flipped = over;
     postcard.classList.toggle('flipped', over);
     back.inert = !over; front.inert = over;
-    hint.textContent = over ? 'Click to turn it back' : 'Click to turn it over';
     // the painting's story and its notes belong to the front; the back has the card's own message
     word.hidden = !over; story.hidden = over || !reading;
     dialog.classList.toggle('writing', over);
@@ -372,7 +370,7 @@ function paintStudio(sheet) {
     leads.replaceChildren(); key.replaceChildren();
     notesLayer.classList.toggle('fresh', fresh === true && !still.matches);
     if (!notes.length || flipped || !dialog.open || sketch?.studio?.painting()) return;
-    const S = stage.getBoundingClientRect(), C = front.getBoundingClientRect(), H = hint.getBoundingClientRect();
+    const S = stage.getBoundingClientRect(), C = front.getBoundingClientRect();
     const card = { l: C.left - S.left, t: C.top - S.top, r: C.right - S.left, b: C.bottom - S.top };
     const room = { left: card.l, right: S.width - card.r, top: card.t, bottom: S.height - card.b };
     const targets = notes.map(n => onStage(n.at));
@@ -414,7 +412,6 @@ function paintStudio(sheet) {
         if (across) {
           x = Math.max(reach + gap * 2, Math.min(S.width - w, Math.max(0, tx - w / 2)));
           y = side === 'top' ? Math.max(0, card.t - gap - h) : card.b + gap;
-          if (side === 'bottom' && x + w > H.left - S.left - gap && y < H.bottom - S.top) y = Math.max(y, H.bottom - S.top + 4);   // below the hint
           reach = x + w;
         } else {
           y = Math.max(reach + gap, Math.min(S.height - h, Math.max(0, ty - h / 2)));
@@ -449,7 +446,6 @@ function paintStudio(sheet) {
   front.onclick = () => flip(true);
   front.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(true); } };
   back.onclick = e => { if (!e.target.closest('input, textarea, label')) flip(false); };   // the paper turns it back, not the places to write
-  hint.onclick = () => flip();
   document.body.append(dialog);
   let sketch = null, kit = null, busy = false, stamping = false;
   const wind = typeof forestWind === 'function' ? forestWind(holder) : null;   // the breeze over a finished forest: wind.js
