@@ -14,6 +14,7 @@ function generate(id){
  }else if(id==='post'){
  face=sheet('front',greeting(g),.9)
  open=`<div class="reverse">${face}${sheet('verso',back(g),.9)}</div>`
+ face=open
  info='<button id="flip">Turn postcard over ↻</button>'
  }else if(id==='pay'){
  let slips=[0,1].map(i=>sheet('slip s'+i,pay(i,g)))
@@ -44,13 +45,13 @@ function fold(page,cover){
  return `<div class="hinges"><div class="center">${page}</div><div class="panel first" aria-hidden="true">${page}</div><div class="panel last" aria-hidden="true">${page}</div><div class="lid" aria-hidden="true">${cover}</div></div>`
 }
 // One physical instance of each object. The reading column holds the
-// postcard and taped notes. Only the six loose documents start on the desk.
+// postcard and taped notes. Only the five loose documents start on the desk.
 const plans={
  post:['Greetings from Texas',1.5],
  c:['Crossing state lines'],a:['Maternal health'],b:['Preventable deaths'],
  map:['Travel from Texas',1.04,[47,18,26,5],[75,9,41,6]],
- law:['Texas Health and Safety Code',2.318,[34,43,42,3],[44,22,77,3]],
- pay:['Annual earnings',1.19,[17,19,31,-6],[28,9,51,-6]],
+ law:['Texas Health and Safety Code',2.318,[37,39,42,3],[44,24,77,3]],
+ pay:['Annual earnings',1.19,[23,18,31,-6],[31,10,51,-6]],
  NM:['Dallas to Albuquerque',2.65,[77,14,32,-6],[56,33,77,-5]],
  KS:['Dallas to Wichita',2.65,[80,29,32,2],[45,44,77,2]],
  CO:['Dallas to Denver',2.65,[75,44,32,-3],[55,55,77,-3]]
@@ -64,22 +65,15 @@ function ready(){
 function passages([opening,work,ending]){
  return [...opening.split(/ (?=Doctors there)/),work,ending]
 }
-const beside=[['post'],['c'],['a','b']]
+const beside=[['post'],['map','c'],['a','b']]
 function flagCard(){   // the flag painted for About (custom/world-map.js)
  const flag=titleFlag('America',1)
  flag.classList.add('america-flag-card')
  return flag
 }
 function markings(copy){
- const heading=copy.previousElementSibling
- const header=document.createElement('div')
- header.className='america-heading'
- heading.replaceWith(header)
- header.append(flagCard(),heading)
-
- const [opening,travel,,closing]=copy.querySelectorAll('.leaf')
- // Choose two separate margins so the ink never lands over the article.
- const margins=[opening.querySelector('.text'),travel.querySelector('.beside'),closing]
+ const [greetings,travel]=copy.querySelectorAll('.beside')
+ greetings.append(flagCard())
  const arrival=rubberStamp(['United States','America','arrived'])
  arrival.classList.add('america-arrival')
  const countryName=arrival.querySelector('textPath')
@@ -88,21 +82,14 @@ function markings(copy){
  const banned=document.createElement('span')
  banned.className='america-banned'
  banned.textContent='Banned'
- for(const stamp of [arrival,banned]){
-  const [host]=margins.splice(Math.floor(Math.random()*margins.length),1)
-  const mount=document.createElement('div')
-  mount.className='america-stamp-space'
-  mount.style.setProperty('--stamp-offset',Math.round(12+Math.random()*60)+'%')
-  mount.style.setProperty('--stamp-angle',Math.round(-22+Math.random()*42)+'deg')
-  mount.append(stamp)
-  host.append(mount)
- }
+ greetings.prepend(arrival)
+ travel.prepend(banned)
 }
 function margin(sheet,i){
- if(i>0)movable(sheet.querySelector('.text'),sheet.querySelector('.paper'))
- if(!beside[i]){sheet.classList.add('wide');return}
+ sheet.classList.add("wide")
+ movable(sheet.querySelector('.text'),sheet.querySelector('.paper'))
+ if(!beside[i])return
  sheet.classList.add('paired')
- if(i===0)sheet.classList.add('bare')
  const box=document.createElement('div')
  box.className='us-art beside set'+i
  for(const id of beside[i]){

@@ -1,8 +1,9 @@
+body[data-page=america] main:has(.field-illustration){padding-bottom:0}
 /* Share the page width. Back stays in its original place in the dry margin. */
 [data-page=america] .back:has(+.field-illustration){position:relative;z-index:2;padding-bottom:0}
-.field-illustration{position:relative;width:100%;aspect-ratio:8/5;margin-top:-2.3vw;isolation:isolate}
+.field-illustration{position:relative;width:100%;aspect-ratio:8/5;margin-top:-2.3vw;isolation:isolate;overflow:clip}
 .field-illustration canvas{display:block;width:100%;height:auto;pointer-events:none}
-.field-illustration button{position:absolute;right:7%;top:clamp(65px,8.6vw,180px);width:clamp(140px,20%,330px);height:44px;touch-action:manipulation}
+.field-illustration button{position:absolute;right:0;bottom:0;width:clamp(220px,36%,780px);aspect-ratio:1.45;touch-action:manipulation}
 .field-illustration button i{display:block;position:absolute;left:0;width:100%;aspect-ratio:16;top:50%;rotate:-72deg;transform:translateY(-50%);filter:drop-shadow(0 1px 1px #1a0d0bd9) drop-shadow(2px 4px 3px #1a0d0b91);transition:transform .26s,filter .26s}
 .field-illustration button:is(:hover,:focus-visible):not([aria-disabled]) i{transform:translateY(-77%) rotate(1.5deg);filter:drop-shadow(1px 3px 2px #1a0d0b7a) drop-shadow(3px 9px 5px #1a0d0b82)}
 .field-illustration button[aria-disabled]{cursor:progress}
@@ -18,13 +19,13 @@
 .field-illustration i span:before{inset:0 93% 0 2%;background:var(--gold);border-inline:1px solid #674225}
 .field-illustration i span:after{inset:21% 7% 56% 22%;background:var(--gold);border-radius:40% 2px 2px 40%;box-shadow:0 2px 2px #160d0bb3}
 .field-illustration button i[hidden]{display:none}
-.field-illustration button .journal-pencil{aspect-ratio:18;rotate:-64deg;filter:drop-shadow(1px 2px 2px #3d2b224c)}
+.field-illustration button .journal-pencil{aspect-ratio:22;rotate:49deg;left:19%;top:51%;filter:drop-shadow(1px 2px 2px #3d2b224c)}
 .field-illustration button:hover:not([aria-disabled]) .journal-pencil{filter:drop-shadow(2px 3px 2px #3d2b2266)}
 .journal-pencil b{inset:0 3% 0 15%;border-radius:0;border-block:1px solid #7f543e;background:var(--grain),linear-gradient(#c89969 0 28%,#ab744a 28% 73%,#98603f 73%)}
 .journal-pencil b::before,.journal-pencil b::after,.journal-pencil em::after,.journal-pencil span::before,.journal-pencil span::after{display:none}
 .field-illustration .journal-pencil em{inset:0 auto 0 0;width:17%;height:auto;background:var(--grain),linear-gradient(90deg,#403631 0 26%,#d8b58c 26%);clip-path:polygon(0 52%,54% 21%,93% 0,100% 24%,94% 50%,100% 72%,93% 100%,54% 84%)}
 .field-illustration .journal-pencil span{inset:0 0 0 96%;border-radius:0 2px 2px 0;background:var(--grain) #694138}
-.field-illustration .draw-note{position:absolute;right:76%;top:90%;width:max-content;color:#694b3b;font:clamp(24px,3vw,45px)/1 var(--note);rotate:-8deg}
+.field-illustration .draw-note{position:absolute;right:70%;top:23%;width:max-content;color:#694b3b;font:clamp(24px,3vw,45px)/1 var(--note);rotate:-8deg}
 .field-illustration.drawing-started .draw-note{display:none}
-@media(max-width:600px){.field-illustration{margin-top:0}.field-illustration button{right:4%}}
+@media(max-width:600px){.field-illustration{margin-top:0}.field-illustration button{width:55%}}
 @media(prefers-reduced-motion:reduce){.field-illustration button i{transition:none}}
