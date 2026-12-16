@@ -2,7 +2,7 @@
 function leaveTape(piece) {
   const strips = piece.querySelectorAll('.tape');
   if (!strips.length) return;
-  const backing = piece.closest('main') || document.body;
+  const backing = piece.closest('.map-sheet, main') || document.body;
   const base = backing.getBoundingClientRect();
   for (const strip of strips) {
     const rect = strip.getBoundingClientRect();

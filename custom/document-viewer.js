@@ -158,6 +158,7 @@ function documentViewer(country, assets, sheets) {
     if (!busy) show(current + step);
   }  async function open(index) {
     show(index);
+    pressedOutside = false;
     dialog.showModal();
     dialog.scrollTop = 0;                    // a long page starts at its top, wherever focus landed
     fit?.();
@@ -176,7 +177,14 @@ function documentViewer(country, assets, sheets) {
   find('.next').onclick = () => turn(1);
   find('.close').onclick = close;
   dialog.oncancel = e => { e.preventDefault(); close(); };               // Escape
-  dialog.onclick = e => { if (e.target === dialog) close(); };           // beside the sheet
+  // A touch that opens a document on pointerup can send its click to the new backdrop.
+  let pressedOutside = false;
+  dialog.onpointerdown = e => { pressedOutside = e.target === dialog; };
+  dialog.onpointercancel = () => { pressedOutside = false; };
+  dialog.onclick = e => {
+    if (pressedOutside && e.target === dialog) close();
+    pressedOutside = false;
+  };
   dialog.onkeydown = e => {
     if (e.key === 'ArrowLeft') turn(-1);
     if (e.key === 'ArrowRight') turn(1);

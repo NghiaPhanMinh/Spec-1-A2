@@ -217,8 +217,7 @@
      postmark a 33 mm ring (the card is 56 mm with its cancel lines)
      the walls a 62 mm scrap of squared paper           index tags     lettered about 10 mm high
      the last lined note, beside the text: the 55 mm of the other one on the desk
-   The desk's own sheets (prints of 110 to 145 mm, the postcard-sized painting and grille, the paper
-   clips of 33 mm) were already in scale, and their tape follows their width. */
+   The desk's own sheets (prints of 110 to 145 mm, the postcard-sized painting and grille) were already in scale, and their tape follows their width. */
 body[data-page=afghanistan] {--mm:calc(clamp(170px,16vw,250px)/76)}
 @media (min-width:1101px) and (max-width:1899px) {body[data-page=afghanistan] {--mm:calc(max(170px,15vw)/76)}}
 @media (max-width:1100px) {body[data-page=afghanistan] {--mm:calc(min(40vw,230px)/76)}}
