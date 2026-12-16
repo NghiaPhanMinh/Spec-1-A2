@@ -22,7 +22,16 @@ function americaStamp(page, desk) {
   tool.type = 'button';
   tool.className = 'banned-stamp-tool';
   tool.setAttribute('aria-label', 'Banned stamp. Drag and release to stamp');
-  tool.innerHTML = '<span class="grip"></span><span class="wood"></span><span class="label">BANNED</span>';
+  tool.innerHTML = `<span class="wood"></span><span class="relief">
+    <svg viewBox="0 0 120 54" aria-hidden="true" fill="currentColor">
+      <path d="M14 45h38l4 5H10zM18 40h30l3 4H15z"/>
+      <g transform="translate(48 22) rotate(22)">
+        <rect x="-13" y="-13" width="26" height="26" rx="2"/>
+        <rect x="-17" y="-18" width="34" height="4" rx="1"/>
+        <rect x="-17" y="14" width="34" height="4" rx="1"/>
+        <path d="M14-3H29V3H14zM30-4L62-5Q69 0 62 5L30 4Z"/>
+      </g>
+    </svg></span>`;
   socket.append(tool);
   desk.after(socket);
 
@@ -125,6 +134,10 @@ function americaStamp(page, desk) {
     const width = Math.round(tool.offsetWidth * .95);
     stampAngle=-stampAngle;
     tool.style.rotate=stampAngle+'deg';
+    // Allow for the thickness of the wood above the rubber sole.
+    const offset=tool.offsetHeight*.09, angle=stampAngle*Math.PI/180;
+    x-=Math.sin(angle)*offset;
+    y+=Math.cos(angle)*offset;
     const ink = inkPrint(width,stampAngle);
     const height = ink.height / 2;
     const left = Math.round(x - width / 2);

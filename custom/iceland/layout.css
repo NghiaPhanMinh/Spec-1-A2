@@ -136,3 +136,5 @@
 .ice-shot-view .stage {aspect-ratio:1.45; width:min(100%,118svh)}
 .ice-shot-view .stage .ice-shot {position:absolute; left:50%; top:50%; translate:-50% -50%; width:92%; rotate:-1.5deg; cursor:default}
 .ice-shot-view .stage .ice-shot figcaption {font-size:clamp(20px,2vw,32px)}
+
+.lake .shot-note,.ice-shot figcaption,.lake .developing figcaption {font-family:var(--type);font-weight:600}

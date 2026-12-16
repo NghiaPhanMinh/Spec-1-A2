@@ -18,7 +18,7 @@ function liveSheet(sheet, asset) {
   dialog.setAttribute('aria-label', title || 'Animation');
   dialog.innerHTML = `
     <div class="stage">
-      <div class="easel"><div class="canvas"></div><i class="clip" aria-hidden="true"></i></div>
+      <div class="easel"><div class="canvas"></div></div>
     </div>
     <div class="caption">
       <h2></h2>

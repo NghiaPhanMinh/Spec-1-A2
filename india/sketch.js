@@ -1,5 +1,5 @@
 // India: builds the page around the text in index.html.
-// Layout and tools come from our group's site (NghiaPhanMinh/Spec-1-A2): paper edge, clips, tape, tucked notes.
+// Layout and tools come from our group's site (NghiaPhanMinh/Spec-1-A2): paper edge, tape, tucked notes.
 
 // ---------- inside the group's notebook: no paper of its own, and the frame as tall as this page ----------
 let frame = null;
@@ -13,7 +13,7 @@ if (frame) {
 // the same number always gives the same wobble, from 0 to 1
 const wobble = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
 
-// ---------- sheets: paper behind the text, then a clip or tape ----------
+// ---------- sheets: paper behind the text, then tape on sticky notes ----------
 const add = (parent, kind) => { const i = document.createElement('i'); i.className = kind; parent.append(i); return i; };
 
 document.querySelectorAll('.leaf').forEach((leaf, n) => {
@@ -26,7 +26,6 @@ document.querySelectorAll('.leaf').forEach((leaf, n) => {
   paper.className = 'paper';
   words.prepend(paper);
   tornEdge(add(paper, ''), 4, n * 37 + 5);
-  add(words, 'clip');
 });
 
 // the uneven edge of torn paper. seed: the same number gives the same edge
@@ -95,6 +94,7 @@ window.addEventListener('resize', () => document.querySelectorAll('.stage[open]'
   const show = n => {
     now = (n + things.length) % things.length;
     const thing = things[now], twin = thing.cloneNode(true), tone = getComputedStyle(thing).getPropertyValue('--tone');
+    twin.querySelectorAll('.tape').forEach(strip=>strip.remove());
     ['id', 'data-closer', 'tabindex', 'role', 'aria-label', 'style'].forEach(name => { twin.removeAttribute(name); });
     twin.classList.remove('piece', 'postcard', 'custom', 'cost', 'flag');   // no drag, no place on the page
     if (tone) { twin.style.setProperty('--tone', tone); }
@@ -151,7 +151,7 @@ pieces.forEach(piece => {
     far = Math.max(far, Math.hypot(e.pageX - start[0], e.pageY - start[1]));
     hand = [e.pageX, e.pageY];
     trail = trail.filter(([t]) => now - t < 90).concat([[now, ...hand]]);
-    if (far > 5) follow();   // under 5 pixels it is still a click
+    if (far > 5) { leaveTape(piece); follow(); }   // under 5 pixels it is still a click
     cancelAnimationFrame(creep); nearEdge(e.clientY + (frame ? frame.getBoundingClientRect().top : 0));
   };
   // held near the top or bottom of the screen, the page scrolls along, so a note can be carried all the way up

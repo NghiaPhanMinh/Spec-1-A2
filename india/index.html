@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>India</title>
     <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
   </head>
   <body>
     <article>
@@ -32,7 +32,7 @@
         </div>
 
         <figure class="piece postcard" data-closer="The Taj Mahal, made from the patterns of a saree. It looks like a palace. It is a tomb."><canvas width="720" height="405" data-saree="40"></canvas><i class="tape"></i></figure>
-        <aside class="piece note custom" data-closer="What I kept thinking while I read about child marriage."><span>i'm so tired of being told it's <b>tradition</b>.</span><i class="clip"></i></aside>
+        <aside class="piece note custom" data-closer="What I kept thinking while I read about child marriage."><span>i'm so tired of being told it's <b>tradition</b>.</span></aside>
 
         <div class="leaf sticky left piece">
           <p>Before sharing the post-mortem findings, staff called her parents and said it was suicide.</p>
@@ -53,7 +53,7 @@
           <p>and I honestly don't know what anyone thought money like that was supposed to fix, while they're still asking who else was in that room.</p>
         </div>
 
-        <aside class="piece note cost" data-closer="Rs 16 lakh was the price the panchayat put on Santadevi saying no."><span>why does a girl's <b>no</b> always cost so much?</span><i class="clip"></i></aside>
+        <aside class="piece note cost" data-closer="Rs 16 lakh was the price the panchayat put on Santadevi saying no."><span>why does a girl's <b>no</b> always cost so much?</span></aside>
 
         <div class="leaf left">
           <p>Looking back over everything I brought home from India, it feels like neither end of a woman's life is ever really left alone. The whole thing just leaves a bitter, heavy quiet aftertaste behind.</p>
@@ -63,13 +63,13 @@
         <div class="cluster">
           <figure class="piece" data-closer="The Taj Mahal was built for Mumtaz Mahal. She died in 1631, giving birth to her fourteenth child."><canvas width="720" height="405" data-saree="10"></canvas><i class="tape"></i></figure>
           <figure class="piece" data-closer="The same building in another saree. Every one is drawn by code, with its own patterns and colours."><canvas width="720" height="405" data-saree="18"></canvas><i class="tape"></i></figure>
-          <figure class="piece" data-closer="Beautiful from far away. You have to come closer to see what it is for."><canvas width="800" height="450" data-saree="12"></canvas><i class="clip"></i></figure>
+          <figure class="piece" data-closer="Beautiful from far away. You have to come closer to see what it is for."><canvas width="800" height="450" data-saree="12"></canvas></figure>
           <button class="piece card" id="open">Your own<br>saree creation<i class="tape"></i></button>
           <button class="piece lift" aria-expanded="false">
             <span class="slip"><small>Gender equality in India</small><b class="data">64.5%</b><span>131st out of 145 countries</span><span class="fine">World Economic Forum, 2026</span><em>so why is nothing changing?</em></span>
             <span class="lid"><span class="slip"><b>How equal<br>is India?</b><small>Lift to see</small><i class="tape"></i></span></span>
           </button>
-          <button class="piece report" data-open="clipping" aria-label="Open the newspaper clipping about Santadevi"><i class="clip"></i></button>
+          <button class="piece report" data-open="clipping" aria-label="Open the newspaper clipping about Santadevi"></button>
         </div>
 
       </div>
@@ -77,7 +77,7 @@
 
     <!-- the opened art -->
     <dialog class="stage" id="stage" aria-labelledby="name">
-      <div class="print"><div id="taj" role="img" aria-label="A Taj Mahal, painted and drawn in the patterns of saree fabric"></div><i class="clip"></i></div>
+      <div class="print"><div id="taj" role="img" aria-label="A Taj Mahal, painted and drawn in the patterns of saree fabric"></div></div>
       <div>
         <h2 id="name">Your own saree creation</h2>
         <p class="quiet" id="number"></p>
@@ -106,7 +106,7 @@
             <p>Santadevi</p>
           </div>
         </div></div>
-        <i class="clip"></i>
+
       </div>
       <div>
         <h2 id="report">One of the old reports</h2>
@@ -192,7 +192,8 @@
     </dialog>
 
     <script src="https://nghiaphanminh.github.io/Spec-1-A2/custom/hover-stroke.js"></script>     <!-- our group's pencil line under a word (data-stroke) -->
-    <script src="sketch.js"></script>     <!-- builds the sheets -->
+    <script src="../custom/leave-tape.js"></script>
+    <script src="sketch.js?v=2"></script>     <!-- builds the sheets -->
     <!-- my generative art: the Taj Mahal drawn from saree fabric -->
     <script src="flag.js"></script>
     <script src="patterns.js"></script>

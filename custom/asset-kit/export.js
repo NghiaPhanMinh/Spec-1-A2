@@ -6,7 +6,7 @@ const KIT = [
   ['postcard', 'aged postcard', 1],
   ['note', 'note + tape', 4],
   ['photo', 'old photo', 3],
-  ['clip', 'clip + twine', 1],
+  ['twine', 'twine', 1],
   ['torn', 'torn paper', 2],
   ['hatching', 'pencil hatching', 5],
   ['coffee', 'ink + coffee', 2],

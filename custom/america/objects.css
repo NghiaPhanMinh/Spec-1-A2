@@ -11,9 +11,8 @@
 .c .stock{padding:5cqw 6cqw;background:repeating-linear-gradient(0deg,transparent 0 5cqw,#74503d1a 5cqw 5.2cqw),repeating-linear-gradient(90deg,transparent 0 5cqw,#74503d1a 5cqw 5.2cqw),var(--texture),var(--tint)}
 .c svg{width:86%;margin-left:5%}
 .c .ink:nth-child(6){margin-top:2cqw}
-.piece.note:before,.memo:before{content:"";position:absolute;z-index:3;width:var(--tape);height:8cqw;top:-3cqw;left:var(--offset);rotate:var(--slant);background:var(--texture),repeating-linear-gradient(130deg,#cab27799 0 3px,#dfc997ad 3px 6px);clip-path:polygon(2% 0,100% 0,98% 25%,100% 40%,98% 80%,100% 100%,0 100%,2% 67%,0 50%)}
+.item .piece.note>.tape{position:absolute;z-index:3;translate:none;width:var(--tape);height:8cqw;top:-3cqw;left:var(--offset);rotate:var(--slant);background:var(--texture),repeating-linear-gradient(130deg,#cab27799 0 3px,#dfc997ad 3px 6px);clip-path:polygon(2% 0,100% 0,98% 25%,100% 40%,98% 80%,100% 100%,0 100%,2% 67%,0 50%)}
 .piece.b:after{content:"";position:absolute;bottom:0;right:0;border:6cqw solid #cfb77e;border-bottom-color:#dfd2bd;border-right-color:#dfd2bd;filter:drop-shadow(-2px -2px 2px #472c2340)}
-.s1:before,.ticket:before,.cover:not(.atlas):before{content:"";position:absolute;z-index:2;right:3%;top:-4%;width:3.3cqw;height:13cqw;border:.59cqw solid #a58a38;border-radius:3cqw;box-shadow:1px 1px 1px #472c23,inset 1px 1px 1px #f4dda1;rotate:var(--slant)}
 .front .stock,.verso .stock{aspect-ratio:1.5;padding:2.7%;background:var(--texture),url(../../assets/kit/postcard.webp) center/cover,#dfd2c2}
 .front svg{display:block;width:100%;height:100%;border:3px double var(--ink);opacity:var(--fade);mix-blend-mode:multiply}
 .front .stock:after{opacity:.32;background:radial-gradient(#472c23 16%,transparent 24%) 0 0/3px 3px,var(--texture)}
@@ -118,8 +117,6 @@ output{display:block;margin:10px 0;color:#ebd098}
 .map .hinges .stock:after{background:linear-gradient(90deg,transparent 32%,#74503d66 33.3%,#fff7e6 33.6%,transparent 35%,transparent 65%,#74503d55 66.6%,#fff7e6 67%,transparent 69%),linear-gradient(transparent 48%,#74503d55 50%,transparent 51%)}
 .item .s0{top:0;left:0}
 .item .s1{top:30%;left:1%}
-.s1:before{right:var(--offset);height:8cqw}
-.ticket:before{height:8cqw;right:2%}
 .ticket .stub{font-size:1.86cqw}
 .map .lid .stock{aspect-ratio:.627}
 .map .lid .atlas{height:100%}
@@ -204,7 +201,6 @@ output{display:block;margin:10px 0;color:#ebd098}
   [data-page=america] .set2 [data-slot=a]{top:calc(-1 * clamp(30px,4.7vw,80px))}
   [data-page=america] .leaf.paired:nth-child(2){flex-direction:row-reverse}
 }
-[data-page=america] .leaf:nth-child(4) .text>.clip{--clip-x:42%}
 [data-page=america] .beside {
   position:relative;
   flex:1;
@@ -230,7 +226,8 @@ output{display:block;margin:10px 0;color:#ebd098}
 [data-slot=c]{grid-column:1/6;margin-top:34%;rotate:-6deg;z-index:1}
 [data-slot=a]{grid-column:1/7;rotate:5deg;z-index:1}
 [data-slot=b]{grid-column:5/11;rotate:-6deg;margin-top:76%}
-.item.post {perspective:1200px}
+.item.post,.usa-view .display.post {perspective:1200px}
+.usa-view .display.post {cursor:pointer}
 @media(max-width:1100px){
   [data-page=america] .leaf.wide.paired {display:flex;flex-direction:column;align-items:stretch;gap:clamp(10px,2vw,22px)}
   [data-page=america] .leaf.paired .text{width:100%;flex:none}

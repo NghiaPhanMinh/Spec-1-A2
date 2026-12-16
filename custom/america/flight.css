@@ -1,6 +1,6 @@
 .america-wire.thread {
  --unit:.65;
- z-index:54;
+ z-index:-2;
 }
 .america-wire.thread path:nth-child(odd) {
  stroke:var(--earth);
@@ -11,7 +11,7 @@
 }
 .america-wire-pin {
  position:absolute;
- z-index:56;
+ z-index:-1;
  width:clamp(9px,.85vw,16px);
  aspect-ratio:1;
  translate:-50% -50%;
@@ -20,42 +20,6 @@
  box-shadow:1px 2px 3px #49281b88,inset 0 1px 1px #e6bba2a0;
  pointer-events:none;
 }
-.america-plane {
- position:absolute;
- left:0;
- top:0;
- z-index:55;
- width:clamp(46px,5.3vw,90px);
- pointer-events:none;
-}
-
-.america-flight-tag {
- position:absolute;
- left:0;
- top:0;
- width:clamp(13px,1.7vw,24px);
- height:clamp(22px,2.6vw,42px);
- transform:translate(-50%,-27%);
- background:var(--grain) #e3d4b7;
- clip-path:polygon(0 0,100% 0,100% 76%,50% 100%,0 76%);
- mask-image:radial-gradient(circle at 50% 27%,transparent 0 12%,black 14%);
-}
-.airplane-cutout {
- position:absolute;
- left:0;
- top:clamp(16px,1.8vw,28px);
- display:block;
- width:75%;
- transform:translateX(-50%) rotate(var(--flight-angle,0deg));
- transform-origin:50% 28%;
- stroke-linecap:round;
- stroke-linejoin:round;
-}
-.airplane-cutout .cut-edge {fill:#f1e7cf;stroke:#f1e7cf;stroke-width:5}
-.airplane-outline {fill:none;stroke:#59463d;stroke-width:1.55}
-.airplane-scribble {fill:none;stroke:#705f56;stroke-width:1;opacity:.85}
-
-
 /* Use the pre-rendered notebook texture while this journal is open. */
 body[data-page=america] .document {
  filter:none;

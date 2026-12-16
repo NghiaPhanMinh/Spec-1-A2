@@ -145,13 +145,6 @@ function backTag() {
   addEventListener('resize',later);
   return ()=>{a.remove();string.remove();sizes.disconnect();removeEventListener('resize',later)};
 }
-// A silver paper clip on the top edge of a sheet: the clip of assets/kit/clip.webp, made silver in style.css.
-function clip() {
-  const el=document.createElement('i');
-  el.className='clip';
-  el.ariaHidden='true';
-  return el;
-}
 // A strip of washi tape across the top edge of a sheet, drawn in style.css.
 function tape() {
   const el=document.createElement('i');
@@ -161,7 +154,6 @@ function tape() {
   return el;
 }
 // Pictures saved from the p5.js sketch in custom/asset-kit/. They are decoration only.
-// The ones that are paper get a clip, so they come wrapped: <span class="scrap ..."><img><i class="clip"></span>.
 const paperScraps=['torn','journal'];     // the sticky note and the photo stay unclipped
 function scrap(name) {
   if(name==='kitchen') return kitchenPhoto();   // generated on every visit: custom/vietnam-kitchen.js
@@ -173,7 +165,7 @@ function scrap(name) {
   const wrap=document.createElement('span');
   wrap.className=img.className+' held-scrap';
   img.className='';
-  wrap.append(img,clip());
+  wrap.append(img);
   return wrap;
 }
 // Decoration beside each sheet of a country's text, in order. A sheet with none is laid out wide.
@@ -194,11 +186,11 @@ const scraps={
 const pinned={
   Afghanistan:{
     0:{flag:true, stamp:['Kabul','Afghanistan','arrived'], sticky:'it just really sad knowing that i cant do anything at the moment...', stickyCaption:afghanPieces.captions.sticky, swatch:true},
-    1:{postmark:['Kabul','Afghanistan','15 VIII 21'], tags:['Quiet resistance','Allies'], walls:true, unclipped:true},
-    2:{picture:2, unclipped:true},
+    1:{postmark:['Kabul','Afghanistan','15 VIII 21'], tags:['Quiet resistance','Allies'], walls:true},
+    2:{picture:2},
     3:{picture:7}                                        // the last note, under the red picture
   },
-  Iceland:{1:{picture:[4,3], unclipped:true}, 2:{picture:[2,5], unclipped:true}}          // no clips: washi from custom/iceland/scrapbook.js holds them. beside the gap: the 1975 flyer and the route map; beside the lake: the ranking and the march's words (custom/iceland/layout.css)
+  Iceland:{1:{picture:[4,3]}, 2:{picture:[2,5]}}          // no clips: washi from custom/iceland/scrapbook.js holds them. beside the gap: the 1975 flyer and the route map; beside the lake: the ranking and the march's words (custom/iceland/layout.css)
 };
 // A rubber stamp in red ink, drawn as SVG; the ink is broken up by noise so it looks pressed by hand.
 let stamps=0;
@@ -327,7 +319,6 @@ function contents() {
       <p class="note-below" aria-hidden="true">harder to notice. still there.</p>
     </div>
   </section>`;
-  main.querySelector('.map-sheet').append(clip());
   main.querySelector('h1').textContent=info.heading;
   main.querySelector('.subtitle').textContent=info.subheading;
   // The text on four sheets: the first paragraph, the second and third, then the fourth under the map and the fifth beside the iceberg.
@@ -341,7 +332,6 @@ function contents() {
   paragraphs(main.querySelector('.intro-sheet.third'),[fourth]);
   paragraphs(main.querySelector('.supporting'),[fifth]);
   main.querySelector('.intro-sheet.first').prepend(postmark(['Departure','Five countries','SDG 5']));   // stamped on the first sheet, top right
-  main.querySelectorAll('.intro-sheet, .supporting').forEach(sheet=>sheet.append(clip()));
   countries.forEach(({name},i)=>{
     const row=document.createElement('li');
     if(i>1) row.className='under';      // below the waterline
@@ -437,6 +427,7 @@ function loose(el,caption) {
     dx=e.clientX-grip.x;
     dy=e.clientY+scrollY-grip.y;
     travel=Math.max(travel,Math.hypot(e.clientX-grip.from[0],e.clientY-grip.from[1]));
+    if(travel>4) leaveTape(el);
     put();
     throwing.track(e.clientX,e.clientY+scrollY);
   };
@@ -453,9 +444,9 @@ function collection(desk,country) {
   const {assets}=country, pictures=assets.filter(a=>!a.paint && !a.lake && !a.live);
   pictures.forEach(a=>{if(a.note || a.grille) a.inspect=true});   // a note opens as a larger copy of itself
   const spread=()=>Math.max(1,desk.clientHeight/desk.clientWidth/.59);   // the taller desk of a phone spreads them out
-  // Two of the five are clipped and three taped, or the other way round: a new mix on every visit.
-  const clips=Math.random()<.5?2:3;
-  const held=assets.map((_,i)=>i).sort(()=>Math.random()-.5).map((_,i)=>i<clips);
+  // Two of the five are loose and three taped, or the other way round: a new mix on every visit.
+  const loose=Math.random()<.5?2:3;
+  const looseSheets=assets.map((_,i)=>i).sort(()=>Math.random()-.5).map((_,i)=>i<loose);
   const order=assets.map((_,i)=>i).sort(()=>Math.random()-.5);
   const sheets=assets.map((asset,index)=>{
     asset.base??={width:asset.width, rest:asset.rest};      // where it lies until it is moved
@@ -518,7 +509,7 @@ function collection(desk,country) {
       const strip=tape();
       strip.dataset.hue=asset.tapeHue;
       button.append(strip);
-    } else if(!asset.art && !asset.ice) button.append(asset.note||held[order[index]]?clip():tape());
+    } else if(!asset.art && !asset.ice && !asset.note && !looseSheets[order[index]]) button.append(tape());
     if(asset.fixed){
       button.className='us-art pinned-note';
       button.removeAttribute('style');
@@ -564,6 +555,7 @@ function collection(desk,country) {
       throwing.track(e.clientX,e.clientY+scrollY);
       if(!moved) {
         if(Math.hypot(e.clientX-grip.x,e.clientY+scrollY-grip.y)<6) return;      // still a click
+        leaveTape(button);
         moved=true;
         asset.moved=true;                    // it no longer follows its spot beside the text
         try {button.setPointerCapture(e.pointerId)} catch {}   // the pointer may already be gone
@@ -737,8 +729,6 @@ function noteSheetStyle() {               // kept here with the code that needs 
     .leaf.note-leaf .text {flex:0 1 64%}
     .leaf.note-leaf.left {--lean:-.6deg}
     .leaf.note-leaf.right {--lean:.7deg}
-    .leaf.note-leaf.left .text > .clip {--clip-x:7%; --clip-turn:0deg}
-    .leaf.note-leaf.right .text > .clip {--clip-x:86%; --clip-turn:4deg}
     .leaf.note-leaf > .scrap {width:min(24vw,340px); margin-top:2vh}
     .spot-column {position:relative}
     .spot-column > .under-spot {position:absolute; left:-34%; top:22%; width:70%; pointer-events:auto}
@@ -746,7 +736,7 @@ function noteSheetStyle() {               // kept here with the code that needs 
     mark.marker {color:inherit; padding:0 .12em; margin:0 -.06em; -webkit-box-decoration-break:clone; box-decoration-break:clone;
       background:linear-gradient(176deg,transparent 18%,rgb(236 132 104 / .5) 20% 84%,transparent 86%)}
     .flag-heading.flag-right .title-flag {grid-column:3; justify-self:end; margin-right:5vw; rotate:5deg; top:calc(clamp(48px,9vh,120px) + 3vh + clamp(30px,4.6vw,80px)); z-index:6}
-    .leaf.note-leaf .text.sticky-text {flex:0 1 44%; padding:2.2em 1.4em 1.5em 1.6em; font:normal clamp(25px,1.15rem + .85vw,36px)/1.1 var(--note); color:var(--brick); filter:var(--lift); rotate:-2deg}
+    .leaf.note-leaf .text.sticky-text {flex:0 1 44%; padding:2.2em 1.4em 1.5em 1.6em; font:500 clamp(20px,1rem + .55vw,28px)/1.28 var(--type); color:var(--brick); filter:var(--lift); rotate:-2deg}
     .leaf.note-leaf.right .text.sticky-text {rotate:2.5deg}
     .sticky-text::before {content:''; position:absolute; z-index:-1; inset:0; background:var(--grain) #E9D7A1; clip-path:polygon(0 1%,100% 0,99% 97%,100% 100%,2% 99%)}
     .sticky-text > .tape {--w:clamp(80px,7vw,120px); --tape-x:46%; --tape-turn:-3deg}
@@ -795,7 +785,7 @@ function noteSheetStyle() {               // kept here with the code that needs 
     }`;
   document.head.append(noteStyle);
 }
-// Lays one paragraph's sheet: a note of paper with a clip, or a sticky note with tape.
+// Lays one paragraph's sheet: a note of paper resting loose, or a sticky note with tape.
 function noteSheet(sheet,text,paper,note,country,i) {
   noteSheetStyle();
   sheet.classList.add('note-leaf',note.side);
@@ -806,7 +796,6 @@ function noteSheet(sheet,text,paper,note,country,i) {
     text.append(tape());
   } else if(note.look==='grid') text.append(tape());
   else if(note.look==='card') text.append(tape(),tape());
-  else text.append(clip());
   if(deskSpots[country.name]?.[i]) {
     const column=spotColumn(country,i);
     if(note.tall) column.style.width='min(31vw,460px)', column.style.marginTop='calc(-1 * clamp(34px,6vh,70px) - 26px)';
@@ -907,7 +896,7 @@ function countryPage(country) {
   // India's full-page p5 sketch has its own typography and global callbacks.
   if(country.name==='India'){
     const page=document.createElement('iframe');
-    page.src='india/index.html';
+    page.src='india/index.html?v=2';
     page.title='India — journal';
     page.style.cssText='display:block;width:100%;aspect-ratio:1920/10360;border:0;position:relative';
     page.setAttribute('scrolling','no');
@@ -968,7 +957,6 @@ function countryPage(country) {
     else if(!picture) sheet.classList.add('wide');            // no decoration: one long sheet across the page
     else if(i===0) sheet.classList.add('bare');          // the opening text sits on the page itself
     const pin=pinned[country.name]?.[i];
-    if(!sheet.matches('.bare') && !pin?.unclipped) text.append(clip());
     if(picture==='kitchen' || picture==='spots' && i===0) sheet.classList.add('picture-left');   // the photo first, the text beside it
     if(picture && picture!=='spots') sheet.append(scrap(picture));
     if(picture==='stamp') sheet.append(scrap('postmark'));
@@ -1040,6 +1028,6 @@ async function route() {
   main.getAnimations().forEach(a=>a.cancel());
   if(mine>1) fade(0,1,320).then(()=>main.getAnimations().forEach(a=>a.cancel()));
 }
-document.querySelector('.document').append(clip());history.scrollRestoration='manual';
+history.scrollRestoration='manual';
 window.addEventListener('hashchange',route);
 route();

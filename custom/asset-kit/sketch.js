@@ -15,7 +15,7 @@ const PAL = {
 };
 const ASSETS = ['aged postcard', 'gouache stain', 'torn paper', 'note + tape', 'pencil hatching',
   'stamp', 'postmark', 'hand marks', 'index tags', 'postcard frame',
-  'dry brush', 'old photo', 'journal page', 'ink + coffee', 'clip + twine', 'watercolour brush'];
+  'dry brush', 'old photo', 'journal page', 'ink + coffee', 'twine', 'watercolour brush'];
 const KEYS = '1234567890qwerty';
 const BRUSH = ['clay', 'straw', 'wood', 'brick', 'red', 'plum', 'moss', 'olive', 'brass', 'rose', 'sage', 'soot'];
 let strokes = [], path = null, brushSel;
@@ -341,11 +341,8 @@ const DRAW = {
     for (let k = 0; k < 70; k++) { const a = random(TWO_PI), r = random(80, 300); gg.circle(450 + cos(a) * r, 450 + sin(a) * r, random(3, 16)); }
     dryErase(gg, 0.12);
   },
-  'clip + twine'(gg) {
+  'twine'(gg) {
     const arc = (cx, cy, r, a0, a1, n = 30) => { const o = []; for (let t = 0; t <= n; t++) o.push([cx + r * cos(a0 + (a1 - a0) * t / n), cy + r * sin(a0 + (a1 - a0) * t / n)]); return o; };
-    const clip = [[330, 560], [330, 230], ...arc(380, 230, 50, PI, TWO_PI), [430, 640], ...arc(395, 640, 35, 0, PI), [360, 290]];
-    shadow(gg, () => { gg.noFill(); gg.stroke('#9A7F45'); gg.strokeWeight(14); gg.beginShape(); clip.forEach(p => gg.vertex(p[0], p[1])); gg.endShape(); }, 6, 8, 8, 90);
-    gg.stroke(C('#E3CF96', 180)); gg.strokeWeight(4); gg.beginShape(); clip.forEach(p => gg.vertex(p[0] - 3, p[1] - 3)); gg.endShape();
     const tw = [[...Array(50)].map((_, t) => [520 + t * 6, 300 + sin(t / 7) * 30]), arc(640, 420, 70, -HALF_PI, PI * 1.3, 40), arc(560, 470, 60, 0, PI * 1.6, 36), [[600, 470], [540, 720], [520, 800]], [[600, 470], [700, 700], [740, 790]]];
     tw.forEach(p => { inkLine(gg, p, 7, PAL.clay, 255, 1.5); inkLine(gg, p, 2, PAL.brick, 160, 2.5); });
   }

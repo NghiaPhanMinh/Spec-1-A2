@@ -122,3 +122,7 @@
 
 /* ---------- the pen-and-wash drawing after the story: custom/iceland/lakeside.html ---------- */
 .lakeside-art {display:block; width:min(100%,1500px); aspect-ratio:16/10; margin:clamp(10px,3vw,50px) auto 0; border:0; background:transparent; color-scheme:normal; mix-blend-mode:multiply; pointer-events:none}
+
+.ice-print figcaption,.news .pencil,.ice-map text,.ice-view .years button,.ice-view .more .hint {
+ font-family:var(--type);font-weight:600
+}

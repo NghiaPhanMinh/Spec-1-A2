@@ -25,7 +25,7 @@ body[data-page=america] main:has(.field-illustration){padding-bottom:0}
 .journal-pencil b::before,.journal-pencil b::after,.journal-pencil em::after,.journal-pencil span::before,.journal-pencil span::after{display:none}
 .field-illustration .journal-pencil em{inset:0 auto 0 0;width:17%;height:auto;background:var(--grain),linear-gradient(90deg,#403631 0 26%,#d8b58c 26%);clip-path:polygon(0 52%,54% 21%,93% 0,100% 24%,94% 50%,100% 72%,93% 100%,54% 84%)}
 .field-illustration .journal-pencil span{inset:0 0 0 96%;border-radius:0 2px 2px 0;background:var(--grain) #694138}
-.field-illustration .draw-note{position:absolute;right:53%;top:28%;width:max-content;color:#694b3b;font:clamp(24px,3vw,45px)/1 var(--note);rotate:-8deg}
+.field-illustration .draw-note{position:absolute;right:53%;top:28%;width:max-content;color:#694b3b;font:600 clamp(18px,1.8vw,32px)/1.1 var(--type);rotate:-8deg}
 .field-illustration.drawing-started .draw-note{display:none}
 @media(max-width:600px){.field-illustration{margin-top:-20px}.field-illustration button{right:-9vw;width:86%;min-width:0}.field-illustration .draw-note{right:53%;font-size:clamp(15px,4.5vw,25px)}}
 @media(prefers-reduced-motion:reduce){.field-illustration button i{transition:none}}

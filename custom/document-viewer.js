@@ -108,6 +108,7 @@ function documentViewer(country, assets, sheets) {
       const source = assets[current].inspect === true ? sheets[current] : assets[current].inspect;
       const w = source.offsetWidth, h = source.offsetHeight, copy = source.cloneNode(true);
       copy.classList.remove('held');
+      copy.querySelectorAll('.tape').forEach(strip=>strip.remove());
       copy.removeAttribute('tabindex');
       copy.style.cssText = `position:relative;inset:auto;margin:0;translate:none;rotate:none;transform:none;width:${w}px;height:${h}px;max-width:none;z-index:auto;filter:none;pointer-events:none`;
       exhibit.removeAttribute('style');
@@ -131,11 +132,11 @@ function documentViewer(country, assets, sheets) {
     exhibit.style.setProperty('--tone', getComputedStyle(sheets[current]).getPropertyValue('--tone'));
     exhibit.style.aspectRatio = width + '/' + height;
     exhibit.style.width = Math.min(82, 88 / 1.45 * width / height) + '%';   // of the stage, which is 1.45 wide to 1 high
-    const framed = assets[current].framed, hold = sheets[current].querySelector('.clip, .tape');
+    const framed = assets[current].framed;
     exhibit.style.background = framed ? 'none' : '';    // a framed picture brings its own paper and shadow
     exhibit.style.padding = framed ? '0' : '';
     exhibit.style.boxShadow = framed ? 'none' : '';
-    exhibit.replaceChildren(...(hold ? [hold.cloneNode(true)] : []));   // held the same way as on the desk
+    exhibit.replaceChildren();
     if (assets[current].canvas) {              // a picture drawn on the page: copied as it is now
       const from = assets[current].canvas, copy = document.createElement('canvas');
       copy.width = from.width; copy.height = from.height;

@@ -230,3 +230,7 @@
 
 /* the desk sits closer under the last sheet of text: there is room there */
 @media (min-width:761px) { .desk:has(.vn-book) {margin-top:clamp(-200px,-9vw,-60px)} }
+
+.vn-message,.vn-address,.vn-turn,.vn-hint,.vn-cup-action,.vn-cup-count,.vn-scratch-me,.vn-kitchen-words {
+ font-family:var(--type);font-weight:600
+}

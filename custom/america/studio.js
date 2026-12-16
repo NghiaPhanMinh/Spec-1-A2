@@ -5,13 +5,13 @@ for(const ch of id)seed=Math.imul(seed^ch.charCodeAt(0),16777619)
 const rng=mulberry(seed), random=(a=1,b)=>b===undefined?rng()*a:a+rng()*(b-a)
 const randomGaussian=(m=0,s=1)=>m+s*Math.sqrt(-2*Math.log(1-rng()))*Math.cos(random(6.283))
 const noise=(x,y)=>.5+.4*Math.sin(x+y+seed%99)
-const MARKER_STACK = '"Reenie Beanie", "Patrick Hand", cursive';
+const MARKER_STACK = '"Darker Grotesque", sans-serif';
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function layoutMarker(W) {
   const m = opts.mess, s = opts.size, out = [];
   const margin = Math.max(24, W * .07), maxW = (W - margin * 2) * opts.width;
-  const mw = (str, size) => { measureCtx.font = `${size}px ${MARKER_STACK}`; return measureCtx.measureText(str).width; };
+  const mw = (str, size) => { measureCtx.font = `600 ${size}px ${MARKER_STACK}`; return measureCtx.measureText(str).width; };
   const lines = wrap(opts.text, w => mw(w, s) + [...w].length * s * .04, s * .46, maxW);
   const crossW = s * (.006 + opts.thick * .05);
   let y = margin + s * .85, t = 0, gi = 0;
@@ -69,7 +69,7 @@ function drawText(ctx, gl, frac) {
   ctx.translate(gl.x, gl.y); ctx.rotate(gl.rot);
   if (frac < 1) { ctx.beginPath(); ctx.rect(-gl.size * .3, -gl.size * 1.6, (gl.w + gl.size * .6) * frac, gl.size * 2.8); ctx.clip(); }
   ctx.transform(gl.sx, 0, -gl.lean * gl.sx, gl.sy, 0, 0);
-  ctx.font = `${gl.size}px ${gl.font}`;
+  ctx.font = `600 ${gl.size}px ${gl.font}`;
   const dragA = rng() * Math.PI * 2;
   for (let p = 0; p < 3; p++) {
     const d = (rng() - .3) * gl.weight * .9;
@@ -103,7 +103,7 @@ function torn(x0, y0, x1, y1, amp = 7) {
   return out;
 }
 const pick=a=>a[Math.floor(random(a.length))]
-const pen={mess:random(.25,.5),thick:random(.22,.38),dry:random(.12,.30),width:random(.82,.95),cross:0,style:'marker'}
+const pen={mess:random(.03,.08),thick:random(.06,.1),dry:random(.05,.11),width:random(.82,.95),cross:0,style:'marker'}
 function hand(text,size=8,red=false,ring=''){
  if(!text)return '<br>'
  opts={...pen,text,size:66*random(.96,1.04)}

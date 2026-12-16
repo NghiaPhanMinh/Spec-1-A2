@@ -249,13 +249,11 @@ const iceland = (() => {
     }
     if (id === 'ranking') {
       exhibit.innerHTML = `<div class="fold">${ranking.top}<div class="flap"><div class="side">${ranking.bottom}</div><div class="side outside"></div></div></div>`;
-      exhibit.append(tape());
       // group rule: what folds opens by itself once inspected, no one has to press it
       exhibit.classList.remove('opened'); setTimeout(() => exhibit.classList.add('opened'), 450);
     }
     if (id === 'route') {
       exhibit.innerHTML = '<div class="map-paper">' + map() + '</div>';
-      exhibit.append(tape());
       route(exhibit);
       const out = more.querySelector('output');
       more.querySelectorAll('[data-year]').forEach(b => b.onclick = () => {
@@ -269,7 +267,6 @@ const iceland = (() => {
     }
     if (id === 'flyer') {
       exhibit.innerHTML = `<div class="turnover">${flyer.front}${flyer.back}</div>`;
-      exhibit.append(tape());
       exhibit.onclick = () => exhibit.classList.toggle('turned');
     }
   }

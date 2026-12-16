@@ -131,7 +131,7 @@ function lakeSheet(sheet, { onShot } = {}) {
   dialog.setAttribute('aria-label', 'The lake at night');
   dialog.innerHTML = `
     <div class="stage">
-      <div class="easel"><div class="canvas"></div><i class="clip" aria-hidden="true"></i><i class="flash" aria-hidden="true"></i></div>
+      <div class="easel"><div class="canvas"></div><i class="flash" aria-hidden="true"></i></div>
       <button class="camera" type="button" aria-label="Take the shot: save this lake as a picture">${camera()}<span class="shot-note">take the shot</span></button>
     </div>
     <div class="caption">

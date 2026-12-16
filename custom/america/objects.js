@@ -13,6 +13,8 @@ function generate(id){
  sources=[[0],[1,8],[2,3]][i]
  }else if(id==='post'){
  face=sheet('front',greeting(g),.9)
+ open='<div class="reverse">'+face+sheet('verso',back(g),.9)+'</div>'
+ info='<button id="flip">Turn postcard over ↻</button>'
  }else if(id==='pay'){
  let slips=[0,1].map(i=>sheet('slip s'+i,pay(i,g)))
  face=open=slips.join('')
@@ -55,7 +57,7 @@ const plans={
 }
 let preparing
 function ready(){
- return preparing??=document.fonts.load('66px "Reenie Beanie"').catch(()=>{}).then(()=>{
+ return preparing??=document.fonts.load('600 66px "Darker Grotesque"').catch(()=>{}).then(()=>{
    for(const id of Object.keys(plans))generate(id)
  })
 }
@@ -128,6 +130,7 @@ function movable(el,handle){
   dx=Math.max(l,Math.min(r,grip.dx+x))
   dy=Math.max(t,Math.min(b,grip.dy+y))
   if(!dragged){
+   leaveTape(el)
    if(!raised && !el.classList.contains('text') && !el.parentElement.matches('main')){
     const page=el.closest('main'), box=el.getBoundingClientRect(), bounds=page.getBoundingClientRect()
     const width=el.offsetWidth, height=el.offsetHeight
@@ -165,6 +168,7 @@ function decorate(button,asset){
  button.classList.add('us-art')
  button.setAttribute('aria-label',asset.caption)
  button.innerHTML=face(asset.art)
+ button.querySelector('.piece.note')?.append(tape())
 }
 function layout(button,asset){
  const plan=plans[asset.art]
@@ -211,7 +215,8 @@ function show(dialog,asset,go){
    if(button?.dataset.map){go('map');select(id);return}
    const key=e.target.closest('[data-state]')?.dataset.state
    if(evidence.dest[key])select(key)
-     if(kind==='pay'&&exhibit.contains(e.target))exhibit.classList.toggle('opened')
+   if(kind==='post'&&(button?.id==='flip'||exhibit.contains(e.target)))exhibit.querySelector('.reverse').classList.toggle('frontUp')
+   if(kind==='pay'&&exhibit.contains(e.target))exhibit.classList.toggle('opened')
  }
  if(dialog.open && !dialog.contains(document.activeElement))dialog.querySelector('.next').focus({preventScroll:true})
  more.onclick=exhibit.onclick=action
