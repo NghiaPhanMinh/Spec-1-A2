@@ -43,7 +43,7 @@ const documents = {
     {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3], tone:'#823730', room:90},   // between the third and fourth texts, where there is room
     {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[83.9,15.3,0], phone:[73.3,28.1,4,55]},
     {paint:true, at:[80.2,55.5,-4], phone:[57.5,50.6,-3,55]},
-    {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, at:[54,24.1,1], phone:[44.5,14.6,-2,60],   // diamonds cut out: drag it over the pictures
+    {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, look:()=>afghanTools.look(), at:[54,24.1,1], phone:[44.5,14.6,-2,60],   // diamonds cut out: drag it over the pictures
       arrows:[{to:'up', from:[-.24,-.34], bow:.04}, {to:3, from:[1,-.6], bow:-.3}, {to:1, from:[-1,-.1], bow:.03}, {to:0, from:[-1,.5], bow:-.03}, {to:4, from:[.3,1], bow:.32}]},   // pencil arrows on the desk: up to the text, and to the pictures by number
     {width:12,height:15.2, note:'no women is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5], mid:[38.7,55.1,-4], phone:[17.2,50.9,-6,26]},
     {width:12,height:15.2, note:'i still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2, phone:[87.6,9.1,6,26]},  // under the fourth picture; beside the last text, under the red picture, where there is room

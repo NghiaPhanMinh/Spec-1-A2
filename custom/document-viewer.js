@@ -69,6 +69,7 @@ function documentViewer(country, assets, sheets) {
       find('.more')?.remove();
     }
     exhibit.classList.remove('folded-law', 'opened', 'piece-view', 'own-view');
+    exhibit.ondblclick = null;
     find('.sources')?.remove();
     fit = null;
     if (assets[current].view) {              // a piece that builds its own large view and answers its own clicks
@@ -117,6 +118,14 @@ function documentViewer(country, assets, sheets) {
       fit = () => { if (exhibit.clientWidth) copy.style.zoom = exhibit.clientWidth / w; };   // the copy keeps its own layout, only larger
       fit();
       find('.words').textContent = caption;
+      if (assets[current].look) {            // a piece to be held up to the eye: the grille (custom/afghanistan/tools.js)
+        const hint = document.createElement('span');
+        hint.className = 'look-hint';
+        hint.textContent = 'Double click to look through it.';
+        find('.words').append(document.createElement('br'), hint);
+        const look = assets[current].look;
+        exhibit.ondblclick = async () => { await close(); look(); };
+      }
       return;
     }
     exhibit.style.setProperty('--tone', getComputedStyle(sheets[current]).getPropertyValue('--tone'));

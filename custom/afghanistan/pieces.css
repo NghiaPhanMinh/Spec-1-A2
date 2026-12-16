@@ -179,6 +179,7 @@
 .grille-scraps i {position:absolute; aspect-ratio:.7; translate:-50% -50%; background:var(--grain) var(--back,#734358); clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
   filter:drop-shadow(0 1px 0 rgb(26 13 11 / .35)); animation:scrap-fall .28s ease-out var(--d) backwards}
 @keyframes scrap-fall {from {opacity:0; translate:-50% -160%}}
+.grille-scraps.settled i {animation:none}
 
 /* ---------- the brush and the scissors, lying as the pencil does on the America page (tools.js) ---------- */
 .af-tools {position:absolute; inset:0; z-index:40; pointer-events:none; overflow:clip}   /* they run off the paper and are cut at the edge of the window, as the pencil is (tools.js sets how far) */
@@ -199,3 +200,11 @@
   .grille-scraps {left:27%; top:96%; width:28%}   /* below the pile of sheets */
 }
 @media(prefers-reduced-motion:reduce) {.grille-scraps i {animation:none}}
+
+/* looking through the grille (tools.js): the mesh over the whole window, too near the eye to be sharp;
+   under the Back tag (z-index 60), which takes it away; nothing on it catches the mouse */
+.grille-veil {position:fixed; inset:-20px; z-index:58; pointer-events:none; filter:blur(3px); opacity:0; transition:opacity .3s ease-out}
+.grille-veil i {position:absolute; inset:0; background:var(--grain) #734358;
+  -webkit-mask-size:clamp(34px,3.6vw,60px) auto; mask-size:clamp(34px,3.6vw,60px) auto; -webkit-mask-repeat:repeat; mask-repeat:repeat}
+.grille-veil.on {opacity:.97}
+.look-hint {display:inline-block; margin-top:.6em; font:normal 1.15em/1.1 var(--note); opacity:.85}

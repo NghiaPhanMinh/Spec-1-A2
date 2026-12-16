@@ -72,27 +72,47 @@ const afghanTools = (() => {
       </g></svg>`;
   };
 
-  // The scraps: every cut diamond, fallen in a loose heap.
+  // The scraps: every cut diamond, fallen in an untidy heap: a few clumps where they landed
+  // together, and some strays between them, all within the same patch of the desk. Where they
+  // lie is kept for this visit to the site (kept), so they are where they were left when the
+  // page is come back to; a reload brings the sheet back whole, to be cut again.
+  let kept = null;
+  function fall(scale) {
+    seed = 11;
+    const clumps = Array.from({ length: 7 }, () => {
+      const t = r() * Math.PI * 2, d = (.35 + .65 * Math.sqrt(r())) * 40;   // spread over the patch, few in its very middle
+      return [50 + Math.cos(t) * d, 50 + Math.sin(t) * d * .9, 7 + r() * 9, .4 + r()];   // x, y, spread, weight
+    });
+    const total = clumps.reduce((n, c) => n + c[3], 0);
+    return afghanPieces.diamonds.map(([, , hw]) => {
+      let x, y;
+      if (r() < .3) {                                     // a stray, anywhere in the patch
+        const t = r() * Math.PI * 2, d = Math.sqrt(r());
+        x = 50 + Math.cos(t) * d * 50; y = 50 + Math.sin(t) * d * 48;
+      } else {                                            // in a clump, thicker at its middle
+        let w = r() * total, c = clumps[0];
+        for (const k of clumps) { if ((w -= k[3]) <= 0) { c = k; break; } }
+        const t = r() * Math.PI * 2, d = (r() + r() + r()) / 3 * 2 * c[2];
+        x = c[0] + Math.cos(t) * d; y = c[1] + Math.sin(t) * d;
+      }
+      return { x, y, w: hw * 2 * scale * (.85 + r() * .3), turn: r() * 360, back: r() < .3, ox: 0, oy: 0 };
+    });
+  }
   function scraps(desk, grille) {
     const [W] = afghanPieces.sheet, heap = document.createElement('div');
-    heap.className = 'grille-scraps';
+    heap.className = 'grille-scraps' + (kept ? ' settled' : '');   // come back to: they are already lying there
     heap.setAttribute('aria-hidden', 'true');
     const scale = grille.offsetWidth / desk.offsetWidth / W * 100 / .21;   // a diamond's size, as on the sheet (the heap is 21% of the desk wide)
-    seed = 11;
-    heap.innerHTML = afghanPieces.diamonds.map(([, , hw, hh], i) => {
-      const t = r() * Math.PI * 2, d = Math.sqrt(r());                    // spread evenly over a round heap
-      const x = 50 + Math.cos(t) * d * 47, y = 50 + Math.sin(t) * d * 45;
-      return `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${(hw * 2 * scale).toFixed(2)}%;rotate:${Math.round(r() * 360)}deg;--d:${(i % 30) * 6}ms${r() < .3 ? ';--back:#8A5D70' : ''}"></i>`;   // some fell face down: the paler back
-    }).join('');
+    kept ??= fall(scale);
+    heap.innerHTML = kept.map((s, i) => `<i style="left:${s.x.toFixed(1)}%;top:${s.y.toFixed(1)}%;width:${s.w.toFixed(2)}%;rotate:${s.turn.toFixed(1)}deg;--d:${(i % 30) * 6}ms${s.back ? ';--back:#8A5D70' : ''}"></i>`).join('');   // some fell face down: the paler back
     desk.append(heap);
     // The mouse pushes them about, as a hand brushing over them would: a scrap the pointer comes
-    // within reach of is put back out of its reach and given a small kick, a little to one side;
-    // then it slides on, slowing, and turns as it slides. Over anything else on the desk (a sheet,
-    // the brush, the scissors) the mouse leaves them be.
+    // within reach of, wherever it now lies, is put back out of its reach and given a small kick,
+    // a little to one side; then it slides on, slowing, and turns as it slides. Over anything else
+    // on the desk (a sheet, the brush, the scissors) the mouse leaves them be.
     const FRICTION = .92, KICK = 6, SPIN = 1.2;         // speed kept each frame; px a frame; degrees per px slid
-    const bits = [...heap.children].map(el => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top),
-      turn: parseFloat(el.style.rotate), ox: 0, oy: 0, vx: 0, vy: 0, near: false }));
-    let px = 0, py = 0, frame = 0, last = 0;
+    const bits = kept.map((s, i) => Object.assign(s, { el: heap.children[i], vx: 0, vy: 0, near: false }));
+    let frame = 0, last = 0;
     const draw = s => {
       s.el.style.translate = `calc(-50% + ${s.ox.toFixed(1)}px) calc(-50% + ${s.oy.toFixed(1)}px)`;
       s.el.style.rotate = s.turn.toFixed(1) + 'deg';
@@ -113,25 +133,33 @@ const afghanTools = (() => {
     };
     const push = e => {
       if (e.pointerType === 'touch' || e.target.closest?.('.sheet, .af-tool, button, a, .viewer')) return;   // hovering something else
-      const b = heap.getBoundingClientRect(), reach = b.width * .16;
-      px = e.clientX; py = e.clientY;
-      if (px < b.left - reach || px > b.right + reach || py < b.top - reach || py > b.bottom + reach) return;   // nowhere near the heap
+      const b = heap.getBoundingClientRect(), reach = b.width * .16, px = e.clientX, py = e.clientY;
+      let any = false;
       bits.forEach(s => {
-        const dx = b.left + s.x / 100 * b.width + s.ox - px, dy = b.top + s.y / 100 * b.height + s.oy - py, d = Math.hypot(dx, dy) || 1;
+        const dx = b.left + s.x / 100 * b.width + s.ox - px, dy = b.top + s.y / 100 * b.height + s.oy - py;
+        if (Math.abs(dx) >= reach || Math.abs(dy) >= reach) { s.near = false; return; }
+        const d = Math.hypot(dx, dy) || 1;
         if (d >= reach) { s.near = false; return; }
         if (!s.near) {                                       // just reached: a kick, roughly away from the pointer
           const a = Math.atan2(dy, dx) + (Math.random() - .5) * 1.2, k = KICK * (.8 + Math.random() * .5);
           s.vx += Math.cos(a) * k; s.vy += Math.sin(a) * k;
           s.el.style.zIndex = '1';
         }
-        s.near = true;
+        s.near = true; any = true;
         s.ox += dx / d * (reach - d); s.oy += dy / d * (reach - d);   // out of the pointer's way
         draw(s);
       });
-      if (!frame) frame = requestAnimationFrame(slide);
+      if (any && !frame) frame = requestAnimationFrame(slide);
     };
+    bits.forEach(draw);
     desk.addEventListener('pointermove', push);
-    heap.unpush = () => { desk.removeEventListener('pointermove', push); cancelAnimationFrame(frame); };
+    heap.unpush = () => {                                   // leaving the page: where each now lies, in the heap's own terms
+      desk.removeEventListener('pointermove', push);
+      cancelAnimationFrame(frame);
+      const b = heap.getBoundingClientRect();
+      if (b.width) bits.forEach(s => { s.x += s.ox / b.width * 100; s.y += s.oy / b.height * 100; s.ox = s.oy = 0; });
+      bits.forEach(s => { delete s.el; s.vx = s.vy = 0; s.near = false; });
+    };
     return heap;
   }
 
@@ -165,3 +193,36 @@ const afghanTools = (() => {
     return () => { removeEventListener('resize', edge); tools.remove(); heap?.unpush(); heap?.remove(); };
   };
 })();
+
+/* Looking through the grille (double click it in the viewer): the plum mesh held right up to the
+   eye, over the whole window, too close to be in focus. The page goes on under it as it was, to be
+   scrolled and used through the holes. The Back tag in the corner (or Escape) takes it away again,
+   instead of leaving the page. */
+afghanTools.look = () => {
+  if (document.querySelector('.grille-veil')) return;
+  // one diamond hole at the middle of the tile and four quarter holes at its corners: rows that
+  // fall half a hole apart, as on the sheet (pieces.js), much larger
+  const hole = (x, y) => `M${x} ${y - 5.4}L${x + 3.8} ${y}L${x} ${y + 5.4}L${x - 3.8} ${y}Z`;
+  const tile = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 24"><path fill-rule="evenodd" d="M0 0H9V24H0Z${hole(4.5, 6)}${hole(0, 18)}${hole(9, 18)}${hole(0, -6)}${hole(9, -6)}${hole(4.5, 30)}"/></svg>`)}")`;
+  const veil = document.createElement('div');
+  veil.className = 'grille-veil';
+  veil.setAttribute('aria-hidden', 'true');
+  veil.innerHTML = `<i style="-webkit-mask-image:${tile.replace(/"/g, '&quot;')};mask-image:${tile.replace(/"/g, '&quot;')}"></i>`;   // the mesh inside, so the blur takes in the holes' edges too
+  document.body.append(veil);
+  requestAnimationFrame(() => veil.classList.add('on'));
+  const back = document.querySelector('.tag.back');
+  back?.setAttribute('aria-label', 'Stop looking through the grille');
+  const leave = () => {
+    veil.classList.remove('on');
+    setTimeout(() => veil.remove(), 300);
+    back?.setAttribute('aria-label', 'Back to About');
+    document.removeEventListener('click', onBack, true);
+    removeEventListener('keydown', onKey);
+    removeEventListener('hashchange', leave);
+  };
+  const onBack = e => { if (e.target.closest?.('.tag.back')) { e.preventDefault(); e.stopPropagation(); leave(); } };
+  const onKey = e => { if (e.key === 'Escape') leave(); };
+  document.addEventListener('click', onBack, true);
+  addEventListener('keydown', onKey);
+  addEventListener('hashchange', leave);
+};
