@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>India</title>
     <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css">
   </head>
   <body>
     <article>
@@ -15,6 +15,8 @@
            lined / kraft = kind of paper, sticky = a note tucked over the sheet before.
            .piece = everything that can be dragged. Each one lies beside the paragraph it belongs to; its place is in style.css. -->
       <div class="copy">
+
+        <figure class="piece flag" data-closer="The flag of India: saffron, white and green, with the Ashoka Chakra in the middle, a navy blue wheel with 24 spokes. Adopted in July 1947. Painted in watercolour and pencil."><canvas width="900" height="600" id="flag"></canvas><i class="tape"></i></figure>
 
         <div class="leaf left">
           <p>In Jodhpur, India, I kept reading old reports about Santadevi while a wedding band blasted drums and brass past midnight. The woman at the guesthouse mentioned the family court handles annulments as casually as giving directions to a bus stop. Later, I saw a woman in a shop holding a one-year-old baby with its fist wrapped around her scarf. All I could think was that a baby that small can't even hold a cup, let alone tell anyone no.</p>
@@ -29,8 +31,8 @@
           <p>Next to those notes sits the RG Kar file, and I can't put it down and can't get through it either. She was thirty-one, a trainee doctor who'd worked thirty-six hours with no proper rest room, so on 9 August 2024 she lay down in her hospital's seminar room, the one place she should have been safe enough to close her eyes for a bit. She was raped and killed there.</p>
         </div>
 
-        <figure class="piece postcard"><canvas width="720" height="405" data-saree="40"></canvas><i class="tape"></i></figure>
-        <aside class="piece note custom"><span>i'm so tired of being told it's <b>tradition</b>.</span><i class="clip"></i></aside>
+        <figure class="piece postcard" data-closer="The Taj Mahal, made from the patterns of a saree. It looks like a palace. It is a tomb."><canvas width="720" height="405" data-saree="40"></canvas><i class="tape"></i></figure>
+        <aside class="piece note custom" data-closer="What I kept thinking while I read about child marriage."><span>i'm so tired of being told it's <b>tradition</b>.</span><i class="clip"></i></aside>
 
         <div class="leaf sticky left piece">
           <p>Before sharing the post-mortem findings, staff called her parents and said it was suicide.</p>
@@ -51,7 +53,7 @@
           <p>and I honestly don't know what anyone thought money like that was supposed to fix, while they're still asking who else was in that room.</p>
         </div>
 
-        <aside class="piece note cost"><span>why does a girl's <b>no</b> always cost so much?</span><i class="clip"></i></aside>
+        <aside class="piece note cost" data-closer="Rs 16 lakh was the price the panchayat put on Santadevi saying no."><span>why does a girl's <b>no</b> always cost so much?</span><i class="clip"></i></aside>
 
         <div class="leaf left">
           <p>Looking back over everything I brought home from India, it feels like neither end of a woman's life is ever really left alone. The whole thing just leaves a bitter, heavy quiet aftertaste behind.</p>
@@ -59,9 +61,9 @@
 
         <!-- my generative art. Finished ones (data-saree = which fabric). The written card opens the art, and only then does it play. -->
         <div class="cluster">
-          <figure class="piece"><canvas width="720" height="405" data-saree="10"></canvas><i class="tape"></i></figure>
-          <figure class="piece"><canvas width="720" height="405" data-saree="18"></canvas><i class="tape"></i></figure>
-          <figure class="piece"><canvas width="800" height="450" data-saree="12"></canvas><i class="clip"></i></figure>
+          <figure class="piece" data-closer="The Taj Mahal was built for Mumtaz Mahal. She died in 1631, giving birth to her fourteenth child."><canvas width="720" height="405" data-saree="10"></canvas><i class="tape"></i></figure>
+          <figure class="piece" data-closer="The same building in another saree. Every one is drawn by code, with its own patterns and colours."><canvas width="720" height="405" data-saree="18"></canvas><i class="tape"></i></figure>
+          <figure class="piece" data-closer="Beautiful from far away. You have to come closer to see what it is for."><canvas width="800" height="450" data-saree="12"></canvas><i class="clip"></i></figure>
           <button class="piece card" id="open">Your own<br>saree creation<i class="tape"></i></button>
           <button class="piece lift" aria-expanded="false">
             <span class="slip"><small>Gender equality in India</small><b class="data">64.5%</b><span>131st out of 145 countries</span><span class="fine">World Economic Forum, 2026</span><em>so why is nothing changing?</em></span>
@@ -161,14 +163,43 @@
       </div>
     </dialog>
 
+    <!-- a note, the flag or a picture, opened larger: sketch.js puts a copy into .exhibit -->
+    <dialog class="stage" id="closer" aria-labelledby="closer-name">
+      <div class="gallery">
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="pencil" x="-10%" y="-20%" width="120%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4" result="wave"/>
+          <feDisplacementMap in="SourceGraphic" in2="wave" scale="2.2" result="line"/>
+          <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="9" result="tooth"/>
+          <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="grain"/>
+          <feComposite in="line" in2="grain" operator="in"/>
+        </filter></svg>
+        <div class="exhibit"></div>
+        <button class="turn previous" aria-label="Previous note or picture"><svg viewBox="0 0 64 40" aria-hidden="true"><g filter="url(#pencil)">
+          <path d="M5 21C17 19.5 31 21.5 54 19.6M39 8.5C44 12 49 16 55 19.8C49 23.5 44 27.5 38.5 32.5"/>
+          <path d="M7 22.2C21 20.4 35 22.6 53 20.5M40.5 10C45 13.5 50 17 54 20.4C48.5 24 43.5 28 40 31" opacity=".55"/>
+        </g></svg></button>
+        <button class="turn next" aria-label="Next note or picture"><svg viewBox="0 0 64 40" aria-hidden="true"><g filter="url(#pencil)">
+          <path d="M5 21C17 19.5 31 21.5 54 19.6M39 8.5C44 12 49 16 55 19.8C49 23.5 44 27.5 38.5 32.5"/>
+          <path d="M7 22.2C21 20.4 35 22.6 53 20.5M40.5 10C45 13.5 50 17 54 20.4C48.5 24 43.5 28 40 31" opacity=".55"/>
+        </g></svg></button>
+      </div>
+      <div>
+        <h2 id="closer-name">India</h2>
+        <p class="which"></p>
+        <p class="about" aria-live="polite"></p>
+        <button data-stroke autofocus class="back">Back</button>
+      </div>
+    </dialog>
+
     <script src="https://nghiaphanminh.github.io/Spec-1-A2/custom/hover-stroke.js"></script>     <!-- our group's pencil line under a word (data-stroke) -->
-    <script src="sketch.js?v=2"></script>     <!-- builds the sheets -->
+    <script src="sketch.js"></script>     <!-- builds the sheets -->
     <!-- my generative art: the Taj Mahal drawn from saree fabric -->
+    <script src="flag.js"></script>
     <script src="patterns.js"></script>
     <script src="cloth.js"></script>
     <script src="scene.js"></script>
     <script src="drawing.js"></script>
     <script src="taj.js"></script>
-    <script defer src="../custom/paper-selection.js?v=5"></script>   <!-- the highlighter of the whole site -->
+    <script defer src="https://nghiaphanminh.github.io/Spec-1-A2/custom/paper-selection.js"></script>   <!-- the highlighter of the whole site -->
   </body>
 </html>

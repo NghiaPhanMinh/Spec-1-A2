@@ -88,6 +88,35 @@ document.querySelectorAll('.stage').forEach(view => {
 });
 window.addEventListener('resize', () => document.querySelectorAll('.stage[open]').forEach(fitView));
 
+// ---------- a click on a note, the flag or a picture opens a copy of it larger, with arrows to the others ----------
+{
+  const view = document.getElementById('closer'), exhibit = view.querySelector('.exhibit'), things = [...document.querySelectorAll('[data-closer]')];
+  let now = 0;
+  const show = n => {
+    now = (n + things.length) % things.length;
+    const thing = things[now], twin = thing.cloneNode(true), tone = getComputedStyle(thing).getPropertyValue('--tone');
+    ['id', 'data-closer', 'tabindex', 'role', 'aria-label', 'style'].forEach(name => { twin.removeAttribute(name); });
+    twin.classList.remove('piece', 'postcard', 'custom', 'cost', 'flag');   // no drag, no place on the page
+    if (tone) { twin.style.setProperty('--tone', tone); }
+    const pixels = thing.querySelector('canvas'), flat = twin.querySelector('canvas');
+    if (flat) { ['id', 'data-saree'].forEach(name => { flat.removeAttribute(name); }); flat.getContext('2d').drawImage(pixels, 0, 0); }
+    exhibit.replaceChildren(twin);
+    view.querySelector('.which').textContent = 'Document ' + (now + 1) + ' of ' + things.length;
+    view.querySelector('.about').textContent = thing.dataset.closer;
+  };
+  const go = n => { show(n); openView(view); };
+  things.forEach((thing, n) => {
+    thing.tabIndex = 0;
+    thing.setAttribute('role', 'button');
+    thing.setAttribute('aria-label', thing.dataset.closer);
+    thing.addEventListener('click', () => go(n));
+    thing.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(n); } });
+  });
+  view.querySelector('.previous').onclick = () => show(now - 1);
+  view.querySelector('.next').onclick = () => show(now + 1);
+  view.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { show(now - 1); } if (e.key === 'ArrowRight') { show(now + 1); } });
+}
+
 // ---------- every .piece can be dragged anywhere on the page, even over the title ----------
 // The motion is the one of the small notes on our Afghanistan page: it follows the hand exactly, the last one
 // touched lies on top, and when it is let go it slides on a little before it settles.
@@ -111,8 +140,7 @@ pieces.forEach(piece => {
     cancelAnimationFrame(slide);
     unit = document.body.clientWidth / 100;
     const [x, y] = at.map(v => v * unit), me = piece.getBoundingClientRect(), all = document.body.getBoundingClientRect();
-    const w = me.width * .4, h = me.height * .4;   // it may hang 40% of itself past the page, as on every page of the site
-    room = [[x + all.left - me.left - w, x + all.right - me.right + w], [y + all.top - me.top - h, y + all.bottom - me.bottom + h]];
+    room = [[x + all.left - me.left, x + all.right - me.right], [y + all.top - me.top, y + all.bottom - me.bottom]];
     start = hand = [e.pageX, e.pageY]; grip = [e.pageX - x, e.pageY - y]; trail = []; far = 0;
     piece.setPointerCapture(e.pointerId);
     piece.style.zIndex = ++front;
