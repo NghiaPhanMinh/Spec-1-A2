@@ -150,7 +150,7 @@ output{display:block;margin:10px 0;color:#ebd098}
 .sheet.us-art,.sheet.us-art.held,.exhibit.us-art{background:none;box-shadow:none}
 .sheet.us-art.held {filter:drop-shadow(4px 10px 12px #472c2366)}
 .sheet.us-art .item {width:100%}
-[data-page=america] .desk {width:min(94%,1630px);aspect-ratio:1/.59}
+[data-page=america] .desk {width:94%;aspect-ratio:1/.59}
 .usa-view .exhibit {width:92%;rotate:-1deg;filter:drop-shadow(4px 10px 10px #1a0d0b50)}
 .usa-view .display {width:100%;perspective:1700px;position:relative}
 .usa-view .display.post {cursor:pointer}
@@ -199,6 +199,9 @@ output{display:block;margin:10px 0;color:#ebd098}
   [data-page=america] .leaf.paired{--shift:max(24vw,min(32vw,490px))}
   [data-page=america] .leaf.paired:first-child{--shift:max(24vw,min(28vw,440px))}
   [data-page=america] .beside{max-width:530px}
+  [data-page=america] .set0{margin-left:calc(-2vw - clamp(12px,1.5vw,28px))}
+  [data-page=america] .set2{margin-left:calc(-2vw - clamp(6px,.9vw,17px))}
+  [data-page=america] .set2 [data-slot=a]{top:calc(-1 * clamp(30px,4.7vw,80px))}
   [data-page=america] .leaf.paired:nth-child(2){flex-direction:row-reverse}
 }
 [data-page=america] .leaf:nth-child(4) .text>.clip{--clip-x:42%}
@@ -209,7 +212,9 @@ output{display:block;margin:10px 0;color:#ebd098}
   isolation:isolate;
 }
 .set0 {padding-block:2% 1%}
-[data-slot=post]{aspect-ratio:1.5;width:96%;margin-left:auto}
+[data-slot=post]{aspect-ratio:1.5;width:100%;margin-left:auto;rotate:3deg}
+.set0{z-index:2}
+.set2{z-index:1}
 .set0 .america-flag-card {
   position:absolute;width:39%;max-width:200px;top:-15%;left:-3%;rotate:-8deg;
 }
@@ -226,20 +231,23 @@ output{display:block;margin:10px 0;color:#ebd098}
 }
 .set1,.set2 {display:grid;grid-template-columns:repeat(10,1fr);align-content:center}
 .set1>*[data-slot],.set2>*[data-slot]{grid-row:1;min-width:0}
-[data-slot=map]{grid-column:5/11;rotate:5deg}
-[data-slot=c]{grid-column:1/6;margin-top:38%;rotate:-6deg}
+[data-slot=map]{grid-column:4/11;rotate:5deg}
+[data-slot=c]{grid-column:1/7;margin-top:38%;rotate:-6deg;z-index:1}
 [data-slot=a]{grid-column:1/7;rotate:5deg;z-index:1}
 [data-slot=b]{grid-column:5/11;rotate:-6deg;margin-top:76%}
 .item.post {perspective:1200px}
+[data-slot=post] button:focus-visible .reverse{transform:rotateY(180deg)}
 @media(hover:hover){
-  .sheet:not(.held):hover .item.post .reverse{transform:rotateY(180deg)}
+  [data-slot=post]:not(.moving) button:hover .reverse{transform:rotateY(180deg)}
 }
 @media(max-width:1100px){
   [data-page=america] .leaf.wide.paired {display:flex;flex-direction:column;align-items:stretch;gap:30px}
   [data-page=america] .leaf.paired .text{width:100%;flex:none}
   [data-page=america] .beside{flex:none;width:min(78%,460px);align-self:end;margin-right:3%}
   [data-page=america] .set1{align-self:start;margin-left:3%}
-  [data-page=america] .set0{margin-top:28px}
+  [data-page=america] .leaf.paired .set0,
+  [data-page=america] .leaf.paired .set2{margin-top:-42px}
+  [data-page=america] .set2{width:min(84%,460px)}
   .set0 .america-arrival{width:min(24vw,150px)}
 }
 
@@ -248,7 +256,7 @@ output{display:block;margin:10px 0;color:#ebd098}
 .law-layer .set3{position:absolute;left:0;top:12%;width:39%;rotate:2deg}
 [data-page=america] .desk{aspect-ratio:1/.53}
 @media(max-width:760px){
- [data-page=america] .law-layer{display:flex;flex-direction:column;gap:0}
+ [data-page=america] .leaf.wide.law-layer{display:flex;flex-direction:column;gap:0}
  [data-page=america] .law-layer .set3{
   position:relative;order:-1;align-self:flex-start;top:auto;width:77%;margin:0 0 -20px 3%;
  }

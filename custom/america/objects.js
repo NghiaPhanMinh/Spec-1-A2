@@ -51,10 +51,10 @@ const plans={
  c:['Crossing state lines'],a:['Maternal health'],b:['Preventable deaths'],
  map:['Travel from Texas',1.04,[47,18,26,5],[75,9,41,6]],
  law:['Texas Health and Safety Code',2.318,[37,39,42,3],[44,24,77,3]],
- pay:['Annual earnings',1.19,[17,22,31,-6],[30,8,53,-6]],
- NM:['Dallas to Albuquerque',2.65,[75,15,30,-6],[51,43,76,-5]],
- KS:['Dallas to Wichita',2.65,[79,24,30,2],[46,49,76,2]],
- CO:['Dallas to Denver',2.65,[83,33,29,-3],[56,55,76,-3]]
+ pay:['Annual earnings',1.19,[17,22,31,-6],[32,16,53,-6]],
+ NM:['Dallas to Albuquerque',2.65,[75,15,30,-6],[53,36,76,-5]],
+ KS:['Dallas to Wichita',2.65,[79,24,30,2],[46,43,76,2]],
+ CO:['Dallas to Denver',2.65,[83,33,29,-3],[56,50,76,-3]]
 }
 let preparing
 function ready(){
@@ -106,15 +106,14 @@ function bundle(copy){
  const documents=Object.keys(plans).map(art=>{
    const slot=copy.querySelector('[data-slot="'+art+'"]')
    const asset={art,caption:plans[art][0],width:1,height:1,rest:[0,0,0]}
-   if(art==='post')asset.spot=slot
-   else if(slot)asset.fixed=slot
+   if(slot)asset.fixed=slot
    return asset
  })
  return [...documents,{
    image:'assets/america/permission-background.png',
    caption:'The Architecture of Permission',
-   tone:'#EFE6D8', tapeHue:2, width:23, height:23*960/1536,
-   rest:[49,33,-1], phone:[50,28,-1,57], level:3
+   tone:'#EFE6D8', tapeHue:2, width:50/.94, height:50/.94*960/1536,
+   rest:[50,30,-1], phone:[50,27,-1,50/.94], level:3
  }]
 }
 // Keep each note's place in the layout while moving the paper.
