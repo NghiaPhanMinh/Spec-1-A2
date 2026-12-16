@@ -30,23 +30,16 @@ const articles = {
     "What kept me from despair was that the push for change wasn't coming from outside. Women who were denied care sued together, knowing the odds, and when they lost, they kept talking. A mother who lost her daughter has taken the fight to the ballot box. Voters in more than a dozen states have decided abortion questions themselves since the ruling. Even the people who defend the ban say they are protecting unborn life, and they agreed that doctors were afraid and needed clarity. A bipartisan fix passed in 2025, though the woman at the center of the case called it a tiny step forward and said it didn't make her feel safer. I left thinking about how much of what I saw moving forward was carried by women who spoke up when silence would have been easier. This notebook is my small response to them."
   ],
   "Iceland": [
-    "**The story:**",
-    "**From far away**",
-    "The first night, the aurora came out over the harbour. From the shore it looked perfect: one clean green band across the whole sky. I took two photos and thought, this is what Iceland looks like from the outside too.",
-    "On paper, it is. Iceland has topped the World Economic Forum’s gender gap ranking for 17 years in a row, and the 2026 report says 93% of its gap is closed. Women hold 46% of the seats in parliament. The president is a woman.",
-    "From far away, the band is unbroken.",
-    "**Up close**",
-    "The second night I watched for longer. The longer I watched, the less the aurora held still. It split, slid, left gaps, then tried to close them.",
-    "The perfect picture didn’t come by itself. In 1975, women in Iceland earned about 40% less than men, and only 3 of the 63 members of parliament were women. On 24 October that year, 90% of Icelandic women stopped working, in offices, in factories, at home. Around 25,000 of them filled central Reykjavík. Men had to take the children to work and called it “the Long Friday.”",
-    "Fifty years on, the gaps still haven’t closed. The gender pay gap rose to 10.4% in 2024, from 9.3% the year before and 8.6% the year before that. Jobs are still split by gender, and the work mostly done by women is still paid less. Immigrant women carry the most of it.",
-    "And the ranking that puts Iceland first does not measure violence against women at all. For years, people have asked a gender studies professor here how her country became a paradise for women. Her answer is two words: “It isn’t.”",
-    "**The same route**",
-    "On 24 October 2025, fifty years later, women stopped working again and walked the same route through Reykjavík. One speaker told the crowd: “We will show up until we no longer must show up.”",
-    "The best in the world, still marching. Maybe that is what number one really looks like: not finished, just refusing to stop.",
-    "**The lake at night**",
-    "Back at the lake, I couldn’t touch the sky, but I could touch its reflection. From far away the band was unbroken; in the water I could see where it split and left gaps.",
-    "Drag across the water and the light follows your hand. Touch a gap and the light is drawn in to close it, held by a thin thread. For as long as someone keeps tending it, the reflection is fuller than the sky above. Leave it, and the curtain slips back and the gaps open again.",
-    "The perfect picture didn’t come by itself in 1975, and it doesn’t stay by itself now. It only holds while people keep showing up.",
-    "*Generative p5.js, painted with our group’s watercolour brush. Every visit paints a new lake.*"
+    "**Looking up**",
+    "The first night, the aurora came out over the harbour. One green band, unbroken, across the whole sky. I stood there a long time. It looked finished.",
+    "Iceland looks finished too. First in the world for gender equality, seventeen years in a row. 93% of the gap closed.",
+    "**The gap**",
+    "But 93% is not 100. The longer I watched, the more the band split and slid, then tried to close again.",
+    "The picture did not come by itself. In 1975, 90% of women stopped working for one day so the country would see them. Fifty years later they walked the same route again, because the gap is still there: women’s work is still paid less, and the ranking does not count violence against women at all. A professor here, asked how Iceland became a paradise for women, answered: “It isn’t.”",
+    "Being first is not the same as being equal.",
+    "**The lake**",
+    "I could not reach the sky. But the lake held the same light, and the lake was close enough to touch.",
+    "When I touched the water, the light moved with my hand. The gaps could be pulled closed, but only while someone was holding them.",
+    "Maybe that is what the gap is. Not something far away to admire, but something within reach."
   ]
 };

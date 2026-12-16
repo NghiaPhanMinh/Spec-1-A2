@@ -77,18 +77,17 @@ const documents = {
     {width:12,height:15.2, note:'i never saw who filled the cup.', caption:'The tea cup, again.', rest:[41,37,-4]}   // pressing it plays vietnam/
   ],
   America:[],
-  Iceland:[                                           // four lakes from custom/aurora/, saved as pictures
-    {image:'assets/iceland/1-aurora-4321.jpg', caption:''},
-    {image:'assets/iceland/2-aurora-1111.jpg', caption:''},
-    {image:'assets/iceland/3-aurora-2468.jpg', caption:''},
-    {image:'assets/iceland/4-aurora-8080.jpg', caption:''},
-    {lake:true},
+  Iceland:[                                           // four lakes from custom/aurora/, saved as pictures (the living one is on the page: custom/iceland/layout.js)
+    {image:'assets/iceland/1-aurora-4321.jpg', caption:'', rest:[19,31,-5]},
+    {image:'assets/iceland/2-aurora-1111.jpg', caption:'', rest:[45,19,4]},
+    {image:'assets/iceland/3-aurora-2468.jpg', caption:'', rest:[42,40,-2]},
+    {image:'assets/iceland/4-aurora-8080.jpg', caption:'', rest:[70,25,2]},
     // keepsakes made in code from the group's kit: custom/iceland/objects.js
     {ice:'prints', width:14, height:15.5, rest:[87,16,4]},
     {ice:'ranking', width:15, height:12, rest:[66,49,-3]},
     {ice:'route', width:21, height:14.7, rest:[85,43,3]},
     {ice:'flyer', width:11, height:15, rest:[9,47,-7]},
-    {width:11,height:14, note:'we will show up until we no longer must show up.', rest:[44,50,5]}
+    {width:11,height:14, note:'we will show up until we no longer must show up.', rest:[24,50,5]}
   ]
 };
 const countries = ['Afghanistan','India','Vietnam','America','Iceland'].map(name=>({
@@ -175,7 +174,7 @@ const scraps={
   India:['marks','torn','coffee'],
   Vietnam:[],   // laid out by noteSheets instead
   America:[],
-  Iceland:['stamp','journal','photo']
+  Iceland:['stamp']                                   // then two wide sheets: the gap, the lake
 };
 // Things pinned beside a country's sheets of text, by sheet (counted from 0).
 // stamp: a rubber stamp, [round the top, round the bottom, across the middle]. postmark: the same words as a postmark with wavy lines. sticky: a sticky note. tags: index tags.
@@ -186,7 +185,8 @@ const pinned={
     1:{postmark:['Kabul','Afghanistan','15 VIII 21'], tags:['Quiet resistance','Allies'], walls:true, unclipped:true},
     2:{picture:2, unclipped:true},
     3:{picture:7}                                        // the last note, under the red picture
-  }
+  },
+  Iceland:{1:{picture:7}}                                // the gap: the 1975 strike flyer beside it (custom/iceland/layout.css)
 };
 // A rubber stamp in red ink, drawn as SVG; the ink is broken up by noise so it looks pressed by hand.
 let stamps=0;
@@ -947,6 +947,8 @@ function countryPage(country) {
   if(usa) america.markings(copy);
   const closeBack=backTag();
   const closePainting=usa?notebookIllustration(main,permissionStudio):null;
+  const closeLake=country.name==='Iceland'?icelandLake(main):null;   // the living lake under its text: custom/iceland/layout.js
+  const closeScrap=country.name==='Iceland'?icelandScrapbook(main):null;   // pressed flowers, washi, a stamp: custom/iceland/scrapbook.js
   let closeDesk=()=>{};
   const desk=main.querySelector('.desk');
   if(usa) america.ready().then(()=>{
@@ -955,7 +957,7 @@ function countryPage(country) {
   });
   else closeDesk=collection(desk,country);
   const closeTuck=noteSheets[country.name]?tuckStickies(copy):null;
-  return ()=>{closeBack();closePainting?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
+  return ()=>{closeBack();closePainting?.();closeLake?.();closeScrap?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
 }
 tornEdge(document.querySelector('.background'),3);
 let cleanup, turn=0;
