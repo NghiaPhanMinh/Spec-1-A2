@@ -62,11 +62,11 @@ const documents = {
     {image:'assets/vietnam/2-clean-tiles.webp', framed:true, caption:'', width:22, height:18, rest:[85,21,-3], lean:-3},
     {image:'assets/vietnam/3-broken-tiles.webp', framed:true, caption:'', width:21, height:18, rest:[86,45,4], lean:4},
     {draw:()=>kitchenPhoto(), framed:true, caption:'', width:13, height:16.7, rest:[63,47,-2], lean:-2},   // custom/vietnam-kitchen.js
-    vnPiece('register', {width:13, height:26, rest:[15,36,-7], caption:'The family register (gia phả). It opens by itself; click the daughter’s name to write it in ink.'}),
-    vnPiece('cup', {width:14, height:10.5, rest:[30,14,0], caption:'The uncle’s tea cup. Lift the empty cup, the way he does.'}),
-    vnPiece('postcard', {width:28, height:18.67, rest:[37,37,-3], caption:'Greetings from the front door. Click the postcard to turn it over.'}),
-    vnPiece('hours', {width:30, height:19.4, rest:[77,38,2], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the cards to punch them again.'}),
-    {...papers[4], cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', which:'Each press lays a new floor.'}   // pressing it plays vietnam/
+    vnPiece('register', {width:24, height:16.44, rest:[15,40,-4], caption:'The family register (gia phả). Turn the page, then click the daughter’s name to write it in ink.'}),
+    vnPiece('cup', {width:14, height:14.96, rest:[30,14,0], lean:3, caption:'The uncle’s tea cup, in an old photograph. Drink it, and it is filled again.'}),   // beside the second text (deskSpots)
+    vnPiece('postcard', {width:28, height:18.67, rest:[43,37,-3], caption:'Greetings from the front door. Click the postcard to turn it over.'}),
+    vnPiece('hours', {width:30, height:20.27, rest:[79,40,3], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the newspaper to open it.'}),
+    {...papers[4], rest:[47,18,5], cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', which:'Each press lays a new floor.'}   // pressing it plays vietnam/
   ],
   America:[],
   Iceland:[                                           // four lakes from custom/aurora/, saved as pictures
@@ -636,7 +636,7 @@ function collection(desk,country) {
 // Desk pictures that lie beside a sheet of text, in a column where a scrap picture would go:
 // by country, the sheet of text (counted from 0) and the desk pictures (counted from 0) beside it.
 const deskSpots={
-  Vietnam:{0:[{picture:0}], 3:[{picture:1}], 4:[{picture:2, width:'72%', at:'flex-end'}]}
+  Vietnam:{0:[{picture:0}], 1:[{picture:4, width:'92%', at:'flex-start'}], 3:[{picture:1}], 4:[{picture:2}]}
 };
 // A country whose text goes one paragraph to a sheet, each laid to the left or the right in turn.
 // side: where the sheet lies. look: the paper (lined notebook page, graph paper, index card, kraft).
@@ -646,9 +646,9 @@ const noteSheets={
   Vietnam:[
     {side:'left', look:'lined'},                   // the door: the clean tiles beside it
     {side:'right', look:'grid', scrap:'coffee'},
-    {side:'left', sticky:'yellow'},
+    {side:'left', sticky:'yellow', mark:'I never saw who filled it'},   // tucked under the tea cup
     {side:'right', look:'card'},                   // the corridor: the broken tiles
-    {side:'left', look:'kraft'},                   // the kitchen: the old photo
+    {side:'left', look:'kraft', tall:true},        // the kitchen: the old photo, larger, over the sticky note below
     {side:'right', sticky:'rose'}
   ]
 };
@@ -667,6 +667,12 @@ function noteSheetStyle() {               // kept here with the code that needs 
     .leaf.note-leaf.left .text > .clip {--clip-x:7%; --clip-turn:0deg}
     .leaf.note-leaf.right .text > .clip {--clip-x:86%; --clip-turn:4deg}
     .leaf.note-leaf > .scrap {width:min(24vw,340px); margin-top:2vh}
+    .spot-column {position:relative}
+    .spot-column > .under-spot {position:absolute; left:-34%; top:22%; width:70%; pointer-events:auto}
+    .spot-column > .held-scrap.under-spot {width:74%}
+    mark.marker {color:inherit; padding:0 .12em; margin:0 -.06em; -webkit-box-decoration-break:clone; box-decoration-break:clone;
+      background:linear-gradient(176deg,transparent 18%,rgb(236 132 104 / .5) 20% 84%,transparent 86%)}
+    .flag-heading.flag-right .title-flag {grid-column:3; justify-self:end; margin-right:5vw; rotate:5deg; top:calc(clamp(48px,9vh,120px) + 3vh + clamp(30px,4.6vw,80px)); z-index:6}
     .leaf.note-leaf .text.sticky-text {flex:0 1 44%; padding:2.2em 1.4em 1.5em 1.6em; font:normal clamp(25px,1.15rem + .85vw,36px)/1.1 var(--note); color:var(--brick); filter:var(--lift); rotate:-2deg}
     .leaf.note-leaf.right .text.sticky-text {rotate:2.5deg}
     .sticky-text::before {content:''; position:absolute; z-index:-1; inset:0; background:var(--grain) #E9D7A1; clip-path:polygon(0 1%,100% 0,99% 97%,100% 100%,2% 99%)}
@@ -704,6 +710,7 @@ function noteSheetStyle() {               // kept here with the code that needs 
       .leaf.note-leaf .text {flex:none; width:92%}
       .leaf.note-leaf .text.sticky-text {width:78%}
       .leaf.note-leaf .spot-column {display:none}
+      .flag-heading.flag-right .title-flag {grid-column:1; justify-self:center; margin-right:0; rotate:-6deg; top:0}
       .leaf.note-leaf > .scrap {width:46%}
     }`;
   document.head.append(noteStyle);
@@ -720,22 +727,65 @@ function noteSheet(sheet,text,paper,note,country,i) {
   } else if(note.look==='grid') text.append(tape());
   else if(note.look==='card') text.append(tape(),tape());
   else text.append(clip());
-  if(deskSpots[country.name]?.[i]) sheet.append(spotColumn(country,i));
-  else if(note.scrap) sheet.append(scrap(note.scrap));
+  if(deskSpots[country.name]?.[i]) {
+    const column=spotColumn(country,i);
+    if(note.tall) column.style.width='min(31vw,460px)', column.style.marginTop='calc(-1 * clamp(34px,6vh,70px) - 26px)';
+    if(note.scrap) {                              // the scrap lies under the desk picture, a little to one side
+      const under=scrap(note.scrap);
+      under.classList.add('under-spot');
+      column.prepend(under);
+    }
+    sheet.append(column);
+  } else if(note.scrap) sheet.append(scrap(note.scrap));
+  if(note.mark) highlight(text,note.mark);
   return note.sticky?()=>{}:tornEdge(paper.firstChild,4);
+}
+// Marks a phrase of the text with a highlighter.
+function highlight(text,phrase) {
+  const walk=document.createTreeWalker(text,NodeFilter.SHOW_TEXT);
+  for(let node; node=walk.nextNode();) {
+    const at=node.data.indexOf(phrase);
+    if(at<0) continue;
+    const mark=document.createElement('mark');
+    mark.className='marker';
+    mark.textContent=phrase;
+    node.splitText(at).splitText(phrase.length);
+    node.nextSibling.replaceWith(mark);
+    return;
+  }
 }
 // Each sticky note is lifted so its top sits over the bottom edge of the note before it,
 // and slid sideways so a corner overlaps that note (side by side on a wide page).
+// When the sheet before it has a desk picture on the sticky note's side, the note goes under that
+// picture instead: the picture covers the tape and the empty top of the note, never its words,
+// and the note keeps clear of the words of the sheet before it.
+function wordsBox(element) {               // the box around an element's words, without its padding
+  const walk=document.createTreeWalker(element,NodeFilter.SHOW_TEXT), range=document.createRange();
+  let box=null;
+  for(let node; node=walk.nextNode();) {
+    if(!node.data.trim()) continue;
+    range.selectNodeContents(node);
+    for(const r of range.getClientRects()) box=box?{left:Math.min(box.left,r.left),right:Math.max(box.right,r.right),top:Math.min(box.top,r.top),bottom:Math.max(box.bottom,r.bottom)}:{left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+  }
+  return box||element.getBoundingClientRect();
+}
 function tuckStickies(copy) {
   const run=()=>{
     for(const leaf of copy.querySelectorAll('.note-leaf')) {
-      const note=leaf.querySelector('.sticky-text'), before=leaf.previousElementSibling?.querySelector('.text');
+      const note=leaf.querySelector('.sticky-text'), last=leaf.previousElementSibling, before=last?.querySelector('.text');
       if(!note || !before) continue;
       leaf.style.marginTop=''; note.style.marginLeft=note.style.marginRight='';
       const a=before.getBoundingClientRect(), b=note.getBoundingClientRect(), stacked=innerWidth<=760;
-      const over=Math.min(60,a.height*.12);
-      leaf.style.marginTop=(parseFloat(getComputedStyle(leaf).marginTop)-(b.top-(a.bottom-over)))+'px';
-      if(stacked) continue;
+      const spots=stacked?[]:[...last.querySelectorAll('.spot-column > div')];
+      let top;
+      if(spots.length) {
+        const spot=spots[spots.length-1].getBoundingClientRect(), words=wordsBox(before);
+        top=spot.bottom-parseFloat(getComputedStyle(note).paddingTop)*.8;
+        const across=leaf.matches('.left')?b.right>words.left-6:b.left<words.right+6;
+        if(across) top=Math.max(top,words.bottom+10);
+      } else top=a.bottom-Math.min(60,a.height*.12);
+      leaf.style.marginTop=(parseFloat(getComputedStyle(leaf).marginTop)-(b.top-top))+'px';
+      if(stacked || spots.length) continue;
       if(leaf.matches('.left')) note.style.marginLeft=Math.max(0,a.left+50-b.right)+'px';
       else note.style.marginRight=Math.max(0,b.left-(a.right-50))+'px';
     }
@@ -776,7 +826,7 @@ function countryPage(country) {
   main.querySelector('h1').textContent=country.name;
   if(['Vietnam','Iceland'].includes(country.name)) {   // the country's flag, painted as on About (custom/world-map.js), beside its name
     const heading=document.createElement('div'), h1=main.querySelector('h1');
-    heading.className='flag-heading';
+    heading.className='flag-heading'+(country.name==='Vietnam'?' flag-right':'');   // Vietnam's lies on the clean tiles, on the right
     h1.replaceWith(heading);
     heading.append(titleFlag(country.name, country.name==='Iceland'?2:3), h1);
   }

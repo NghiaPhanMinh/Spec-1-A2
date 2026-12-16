@@ -6,10 +6,12 @@
    view (what the document viewer shows, which answers to clicks):
 
      postcard   the front of the house: clean tiles; turned over, the kitchen
-     register   the family register (gia phả), folded; it opens to the family,
-                where the daughter is only written in pencil until you ink her in
-     cup        the uncle's tea cup: click and it fills; nobody is seen doing it
-     hours      two time cards, women and men, from the 2022 Time Use Survey
+     register   the family register (gia phả), a book: a dragon in clouds and the title
+                page; turn the page to the family, where the daughter is only in pencil
+     cup        the uncle's tea cup, an old photo: drink it and it is filled again,
+                poured from outside the picture; nobody is seen doing it
+     hours      a folded newspaper, TIN NHÀ: housework in one day, women and men,
+                from the 2022 Time Use Survey; it opens when clicked
 
    Vietnamese words are set in a serif that has the accents; the hand-written
    notes are in English, in the site's hand (Reenie Beanie). Look: pieces.css.
@@ -52,102 +54,184 @@ const vietnamPieces = (() => {
     }
   };
 
-  // ---------- 2. the family register (gia phả): folded in three, it opens ----------
-  // The page is drawn once and shown three times, each copy cut to one third, so the two
-  // outer thirds can turn on their hinges like folded paper (as the Afghanistan law page does).
-  const tree = () => `
-    <div class="vn-register-page">
-      <h3 style="font-family:${VN}">Gia phả</h3><small class="vn-sub">family register</small>
-      <svg class="vn-lines" viewBox="0 0 900 600" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M450 140V170M450 246V276M450 334V352H270V410"/>
-        <path class="vn-pencil-line" d="M450 352H630V410"/>
-      </svg>
+  // ---------- 2. the family register (gia phả): a bound book that opens to its title page ----------
+  // Left page: a dragon in clouds (line art from "Dragon from Chinese Dragon Banner", CC0, Wikimedia
+  // Commons, traced into ink lines). Right page: the title form, GIA PHẢ · TỘC HỌ, in a ruled frame.
+  // Turning the right page shows the family tree; the daughter is only written in pencil.
+  const clouds = (cls) => `
+    <svg class="vn-clouds ${cls}" viewBox="0 0 120 70" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+      <path d="M14 52 C2 52 2 34 16 34 C14 20 34 14 42 26 C46 12 70 10 74 26 C82 16 102 20 98 36 C112 36 114 52 100 54 Z"/>
+      <path d="M42 26 c-6 4 -2 14 6 12 c6 -2 4 -10 -2 -9 c-3 1 -2 5 1 4"/>
+      <path d="M74 26 c6 4 4 14 -4 13 c-6 -1 -5 -9 1 -9 c3 0 3 4 0 4"/>
+      <path d="M16 34 c4 6 14 6 16 0"/><path d="M28 52 c4 8 -2 16 -10 12"/><path d="M80 54 c2 6 10 8 14 2"/>
+    </g></svg>`;
+  const corners = `<i class="vn-corner tl"></i><i class="vn-corner tr"></i><i class="vn-corner bl"></i><i class="vn-corner br"></i>`;
+  const dragonPage = `
+    <div class="vn-page-in vn-dragon-page">
+      <img src="assets/vietnam/register-dragon.webp" alt="" draggable="false">
+      ${clouds('c1')}${clouds('c2')}${clouds('c3')}${clouds('c4')}
+    </div>`;
+  const dots = n => `<span class="vn-dots-line" style="--n:${n}"></span>`;
+  const titlePage = `
+    <div class="vn-page-in vn-title-page">
+      <div class="vn-frame">${corners}
+        <h3 style="font-family:${VN}">GIA PHẢ</h3>
+        <p class="vn-toc" style="font-family:${VN}">TỘC HỌ</p>
+        <div class="vn-form" style="font-family:${VN}">
+          <p>Lập ngày ${dots(3)} tháng ${dots(3)} năm ${dots(4)}</p>
+          <p>Người lập: <em class="vn-ink">bác trai</em>${dots(6)} Đời thứ: ${dots(3)}</p>
+          <p>Tại: ${dots(20)}</p>
+          <p>${dots(26)}</p><p>${dots(26)}</p><p>${dots(26)}</p>
+        </div>
+        <span class="vn-folio">❦</span>
+      </div>
+      <span class="vn-turn" aria-hidden="true">turn the page</span>
+    </div>`;
+  const treeLeft = `
+    <div class="vn-page-in vn-tree vn-tree-l">
+      <svg class="vn-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 21.5V26.5M50 37.5V44.5M50 55V64H100"/></svg>
       <div class="vn-gen vn-g1"><b style="font-family:${VN}">Tổ tiên</b><small>the ancestors · on the altar wall</small><i class="vn-incense" aria-hidden="true"></i></div>
       <div class="vn-gen vn-g2"><b style="font-family:${VN}">Ông bà</b><small>grandparents</small></div>
       <div class="vn-gen vn-g3"><b style="font-family:${VN}">Bác trai <em>═ bác gái</em></b><small>the uncle · the aunt</small></div>
+      <span class="vn-folio">2</span>
+    </div>`;
+  const treeRight = `
+    <div class="vn-page-in vn-tree vn-tree-r">
+      <svg class="vn-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 64H50V67H28V71"/><path class="vn-pencil-line" d="M50 67H72V71"/></svg>
+      <p class="vn-next"><b style="font-family:${VN}">Thế hệ sau</b><small>the next generation</small></p>
       <div class="vn-gen vn-son"><b style="font-family:${VN}">Con trai</b><small>the son · “one day he’ll light that”</small><span class="vn-seal" style="font-family:${VN}">nối dõi</span></div>
       <button class="vn-gen vn-daughter" aria-pressed="false"><b style="font-family:${VN}">Con gái</b><small>the daughter · older · keeps the books</small>
         <span class="vn-pencil-note"><span style="font-family:${VN}">con người ta</span> = belongs to another family?</span></button>
       <p class="vn-hint">click her name to write it in ink</p>
+      <span class="vn-folio">3</span>
     </div>`;
-  const cover = `
-    <div class="vn-register-cover"><span class="vn-seal-big" style="font-family:${VN}">家<br>譜</span>
-      <b style="font-family:${VN}">GIA PHẢ</b><small>family register</small></div>`;
   const register = {
-    face: () => `<div class="vn-register-face vn-on-desk">${cover}</div>`,
+    face: () => `<div class="vn-book vn-on-desk"><div class="vn-page vn-left">${dragonPage}</div><div class="vn-page vn-right">${titlePage}</div></div>`,
     view(exhibit) {
-      const page = tree();
-      const box = el(`<div class="vn-fold">
-        <div class="vn-third vn-mid">${page}</div>
-        <div class="vn-third vn-l" aria-hidden="true">${page}</div>
-        <div class="vn-third vn-r" aria-hidden="true">${page}</div>
-        <div class="vn-lid" aria-hidden="true">${cover}</div></div>`);
-      exhibit.append(box);
-      exhibit.querySelectorAll('[aria-hidden="true"] button').forEach(b => { b.tabIndex = -1; });
-      // Pressing the daughter's name inks it in on every copy of the page.
-      box.addEventListener('click', e => {
-        if (!box.classList.contains('opened')) { box.classList.add('opened'); return; }
-        if (e.target.closest('.vn-daughter')) {
-          const now = !box.classList.contains('inked');
-          box.classList.toggle('inked', now);
-          box.querySelectorAll('.vn-daughter').forEach(b => b.setAttribute('aria-pressed', now));
-        }
-      });
-      requestAnimationFrame(() => { void box.offsetWidth; box.classList.add('opened'); });
-      return { ratio: 3 / 2, width: 86, hint: 'It opens by itself. Click the daughter’s name to write it in ink.' };
-    }
-  };
-
-  // ---------- 3. the tea cup that is always filled again ----------
-  const cupSvg = (big) => `
-    <svg viewBox="0 0 400 300" class="vn-cup-svg" role="img" aria-label="A small Vietnamese tea cup on a saucer">
-      <defs><clipPath id="vn-cup-${big ? 'b' : 's'}"><path d="M112 118 Q118 214 158 236 H242 Q282 214 288 118 Z"/></clipPath></defs>
-      <ellipse cx="200" cy="262" rx="150" ry="26" fill="#EFE8DA" stroke="#6E7F95" stroke-width="3"/>
-      <ellipse cx="200" cy="258" rx="118" ry="16" fill="none" stroke="#6E7F95" stroke-width="1.6" opacity=".55"/>
-      <path d="M104 116 Q110 220 156 242 H244 Q290 220 296 116 Z" fill="#F4EFE4" stroke="#4E6079" stroke-width="3.5"/>
-      <g clip-path="url(#vn-cup-${big ? 'b' : 's'})">
-        <rect class="vn-tea" x="100" y="120" width="200" height="130" fill="#A9792F"/>
-        <rect class="vn-tea-top" x="100" y="120" width="200" height="8" fill="#C9973F" opacity=".8"/>
-      </g>
-      <g fill="none" stroke="#4E6079" stroke-width="2.4" stroke-linecap="round" opacity=".85">
-        <path d="M122 150 q14 -12 28 0 t28 0 t28 0 t28 0 t28 0 t28 0"/>
-        <path d="M150 196 c10 -16 26 -16 30 0 c4 16 20 16 30 0 c10 -16 26 -16 30 0 c4 16 20 16 30 0" opacity=".7"/>
-      </g>
-      <ellipse cx="200" cy="116" rx="96" ry="14" fill="none" stroke="#4E6079" stroke-width="3.5"/>
-      <g class="vn-steam" fill="none" stroke="#7B6A5A" stroke-width="3" stroke-linecap="round" opacity="0">
-        <path d="M170 96 q-14 -22 0 -42 t0 -38"/><path d="M204 92 q14 -24 0 -46 t0 -36"/><path d="M236 98 q-12 -20 0 -38 t2 -32"/>
-      </g>
-    </svg>`;
-  const cup = {
-    face: () => `<div class="vn-cup vn-on-desk">${cupSvg(false)}<span class="vn-coaster-note">empty again</span></div>`,
-    view(exhibit) {
-      let fills = 0, timer = 0;
-      const box = el(`<div class="vn-cup vn-cup-big" role="button" tabindex="0" aria-label="The uncle's tea cup. Click to lift it.">
-        ${cupSvg(true)}
-        <p class="vn-cup-count" aria-live="polite">lift the empty cup</p>
-        <p class="vn-cup-note">I never saw who filled it.</p>
-        <span class="vn-slippers" aria-hidden="true"></span></div>`);
-      const count = box.querySelector('.vn-cup-count');
-      const lift = () => {
-        if (box.classList.contains('full')) { box.classList.remove('full'); count.textContent = 'drunk. lift it again'; return; }
-        box.classList.add('lifted');
-        clearTimeout(timer);
-        timer = setTimeout(() => {                         // a few seconds later it is full again
-          box.classList.remove('lifted'); box.classList.add('full', 'walking');
-          fills++;
-          count.textContent = `filled ${fills} ${fills === 1 ? 'time' : 'times'}. nobody seen.`;
-          setTimeout(() => box.classList.remove('walking'), 1600);
-        }, 1400);
+      const book = el(`<div class="vn-book vn-book-big">
+        <div class="vn-page vn-left">${dragonPage}</div>
+        <div class="vn-page vn-right vn-under">${treeRight}</div>
+        <div class="vn-leaf" role="button" tabindex="0" aria-label="Turn the page">
+          <div class="vn-page vn-front">${titlePage}</div><div class="vn-page vn-back">${treeLeft}</div></div></div>`);
+      const leaf = book.querySelector('.vn-leaf'), daughter = book.querySelector('.vn-daughter');
+      const turn = () => { const on = book.classList.toggle('turned'); leaf.setAttribute('aria-label', on ? 'Turn the page back' : 'Turn the page'); };
+      leaf.onclick = turn;
+      leaf.onpointerdown = () => { leaf.dataset.mouse = ''; };
+      leaf.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } };
+      daughter.tabIndex = -1;
+      daughter.onclick = e => {
+        e.stopPropagation();
+        if (!book.classList.contains('turned')) return;
+        const now = book.classList.toggle('inked');
+        daughter.setAttribute('aria-pressed', now);
       };
-      box.onclick = lift;
-      box.onpointerdown = () => { box.dataset.mouse = ''; };
-      box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lift(); } };
-      exhibit.append(box);
-      return { ratio: 4 / 3, width: 56, hint: 'Lift the empty cup, the way the uncle does.' };
+      book.addEventListener('transitionend', e => { if (e.target === leaf) daughter.tabIndex = book.classList.contains('turned') ? 0 : -1; });
+      exhibit.append(book);
+      return { ratio: 1.46, width: 88, hint: 'Click the right-hand page to turn it. Then click the daughter’s name to write it in ink.' };
     }
   };
 
-  // ---------- 6. two time cards: housework in a day, women and men ----------
+  // ---------- 3. the tea cup, an old photograph; it is always filled again ----------
+  // Photo: "Cups and storage jar for royal domestic use in Hue", National Museum of Vietnamese
+  // History, by Daderot (CC0), cropped and printed like the kitchen photo (assets/vietnam/cup-photo.webp,
+  // 760 x 812). The rim of the cup in that picture, as fractions of it:
+  const RIM = { x: 378.5 / 760, y: 376.5 / 812, rx: 259 / 760, ry: 53.5 / 812 };
+  const PHOTO = { x: 50 / 760, y: 48 / 812, w: 660 / 760, h: 671 / 812 };
+  const cup = {
+    face: () => `<div class="vn-cup-photo vn-on-desk"><img src="assets/vietnam/cup-photo.webp" alt="" draggable="false"></div>`,
+    view(exhibit) {
+      const box = el(`<div class="vn-cup-photo vn-pour" role="button" tabindex="0" aria-label="The uncle's tea cup, in an old photograph. Click to drink it.">
+        <div class="vn-cup-lift"><img src="assets/vietnam/cup-photo.webp" alt="" draggable="false"><canvas aria-hidden="true"></canvas></div>
+        <p class="vn-cup-count" aria-live="polite">full. click to drink it</p></div>`);
+      const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d'), count = box.querySelector('.vn-cup-count');
+      let level = 1, target = 1, stream = 0, fills = 0, busy = false, ripples = [], t0 = performance.now(), frame = 0;
+      const size = () => { const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(r.width * d); canvas.height = Math.round(r.height * d); };
+      new ResizeObserver(size).observe(canvas);
+      const draw = (now) => {
+        if (!box.isConnected) return;
+        frame = requestAnimationFrame(draw);
+        const W = canvas.width, H = canvas.height, t = (now - t0) / 1000;
+        level += (target - level) * (target > level ? 0.022 : 0.06);
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(PHOTO.x * W, PHOTO.y * H, PHOTO.w * W, PHOTO.h * H); ctx.clip();
+        const cx = RIM.x * W, cy = RIM.y * H, rx = RIM.rx * W, ry = RIM.ry * H;
+        const sy = cy + ry * 0.2 + (1 - level) * ry * 2.4, srx = rx * (0.86 + 0.1 * level), sry = ry * (0.8 + 0.1 * level);
+        // the tea: an ellipse inside the rim, cut by the rim, that rises as it fills
+        if (level > 0.02) {
+          ctx.save();
+          ctx.beginPath(); ctx.ellipse(cx, cy + ry * 0.04, rx * 0.975, ry * 0.9, 0, 0, Math.PI * 2); ctx.clip();
+          const g = ctx.createRadialGradient(cx - srx * 0.2, sy - sry * 0.3, srx * 0.05, cx, sy, srx);
+          g.addColorStop(0, 'rgba(150,98,48,.9)'); g.addColorStop(0.7, 'rgba(112,68,30,.92)'); g.addColorStop(1, 'rgba(84,50,24,.95)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.ellipse(cx, sy, srx, sry, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(236,214,170,.35)'; ctx.lineWidth = W * 0.003;
+          ctx.beginPath(); ctx.ellipse(cx, sy, srx * 0.97, sry * 0.9, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+          ripples = ripples.filter(r => r.a > 0.02);
+          for (const r of ripples) {
+            r.k += 0.012; r.a *= 0.965;
+            ctx.strokeStyle = `rgba(232,206,160,${r.a})`; ctx.lineWidth = W * 0.0025;
+            ctx.beginPath(); ctx.ellipse(r.x, sy, srx * r.k, sry * r.k, 0, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.restore();
+        }
+        // the stream, poured from above the picture by someone who is never in it
+        if (stream > 0.01) {
+          const x = cx + rx * 0.14, top = PHOTO.y * H, bottom = sy, w = W * 0.011 * stream;
+          ctx.save();
+          const sg = ctx.createLinearGradient(x - w, 0, x + w, 0);
+          sg.addColorStop(0, 'rgba(96,58,26,.85)'); sg.addColorStop(0.45, 'rgba(176,124,66,.9)'); sg.addColorStop(1, 'rgba(96,58,26,.85)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          const n = 18;
+          for (let i = 0; i <= n; i++) { const y = top + (bottom - top) * i / n, wob = Math.sin(t * 14 + i * 0.9) * W * 0.002 * (i / n), ww = w * (1 - 0.35 * i / n); ctx.lineTo(x + wob - ww, y); }
+          for (let i = n; i >= 0; i--) { const y = top + (bottom - top) * i / n, wob = Math.sin(t * 14 + i * 0.9) * W * 0.002 * (i / n), ww = w * (1 - 0.35 * i / n); ctx.lineTo(x + wob + ww, y); }
+          ctx.fill();
+          ctx.restore();
+          if (Math.random() < 0.25) ripples.push({ x, k: 0.04, a: 0.5 });
+        }
+        // steam, once it is full and left alone
+        const hot = Math.max(0, level - 0.85) / 0.15 * (1 - stream);
+        if (hot > 0.01) {
+          ctx.strokeStyle = `rgba(244,236,222,${0.28 * hot})`; ctx.lineWidth = W * 0.006; ctx.lineCap = 'round';
+          for (let k = 0; k < 3; k++) {
+            const x0 = cx + (k - 1) * rx * 0.32, ph = t * 0.9 + k * 2.1;
+            ctx.beginPath(); ctx.moveTo(x0, sy - sry * 0.2);
+            for (let j = 1; j <= 12; j++) { const y = sy - sry * 0.2 - j * H * 0.018, x = x0 + Math.sin(ph + j * 0.55) * W * 0.018 * (j / 12); ctx.lineTo(x, y); }
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      };
+      frame = requestAnimationFrame(draw);
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const drink = async () => {
+        if (busy) return;
+        busy = true;
+        count.textContent = 'drunk.';
+        target = 0; await wait(1100);
+        box.classList.add('lifted');                  // he lifts the empty cup a little, without looking
+        count.textContent = 'he lifts the empty cup a little, without looking';
+        await wait(1500);
+        box.classList.remove('lifted');
+        target = 1;
+        for (let i = 0; i <= 10; i++) { stream = i / 10; await wait(30); }
+        await wait(2300);
+        for (let i = 10; i >= 0; i--) { stream = i / 10; await wait(30); }
+        fills++;
+        count.textContent = `filled ${fills} ${fills === 1 ? 'time' : 'times'}. nobody seen.`;
+        busy = false;
+      };
+      box.onclick = drink;
+      box.onpointerdown = () => { box.dataset.mouse = ''; };
+      box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drink(); } };
+      exhibit.append(box);
+      return { ratio: 760 / 812, width: 52, hint: 'Click the cup to drink it, the way the uncle does.' };
+    }
+  };
+
+  // ---------- 6. housework in one day, women and men: a newspaper, folded, that opens ----------
   // UN Viet Nam (2024), from the General Statistics Office's 2022 Time Use Survey:
   // 92% of women and 55% of men do housework on a given day; those who do spend about
   // 3 hours (women) and 1.7 hours (men) on it. The weekly figures are those hours × 7.
@@ -155,34 +239,57 @@ const vietnamPieces = (() => {
     { who: 'women', share: 92, hours: 3, ink: '#823730' },
     { who: 'men', share: 55, hours: 1.7, ink: '#4E6079' }
   ];
-  const timeCard = ({ who, share, hours, ink }, i) => {
-    const dots = Array.from({ length: 100 }, (_, k) => `<i class="${k < share ? 'on' : ''}" style="--k:${k}"></i>`).join('');
+  const dotGrid = ({ who, share, ink }) =>
+    `<div class="vn-np-dots" style="--ink:${ink}" aria-label="${share} in 100 ${who} do housework on a given day">${Array.from({ length: 100 }, (_, k) => `<i class="${k < share ? 'on' : ''}"></i>`).join('')}</div>`;
+  const clock = ({ who, hours, ink }) => {
     const a = hours / 24 * Math.PI * 2, x = 50 + 40 * Math.sin(a), y = 50 - 40 * Math.cos(a);
-    return `<div class="vn-timecard c${i}" style="--ink:${ink}">
-      <header><b>TIME CARD</b><span>housework · one day</span></header>
-      <h4>${who}</h4>
-      <div class="vn-dots" aria-label="${share} in 100 ${who} do housework on a given day">${dots}</div>
-      <p class="vn-figure"><strong>${share}</strong> in 100 do it, every day</p>
-      <div class="vn-clock"><svg viewBox="0 0 100 100" aria-label="about ${hours} hours of the day's 24">
-        <circle cx="50" cy="50" r="40" fill="none" stroke="#74503D" stroke-width="1.5"/>
-        ${Array.from({ length: 24 }, (_, h) => { const b = h / 24 * Math.PI * 2; return `<path d="M${50 + 36 * Math.sin(b)} ${50 - 36 * Math.cos(b)}L${50 + 40 * Math.sin(b)} ${50 - 40 * Math.cos(b)}" stroke="#74503D" stroke-width="1"/>`; }).join('')}
-        <path class="vn-wedge" d="M50 50L50 10A40 40 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}Z" fill="${ink}"/></svg>
-        <p><strong>${hours}</strong> hours a day<br><span>≈ ${Math.round(hours * 7 * 10) / 10} a week</span></p></div>
-      <span class="vn-punch">${i ? 'OUT' : 'STILL IN'}</span>
-    </div>`;
+    return `<svg class="vn-np-clock" viewBox="0 0 100 100" aria-label="${who}: about ${hours} hours of the day's 24">
+      <circle cx="50" cy="50" r="40" fill="none" stroke="#2A1A14" stroke-width="1.6"/>
+      ${Array.from({ length: 24 }, (_, h) => { const b = h / 24 * Math.PI * 2; return `<path d="M${(50 + 35 * Math.sin(b)).toFixed(1)} ${(50 - 35 * Math.cos(b)).toFixed(1)}L${(50 + 40 * Math.sin(b)).toFixed(1)} ${(50 - 40 * Math.cos(b)).toFixed(1)}" stroke="#2A1A14" stroke-width="${h % 6 ? 0.8 : 1.8}"/>`; }).join('')}
+      <path d="M50 50L50 10A40 40 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}Z" fill="${ink}" opacity=".85"/></svg>`;
   };
+  const greek = n => `<span class="vn-greek">${Array.from({ length: n }, () => '<i></i>').join('')}</span>`;
+  const npTop = `
+    <div class="vn-np-half vn-np-top">
+      <header class="vn-mast"><span class="vn-ear" style="font-family:${VN}">Số đặc biệt<small>special issue</small></span>
+        <h3 style="font-family:${VN}">TIN NHÀ</h3>
+        <span class="vn-ear" style="font-family:${VN}">Giá: 0 đồng<small>price: nothing</small></span></header>
+      <p class="vn-dateline"><span>THE HOUSE NEWS</span><span>every day · in every house</span><span>Time Use Survey 2022</span></p>
+      <h4 class="vn-head">92 in 100 women do the housework, every day</h4>
+      <p class="vn-deck">For men it is 55 in 100. Those who do it spend about <b>3 hours</b> a day on it if they are women, <b>1.7</b> if they are men.</p>
+      <div class="vn-np-row">
+        <div class="vn-np-col vn-np-lead"><p><span class="vn-drop">T</span>he survey asked people across Viet Nam how they spent their time, and counted the unpaid work of keeping a house as well as paid work.</p><p>More than nine women in ten did some housework on the day they were asked. Just over half of the men did.</p>${greek(5)}</div>
+        <div class="vn-np-col"><h5>who does it</h5>${dotGrid(HOURS[0])}<p class="vn-np-cap"><b>women</b> · 92 in 100</p></div>
+        <div class="vn-np-col"><h5>&nbsp;</h5>${dotGrid(HOURS[1])}<p class="vn-np-cap"><b>men</b> · 55 in 100</p></div>
+      </div>
+    </div>`;
+  const npBottom = `
+    <div class="vn-np-half vn-np-bottom">
+      <div class="vn-np-row">
+        <div class="vn-np-col"><h5>how long</h5><div class="vn-np-clocks">${clock(HOURS[0])}${clock(HOURS[1])}</div>
+          <p class="vn-np-cap">a day, for those who do it: <b>3 h</b> women · <b>1.7 h</b> men</p></div>
+        <div class="vn-np-col"><h5>over a week</h5>
+          <div class="vn-np-bars"><p><span>women</span><i style="--v:21;--ink:#823730"></i><b>21 h</b></p><p><span>men</span><i style="--v:11.9;--ink:#4E6079"></i><b>11.9 h</b></p></div>
+          <p class="vn-np-cap">if it is every day, as it is for most of the women</p></div>
+        <div class="vn-np-col vn-np-ads"><h5 style="font-family:${VN}">Rao vặt · small ads</h5>
+          <p class="vn-ad" style="font-family:${VN}"><b>CẦN NGƯỜI</b> nấu cơm, rửa bát, lau nhà. 3 giờ mỗi ngày. Không lương. Không nghỉ.<small>Wanted: someone to cook, wash up and mop. 3 hours a day. No pay. No days off.</small></p>
+          ${greek(4)}</div>
+      </div>
+      <blockquote class="vn-np-quote">“Who has time to be tired?”<cite>— the aunt, in the kitchen, after a day at work</cite></blockquote>
+      <p class="vn-np-source">Source: UN Viet Nam (2024), <i>Unlocking Gender Equality for Inclusive Growth</i>, from the General Statistics Office’s 2022 Time Use Survey. A week is a day’s hours × 7.</p>
+    </div>`;
   const hours = {
-    face: () => `<div class="vn-hours vn-on-desk">${HOURS.map(timeCard).join('')}</div>`,
+    face: () => `<div class="vn-news vn-on-desk"><div class="vn-np-fold">${npTop}</div></div>`,
     view(exhibit) {
-      const box = el(`<div class="vn-hours vn-hours-big" role="button" tabindex="0" aria-label="Two time cards. Click to punch them.">${HOURS.map(timeCard).join('')}
-        <p class="vn-hours-note">the same house, the same day</p></div>`);
-      const punch = () => box.classList.toggle('punched');
-      box.onclick = punch;
+      const box = el(`<div class="vn-news vn-news-big" role="button" tabindex="0" aria-label="A folded newspaper. Click to open it.">
+        <div class="vn-np-page">${npTop}<div class="vn-np-flap">${npBottom}</div></div></div>`);
+      const toggle = () => { const open = box.classList.toggle('open'); box.setAttribute('aria-label', open ? 'The newspaper, open. Click to fold it.' : 'A folded newspaper. Click to open it.'); };
+      box.onclick = toggle;
       box.onpointerdown = () => { box.dataset.mouse = ''; };
-      box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); punch(); } };
+      box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
       exhibit.append(box);
-      requestAnimationFrame(() => { void box.offsetWidth; box.classList.add('punched'); });
-      return { ratio: 1.55, width: 84, hint: 'Click to punch the cards again.' };
+      setTimeout(() => { if (box.isConnected && !box.classList.contains('open')) toggle(); }, 450);
+      return { ratio: 0.74, width: 52, hint: 'Click the newspaper to fold it and open it again.' };
     },
     sources: [['https://vietnam.un.org/en/download/184954/295225', 'UN Viet Nam (2024), Unlocking Gender Equality for Inclusive Growth · GSO 2022 Time Use Survey']]
   };
