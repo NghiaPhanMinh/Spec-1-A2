@@ -29,3 +29,11 @@ body[data-page=america] main:has(.field-illustration){padding-bottom:0}
 .field-illustration.drawing-started .draw-note{display:none}
 @media(max-width:600px){.field-illustration{margin-top:0}.field-illustration button{width:55%}}
 @media(prefers-reduced-motion:reduce){.field-illustration button i{transition:none}}
+
+/* America field artwork, supplied for this page. */
+.field-illustration {background:var(--grain),url('../../assets/america/permission-background.png') center/cover no-repeat; margin-top:clamp(-28px,-1.4vw,-12px)}
+.field-illustration canvas {position:relative;z-index:1}
+.field-illustration button {z-index:2}
+[data-page=america] .desk {margin-bottom:clamp(22px,4vw,58px)}
+[data-page=america] .field-illustration {width:min(100%,1500px);margin-inline:auto}
+@media(max-width:760px){[data-page=america] .field-illustration {width:100%;aspect-ratio:1/.8}}
