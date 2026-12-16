@@ -43,11 +43,11 @@ const documents = {
     {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3], tone:'#823730', room:90},   // between the third and fourth texts, where there is room
     {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[83.9,15.3,0], phone:[73.3,28.1,4,55]},
     {paint:true, at:[80.2,55.5,-4], phone:[57.5,50.6,-3,55]},
-    {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, look:()=>afghanTools.look(), at:[54,24.1,1], phone:[44.5,14.6,-2,60],   // diamonds cut out: drag it over the pictures
-      arrows:[{to:'up', from:[-.24,-.34], bow:.04}, {to:3, from:[1,-.6], bow:-.3}, {to:1, from:[-1,-.1], bow:.03}, {to:0, from:[-1,.5], bow:-.03}, {to:4, from:[.3,1], bow:.32}]},   // pencil arrows on the desk: up to the text, and to the pictures by number
+    {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, look:()=>afghanTools.look(), at:[54,24.1,1], phone:[44.5,23.5,-2,60],   // diamonds cut out: drag it over the pictures
+      arrows:[{to:'up', from:[-.04,-.12], bow:.04}, {to:3, from:[1,-.6], bow:-.3}, {to:1, from:[-1,-.1], bow:.03}, {to:0, from:[-1,.5], bow:-.03}, {to:4, from:[.3,1], bow:.32}]},   // pencil arrows on the desk: up to the text, and to the pictures by number
     {width:12,height:15.2, note:'no women is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5], mid:[38.7,55.1,-4], phone:[17.2,50.9,-6,26]},
     {width:12,height:15.2, note:'i still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2, phone:[87.6,9.1,6,26]},  // under the fourth picture; beside the last text, under the red picture, where there is room
-    {width:30,height:30*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[22.7,12.1,1], level:0, phone:[30,29.4,-3,55]}   // the cover of an A4 page; it unfolds
+    {width:45,height:45*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[24,12.1,1], level:0, phone:[50,0,-3,80]}   // the cover of an A4 page folded in thirds, at its real size: 210 by 99 mm (custom/afghanistan/pieces.css); it unfolds
   ],
   India:[
     {image:'', caption:''},
@@ -687,7 +687,7 @@ function collection(desk,country) {
       return [b.x+dx*t+dx/l*gap, b.y+dy*t+dy/l*gap];
     };
     const [above,under]=writing.querySelectorAll('p');
-    above.style.cssText=`font-size:${size*1.8}px; left:${g.x}px; top:${g.y-g.h/2-size*1.6}px; translate:-50% -100%; rotate:${g.lean}deg`;
+    above.style.cssText=`font-size:${size*1.8}px; left:${g.x+g.w*.12}px; top:${g.y-g.h/2-size*1.6}px; translate:-50% -100%; rotate:${g.lean}deg`;
     under.style.cssText=`font-size:${size*1.8}px; left:${g.x-g.w/2+g.w*.04}px; top:${g.y+g.h/2-g.h*.075}px; translate:0 -50%; rotate:${g.lean}deg`;
     const gap=W*.012, top=g.y-g.h/2;
     const arrows=phone.matches?[]:grille.arrows.map(({to,bow,from})=>{   // on a phone, where the sheets lie in a pile, no arrows
