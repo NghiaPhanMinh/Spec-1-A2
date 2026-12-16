@@ -111,6 +111,49 @@ const iceland = (() => {
       <img class="shot" src="${photo(night)}" alt="" draggable="false">
       ${words ? `<figcaption>${words}</figcaption>` : ''}</figure>`;
 
+  // ---------- the march's footprints, as a photo ----------
+  // Drawn for this page: boot prints pressed into wet ground, many women going the same way.
+  let marchShot;
+  function march() {
+    if (marchShot) return marchShot;
+    const W = 560, H = 740, cv = document.createElement('canvas'), c = cv.getContext('2d'), R = rng(1975);
+    cv.width = W; cv.height = H;
+    c.fillStyle = '#A58567'; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2600; i++) {                     // uneven wet ground
+      const x = R() * W, y = R() * H, r = 2 + R() * R() * 26;
+      c.fillStyle = R() < .5 ? `rgba(71,44,35,${.03 + R() * .07})` : `rgba(239,230,216,${.03 + R() * .08})`;
+      c.beginPath(); c.ellipse(x, y, r, r * .6, R() * 3, 0, 7); c.fill();
+    }
+    const sole = () => { c.beginPath(); c.moveTo(-13, -6); c.bezierCurveTo(-18, -34, -8, -48, 3, -47); c.bezierCurveTo(17, -44, 18, -20, 11, -4); c.closePath();
+      c.moveTo(-11, 8); c.bezierCurveTo(-4, 3, 6, 3, 11, 8); c.bezierCurveTo(13, 27, 7, 34, -1, 34); c.bezierCurveTo(-10, 33, -14, 24, -11, 8); };
+    function print(x, y, a, s, deep) {
+      c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
+      c.save(); c.translate(2.6, 3); sole(); c.fillStyle = `rgba(245,236,220,${.55 * deep})`; c.fill(); c.restore();   // the lit rim
+      sole(); c.fillStyle = `rgba(62,38,28,${.72 * deep})`; c.fill();
+      c.save(); sole(); c.clip();
+      c.strokeStyle = `rgba(190,160,130,${.45 * deep})`; c.lineWidth = 3.2;                       // the tread
+      for (let t = -40; t < 34; t += 9) { if (t > -6 && t < 9) continue; c.beginPath(); c.moveTo(-16, t); c.lineTo(0, t + 4); c.lineTo(16, t); c.stroke(); }
+      c.strokeStyle = `rgba(26,13,11,${.6 * deep})`; c.lineWidth = 5; c.translate(-2, -3); sole(); c.stroke();           // shadow inside the near edge
+      c.restore(); c.restore();
+    }
+    for (let w = 0; w < 11; w++) {                        // each woman's line of steps
+      let x = -40 + w * 62 + R() * 30, y = H + 40 + R() * 120; const a = .2 + R() * .22, s = .72 + R() * .3, deep = .55 + R() * .45;
+      for (let i = 0; i < 14; i++) { const side = i % 2 ? 1 : -1;
+        print(x + Math.cos(a) * 17 * side + (R() - .5) * 6, y + Math.sin(a) * 17 * side, a + side * .09, s, deep);
+        x += Math.sin(a) * 68 * s; y -= Math.cos(a) * 68 * s; }
+    }
+    let g = c.createRadialGradient(W * .42, H * .4, W * .2, W / 2, H / 2, W * .95);
+    g.addColorStop(0, 'rgba(26,13,11,0)'); g.addColorStop(1, 'rgba(26,13,11,.6)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const img = c.getImageData(0, 0, W, H), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const n = (R() - .5) * 34; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    c.putImageData(img, 0, 0);
+    return marchShot = cv.toDataURL('image/jpeg', .86);
+  }
+  const marchPrint = () => `<figure class="ice-print">
+      <img class="frame" src="assets/kit/photo.webp" alt="" draggable="false">
+      <img class="shot" src="${march()}" alt="Boot prints in wet ground, all going the same way" draggable="false"></figure>`;
+
   // ---------- the clipping ----------
   // An uneven cut edge, as a clip-path in percentages so it holds at any size.
   function cut(seed, depth = 1.4) {
@@ -157,8 +200,10 @@ const iceland = (() => {
         <g class="hill"><ellipse cx="372" cy="112" rx="40" ry="26"/><ellipse cx="372" cy="112" rx="24" ry="14"/></g>
         <rect class="square" x="292" y="120" width="26" height="24" transform="rotate(-6 305 132)"/>
       </g>
-      <text x="48" y="40">harbour</text>
-      <text x="168" y="306">tjörnin</text>
+      <path class="stream" d="M248 243C262 222 276 196 284 168S298 100 306 66"/>
+      <text x="48" y="40">the sea · harbour</text>
+      <text x="168" y="306">tjörnin</text><text class="water" x="190" y="332">lake</text>
+      <text class="water" x="262" y="92" text-anchor="end">stream, under the street</text>
       <text x="324" y="214" transform="rotate(-72 324 214)">lækjargata</text>
       <text class="place" x="214" y="146">lækjartorg</text>
       <text class="place" x="414" y="96">arnarhóll</text>
@@ -213,8 +258,9 @@ const iceland = (() => {
   const plans = {
     prints:  { name:'Two photos from the harbour' },
     ranking: { name:'The ranking' },
-    route:   { name:'The same route' },
-    flyer:   { name:'24 October 1975' }
+    route:   { name:'Where they gathered' },
+    flyer:   { name:'24 October 1975' },
+    march:   { name:'Footprints of the march' }
   };
   function decorate(button, asset) {
     const id = asset.ice;
@@ -224,6 +270,7 @@ const iceland = (() => {
     if (id === 'ranking') { button.innerHTML = ranking.top; button.append(tape()); }
     if (id === 'route') { button.innerHTML = '<div class="map-paper">' + map() + '</div>'; route(button); button.append(tape()); }
     if (id === 'flyer') { button.innerHTML = flyer.front; button.append(tape()); }
+    if (id === 'march') { button.innerHTML = marchPrint(); button.append(tape()); }
   }
 
   // ---------- opened ----------
@@ -234,13 +281,16 @@ const iceland = (() => {
     ranking: `<p>On paper, Iceland is first. The index scores work, education, health and politics. Unfolded, it shows what it leaves out.</p>`,
     route: `<div class="years"><button data-year="1975">1975</button><button data-year="2025">2025</button></div>
       <output aria-live="polite">Pick a year.</output>`,
-    flyer: `<p>Press the flyer to turn it over.</p>`
+    flyer: `<p>Press the flyer to turn it over.</p>`,
+    march: `<p>Many women walking the same way, to be seen together.</p>
+      <p>This picture was drawn for the page. It is not a photograph from the day.</p>
+      <p class="hint">Press the photo to turn it over.</p>`
   };
   const years = {
     1975: '24 October 1975: about 25,000 women filled Lækjartorg, the main square.',
-    2025: '24 October 2025: a walk through the history of the fight began on Sóleyjargata, by the pond, and passed the same square on its way to the rally on Arnarhóll.'
+    2025: '24 October 2025: a history walk along the water. From Sóleyjargata past the lake, over the buried stream on Lækjargata, to the rally on Arnarhóll by the sea.'
   };
-  const feet = { prints:'', ranking:foot(['wef','statice','ap']), route:foot(['natgeo','city']), flyer:foot(['natgeo','review']) };
+  const feet = { prints:'', ranking:foot(['wef','statice','ap']), route:foot(['natgeo','city']), flyer:foot(['natgeo','review']), march:'' };
 
   function show(dialog, asset) {
     const id = asset.ice, exhibit = dialog.querySelector('.exhibit'), caption = dialog.querySelector('.caption');
@@ -276,6 +326,10 @@ const iceland = (() => {
         const walk = exhibit.querySelector('.walk');              // draw the 2025 walk again each time
         walk.style.animation = 'none'; void walk.offsetWidth; walk.style.animation = '';
       });
+    }
+    if (id === 'march') {
+      exhibit.innerHTML = `<div class="turnover">${marchPrint()}<div class="march-back"><p>reykjavík.</p><p>one pair of boots is easy to miss.</p><p>this many is not.</p></div></div>`;
+      exhibit.onclick = () => exhibit.classList.toggle('turned');
     }
     if (id === 'flyer') {
       exhibit.innerHTML = `<div class="turnover">${flyer.front}${flyer.back}</div>`;
