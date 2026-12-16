@@ -316,7 +316,7 @@ const Aurora = (() => {
     // so one curtain moves through green, teal, straw-green, with rose, plum or brick-red tops
     let lows = [F.core, F.core, glow(P.teal, 1.9, .86), glow(m('moss', 'straw', .3), 1.9, .88), glow(P.moss, 2.1, .84)];
     let highs = [F.top, glow(P.rose, 1.8, .72), glow(P.plum, 2, .66), glow(P.red, 1.7, .62), glow(P.teal, 1.6, .6)];
-    if (F.moody) { lows = [F.core, F.core, F.rays, F.body, mixc(F.core, F.rays, .5)]; highs = [F.top, F.top, F.edge, mixc(F.top, F.edge, .5), F.rays]; }
+    if (F.moody) { lows = [F.core, F.body, glow(P.teal, 1.9, .84), glow(m('moss', 'straw', .3), 1.9, .86), glow(P.moss, 2.1, .82)]; highs = [F.top, F.edge, glow(P.rose, 1.8, .72), glow(P.plum, 2, .66), glow(P.teal, 1.6, .6)]; }
     const warm = [[glow(P.rose, 1.8, .78), glow(P.plum, 2, .6)], [glow(P.plum, 2, .7), glow(P.rose, 1.6, .62)], [glow(P.red, 1.8, .7), glow(P.plum, 1.8, .58)]];
     // each streak runs through 3–4 colours from bottom to top (a mixed combo, like real aurora:
     // a rosy fringe, a green body, teal, then plum or brick-red high up), different streak to streak
@@ -551,9 +551,9 @@ const Aurora = (() => {
     const rnd = rng(s.seed * 7 + corner.charCodeAt(0) * 31);
     const sy = corner === 't' ? 1 : -1, cy = sy > 0 ? 0 : H;
     let minR = 1e9; for (let a = -.1; a <= Math.PI / 2 + .1; a += .01) minR = Math.min(minR, R(a));
-    const k = 1.5 + rnd() * .18, L = BOOT * k, dir = rnd() < .5 ? 1 : -1;
+    const k = 2.25 + rnd() * .25, L = BOOT * k, dir = rnd() < .5 ? 1 : -1;
     // a narrower path (water, moss bank, path to the frame's edge), full of people
-    const ph0 = rnd() * 6, bow0 = 8 + rnd() * 12, lo = -70, hi = Math.max(150, Math.min(minR * .62, 240)), people = 9 + Math.floor(rnd() * 5);
+    const ph0 = rnd() * 6, bow0 = 8 + rnd() * 12, lo = -70, hi = Math.max(150, Math.min(minR * .62, 240)), people = 7 + Math.floor(rnd() * 3);
     s.walk = { cy, sy, lo, hi, ph0, bow0 }; s.paths = [];
     const lamps = s.lamps = [], gap = 360 + rnd() * 140; let lx = -60 + rnd() * gap;
     const aOf = x => (x + 60) / (W + 120) * (Math.PI / 2 + .2) - .1;
@@ -810,7 +810,7 @@ const Aurora = (() => {
     for (const p of s.prints) {
       let I = 0; for (const L of s.lamps || []) I += Math.exp(-(((p.x - L.x) ** 2 + (p.y - L.y) ** 2) / (190 * 190)));
       I = Math.min(1, I);                                                   // the nearest lamp warms the print
-      const bc = s.pathBaseCol || P.clay, lum = bc[0] * .3 + bc[1] * .59 + bc[2] * .11, pr = lum < 120 ? mixc(bc, P.paper, .4) : mixc(mixc(bc, P.plum, .25), P.soot, .4), col = `rgba(${pr[0] + I * 14 | 0},${pr[1] + I * 9 | 0},${pr[2] + I * 4 | 0},.62)`;
+      const bc = s.pathBaseCol || P.clay, lum = bc[0] * .3 + bc[1] * .59 + bc[2] * .11, pr = lum < 120 ? mixc(bc, P.paper, .42) : mixc(bc, P.wood, .58), col = `rgba(${pr[0] + I * 14 | 0},${pr[1] + I * 9 | 0},${pr[2] + I * 4 | 0},.86)`;
       for (const part of ['F', 'H', 'A']) { const pts = printShape(p, part, 1); stamps.push(t => { t.fillStyle = col; t.beginPath(); pts.forEach(([x, y], i) => i ? t.lineTo(x, y) : t.moveTo(x, y)); t.closePath(); t.fill(); }); }
     }
     softSheet(c, 1.2, stamps);
@@ -1159,6 +1159,10 @@ const Aurora = (() => {
     // the curtains, drawn fresh for this moment, then laid on the water through the waves
     if (o.live) {
       const l = o.live.getContext('2d'); liveAurora(o, l, t, o.lvl, calm);
+      // many rays added together burn out to white: lay slow bands of colour back over the light
+      const hues = [glow(P.teal, 2, .9), glow(m('moss', 'straw', .25), 2.1, .92), glow(P.rose, 2, .9), glow(P.plum, 2.1, .8)].map(hex), x0 = -((t * 14) % W), band = l.createLinearGradient(x0, 0, x0 + W * 2, H * .5);
+      for (let i = 0; i <= 8; i++) band.addColorStop(i / 8, hues[i % 4]);
+      l.save(); l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'source-atop'; l.globalAlpha = .48; l.fillStyle = band; l.fillRect(0, 0, W, H); l.restore();
       if (o.scene.bankMask) { l.save(); l.setTransform(1, 0, 0, 1, 0, 0); l.globalAlpha = 1; l.filter = 'none'; l.globalCompositeOperation = 'destination-out'; l.drawImage(o.scene.bankMask, 0, 0); l.restore(); }
     }
     const sc = o.small?.getContext('2d'); if (sc) { sc.clearRect(0, 0, W / 8, H / 8); sc.imageSmoothingQuality = 'high'; sc.drawImage(o.live, 0, 0, W / 8, H / 8); }
