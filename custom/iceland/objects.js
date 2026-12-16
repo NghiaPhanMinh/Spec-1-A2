@@ -138,6 +138,7 @@ const iceland = (() => {
           <p>violence against women: not in the index</p>
           <p class="it">"it isn't."</p>
           <p class="who">gyða margrét pétursdóttir, gender studies professor</p>
+          <p>what it can't count: who is still walking.</p>
         </div></div>`
   };
 
@@ -163,22 +164,32 @@ const iceland = (() => {
       <text class="place" x="414" y="96">arnarhóll</text>
       <text class="place" x="300" y="394">sóleyjargata</text>
       <g class="y1975"><g class="crowd"></g><path class="ring" d="M276 132C276 104 336 100 338 130S300 166 280 152"/><text x="210" y="178">1975 · about 25,000</text></g>
-      <g class="y2025"><path class="walk" d="M330 392C300 350 262 330 262 300S268 250 280 220 300 160 318 136 350 118 372 112"/><g class="crowd"></g>
+      <g class="y2025"><path class="walk" d="M330 392C300 350 262 330 262 300S268 250 280 220 300 160 318 136 350 118 372 112"/><g class="trail"></g><g class="crowd"></g>
         <path class="ring" d="M330 90C352 74 410 80 414 110S370 144 340 132"/><text x="430" y="150">2025</text></g>
       <text class="key" x="430" y="400">sketch, not to scale</text>
     </svg>`;
   }
-  // People as dots, around a spot.
+  // People as their footprints, the same march as on the bank of the lake: each walks toward (tx, ty).
+  const step = (x, y, deg, delay) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(0)})"><g class="foot" style="--d:${delay.toFixed(2)}s"><ellipse cx="2" rx="3.6" ry="2.1"/><circle cx="-3.6" r="1.6"/></g></g>`;
   function crowd(svg, sel, cx, cy, rx, ry, n, seed) {
     const R = rng(seed), g = svg.querySelector(sel);
     let s = '';
-    for (let i = 0; i < n; i++) { const a = R() * 6.283, r = Math.sqrt(R());
-      s += `<circle cx="${(cx + Math.cos(a) * rx * r).toFixed(1)}" cy="${(cy + Math.sin(a) * ry * r).toFixed(1)}" r="${(1.2 + R() * 1.3).toFixed(1)}" style="--d:${(R() * .9).toFixed(2)}s"/>`; }
+    for (let i = 0; i < n; i++) { const a = R() * 6.283, r = Math.sqrt(R()), x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r;
+      s += step(x, y, Math.atan2(cy - y, cx - x) * 180 / Math.PI + (R() - .5) * 50, R() * .9); }
     g.innerHTML = s;
   }
+  // The 2025 walk, one step after another along the route.
+  function trail(svg) {
+    const path = svg.querySelector('.walk'), len = path.getTotalLength();
+    let s = '';
+    for (let d = 4, side = 1; d < len - 8; d += 11, side = -side) { const p = path.getPointAtLength(d), q = path.getPointAtLength(d + 2), a = Math.atan2(q.y - p.y, q.x - p.x);
+      s += step(p.x - Math.sin(a) * side * 4, p.y + Math.cos(a) * side * 4, a * 180 / Math.PI, 2.2 * d / len); }
+    svg.querySelector('.y2025 .trail').innerHTML = s;
+  }
   function route(el) {
-    crowd(el, '.y1975 .crowd', 306, 134, 44, 32, 140, 5);
-    crowd(el, '.y2025 .crowd', 372, 112, 52, 36, 190, 8);
+    crowd(el, '.y1975 .crowd', 306, 134, 56, 40, 60, 5);
+    crowd(el, '.y2025 .crowd', 372, 112, 60, 42, 75, 8);
+    trail(el);
   }
 
   // ---------- the flyer ----------
@@ -194,7 +205,8 @@ const iceland = (() => {
         <p>about 25,000 filled lækjartorg.</p>
         <p>their signs said "equality at once" and "a day off, and then?"</p>
         <p>the men took the children to work.</p>
-        <p class="red">they called it "the long friday."</p></div>`
+        <p class="red">they called it "the long friday."</p>
+        <p>the footprints by the lake are this walk.</p></div>`
   };
 
   // ---------- on the desk ----------
@@ -260,7 +272,7 @@ const iceland = (() => {
         const y = b.dataset.year;
         exhibit.dataset.year = y;
         more.querySelectorAll('[data-year]').forEach(o => o.classList.toggle('chosen', o === b));
-        out.textContent = years[y];
+        out.textContent = years[y] + ' The footprints by the lake are this walk.';
         const walk = exhibit.querySelector('.walk');              // draw the 2025 walk again each time
         walk.style.animation = 'none'; void walk.offsetWidth; walk.style.animation = '';
       });
