@@ -111,7 +111,8 @@ pieces.forEach(piece => {
     cancelAnimationFrame(slide);
     unit = document.body.clientWidth / 100;
     const [x, y] = at.map(v => v * unit), me = piece.getBoundingClientRect(), all = document.body.getBoundingClientRect();
-    room = [[x + all.left - me.left, x + all.right - me.right], [y + all.top - me.top, y + all.bottom - me.bottom]];
+    const w = me.width * .4, h = me.height * .4;   // it may hang 40% of itself past the page, as on every page of the site
+    room = [[x + all.left - me.left - w, x + all.right - me.right + w], [y + all.top - me.top - h, y + all.bottom - me.bottom + h]];
     start = hand = [e.pageX, e.pageY]; grip = [e.pageX - x, e.pageY - y]; trail = []; far = 0;
     piece.setPointerCapture(e.pointerId);
     piece.style.zIndex = ++front;

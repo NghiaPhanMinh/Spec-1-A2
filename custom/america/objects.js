@@ -123,16 +123,17 @@ function movable(el,handle){
  handle.onpointerdown=e=>{
   if(e.button||grip)return
   dragged=false
-  grip={x:e.clientX,y:e.clientY+scrollY,dx,dy,b:el.getBoundingClientRect(),p:el.closest('main').getBoundingClientRect(),id:e.pointerId}
+  grip={x:e.clientX,y:e.clientY+scrollY,dx,dy,b:el.getBoundingClientRect(),id:e.pointerId}
+  grip.edge=overhangRoom(grip.b,dx,dy,el.closest('.document')||el.closest('main'))   // up to 40% past the sheet, as everywhere (publication.js)
   handle.setPointerCapture(e.pointerId)
  }
  handle.onpointermove=e=>{
   if(grip?.id!==e.pointerId)return
   let x=e.clientX-grip.x,y=e.clientY+scrollY-grip.y
   if(!dragged&&Math.hypot(x,y)<6)return
-  let {b,p}=grip
-  dx=grip.dx+Math.max(p.left-b.left,Math.min(p.right-b.right,x))
-  dy=grip.dy+Math.max(p.top-b.top,Math.min(p.bottom-b.bottom,y))
+  const [l,r,t,b]=grip.edge
+  dx=Math.max(l,Math.min(r,grip.dx+x))
+  dy=Math.max(t,Math.min(b,grip.dy+y))
   if(!dragged){el.style.zIndex=++level;el.classList.add('moving');dragged=true}
   el.style.translate=dx+'px '+dy+'px'
  }

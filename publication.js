@@ -402,9 +402,19 @@ function lift(el) {
 }
 // Lets a pinned thing (the sticky note) be dragged anywhere, by moving it from where it was laid out.
 // Given a caption, a press that does not move it opens it in the viewer: it sends an 'inspect' event, which collection() hears.
+// How far a dragged piece may hang past the edge of the sheet it lies on: 40% of its own width or height.
+const OVERHANG=.4;
+// The room a piece has, as the least and most of its translate, given where it lies now (r) and how far it has moved (dx, dy).
+function overhangRoom(r,dx,dy,frame) {
+  const f=frame.getBoundingClientRect(), w=r.width*OVERHANG, h=r.height*OVERHANG;
+  return [f.left-w-(r.left-dx), f.right+w-(r.right-dx), f.top-h-(r.top-dy), f.bottom+h-(r.bottom-dy)];
+}
 function loose(el,caption) {
-  let grip=null, dx=0, dy=0, travel=0;
-  const throwing=momentum(), put=()=>el.style.translate=`${dx}px ${dy}px`;
+  let grip=null, dx=0, dy=0, travel=0, edge=null;
+  const throwing=momentum(), put=()=>{
+    if(edge) {dx=Math.min(edge[1],Math.max(edge[0],dx)); dy=Math.min(edge[3],Math.max(edge[2],dy))}   // never thrown off the sheet
+    el.style.translate=`${dx}px ${dy}px`;
+  };
   const inspect=()=>el.dispatchEvent(new CustomEvent('inspect',{bubbles:true}));
   if(caption) {
     el.dataset.caption=caption;
@@ -419,6 +429,7 @@ function loose(el,caption) {
     throwing.stop();
     travel=0;
     grip={id:e.pointerId, x:e.clientX-dx, y:e.clientY+scrollY-dy, from:[e.clientX,e.clientY]};
+    edge=overhangRoom(el.getBoundingClientRect(),dx,dy,el.closest('.document')||document.documentElement);
     try {el.setPointerCapture(e.pointerId)} catch {}
     el.classList.add('held');
     lift(el);
