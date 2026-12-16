@@ -35,6 +35,10 @@ main .note .small{font-family:"Reenie Beanie",cursive;font-size:22px;color:var(-
 body.embed .note{display:none}
 #status{font-family:"Reenie Beanie",cursive;font-size:23px;color:var(--wood);margin-left:auto}
 body.embed{background:transparent}body.embed main{max-width:none;padding:0;position:relative}
+/* in the frame on the Iceland desk: the whole lake always fits, never a scrollbar */
+html:has(body.embed),body.embed{height:100%;overflow:hidden}
+body.embed main{height:100%;display:grid;place-items:center}
+body.embed .card{width:min(100vw,calc(100vh*16/9))}
 body.embed h1,body.embed .sub,body.embed label,body.embed #seed,body.embed #layout{display:none}
 body.embed .card{padding:0;border:0;box-shadow:none;background:none}
 body.embed .bar{display:none}
@@ -46,7 +50,7 @@ body.embed #status{display:none}
 <script>if (location.search.includes("embed")) document.body.classList.add("embed")</script>
 <main>
 <h1>Aurora on the lake</h1>
-<p class="sub">iceland · the sky has gaps · touch the water to move and mend the light</p>
+<p class="sub">iceland · the sky has gaps · touch the aurora to move and mend the light</p>
 <div class="card"><div id="stage"></div><p id="caption" aria-live="polite">when they stop, everything stops.</p></div>
 <div class="note">
 <h2>The lake at night</h2>
