@@ -85,7 +85,8 @@ const documents = {
     {ice:'ranking', width:15, height:12, rest:[27,25,-2]},
     {ice:'route', width:21, height:14.7, rest:[70,10,3]},
     {ice:'flyer', width:11, height:15, rest:[27,8,-4]},
-    {width:11,height:14, note:'we will show up until we no longer must show up.', caption:'Said to the crowd in Reykjavík on 24 October 2025, fifty years after the first women\u2019s strike, when women walked off work again. Their footprints are on the bank of the lake.', rest:[70,27,4], tapeHue:1}   // a smaller screen: these are where they lie, two by two, none on another
+    {width:30,height:11, note:'“We will show up until we no longer must show up.”', caption:'Marta Ólöf Jónsdóttir, a union leader, said this to the crowd in Reykjavík on 24 October 2025, fifty years after the first women\u2019s strike, when women walked off work again. Their footprints are on the bank of the lake.', rest:[70,27,4], tapeHue:1},
+    {ice:'march', width:15, height:19.5, rest:[50,20,3]}   // a smaller screen: these are where they lie, two by two, none on another
   ]
 };
 const countries = ['Afghanistan','India','Vietnam','America','Iceland'].map(name=>({
@@ -190,7 +191,7 @@ const pinned={
     2:{picture:2},
     3:{picture:7}                                        // the last note, under the red picture
   },
-  Iceland:{1:{picture:[4,3]}, 2:{picture:[2,5]}}          // no clips: washi from custom/iceland/scrapbook.js holds them. beside the gap: the 1975 flyer and the route map; beside the lake: the ranking and the march's words (custom/iceland/layout.css)
+  Iceland:{1:{picture:[4,6]}, 2:{picture:[2,3]}, 3:{picture:5}}          // no clips: washi from custom/iceland/scrapbook.js holds them. beside the gap: the 1975 flyer and the route map; beside the lake: the ranking and the march's words (custom/iceland/layout.css)
 };
 // A rubber stamp in red ink, drawn as SVG; the ink is broken up by noise so it looks pressed by hand.
 let stamps=0;
