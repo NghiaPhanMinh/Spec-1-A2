@@ -58,22 +58,53 @@ const afghanTools = (() => {
       return `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${(hw * 2 * scale).toFixed(2)}%;rotate:${Math.round(r() * 360)}deg;--d:${(i % 30) * 6}ms${r() < .3 ? ';--back:#8A5D70' : ''}"></i>`;   // some fell face down: the paler back
     }).join('');
     desk.append(heap);
-    // the mouse pushes them about, as a hand brushing over them would
-    const bits = [...heap.children].map(el => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top), turn: parseFloat(el.style.rotate) }));
-    const push = e => {
-      const b = heap.getBoundingClientRect(), reach = b.width * .12;
-      const px = e.clientX - b.left, py = e.clientY - b.top;
-      if (px < -reach || py < -reach || px > b.width + reach || py > b.height + reach) return;
+    // The mouse pushes them about, as a hand brushing over them would: a scrap the pointer comes
+    // within reach of is put back out of its reach and given a small kick, a little to one side;
+    // then it slides on, slowing, and turns as it slides. Over anything else on the desk (a sheet,
+    // the brush, the scissors) the mouse leaves them be.
+    const FRICTION = .9, KICK = 2.2, SPIN = 1.6;          // speed kept each frame; px a frame; degrees per px slid
+    const bits = [...heap.children].map(el => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top),
+      turn: parseFloat(el.style.rotate), ox: 0, oy: 0, vx: 0, vy: 0, near: false }));
+    let px = 0, py = 0, frame = 0, last = 0;
+    const draw = s => {
+      s.el.style.translate = `calc(-50% + ${s.ox.toFixed(1)}px) calc(-50% + ${s.oy.toFixed(1)}px)`;
+      s.el.style.rotate = s.turn.toFixed(1) + 'deg';
+    };
+    const slide = now => {                                  // inertia
+      const step = Math.min(3, (now - (last || now)) / 16.7 || 1);
+      last = now;
+      let moving = false;
       bits.forEach(s => {
-        const dx = s.x / 100 * b.width - px, dy = s.y / 100 * b.height - py, d = Math.hypot(dx, dy);
-        if (d >= reach) return;
-        const by = (reach - d) * .7 / (d || 1);
-        s.x += dx * by / b.width * 100; s.y += dy * by / b.height * 100; s.turn += (r() - .5) * 30;
-        s.el.style.left = s.x.toFixed(1) + '%'; s.el.style.top = s.y.toFixed(1) + '%'; s.el.style.rotate = Math.round(s.turn) + 'deg';
+        if (Math.abs(s.vx) + Math.abs(s.vy) < .02) { s.vx = s.vy = 0; return; }
+        const keep = FRICTION ** step;
+        s.vx *= keep; s.vy *= keep;
+        s.ox += s.vx * step; s.oy += s.vy * step;
+        s.turn += (s.vx + s.vy) * step * SPIN * .5;
+        draw(s); moving = true;
       });
+      frame = moving ? requestAnimationFrame(slide) : (last = 0);
+    };
+    const push = e => {
+      if (e.pointerType === 'touch' || e.target.closest?.('.sheet, .af-tool, button, a, .viewer')) return;   // hovering something else
+      const b = heap.getBoundingClientRect(), reach = b.width * .07;
+      px = e.clientX; py = e.clientY;
+      if (px < b.left - reach || px > b.right + reach || py < b.top - reach || py > b.bottom + reach) return;   // nowhere near the heap
+      bits.forEach(s => {
+        const dx = b.left + s.x / 100 * b.width + s.ox - px, dy = b.top + s.y / 100 * b.height + s.oy - py, d = Math.hypot(dx, dy) || 1;
+        if (d >= reach) { s.near = false; return; }
+        if (!s.near) {                                       // just reached: a kick, roughly away from the pointer
+          const a = Math.atan2(dy, dx) + (Math.random() - .5) * 1.2, k = KICK * (.8 + Math.random() * .5);
+          s.vx += Math.cos(a) * k; s.vy += Math.sin(a) * k;
+          s.el.style.zIndex = '1';
+        }
+        s.near = true;
+        s.ox += dx / d * (reach - d); s.oy += dy / d * (reach - d);   // out of the pointer's way
+        draw(s);
+      });
+      if (!frame) frame = requestAnimationFrame(slide);
     };
     desk.addEventListener('pointermove', push);
-    heap.unpush = () => desk.removeEventListener('pointermove', push);
+    heap.unpush = () => { desk.removeEventListener('pointermove', push); cancelAnimationFrame(frame); };
     return heap;
   }
 
@@ -84,8 +115,7 @@ const afghanTools = (() => {
       <button type="button" class="af-tool af-brush" aria-label="Pick up the brush: Paint it yourself">
         <span class="state clean">${brush(0)}</span><span class="state used">${brush(1)}</span></button>
       <button type="button" class="af-tool af-scissors" aria-label="Pick up the scissors: cut the diamonds out of the plum sheet">
-        <span class="state shut">${scissors(0)}</span><span class="state open">${scissors(1)}</span></button>
-      <span class="af-tool-note" aria-hidden="true">pick one up</span>`;
+        <span class="state shut">${scissors(0)}</span><span class="state open">${scissors(1)}</span></button>`;
     desk.append(tools);
     const [brushButton, scissorsButton] = tools.querySelectorAll('button');
     let heap = null;
@@ -101,6 +131,10 @@ const afghanTools = (() => {
       done.cut = true; tools.classList.add('cutting'); show();
     };
     show();
-    return () => { tools.remove(); heap?.unpush(); heap?.remove(); };
+    // cut where the window ends, not where the paper does (and never wider than the page)
+    const edge = () => { tools.style.overflowClipMargin = Math.max(0, document.documentElement.clientWidth - desk.getBoundingClientRect().right) + 'px'; };
+    edge();
+    addEventListener('resize', edge);
+    return () => { removeEventListener('resize', edge); tools.remove(); heap?.unpush(); heap?.remove(); };
   };
 })();
