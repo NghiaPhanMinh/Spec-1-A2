@@ -146,7 +146,7 @@ function lakeSheet(sheet) {
     dialog.showModal();
     if (!frame) {
       frame = document.createElement('iframe');
-      frame.src = 'custom/aurora/index.html?embed&v=4';
+      frame.src = 'custom/aurora/index.html?embed&v=5';
       frame.title = 'The aurora reflected in a lake at night';
       frame.style.cssText = 'border:0;width:100%;height:100%;display:block';
       holder.append(frame);

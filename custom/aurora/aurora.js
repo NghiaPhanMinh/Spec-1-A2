@@ -97,17 +97,7 @@ const Aurora = (() => {
       bands[0].cx += Math.sin(th) * 160; bands[0].cy -= Math.cos(th) * 160;
       return { V, bands, side: sgn > 0 ? random(['tr', 'bl']) : random(['tl', 'br']) };
     },
-    // 3. straight overhead: the corona. Curtains curve around one point and every ray runs into it
-    'corona'() {
-      const V = { x: W * random(.42, .58), y: H * random(.42, .56) }, n = floor(random(2, 4)), bands = [];
-      for (let i = 0; i < n; i++) {
-        const R = random(380, 760), p0 = random(TWO_PI), sweep = random(2.6, 4.6);
-        bands.push(curtain({ kind: 'arc', V, R, p0, u0: 0, u1: R * sweep, back: i < n - 1, B: random(20, 70), len: R * random(.45, .75),
-          strength: i < n - 1 ? random(.5, .75) : 1, foldLen: random(200, 420) }));
-      }
-      bands.sort((p, q) => q.R - p.R);
-      return { V, bands, side: random() < .5 ? null : random(['tl', 'tr', 'bl', 'br']) };
-    },
+    // (3. the corona, a round aurora straight overhead, was taken out: it read as fireworks)
     // 4. one great fold, close up: a single curtain with big hooks and curls fills the frame
     'great fold'() {
       const V = { x: W * random(.3, .7), y: -H * random(.8, 1.4) };
@@ -137,9 +127,29 @@ const Aurora = (() => {
     },
   };
 
+  // How much of the aurora lies inside the picture: the middle of each ray, where the curtain is there.
+  function wellSeen(L) {
+    let seen = 0, x0 = W, x1 = 0, y0 = H, y1 = 0;
+    for (const b of L.bands) {
+      const lo = Math.max(b.u0, -3000), hi = Math.min(b.u1, 3000), V = b.V || L.V;
+      for (let u = lo; u < hi; u += 24) {
+        const e = amount(b, u); if (e < .25) continue;
+        const [x, y] = edgeAt(b, u), ang = Math.atan2(V.y - y, V.x - x);
+        const mx = x + Math.cos(ang) * b.len * .4, my = y + Math.sin(ang) * b.len * .4;
+        if (mx < W * .07 || mx > W * .93 || my < H * .07 || my > H * .93) continue;
+        seen += 24 * b.strength * Math.min(1, e);
+        x0 = Math.min(x0, mx); x1 = Math.max(x1, mx); y0 = Math.min(y0, my); y1 = Math.max(y1, my);
+      }
+    }
+    return seen >= W * .4 && Math.max(x1 - x0, y1 - y0) >= W * .3;
+  }
+
   function plan(seed, layout) {
     const { name, F } = randomFamily();
-    const lay = LAYOUTS[layout] ? layout : random(Object.keys(LAYOUTS)), L = LAYOUTS[lay]();
+    // a lake whose aurora would only show as a thin strip at the edge is drawn again (another layout,
+    // unless one was asked for), so the light always reaches well into the picture
+    let lay, L, tries = 0;
+    do { lay = LAYOUTS[layout] ? layout : random(Object.keys(LAYOUTS)); L = LAYOUTS[lay](); } while (!wellSeen(L) && ++tries < 16);
     // the lake's banks: one or two of the four corners
     const corners4 = shuffle(['tl', 'tr', 'bl', 'br']), banks = corners4.slice(0, random() < .55 ? 1 : 2);
     const shore = random(['moss', 'moss', 'autumn', 'snow']);
@@ -171,13 +181,41 @@ const Aurora = (() => {
     return Math.min(1.6, e);
   };
   // ---------- layers ----------
+  // The night the water reflects: each lake draws one of these (from its seed, so the same lake always
+  // gets the same night). 'brown' is the first version, one dark brown; the others lay two or three
+  // colours of night across the lake. ?sky=name shows only that one.
+  const SKIES = {
+    brown: null,
+    plum: { top: m('soot', 'plum', .42), low: m('soot', 'brick', .5), marks: [m('soot', 'plum', .3), m('brick', 'plum', .45), m('soot', 'brick', .6), m('wood', 'plum', .4)] },
+    moss: { top: m('soot', 'moss', .5), low: m('soot', 'brick', .55), marks: [m('soot', 'moss', .35), m('brick', 'moss', .4), m('soot', 'wood', .35), m('moss', 'wood', .5)] },
+    dusk: { top: m('soot', 'brick', .4), low: m('brick', 'red', .35), marks: [m('brick', 'red', .3), m('soot', 'clay', .3), m('wood', 'brick', .5), m('brick', 'rose', .2)] },
+    mixed: { top: m('soot', 'plum', .38), low: m('soot', 'moss', .42), marks: [m('soot', 'plum', .32), m('brick', 'plum', .4), m('soot', 'moss', .4), m('brick', 'moss', .35), m('soot', 'brick', .6), m('wood', 'clay', .3)] },
+  };
+  const skyAsked = (typeof location !== 'undefined' && (location.search.match(/sky=(\w+)/) || [])[1]) || '';
   function* water(s, gg) {
-    const c = gg.drawingContext;
-    c.fillStyle = hex(mixc(m('soot', 'brick', random(.2, .55)), s.F.tint, random(.08, .3))); c.fillRect(0, 0, W, H);
+    const c = gg.drawingContext, name = SKIES.hasOwnProperty(skyAsked) ? skyAsked : random(Object.keys(SKIES)), sky = SKIES[name];
+    s.sky = name;
+    if (!sky) {
+      c.fillStyle = hex(mixc(m('soot', 'brick', random(.2, .55)), s.F.tint, random(.08, .3))); c.fillRect(0, 0, W, H);
+    } else {
+      // the night is not one colour: a slow change from one side of the lake to the other
+      const a = random(TWO_PI), cx = W / 2, cy = H / 2, r = Math.hypot(W, H) / 2;
+      const g = c.createLinearGradient(cx - Math.cos(a) * r, cy - Math.sin(a) * r, cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      g.addColorStop(0, hex(mixc(sky.top, s.F.tint, .08))); g.addColorStop(1, hex(mixc(sky.low, s.F.tint, .08)));
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      s._skyA = a;
+    }
     // long low strokes along the water: never flat black, always brown
     for (let i = 0; i < 420; i++) {
       const x = random(-100, W + 100), y = random(-60, H + 60);
-      const col = mixc(random() < .5 ? m('soot', 'brick', random(.2, .9)) : random() < .6 ? m('brick', s.F.tint, random(.1, .35)) : m('brick', 'wood', random(.2, .6)), s.F.tint, s.F.wt);
+      let col;
+      if (!sky) col = mixc(random() < .5 ? m('soot', 'brick', random(.2, .9)) : random() < .6 ? m('brick', s.F.tint, random(.1, .35)) : m('brick', 'wood', random(.2, .6)), s.F.tint, s.F.wt);
+      else {
+        // marks follow the change across the lake, so the colours sit in wide soft patches, not speckles
+        const k = ((x - W / 2) * Math.cos(s._skyA) + (y - H / 2) * Math.sin(s._skyA)) / Math.hypot(W, H) + .5;
+        const n = sky.marks.length, j = Math.max(0, Math.min(n - 1, Math.floor(k * n + randomGaussian() * .9)));
+        col = mixc(sky.marks[j], s.F.tint, s.F.wt * .5);
+      }
       const br = random() < .25;
       mark(gg, br ? 'bristle' : 'cloud', vary(col, 5), x, y, random(260, 620), br ? random(60, 140) : random(160, 380), br ? random(-.35, .35) : random(TWO_PI), br ? random(.08, .2) : random(.12, .3));
       if (i % 40 === 0) yield;
