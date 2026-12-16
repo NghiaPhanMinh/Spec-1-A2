@@ -3,6 +3,7 @@
 const PAL = {
   cream: '#DFD2C2', straw: '#CAB277', clay: '#946C52', wood: '#74503D', brick: '#472C23', soot: '#1A0D0B',   // base, about 80%
   red: '#823730', plum: '#734358', moss: '#505B3F', brass: '#C3AD5D', rose: '#BE847F',                       // accents, about 20%
+  sky: '#93ABB9', slate: '#5D6670',                                                                     // weather only: a clear sky, a rainy one
 };
 
 const Palette = (() => {
@@ -57,12 +58,65 @@ const Palette = (() => {
     },
   };
 
+  // The weather over a place: the sky from its top (zenith) down to the horizon (low), its clouds
+  // (cloud, lit; shade, their undersides), the air that far things fade into (haze), the colour
+  // of the light (glow, mixed with the family's own), and a cast laid over everything (tint).
+  // depth: how far the air hides the distance.
+  const WEATHER = {
+    clear: {
+      zenith: m('sky', 'slate', .12), low: m('cream', 'sky', .3), sky: [m('sky', 'cream', .2), m('sky', 'cream', .45)],
+      cloud: [P.cream, m('cream', 'sky', .1)], shade: [m('sky', 'cream', .35), m('sky', 'slate', .1)],
+      haze: m('cream', 'sky', .4), glow: m('cream', 'straw', .22), depth: [.55, .7],
+    },
+    overcast: {
+      zenith: m('cream', 'slate', .42), low: m('cream', 'slate', .14), sky: [m('cream', 'slate', .2), m('cream', 'slate', .32)],
+      cloud: [m('cream', 'slate', .12), m('cream', 'slate', .2)], shade: [m('cream', 'slate', .38), m('slate', 'cream', .45)],
+      haze: m('cream', 'slate', .24), glow: m('cream', 'slate', .06), tint: [P.slate, .1], depth: [.74, .86],
+    },
+    fog: {
+      zenith: m('cream', 'slate', .16), low: P.cream, sky: [P.cream, m('cream', 'slate', .08)],
+      cloud: [P.cream, [236, 229, 218]], shade: [m('cream', 'slate', .12)],
+      haze: m('cream', 'slate', .05), glow: [238, 231, 220], tint: [P.cream, .16], depth: [.95, .99],
+    },
+    rain: {
+      zenith: m('slate', 'soot', .28), low: m('slate', 'cream', .52), sky: [m('slate', 'cream', .32), m('slate', 'cream', .48)],
+      cloud: [m('slate', 'cream', .45), m('slate', 'cream', .3)], shade: [m('slate', 'soot', .2), P.slate],
+      haze: m('slate', 'cream', .5), glow: m('cream', 'slate', .28), tint: [P.slate, .2], depth: [.8, .9],
+    },
+    golden: {
+      zenith: m('sky', 'straw', .5), low: m('straw', 'cream', .1), sky: [m('straw', 'cream', .3), m('brass', 'cream', .3)],
+      cloud: [m('cream', 'straw', .5), m('straw', 'rose', .2)], shade: [m('clay', 'plum', .3), m('rose', 'clay', .4)],
+      haze: m('straw', 'cream', .4), glow: m('cream', 'straw', .5), tint: [P.straw, .08], depth: [.62, .78],
+    },
+    sunset: {
+      zenith: m('plum', 'slate', .35), low: m('straw', 'rose', .3), sky: [m('rose', 'cream', .3), m('plum', 'rose', .45), m('straw', 'rose', .35)],
+      cloud: [m('rose', 'straw', .45), m('straw', 'cream', .3)], shade: [m('plum', 'brick', .3), m('plum', 'slate', .3)],
+      haze: m('rose', 'cream', .4), glow: m('straw', 'cream', .35), tint: [P.rose, .1], depth: [.66, .8],
+    },
+    morning: {
+      zenith: m('cream', 'sky', .45), low: m('cream', 'straw', .1), sky: [m('cream', 'sky', .2), P.cream],
+      cloud: [P.cream, m('cream', 'straw', .15)], shade: [m('cream', 'sky', .3)],
+      haze: m('cream', 'sky', .16), glow: m('cream', 'straw', .3), tint: [P.cream, .1], depth: [.86, .94],
+    },
+    storm: {
+      zenith: m('slate', 'soot', .42), low: m('cream', 'straw', .3), sky: [m('slate', 'cream', .25), m('slate', 'plum', .25)],
+      cloud: [m('cream', 'straw', .25), m('slate', 'cream', .55)], shade: [m('slate', 'soot', .3), m('slate', 'plum', .35), P.slate],
+      haze: m('slate', 'cream', .38), glow: m('cream', 'straw', .45), tint: [P.slate, .12], depth: [.7, .82],
+    },
+  };
+
   let family = null, hazeDepth = .82;
-  function choose() {
-    const name = random(Object.keys(FAMILIES)), f = FAMILIES[name];
+  // allowed: the families that agree with the weather (no night colours under a clear sky).
+  function choose(weather, allowed) {
+    const name = random(allowed || Object.keys(FAMILIES)), f = FAMILIES[name], w = weather && WEATHER[weather];
     family = { ...f, name, bloom: f.blooms[0], bloom2: f.blooms[1], bloom3: f.blooms[2] };
     if (random() < .35) [family.bloom, family.bloom2] = [family.bloom2, family.bloom];
     hazeDepth = random(.66, .84);
+    if (w) {
+      family.sky = w.sky; family.zenith = w.zenith; family.low = w.low; family.cloud = w.cloud; family.shade = w.shade;
+      family.haze = mixc(w.haze, f.haze, .2); family.glow = mixc(w.glow, f.glow, .3); family.tint = w.tint;
+      hazeDepth = random(w.depth[0], w.depth[1]);
+    }
     return family;
   }
 
@@ -73,10 +127,17 @@ const Palette = (() => {
     const b = 1 + random(-.1, .1) * vary;
     c = [c[0] * b + random(-3, 5) * vary, c[1] * b, c[2] * b + random(-4, 4) * vary];
     c = mixc(c, family.haze, Math.pow(1 - constrain(z, 0, 1), 2.3) * hazeDepth);
+    if (family.tint) c = mixc(c, family.tint[0], family.tint[1]);
     if (z > .62 && role === 'dark') c = mixc(c, P.soot, (z - .62) * .9);      // the closest shadows are the deepest
     if (lit > 0) c = mixc(c, family.glow, Math.min(.62, Math.max(0, lit * (.62 - z * .3))));
     return hex(c);
   }
 
-  return { choose, tone };
+  // the plain sky behind the clouds, from the top of the picture down to the horizon
+  const sky = () => [hex(family.zenith || family.sky[0]), hex(family.low || family.haze)];
+
+  // two colours (hex) mixed
+  const mix = (a, b, t) => hex(mixc(rgb(a), rgb(b), t));
+
+  return { choose, tone, sky, mix, WEATHER: Object.keys(WEATHER) };
 })();

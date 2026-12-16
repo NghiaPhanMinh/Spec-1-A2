@@ -19,7 +19,7 @@ const Trees = (() => {
     const name = t.habit || random(s.habits), h = HABITS[name], k = s.scale(t.z);
     return {
       x: t.x, z: t.z, y: s.ground(t.z, t.x), h, k,
-      height: k * 1180 * h.tall * random(.72, 1.25) * (t.size || 1), width: k * 44 * h.slim * random(.7, 1.45),
+      height: k * 1180 * h.tall * random(.72, 1.25) * (t.size || 1) * (s.tall || 1), width: k * 44 * h.slim * random(.7, 1.45),
       lean: randomGaussian() * (name === 'leaning' ? .2 : .07) + (t.lean || 0), full: random(.65, 1.25) * s.leafy,
     };
   }
@@ -162,5 +162,22 @@ const Trees = (() => {
     }
   }
 
-  return { paint, canopy, overhang, HABITS };
+  // A tree seen from above: one round mass of leaves, lit on the side toward the sun, its shadow
+  // cast on the ground the other way. c.y, if given, places it without the ground (the nearest ones).
+  function* crown(s, gg, c) {
+    const k = s.scale(c.z), R = k * c.r, x = c.x, y = c.y ?? s.ground(c.z, x), l = s.lit(x, y);
+    const sx = Math.sign(s.W / 2 - s.light.x) || 1, ox = sx * R * .45, oy = R * .32;
+    mark(gg, 'cloud', tone('dark', c.z, 0), x + ox, y + oy, R * 2.5, R * 2, random(TWO_PI), Math.min(.8, .5 * s.gloom));
+    for (let pass = 0; pass < 3; pass++) {
+      const role = ['dark', 'mid', 'light'][pass], n = Math.round((pass === 2 ? 9 : 15) * c.full);
+      for (let i = 0; i < n; i++) {
+        const a = random(TWO_PI), q = R * Math.sqrt(random()) * (1 - pass * .24), w = R * random(.45, .8) * (1 - pass * .15);
+        const px = x + Math.cos(a) * q - ox * pass * .3, py = y + Math.sin(a) * q * .9 - oy * pass * .3;
+        mark(gg, 'spray', tone(role, c.z, l + pass * .12), px, py, w, w * random(.7, 1), random(TWO_PI), random(.7, .95));
+      }
+      yield;
+    }
+  }
+
+  return { paint, canopy, overhang, crown, HABITS };
 })();

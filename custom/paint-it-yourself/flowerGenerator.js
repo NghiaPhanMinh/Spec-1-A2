@@ -26,7 +26,7 @@ const Flowers = (() => {
       mark(gg, 'dab', tone(f.role, z + .18, l), hx, y - h * .55, r * random(1.1, 2), r * random(.8, 1.5), random(-.4, .4), random(.6, .95));
       return;
     }
-    const bend = random(-.2, .2) * h, stem = [];
+    const bend = (random() < .5 ? 1 : -1) * random(.06, .2) * h, stem = [];   // every stem bends a little: never a straight rod
     for (let i = 0; i <= 5; i++) { const t = i / 5; stem.push([lerp(x, hx, t) + Math.sin(t * PI) * bend * .4, lerp(y, hy, t), 1.15 - t * .5]); }
     inkLine(gg, stem, Math.max(.8, 3.3 * k), tone(random(['mid', 'dark']), z, l * .5), 215, .4);
     if (z > .45) for (let i = 1; i < 4; i++) if (random() < .8) {
@@ -90,5 +90,14 @@ const Flowers = (() => {
 
   const blossom = (s, gg, x, y, r, z) => head(gg, 'wild', random() < .75 ? 'bloom' : 'bloom2', x, y, r, z, s.lit(x, y) * .5);
 
-  return { KINDS, drift, paint, blossom };
+  // Far off, a field of flowers is only colour: short strokes of it lying along the ground.
+  function carpet(s, gg, z, amount) {
+    const k = s.scale(z), n = Math.round(170 * amount * s.W / 1600);
+    for (let i = 0; i < n; i++) {
+      const x = random(-40, s.W + 40), y = s.ground(z, x) + random(-6, 26) * (k + .2), role = random() < .6 ? 'bloom' : random() < .6 ? 'bloom2' : 'bloom3';
+      mark(gg, 'dab', tone(role, z + .1, s.lit(x, y)), x, y, random(30, 90) * (.3 + k), random(6, 16) * (.3 + k), s.slope(z, x) + random(-.1, .1), random(.45, .85));
+    }
+  }
+
+  return { KINDS, drift, paint, blossom, head, carpet };
 })();
