@@ -137,7 +137,7 @@ function lakeSheet(sheet, { onShot } = {}) {
     <div class="caption">
       <h2>The lake at night</h2>
       <p class="which lake-no" aria-live="polite"></p>
-      <p>Touch the aurora to move it and mend its gaps. Press the camera to take the shot.</p>
+      <p>Touch the aurora: the gaps close while you hold them. That part is within your power. Press the camera to take the shot.</p>
       <div class="tools">
         <button class="new" data-stroke>New</button>
       </div>
