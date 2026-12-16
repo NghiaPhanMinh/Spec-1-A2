@@ -32,7 +32,7 @@
   --red:#823730; --plum:#734358; --moss:#505B3F; --gold:#C3AD5D; --pink:#BE847F;
   --type:'Darker Grotesque', sans-serif;
   --title:'IM Fell English', Georgia, serif;       /* large titles */
-  --note:'Kiya Handwrite', 'Reenie Beanie', cursive;                 /* notes, labels, captions, journal notes */
+  --note:'Reenie Beanie', cursive;                 /* notes, labels, captions, journal notes */
   --display:var(--note);
   --ease: cubic-bezier(.24,.68,.21,1);
   --text:500 clamp(21px,1.5vw,23px)/1.48 var(--type);
@@ -53,7 +53,7 @@ html {background:var(--brick)}
 body {min-height:100svh; margin:0; overflow-x:clip; background:var(--grain) var(--brick); color:var(--black); font:600 18px var(--type)}
 a {color:inherit; text-decoration:none}
 button {font:inherit; color:inherit; padding:0; border:0; cursor:pointer; background:none}
-h1 {font:normal clamp(60px,9vw,170px)/1 var(--note); margin:0; letter-spacing:-.01em}
+h1 {font:normal clamp(60px,9vw,170px)/1 var(--title); margin:0; letter-spacing:-.01em}
 
 /* ---------- folder, loose sheets, the unfolded sheet ---------- */
 .folder {

@@ -57,7 +57,7 @@ const plans={
 }
 let preparing
 function ready(){
- return preparing??=document.fonts.load('66px "Kiya Handwrite"').catch(()=>{}).then(()=>{
+ return preparing??=document.fonts.load('66px "Reenie Beanie"').catch(()=>{}).then(()=>{
    for(const id of Object.keys(plans))generate(id)
  })
 }

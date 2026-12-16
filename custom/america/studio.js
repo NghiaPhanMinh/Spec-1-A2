@@ -5,7 +5,7 @@ for(const ch of id)seed=Math.imul(seed^ch.charCodeAt(0),16777619)
 const rng=mulberry(seed), random=(a=1,b)=>b===undefined?rng()*a:a+rng()*(b-a)
 const randomGaussian=(m=0,s=1)=>m+s*Math.sqrt(-2*Math.log(1-rng()))*Math.cos(random(6.283))
 const noise=(x,y)=>.5+.4*Math.sin(x+y+seed%99)
-const MARKER_STACK = '"Kiya Handwrite", "Reenie Beanie", cursive';
+const MARKER_STACK = '"Reenie Beanie", "Patrick Hand", cursive';
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function layoutMarker(W) {
