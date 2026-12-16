@@ -39,7 +39,8 @@ const articles = {
     "Being first is not the same as being equal.",
     "**The lake**",
     "I could not reach the sky. But the lake held the same light, and the lake was close enough to touch.",
+    "Along the bank there were footprints. 1975, and 2025: the same walk, fifty years apart.",
     "When I touched the water, the light moved with my hand. The gaps could be pulled closed, but only while someone was holding them.",
-    "Maybe that is what the gap is. Not something far away to admire, but something within reach."
+    "Maybe that is what the gap is. Not something far away to admire, but something within our power. The light holds because people walk, and keep holding it."
   ]
 };
