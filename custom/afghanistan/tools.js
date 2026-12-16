@@ -89,7 +89,7 @@ const afghanTools = (() => {
     // within reach of is put back out of its reach and given a small kick, a little to one side;
     // then it slides on, slowing, and turns as it slides. Over anything else on the desk (a sheet,
     // the brush, the scissors) the mouse leaves them be.
-    const FRICTION = .9, KICK = 2.2, SPIN = 1.6;          // speed kept each frame; px a frame; degrees per px slid
+    const FRICTION = .92, KICK = 6, SPIN = 1.2;         // speed kept each frame; px a frame; degrees per px slid
     const bits = [...heap.children].map(el => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top),
       turn: parseFloat(el.style.rotate), ox: 0, oy: 0, vx: 0, vy: 0, near: false }));
     let px = 0, py = 0, frame = 0, last = 0;
@@ -113,7 +113,7 @@ const afghanTools = (() => {
     };
     const push = e => {
       if (e.pointerType === 'touch' || e.target.closest?.('.sheet, .af-tool, button, a, .viewer')) return;   // hovering something else
-      const b = heap.getBoundingClientRect(), reach = b.width * .07;
+      const b = heap.getBoundingClientRect(), reach = b.width * .16;
       px = e.clientX; py = e.clientY;
       if (px < b.left - reach || px > b.right + reach || py < b.top - reach || py > b.bottom + reach) return;   // nowhere near the heap
       bits.forEach(s => {
