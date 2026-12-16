@@ -38,30 +38,29 @@
  width:clamp(48px,5.8vw,99px);
  pointer-events:none;
 }
+
 .america-flight-tag {
  position:absolute;
  left:0;
  top:0;
- width:2.65em;
- height:1.32em;
- padding:0;
- font-size:clamp(12px,1.25vw,21px);
- transform-origin:calc(100% - .73em) 50%;
- transform:translate(calc(-100% + .73em),-50%) rotate(90deg);
- mask-image:radial-gradient(circle at calc(100% - .73em) 50%, transparent .22em, black .25em);
+ width:clamp(13px,1.7vw,24px);
+ height:clamp(22px,2.6vw,42px);
+ transform:translate(-50%,-27%);
+ background:var(--grain) #e3d4b7;
+ clip-path:polygon(0 0,100% 0,100% 76%,50% 100%,0 76%);
+ mask-image:radial-gradient(circle at 50% 27%,transparent 0 12%,black 14%);
 }
 .airplane-cutout {
  position:absolute;
  left:0;
- top:0;
+ top:clamp(16px,1.8vw,28px);
  display:block;
- width:100%;
- transform:translate(-43%,12%) rotate(-9deg);
- filter:drop-shadow(1px 2px 2px #452b2066);
+ width:75%;
+ transform:translateX(-50%) rotate(var(--flight-angle,0deg));
+ transform-origin:50% 7%;
  stroke-linecap:round;
  stroke-linejoin:round;
 }
-.airplane-cutout .cut-edge {fill:#e9dcc2;stroke:#fbf3e3;stroke-width:6}
-.airplane-outline {fill:none;stroke:#58443b;stroke-width:1.8}
-.airplane-detail {fill:none;stroke:#6c8794;stroke-width:1.5}
-.airplane-windows {fill:#9ab2b9;stroke:#667b82;stroke-width:1}
+.airplane-cutout .cut-edge {fill:#f1e7cf;stroke:#f1e7cf;stroke-width:5}
+.airplane-outline {fill:none;stroke:#59463d;stroke-width:1.55}
+.airplane-scribble {fill:none;stroke:#705f56;stroke-width:1;opacity:.85}

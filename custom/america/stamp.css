@@ -43,41 +43,28 @@
  filter:drop-shadow(1px 4px 4px #36221562);
  transition:filter .16s;
  width:clamp(140px,23vw,390px);
- aspect-ratio:1.39;
+ aspect-ratio:1.22;
 }
 .banned-stamp-tool.is-lifted {cursor:grabbing;filter:drop-shadow(4px 10px 7px #36221555)}
 .banned-stamp-tool>* {position:absolute;display:block;pointer-events:none}
-.banned-stamp-tool .block-side {
- inset:0;
- clip-path:polygon(100% 8%,80% 63%,80% 98%,100% 45%);
- background:var(--grain),linear-gradient(110deg,#9d723f,#b6884d 85%,#9c6b38);
-}
-.banned-stamp-tool .block-front {
- inset:0;
- clip-path:polygon(0 57%,80% 62%,80% 98%,0 92%);
- background:var(--grain),linear-gradient(92deg,#bd9258,#e1bd83 40%,#bd8f52);
-}
 .banned-stamp-tool .block-face {
  inset:0;
- clip-path:polygon(18% 2%,100% 8%,80% 63%,0 58%);
- background:var(--grain),linear-gradient(113deg,#e8cda0,#f0d7aa 60%,#cba46e);
+ border:1px solid #a77b53;
+ background:var(--grain) #d9b786;
 }
 .banned-stamp-tool .rubber {
- inset:0;
- clip-path:polygon(20% 8%,93% 13%,76% 56%,7% 52%);
- background:var(--grain),linear-gradient(158deg,#ab4a31,#823328);
+ inset:10%;
+ border:1px solid #73392f;
+ background:var(--grain) #984e3e;
 }
 .banned-stamp-tool .label {
- left:18%;
- top:23%;
- width:61%;
- transform:skewX(-19deg) rotate(4deg);
- color:#f5c4a4;
- border:1px solid #e9a18495;
+ inset:40% 15% auto;
+ padding:.09em;
+ color:#f6debf;
+ border:1px solid #d79b7c;
  text-align:center;
  font:bold clamp(14px,2.2vw,34px)/1.08 Georgia,serif;
  letter-spacing:.065em;
- text-shadow:0 1px 2px #512219;
 }
 .america-stamp-marks,
 .america-stamp-layer {
