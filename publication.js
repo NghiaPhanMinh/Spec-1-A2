@@ -265,10 +265,11 @@ function thread(berg) {
       const turn=parseFloat(getComputedStyle(li).rotate)*Math.PI/180;
       return [list.offsetLeft+list.offsetWidth/2+reach*Math.cos(turn), list.offsetTop+li.offsetTop+li.offsetHeight/2+reach*Math.sin(turn)];
     });
-    // It hangs from under the map, or from below the text where that is in the way.
-    const box=berg.getBoundingClientRect(), text=berg.parentElement.querySelector('.supporting').getBoundingClientRect();
-    const map=berg.closest('.info').querySelector('.map-sheet').getBoundingClientRect();
-    const top=(text.right>box.left+holes[0][0]?text.bottom+14:map.bottom-30)-box.top;
+    // It hangs from under the map, or from below a sheet of text where one is in the way.
+    const box=berg.getBoundingClientRect(), info=berg.closest('.info'), x=box.left+holes[0][0];
+    const map=info.querySelector('.map-sheet').getBoundingClientRect();
+    const sheets=[...info.querySelectorAll('.iceberg > .supporting, .intro-sheet.third')].map(el=>el.getBoundingClientRect()).filter(r=>r.height && r.left<x+40 && r.right>x-40);
+    const top=(sheets.length?Math.max(...sheets.map(r=>r.bottom))+14:map.bottom-30)-box.top;
     let from=[holes[0][0]+30*unit,top], d=`M${from}`;
     holes.forEach(([x,y],i)=>{
       const slack=(i%2?-1:1)*34*unit;
@@ -287,8 +288,11 @@ function thread(berg) {
 function contents() {
   main.innerHTML=`<section class="info">
     <header class="title static"><h1></h1></header>
-    <div class="intro-sheet introduction"><span class="paper"><i></i></span></div>
+    <div class="intro-sheet first"><span class="paper"><i></i></span></div>
+    <div class="intro-sheet second"><span class="paper"><i></i></span></div>
     <div class="map-sheet"><span class="paper"><i></i></span><div class="world-map"></div></div>
+    <button class="map-question" type="button" data-stroke>which country should I go next?</button>
+    <div class="intro-sheet third"><span class="paper"><i></i></span></div>
     <div class="iceberg">
       <div class="supporting"><span class="paper"><i></i></span></div>
       <div class="water" aria-hidden="true"></div>
@@ -301,10 +305,20 @@ function contents() {
     </div>
   </section>`;
   main.querySelector('.map-sheet').append(clip());
-  main.querySelector('h1').textContent=info.heading;
-  const paragraphs=(el,texts)=>el.append(...texts.map(t=>{const p=document.createElement('p'); p.textContent=t; return p}));   // each part of the text on its sheet of paper
-  paragraphs(main.querySelector('.introduction'),info.introduction);
-  paragraphs(main.querySelector('.supporting'),info.supporting);
+  const [before,after]=info.heading.split(/ (?=a question of power)/);   // two lines, the second from "a question of power"
+  const second=document.createElement('span');
+  second.className='line';
+  second.textContent=after;
+  main.querySelector('h1').append(before,' ',second);
+  // The text on four sheets: the first paragraph, the second and third, then the fourth under the map and the fifth beside the iceberg.
+  const paragraphs=(el,texts)=>el.append(...texts.map(t=>{const p=document.createElement('p'); p.textContent=t; return p}));
+  const [first,...rest]=info.introduction, [fourth,fifth]=info.supporting;
+  paragraphs(main.querySelector('.intro-sheet.first'),[first]);
+  paragraphs(main.querySelector('.intro-sheet.second'),rest);
+  paragraphs(main.querySelector('.intro-sheet.third'),[fourth]);
+  paragraphs(main.querySelector('.supporting'),[fifth]);
+  main.querySelector('.intro-sheet.first').prepend(postmark(['Departure','Five countries','SDG 5']));   // stamped on the first sheet, top right
+  main.querySelectorAll('.intro-sheet, .supporting').forEach(sheet=>sheet.append(clip()));
   countries.forEach(({name},i)=>{
     const row=document.createElement('li');
     if(i>1) row.className='under';      // below the waterline
@@ -312,10 +326,11 @@ function contents() {
     main.querySelector('ol').append(row);
   });
   const closeThread=thread(main.querySelector('.berg'));
-  const closeEdge=tornEdge(main.querySelector('.map-sheet i'),5), closeIntro=tornEdge(main.querySelector('.intro-sheet i'),4), closeSupport=tornEdge(main.querySelector('.supporting i'),4);
+  const edges=[...main.querySelectorAll('.map-sheet .paper i, .intro-sheet .paper i, .supporting .paper i')].map((el,i)=>tornEdge(el,i?4:5));
 
   const closeMap=worldMap(main.querySelector('.world-map'));
-  return ()=>{closeMap?.();closeThread();closeEdge();closeIntro();closeSupport()};
+  const closeSuggestions=mapSuggestions(main.querySelector('.world-map'),main.querySelector('.map-question'));   // custom/world-map.js
+  return ()=>{closeMap?.();closeSuggestions();closeThread();edges.forEach(close=>close())};
 }
 // The loose sheets: drag one anywhere on the page, click it to open it large.
 // A sheet stays where it was left until the site is reloaded.

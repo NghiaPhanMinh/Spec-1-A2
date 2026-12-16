@@ -467,3 +467,63 @@ html:has(.viewer[open]) {overflow:hidden}
   .flag-heading {margin:0}
   .flag-heading .title-flag {width:clamp(52px,17vw,90px)}
 }
+/* the light wind over a finished forest (custom/paint-it-yourself/wind.js): its canvas over p5's */
+.easel .canvas canvas.wind {position:absolute; inset:0}
+.easel .canvas.windy canvas:not(.wind) {visibility:hidden}
+
+/* ---------- About: the text on four sheets, the question under the map ---------- */
+.static h1 .line {display:block; padding-left:1.4em}   /* the second line, from "a question of power" */
+.static h1 {white-space:nowrap; font-size:min(clamp(46px,5.45vw,110px), 100cqi / 16.9)}   /* as large as before, unless the first line would not fit on one line */
+.title.static {max-width:none; margin-left:-2.5vw; margin-right:-2.5vw; container-type:inline-size}
+.info > .intro-sheet.first {grid-column:1/7; grid-row:2; align-self:start; margin-top:2vh}
+.info > .intro-sheet.second {grid-column:7/13; grid-row:2; align-self:start; margin:clamp(90px,16vh,200px) -2vw 0 1vw}
+.intro-sheet.second .paper {rotate:.8deg}
+.intro-sheet.second > .clip {--clip-x:84%; --clip-turn:5deg}
+.info > .map-sheet {grid-row:3}
+.info > .map-question {grid-column:2/6; grid-row:4; align-self:start; justify-self:start; margin-top:clamp(18px,2.4vw,40px)}
+.info > .intro-sheet.third {grid-column:5/12; grid-row:4; margin-top:clamp(70px,9vw,150px)}
+.intro-sheet.third .paper {rotate:-.4deg}
+.info > .iceberg {grid-row:5}
+/* the postmark, stamped in the top right corner of the first sheet; the text goes round it */
+.intro-sheet .postmark-stamp {position:relative; float:right; width:clamp(120px,10vw,170px); margin:-1.2em -1.6em .2em 1em; rotate:-8deg; opacity:.72}
+.map-question {white-space:nowrap; padding:0; border:0; background:none; font:normal clamp(30px,2.6vw,44px)/1 var(--note); color:var(--brick); rotate:-2deg; cursor:pointer}
+.map-question:focus-visible {outline:2px solid var(--brick); outline-offset:6px}
+/* a suggestion left on the map */
+.suggestion {position:absolute; z-index:3; isolation:isolate; width:clamp(64px,8%,120px); aspect-ratio:1; display:grid; place-items:center; padding:.5em .3em .3em; box-sizing:border-box;
+  filter:var(--lift); cursor:grab; touch-action:none; user-select:none}
+.suggestion p {margin:0; font:normal clamp(17px,1.5vw,26px)/1 var(--note); color:var(--brick); text-align:center; overflow-wrap:anywhere}
+.suggestion.held {cursor:grabbing; z-index:30}
+.suggestion.fresh {animation:pinned .5s var(--ease)}
+@keyframes pinned {from {opacity:0; scale:1.25}}
+/* the card to write a country on */
+.suggest-card {width:min(92vw,440px); padding:0; border:0; background:none; overflow:visible}
+.suggest-card::backdrop {background:rgb(26 13 11 / .45)}
+.suggest-card form {position:relative; display:grid; gap:18px; padding:clamp(40px,5vw,56px) clamp(26px,4vw,44px) 28px; rotate:-1.5deg; filter:var(--lift);
+  background:linear-gradient(transparent 0 calc(100% - 1px),rgb(130 55 48 / .14) 0) 0 14px/100% 30px, var(--grain) #F6F1E6}
+.suggest-card .tape {--w:150px; --tape-x:50%; --tape-turn:-3deg}
+.suggest-card label {font:normal clamp(28px,3vw,38px)/1.05 var(--note); color:var(--brick)}
+.suggest-card input {width:100%; box-sizing:border-box; padding:4px 2px; border:0; border-bottom:2px solid var(--wood); background:transparent; font:normal clamp(30px,3.2vw,42px)/1.1 var(--note); color:var(--black); outline:none}
+.suggest-card input::placeholder {color:rgb(71 44 35 / .4)}
+.suggest-tools {display:flex; justify-content:space-between; gap:12px}
+.suggest-tools button {padding:0; border:0; background:none; font:normal clamp(24px,2.2vw,30px)/1.2 var(--note); color:var(--brick); cursor:pointer}
+@media(max-width:1000px) {
+  .info > .intro-sheet.first, .info > .intro-sheet.second {grid-column:1/-1; grid-row:auto; margin:3vh 0 0}
+  .info > .intro-sheet.second {margin-left:8vw}
+  .info > .map-sheet, .info > .map-question, .info > .intro-sheet.third, .info > .iceberg {grid-row:auto}
+  .info > .map-question {grid-column:1/-1}
+  .info > .intro-sheet.third {grid-column:1/-1; margin:4vh 4vw 0 0}
+}
+@media(max-width:760px) {
+  .static h1 {white-space:normal; font-size:clamp(40px,11vw,64px)}
+  .static h1 .line {padding-left:0}
+  .info > .intro-sheet.second, .info > .intro-sheet.third {margin:28px 0 0}
+  .map-question {display:block; margin:22px 0 0 4px; font-size:clamp(22px,6.4vw,30px)}
+  .suggestion {width:max(60px,16%)}
+  .intro-sheet .postmark-stamp {width:96px; margin:-1em -1em 0 .6em}
+}
+/* the index tags on the Afghanistan page: moss and plum, from the site's own tags */
+.index-tags .tag[data-tag=afghanistan] {--paper:url(assets/kit/tag-iceland-under.webp); color:#EFE6D8}
+.index-tags .tag:not([data-tag]) {--paper:url(assets/kit/tag-america.webp); color:#EFE6D8}
+.suggestion .tape {--w:56%; --tape-x:50%; --tape-turn:-4deg; top:-.35em}
+.suggestion {clip-path:none}
+.suggestion::before {content:''; position:absolute; z-index:-1; inset:0; background:var(--grain) #E9D7A1; clip-path:polygon(0 2%,100% 0,98% 96%,100% 100%,3% 98%)}

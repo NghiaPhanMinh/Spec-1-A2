@@ -56,6 +56,7 @@ function paintStudio(sheet) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   document.body.append(dialog);
   let sketch = null, kit = null, busy = false;
+  const wind = typeof forestWind === 'function' ? forestWind(holder) : null;   // the breeze over a finished forest: wind.js
 
   function fade(el, from, to, duration, pseudoElement) {
     if (still.matches) return Promise.resolve();
@@ -94,6 +95,7 @@ function paintStudio(sheet) {
       if (forest) forest.planes.forEach(g => g.remove());
       if (painting?.result && painting.result !== forest) painting.result.planes.forEach(g => g.remove());
       wanted = false; take.textContent = 'Take the piece';
+      wind?.stop();
       forest = null; painting = { steps: Forest.paint(seed, format, p.constrain(need, .8, 1.5)) };
       p.clear(); p.loop();
     }
@@ -112,6 +114,7 @@ function paintStudio(sheet) {
           painting = null;
           if (wanted) { wanted = false; setTimeout(save, 0); }   // Take the piece was pressed while it was painting
           if (!dialog.open) pin();                                // finished after the studio was closed
+          wind?.start(forest.planes, place);                     // painted: now the wind may rise
           p.drawingContext.canvas.setAttribute('aria-label', `A painted forest, ${forest.scene.name}, in ${forest.scene.family} colours. Forest no. ${seedNow}.`);
         }
       }
@@ -119,6 +122,11 @@ function paintStudio(sheet) {
       if (forest) show();
       if (!painting && Math.abs(aimX - lookX) + Math.abs(aimY - lookY) < .002) p.noLoop();   // nothing moves: rest
     };
+    // Where each plane lies on the canvas, [x, y, width, height], as show() draws them.
+    function place() {
+      const { W, H } = forest.scene, k = Math.max(p.width / W, p.height / H) * 1.035;
+      return forest.planes.map((g, i) => { const d = [1, 4, 9, 17][i] * k * .8; return [(p.width - W * k) / 2 - lookX * d, (p.height - H * k) / 2 - lookY * d * .5, W * k, H * k]; });
+    }
     function show() {
       const { W, H } = forest.scene, k = Math.max(p.width / W, p.height / H) * 1.035, c = p.drawingContext;
       p.clear();
@@ -208,6 +216,7 @@ function paintStudio(sheet) {
   }
   async function open() {
     dialog.showModal();
+    wind?.resume();
     sketch?.loop();                          // back on the forest left here
     if (!sketch) loadP5().then(P5 => { sketch = new P5(run, holder); })
       .catch(() => { status.textContent = 'The forest could not be loaded.'; });
@@ -216,6 +225,7 @@ function paintStudio(sheet) {
   async function close() {
     await both(1, 0, 220);
     dialog.close();
+    wind?.pause();
     dialog.getAnimations({ subtree: true }).forEach(a => a.cancel());
     sketch?.studio?.rest();
     pin();
@@ -231,5 +241,5 @@ function paintStudio(sheet) {
     if (e.key === 'n' || e.key === 'N') fresh();
     if (e.key === 's' || e.key === 'S') sketch?.studio?.save();
   };
-  return { open, remove: () => { sketch?.remove(); dialog.remove(); } };
+  return { open, remove: () => { wind?.stop(); sketch?.remove(); dialog.remove(); } };
 }

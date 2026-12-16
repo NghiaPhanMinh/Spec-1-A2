@@ -249,3 +249,60 @@ function paintCountryFlag(name) {
   }
   return paper.canvas.toDataURL('image/webp', .9);
 }
+
+// ---------- "which country should I go next?" ----------
+// Under the map, a question in pencil. Pressed, it opens a small card to write a country on; pinned, the
+// country goes onto the map as a little sticky note near the question, a little crooked, and stays there,
+// with every one left before it. They are kept in this browser (localStorage), so they are there next time.
+const SUGGEST = { key: 'about-suggestions', most: 24, longest: 40 };
+function mapSuggestions(host, question) {
+  const read = () => { try { return JSON.parse(localStorage.getItem(SUGGEST.key)) || []; } catch { return []; } };
+  const keep = list => { try { localStorage.setItem(SUGGEST.key, JSON.stringify(list.slice(-SUGGEST.most))); } catch {} };
+  // Where the n-th note lies: over the lower left of the map, above the question, in eight places a little
+  // apart (four across, two down), each a little off; the next eight lie a little further on, and so on.
+  function spot(n) {
+    let s = (n + 1) * 2654435761 >>> 0;
+    const r = () => (s = Math.imul(s ^ s >>> 15, 2246822507) >>> 0, s / 4294967296);
+    const slot = n % 8, round = Math.floor(n / 8) % 4;
+    return { left: 12 + (slot % 4) * 8.5 + round * 2.5 + (r() - .5) * 3, top: 64 + Math.floor(slot / 4) * 15 + round * 2 + (r() - .5) * 4, lean: (r() - .5) * 12 };
+  }
+  function note({ name }, n, fresh) {
+    const { left, top, lean } = spot(n);
+    const el = document.createElement('div');
+    el.className = 'suggestion' + (fresh ? ' fresh' : '');
+    el.style.cssText = `left:${left}%; top:${top}%; rotate:${lean.toFixed(1)}deg`;
+    const p = document.createElement('p');
+    p.textContent = name;
+    el.append(p, typeof tape === 'function' ? tape() : '');   // held on by a strip of tape
+    el.setAttribute('aria-label', 'A suggestion: ' + name);
+    host.append(typeof loose === 'function' ? loose(el) : el);
+  }
+  read().forEach((s, n) => note(s, n));
+
+  // the card to write on
+  const card = document.createElement('dialog');
+  card.className = 'suggest-card';
+  card.innerHTML = `<form method="dialog">
+      <i class="tape" data-hue="2" aria-hidden="true"></i>
+      <label for="next-country">which country should I go next?</label>
+      <input id="next-country" name="country" autocomplete="off" maxlength="${SUGGEST.longest}" placeholder="a country…" required>
+      <div class="suggest-tools"><button type="submit" data-stroke>Pin it on the map</button><button type="button" class="cancel" data-stroke>Back</button></div>
+    </form>`;
+  document.body.append(card);
+  const input = card.querySelector('input'), form = card.querySelector('form');
+  const close = () => { card.close(); question.focus({ preventScroll: true }); };
+  question.onclick = () => { input.value = ''; card.showModal(); input.focus(); };
+  card.querySelector('.cancel').onclick = close;
+  card.onclick = e => { if (e.target === card) close(); };   // outside the card
+  form.onsubmit = e => {
+    e.preventDefault();
+    const name = input.value.trim().replace(/\s+/g, ' ');
+    if (!name) return input.focus();
+    const list = read();
+    list.push({ name, at: Date.now() });
+    keep(list);
+    note({ name }, list.length - 1, true);
+    close();
+  };
+  return () => card.remove();
+}
