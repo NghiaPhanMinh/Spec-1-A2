@@ -19,7 +19,7 @@
   document.body.append(layer);
   if (!document.querySelector('main')) {    // a page without style.css: the ink's look, here
     const css = document.createElement('style');
-    css.textContent = '.ink-selection ::selection{background:transparent;color:inherit}.paper-selection{position:absolute;left:0;top:0;width:0;height:0;z-index:50;pointer-events:none}.paper-selection i{position:absolute;border-radius:.2em .5em .3em .45em;background:color-mix(in srgb,var(--ink) calc(var(--alpha) * 100%),transparent);clip-path:polygon(0 11%,22% 6%,57% 10%,84% 4%,100% 13%,99% 89%,68% 95%,31% 89%,0 96%)}';
+    css.textContent = '.ink-selection ::selection{background:transparent;color:inherit}.paper-selection{position:absolute;left:0;top:0;width:0;height:0;z-index:50;pointer-events:none;mix-blend-mode:multiply}.paper-selection i{position:absolute;border-radius:.2em .5em .3em .45em;background:color-mix(in srgb,var(--ink) calc(var(--alpha) * 100%),white);clip-path:polygon(0 11%,22% 6%,57% 10%,84% 4%,100% 13%,99% 89%,68% 95%,31% 89%,0 96%)}';
     document.head.append(css);
   }
   const forcedColors = matchMedia('(forced-colors: active)');
@@ -69,15 +69,15 @@
     const lightText = lum(text) > .4;
     let best = INKS[0], score = -Infinity;
     for (const hex of INKS) {
-      const ink = parse(hex), a = lightText ? .5 : .62;
+      const ink = parse(hex), a = .8;
       // what the ink gives on this paper: multiplied for dark words, laid over for light ones
-      const out = paper.slice(0, 3).map((p, i) => lightText ? p * (1 - a) + ink[i] * a : p * (1 - a + a * ink[i] / 255));
+      const out = paper.slice(0, 3).map((p, i) => p * (1 - a + a * ink[i] / 255));   // multiplied
       const pop = Math.hypot(...out.map((v, i) => v - paper[i])) + Math.hypot(...ink.slice(0, 3).map((v, i) => v - paper[i])) * .35;
       const readable = contrast(out, text);
       const s = pop - (readable < 3 ? (3 - readable) * 140 : 0);
       if (s > score) { score = s; best = hex; }
     }
-    const result = { ink: best, blend: lightText ? 'normal' : 'multiply', alpha: lightText ? .5 : .62 };
+    const result = { ink: best, blend: 'normal', alpha: .8 };   // the layer multiplies as a whole (style.css)
     inkCache.set(el, result);
     return result;
   }
