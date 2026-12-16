@@ -972,6 +972,7 @@ function countryPage(country) {
   });
   if(usa) america.markings(copy);
   const closeBack=backTag();
+  const closeStamp=usa?americaStamp(main,main.querySelector('.desk')):null;
   const closePainting=usa?notebookIllustration(main,permissionStudio):null;
   const closeLake=country.name==='Iceland'?icelandLake(main):null;   // the living lake under its text: custom/iceland/layout.js
   const closeScrap=country.name==='Iceland'?icelandScrapbook(main):null;   // pressed flowers, washi, a stamp: custom/iceland/scrapbook.js
@@ -983,7 +984,7 @@ function countryPage(country) {
   });
   else closeDesk=collection(desk,country);
   const closeTuck=noteSheets[country.name]?tuckStickies(copy):null;
-  return ()=>{closeBack();closePainting?.();closeLake?.();closeScrap?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
+  return ()=>{closeBack();closeStamp?.();closePainting?.();closeLake?.();closeScrap?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
 }
 tornEdge(document.querySelector('.background'),3);
 let cleanup, turn=0;

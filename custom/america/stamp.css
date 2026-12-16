@@ -1,0 +1,83 @@
+.america-remarks {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.67fr);
+  align-items:center;
+  gap:clamp(14px,3vw,58px);
+  width:min(82%,1200px);
+  margin:clamp(8px,2vw,36px) auto 0;
+  padding-bottom:clamp(48px,8vw,120px);
+  position:relative;
+}
+.america-remark {
+  position:relative;
+  margin:0;
+  padding:clamp(12px,1.5vw,28px);
+  background:var(--grain) #e9ddc6;
+  box-shadow:var(--lift);
+  rotate:-5deg;
+  font:normal clamp(19px,2.2vw,36px)/1.02 var(--note);
+}
+.america-remark:nth-child(2){rotate:3deg;background-color:#dfc991}
+.america-remark:nth-child(3){rotate:-2deg}
+.america-remark .tape {--w:38%;--tape-x:46%}
+
+.banned-stamp-tool {
+  position:relative;
+  width:clamp(68px,9vw,155px);
+  aspect-ratio:1.42;
+  justify-self:center;
+  cursor:grab;
+  touch-action:none;
+  z-index:10;
+  user-select:none;
+  filter:drop-shadow(2px 5px 4px #3e211d66);
+  transition:filter .16s;
+}
+.banned-stamp-tool.is-lifted {cursor:grabbing;filter:drop-shadow(4px 10px 7px #3e211d55)}
+.banned-stamp-tool>* {display:block;position:absolute;pointer-events:none}
+.banned-stamp-tool .wood {
+  inset:49% 0 4%;
+  border-radius:10% 10% 7% 7%;
+  background:var(--grain),linear-gradient(#c49866,#9c6a48 62%,#75472f);
+  border-bottom:clamp(3px,.4vw,7px) solid #85382e;
+}
+.banned-stamp-tool .grip {
+  inset:1% 27% 40%;
+  border-radius:45% 45% 22% 22%;
+  background:var(--grain),linear-gradient(102deg,#6c3a26,#b5835a 32%,#9d6342 66%,#683b27);
+  box-shadow:inset 0 2px 4px #efd1a180;
+}
+.banned-stamp-tool .label {
+  inset:61% 14% 13%;
+  color:#512c20;
+  text-align:center;
+  font:bold clamp(9px,1.12vw,19px)/1 Georgia,serif;
+  letter-spacing:.08em;
+}
+.america-stamp-marks,
+.america-stamp-layer {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:4;
+}
+.america-stamp-marks {z-index:0}
+.america-stamp-impression {
+  position:absolute;
+  left:0;
+  top:0;
+  display:block;
+  pointer-events:none;
+  transform-origin:0 0;
+  opacity:.8;
+}
+[data-page=america] .pinned-note {position:relative}
+@media(max-width:700px){
+ .america-remarks {width:79%;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
+}
+.banned-stamp-socket {
+  display:grid;
+  justify-items:center;
+  min-height:clamp(60px,8vw,115px);
+}
+html:has(body[data-page=america]){overflow-x:clip}
