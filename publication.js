@@ -179,7 +179,7 @@ function scrap(name) {
 // Decoration beside each sheet of a country's text, in order. A sheet with none is laid out wide.
 // Notes added after a country's text, each on its own sheet. side: 'left' or 'right' keeps it on that side.
 const notes={
-  Afghanistan:[{side:'left', text:'I kept returning to the ceaseless struggle carried on across every layer of their society, day after day, month after month. My keyword I chose was layer: struggle built upon struggle, an unbroken succession in which, whatever the odds, people rise up again and again. What the past achieves becomes the foundation for generations to come. So when I put brush to paper, I deliberately let the underlying layers of trees fade and blur, then paint over them with new brushstrokes. Each act may be small and may go unseen, yet they carry it out regardless, because they remain part of the larger picture and share a common purpose with countless other brushstrokes.'}]
+  Afghanistan:[{side:'left', text:'I kept returning to the ceaseless struggle carried on across every layer of their society, day after day, month after month. ==My keyword I chose was layer==: struggle built upon struggle, an unbroken succession in which, whatever the odds, people rise up again and again. What the past achieves becomes the foundation for generations to come. So when I put brush to paper, I deliberately let the underlying layers of trees fade and blur, then paint over them with new brushstrokes. ==Each act may be small and may go unseen, yet they carry it out regardless, because they remain part of the larger picture and share a common purpose with countless other brushstrokes==.'}]
 };
 const scraps={
   Afghanistan:[],
@@ -889,6 +889,20 @@ function spotColumn(country,i) {
   }
   return column;
 }
+// A line of text with its marks: *words* in italics, ==words== highlighted for good in yellow,
+// ==~words== in blue (for a sheet whose paper is itself yellow). The ink lies behind the words.
+function inline(element,line) {
+  line.split(/(\*[^*]+\*|==~?[^=]+==)/).forEach(part=>{
+    if(!part) return;
+    if(part.startsWith('*')) {const em=document.createElement('em'); em.textContent=part.slice(1,-1); element.append(em)}
+    else if(part.startsWith('==')) {
+      const mark=document.createElement('mark'), blue=part[2]==='~';
+      mark.className=blue?'blue':'yellow';
+      mark.textContent=part.slice(blue?3:2,-2);
+      element.append(mark);
+    } else element.append(part);
+  });
+}
 function countryPage(country) {
   // India's full-page p5 sketch has its own typography and global callbacks.
   if(country.name==='India'){
@@ -919,13 +933,7 @@ function countryPage(country) {
     const heading=line.startsWith('**');
     const element=document.createElement(heading?'h2':'p');
     if(heading) element.textContent=line.slice(2,-2);
-    else line.split('*').forEach((part,i)=>{
-      if(i%2) {
-        const em=document.createElement('em');
-        em.textContent=part;
-        element.append(em);
-      } else element.append(part);
-    });
+    else inline(element,line);
     const onlyHeadings=leaf && ![...leaf.children].some(el=>el.tagName==='P');
     if(usa || noteSheets[country.name] || !leaf || !onlyHeadings && (heading || length+line.length>1500)) {
       leaf=document.createElement('div');
@@ -940,7 +948,7 @@ function countryPage(country) {
     leaf=document.createElement('div');
     leaf.className='leaf note-sheet '+note.side;
     const p=document.createElement('p');
-    p.textContent=note.text;
+    inline(p,note.text);
     leaf.append(p);
     copy.append(leaf);
   }

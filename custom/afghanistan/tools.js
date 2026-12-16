@@ -200,15 +200,37 @@ const afghanTools = (() => {
    instead of leaving the page. */
 afghanTools.look = () => {
   if (document.querySelector('.grille-veil')) return;
-  // one diamond hole at the middle of the tile and four quarter holes at its corners: rows that
-  // fall half a hole apart, as on the sheet (pieces.js), much larger
-  const hole = (x, y) => `M${x} ${y - 5.4}L${x + 3.8} ${y}L${x} ${y + 5.4}L${x - 3.8} ${y}Z`;
-  const tile = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 24"><path fill-rule="evenodd" d="M0 0H9V24H0Z${hole(4.5, 6)}${hole(0, 18)}${hole(9, 18)}${hole(0, -6)}${hole(9, -6)}${hole(4.5, 30)}"/></svg>`)}")`;
+  // Drawn on a canvas: the plum paper, its grain, and the holes cut out of it. (A CSS mask left the
+  // paper a little see-through, so the words behind showed on it.) Rows of diamonds fall half a hole
+  // apart, as on the sheet (pieces.js), much larger; the holes are smaller than the paper between them.
   const veil = document.createElement('div');
   veil.className = 'grille-veil';
   veil.setAttribute('aria-hidden', 'true');
-  veil.innerHTML = `<i style="-webkit-mask-image:${tile.replace(/"/g, '&quot;')};mask-image:${tile.replace(/"/g, '&quot;')}"></i>`;   // the mesh inside, so the blur takes in the holes' edges too
+  const canvas = document.createElement('canvas');
+  veil.append(canvas);
   document.body.append(veil);
+  const grain = new Image();
+  grain.src = (getComputedStyle(document.documentElement).getPropertyValue('--grain').match(/url\(["']?(.*?)["']?\)\s*$/) || [])[1] || '';
+  const size = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1), W = veil.clientWidth, H = veil.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const g = canvas.getContext('2d');
+    g.scale(dpr, dpr);
+    g.fillStyle = '#734358'; g.fillRect(0, 0, W, H);
+    if (grain.complete && grain.naturalWidth) { g.fillStyle = g.createPattern(grain, 'repeat'); g.fillRect(0, 0, W, H); }
+    const u = Math.min(86, Math.max(50, innerWidth * .05)) / 9;   // one unit of the sheet's pattern, in px
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000';   // cut clean through
+    g.beginPath();
+    for (let row = 0, y = 0; y < H + 12 * u; row++, y += 12 * u) {
+      for (let x = (row % 2) * 4.5 * u; x < W + 9 * u; x += 9 * u) {
+        g.moveTo(x, y - 4 * u); g.lineTo(x + 2.6 * u, y); g.lineTo(x, y + 4 * u); g.lineTo(x - 2.6 * u, y); g.closePath();
+      }
+    }
+    g.fill();
+  };
+  grain.onload = size;
+  size();
+  addEventListener('resize', size);
   requestAnimationFrame(() => veil.classList.add('on'));
   const back = document.querySelector('.tag.back');
   back?.setAttribute('aria-label', 'Stop looking through the grille');
@@ -219,6 +241,7 @@ afghanTools.look = () => {
     document.removeEventListener('click', onBack, true);
     removeEventListener('keydown', onKey);
     removeEventListener('hashchange', leave);
+    removeEventListener('resize', size);
   };
   const onBack = e => { if (e.target.closest?.('.tag.back')) { e.preventDefault(); e.stopPropagation(); leave(); } };
   const onKey = e => { if (e.key === 'Escape') leave(); };
