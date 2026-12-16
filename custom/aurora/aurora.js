@@ -889,6 +889,49 @@ const Aurora = (() => {
     const g = gg.drawingContext; g.save(); g.globalAlpha = amount; g.imageSmoothingQuality = 'high'; g.drawImage(sm, 0, 0, src.width, src.height); g.restore();
   }
 
+  // The light lies on open water only: a curtain that falls against a bank is moved out into the lake, and fades before the shore.
+  function clearOfBanks(s, aur) {
+    const make = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const strip = (s.bankGeo || []).find(b => b.corner.length === 1);
+    let dy = 0;
+    if (strip) {
+      const top = strip.corner === 't', depths = [];
+      for (let a = -.1; a <= Math.PI / 2 + .1; a += .05) depths.push(strip.R(a));
+      const depth = depths.sort((p, q) => p - q)[depths.length * .7 | 0];
+      // where the light is now: its alpha, row by row
+      const t = make(W / 16, H / 16), tc = t.getContext('2d', { willReadFrequently: true });
+      aur.forEach(g => tc.drawImage(g.elt, 0, 0, t.width, t.height));
+      const d = tc.getImageData(0, 0, t.width, t.height).data, rows = Array.from({ length: t.height }, (_, y) => { let n = 0; for (let x = 0; x < t.width; x++) { const a = d[(y * t.width + x) * 4 + 3]; if (a > 40) n += a; } return n; });
+      const all = rows.reduce((p, q) => p + q, 0), at = f => { let n = 0; for (let y = 0; y < rows.length; y++) { n += rows[y]; if (n >= all * f) return y * 16; } return H; };
+      if (all) dy = top ? Math.max(0, Math.min(depth + 180 - at(.08), H * .7 - at(.5))) : Math.min(0, Math.max(H - depth - 180 - at(.92), H * .32 - at(.5)));
+      dy = Math.round(dy);
+    }
+    // the banks, grown by a margin of dark water and softened
+    const mask = make(W, H), mc = mask.getContext('2d');
+    mc.filter = 'blur(40px)'; mc.fillStyle = '#000';
+    const land = make(W, H), lc = land.getContext('2d'); lc.lineJoin = 'round'; lc.lineWidth = 320; lc.strokeStyle = lc.fillStyle = '#000';
+    for (const { pt, R, corner } of s.bankGeo || []) {
+      const line = []; for (let a = -.1; a <= Math.PI / 2 + .1; a += .025) line.push(pt(a, R(a)));
+      const sy = corner[0] === 't' ? 1 : -1, cy = sy > 0 ? -90 : H + 90;
+      const shape = corner.length === 1 ? [...line, [W + 140, cy], [-140, cy]] : [...line, [corner[1] === 'l' ? -90 : W + 90, cy]];
+      lc.beginPath(); shape.forEach(([x, y], i) => i ? lc.lineTo(x, y) : lc.moveTo(x, y)); lc.closePath(); lc.fill(); lc.stroke();
+    }
+    mc.drawImage(land, 0, 0);
+    const spare = make(W, H), sc = spare.getContext('2d');
+    for (const g of aur) {
+      const c = g.drawingContext;
+      sc.clearRect(0, 0, W, H); sc.drawImage(g.elt, 0, 0, W, H);
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.filter = 'none';
+      c.clearRect(0, 0, W, H); c.drawImage(spare, 0, dy);
+      c.globalCompositeOperation = 'destination-out'; c.drawImage(mask, 0, 0); c.restore();
+    }
+    if (dy) {
+      for (const b of s.bands) if (b.cy != null) b.cy += dy;
+      for (const V of new Set([s.V, ...s.bands.map(b => b.V)])) if (V) V.y += dy;
+    }
+    s.moved = dy; s.bankMask = mask;
+  }
+
   // ---------- paint one lake ----------
   // Paper grain and halftone laid over the moving picture every frame (soft-light, 128 = no change).
   function grain() {
@@ -917,6 +960,7 @@ const Aurora = (() => {
       if (i === 0) soften(back, .45);
       yield out;
     }
+    clearOfBanks(s, aur); yield out;
     corners(front); yield out;
     for (const _ of Brush.printLook(back, 1, '#EFE6D8', 1, 1)) { out.progress = .85; yield out; }
     for (const _ of Brush.printLook(front, 1, '#EFE6D8', 1, 1)) { out.progress = .92; yield out; }
@@ -1113,7 +1157,10 @@ const Aurora = (() => {
       return dx;
     };
     // the curtains, drawn fresh for this moment, then laid on the water through the waves
-    if (o.live) liveAurora(o, o.live.getContext('2d'), t, o.lvl, calm);
+    if (o.live) {
+      const l = o.live.getContext('2d'); liveAurora(o, l, t, o.lvl, calm);
+      if (o.scene.bankMask) { l.save(); l.setTransform(1, 0, 0, 1, 0, 0); l.globalAlpha = 1; l.filter = 'none'; l.globalCompositeOperation = 'destination-out'; l.drawImage(o.scene.bankMask, 0, 0); l.restore(); }
+    }
     const sc = o.small?.getContext('2d'); if (sc) { sc.clearRect(0, 0, W / 8, H / 8); sc.imageSmoothingQuality = 'high'; sc.drawImage(o.live, 0, 0, W / 8, H / 8); }
     c.globalCompositeOperation = 'screen';
     at(9);
