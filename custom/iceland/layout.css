@@ -1,0 +1,55 @@
+/* Iceland's page: custom/iceland/layout.js and the sheets laid out in publication.js */
+/* the flyer beside "The gap": that sheet's text is on the right, so the flyer lies on its left, small */
+[data-page=iceland] .leaf.wide:nth-child(even) .spot {left:-2vw; right:auto; width:min(14vw,210px); top:18%}
+
+/* the living lake, seen through a tear in the page under its text; pressed, it opens large */
+.ice-lake {position:relative; z-index:4; width:min(92%,1100px); margin:clamp(50px,8vh,90px) auto clamp(20px,4vh,50px)}
+.ice-window {position:relative; display:block; width:100%; aspect-ratio:16/9; rotate:-.6deg; cursor:grab; touch-action:pan-y;
+  transition:scale .35s var(--ease), filter .35s}
+/* it lifts a little off the page when the pointer comes to it, like the sheets; it can be dragged anywhere (loose() in publication.js) */
+.ice-window:is(:hover,:focus-visible) {scale:1.018; filter:drop-shadow(4px 12px 14px rgb(26 13 11 / .35))}
+.ice-window.held {cursor:grabbing; scale:1.025; filter:drop-shadow(8px 20px 20px rgb(26 13 11 / .4))}
+.ice-water .flash {position:absolute; inset:0; background:#FFF8EA; opacity:0; pointer-events:none}
+.ice-window.shot .flash {animation:ice-flash .9s ease-out}
+@keyframes ice-flash {0% {opacity:0} 12% {opacity:.92} 100% {opacity:0}}
+
+/* the instant camera beside the lake, drawn large like the pencil beside America's drawing: pressed, it takes the shot */
+.ice-camera {position:absolute; z-index:2; right:-5%; bottom:-19%; width:clamp(170px,27%,360px); aspect-ratio:420/330; rotate:8deg; cursor:grab; touch-action:none}
+.ice-camera svg {display:block; width:100%; height:100%; overflow:visible; pointer-events:none;
+  filter:drop-shadow(0 1px 1px #1a0d0bb3) drop-shadow(4px 10px 9px #1a0d0b73); transition:translate .3s var(--ease), rotate .3s var(--ease), filter .3s}
+.ice-camera:is(:hover,:focus-visible) svg {translate:0 -6%; rotate:-2deg; filter:drop-shadow(1px 3px 2px #1a0d0b80) drop-shadow(6px 18px 14px #1a0d0b66)}
+.ice-camera.held {cursor:grabbing}
+.ice-camera:focus-visible {outline:3px solid var(--black); outline-offset:6px}
+.ice-camera .print {transition:none}
+.ice-camera.shot svg {animation:cam-press .45s var(--ease)}
+.ice-camera.shot .print {animation:cam-print 1.6s var(--ease) .25s both}
+@keyframes cam-press {40% {translate:0 2%; scale:.98}}
+@keyframes cam-print {from {translate:0 -40px} to {translate:0 0}}
+.ice-camera .shot-note {position:absolute; right:96%; top:70%; width:max-content; font:clamp(24px,3vw,45px)/1 var(--note); color:#694b3b; rotate:-8deg; pointer-events:none}   /* the same hand as "Grab your pencil" on America */
+@media (prefers-reduced-motion:reduce) {.ice-window, .ice-camera svg {transition:none} .ice-camera.shot svg, .ice-camera.shot .print, .ice-window.shot .flash {animation:none}}
+.ice-water {position:absolute; inset:0; background:#1A0D0B}
+.ice-water iframe {display:block; width:100%; height:100%; border:0; pointer-events:none}   /* only a view here; it is touched when opened */
+.ice-rim {position:absolute; left:-3.75%; top:-6.667%; width:107.5%; max-width:none; pointer-events:none}   /* the frame is 1720 x 1020 round a 1600 x 900 hole */
+.ice-window:focus-visible {outline:3px solid var(--black); outline-offset:10px}
+.ice-touch {position:absolute; z-index:1; left:3%; top:calc(-1 * clamp(34px,4vw,60px)); margin:0; rotate:-4deg;
+  font:normal clamp(26px,2.6vw,42px)/1 var(--note); color:var(--brick)}
+@media (max-width:760px) {
+  .ice-lake {width:100%; margin-top:64px}
+  .ice-touch {left:6%}
+  .ice-lake {margin-bottom:22%}
+  .ice-camera {width:40%; right:0; bottom:-26%}
+  .ice-camera .shot-note {right:74%; top:98%}
+}
+
+/* scrapbook pieces round the text: custom/iceland/scrapbook.js */
+.ice-scrap {position:absolute; inset:0; pointer-events:none; z-index:5}
+.ice-scrap .piece {position:absolute; translate:0 -50%; filter:drop-shadow(1px 2px 2px rgb(26 13 11 / .22))}
+.ice-scrap .piece img {display:block; width:100%; height:auto}
+.ice-scrap .piece-washi-1, .ice-scrap .piece-washi-2 {filter:none; opacity:.92}
+.ice-scrap .piece-kraft-doily span {position:absolute; left:20%; right:14%; top:38%; text-align:center; rotate:-2deg;
+  font:normal clamp(20px,2vw,34px)/1 var(--note); color:#2A1A14}
+@media (max-width:760px) {   /* a phone keeps only a few, smaller */
+  .ice-scrap .piece-pressed-avens, .ice-scrap .piece-birch-leaf, .ice-scrap .piece-stamp, .ice-scrap .piece-ink-cottongrass {display:none}
+  .ice-scrap .piece-kraft-doily {width:150px!important}
+  .ice-scrap .piece-ink-sprig {width:60px!important}
+}

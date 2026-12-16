@@ -1,0 +1,38 @@
+// Iceland: scrapbook pieces laid on the page round the text, after Maxie's references
+// (pressed flowers, washi tape, ink sprigs, a stamp, kraft paper on a doily). Painted with the group's
+// brush (custom/paint-it-yourself/brush.js) into assets/iceland/kit/. They are decoration only.
+// Each lies by a part of the page: at (x, y) as fractions of that part's box, w as a share of the page width.
+function icelandScrapbook(main) {
+  const layer = document.createElement('div');
+  layer.className = 'ice-scrap'; layer.setAttribute('aria-hidden', 'true');
+  const pieces = [
+    { src: 'pressed-avens', by: 0, x: .86, y: 1.3, w: .085, turn: 62 },           // Looking up: a pressed national flower laid across, under the text
+    { src: 'washi-1', by: 1, x: .5, y: -.02, w: .2, turn: -3 },                    // The gap: taped on, not clipped
+    { src: 'birch-leaf', by: 1, x: 1.0, y: .78, w: .08, turn: 18 },
+    { src: 'washi-2', by: 2, x: .2, y: -.03, w: .17, turn: 4 },                    // The lake
+    { src: 'stamp', by: 2, x: 1.04, y: .25, w: .085, turn: 7 },
+    { src: 'ink-sprig', by: 'lake', x: .015, y: .5, w: .11, turn: -4 },         // climbing up beside the tear, as in the reference
+    { src: 'ink-cottongrass', by: 'lake', x: .99, y: .66, w: .09, turn: 8 },
+    { src: 'kraft-doily', by: 'lake', x: .06, y: -.07, w: .15, turn: -6, note: 'touch the aurora.' }
+  ].map(p => {
+    const el = document.createElement('div'); el.className = 'piece piece-' + p.src;
+    el.innerHTML = `<img src="assets/iceland/kit/${p.src}.webp" alt="">` + (p.note ? `<span>${p.note}</span>` : '');
+    layer.append(el); return { ...p, el };
+  });
+  main.append(layer);
+  function place() {
+    const m = main.getBoundingClientRect(), leaves = [...main.querySelectorAll('.copy > .leaf .text')], lake = main.querySelector('.ice-window');
+    for (const p of pieces) {
+      const t = p.by === 'lake' ? lake : leaves[p.by]; if (!t) continue;
+      const r = t.getBoundingClientRect(), w = Math.max(70, p.w * m.width);
+      p.el.style.width = w + 'px';
+      p.el.style.left = (r.left - m.left + r.width * p.x - w / 2) + 'px';
+      p.el.style.top = (r.top - m.top + r.height * p.y) + 'px';
+      p.el.style.rotate = p.turn + 'deg';
+    }
+  }
+  const later = () => requestAnimationFrame(place);
+  later(); document.fonts?.ready.then(later); addEventListener('resize', later);
+  const watch = new ResizeObserver(later); watch.observe(main);
+  return () => { watch.disconnect(); removeEventListener('resize', later); layer.remove(); };
+}

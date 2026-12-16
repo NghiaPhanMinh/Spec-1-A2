@@ -1,0 +1,46 @@
+// Iceland: the living lake (custom/aurora/) shows through a tear in the page, right under "The lake".
+// Pressed, it opens large to be touched (custom/aurora/lake-sheet.js). The torn rim: assets/iceland/torn-window.webp,
+// and TEAR below is the same edge, so the picture is cut exactly where the paper is torn.
+const TEAR = 'polygon(0.00% 5.82%,1.12% 4.65%,2.25% 3.28%,3.37% 2.45%,4.49% 2.22%,5.62% 1.82%,6.74% 1.82%,7.87% 1.54%,8.99% 1.53%,10.11% 1.15%,11.24% 1.18%,12.36% 1.49%,13.48% 0.96%,14.61% 1.20%,15.73% 0.91%,16.85% 0.56%,17.98% 0.65%,19.10% 0.34%,20.22% 0.45%,21.35% 0.83%,22.47% 0.80%,23.60% 1.01%,24.72% 1.49%,25.84% 2.52%,26.97% 3.17%,28.09% 4.07%,29.21% 5.39%,30.34% 5.25%,31.46% 4.24%,32.58% 2.78%,33.71% 1.35%,34.83% 1.18%,35.96% 0.91%,37.08% 0.53%,38.20% -0.04%,39.33% 0.05%,40.45% 0.25%,41.57% 0.49%,42.70% 0.41%,43.82% 0.71%,44.94% 0.46%,46.07% 0.47%,47.19% 0.63%,48.31% 1.50%,49.44% 1.41%,50.56% 1.75%,51.69% 1.47%,52.81% 1.41%,53.93% 1.39%,55.06% 1.69%,56.18% 1.40%,57.30% 1.13%,58.43% 1.44%,59.55% 1.31%,60.67% 1.19%,61.80% 0.57%,62.92% 0.52%,64.04% 0.49%,65.17% 0.18%,66.29% -0.13%,67.42% 0.23%,68.54% 0.58%,69.66% 0.27%,70.79% -0.01%,71.91% -0.04%,73.03% -0.56%,74.16% -1.00%,75.28% -1.19%,76.40% -1.34%,77.53% -1.37%,78.65% -1.24%,79.78% -1.07%,80.90% -1.16%,82.02% -0.63%,83.15% -0.87%,84.27% -0.34%,85.39% -0.15%,86.52% -0.51%,87.64% -0.35%,88.76% 0.17%,89.89% 0.36%,91.01% 0.27%,92.13% -0.01%,93.26% 0.02%,94.38% 0.27%,95.51% 0.50%,96.63% 0.99%,97.75% 1.24%,98.88% 1.71%,99.64% 0.00%,99.40% 2.00%,99.60% 4.00%,100.33% 6.00%,100.40% 8.00%,100.02% 10.00%,100.22% 12.00%,100.10% 14.00%,99.44% 16.00%,98.98% 18.00%,99.14% 20.00%,99.10% 22.00%,99.42% 24.00%,99.16% 26.00%,99.09% 28.00%,99.39% 30.00%,99.70% 32.00%,99.90% 34.00%,99.96% 36.00%,99.93% 38.00%,100.13% 40.00%,100.71% 42.00%,100.73% 44.00%,100.94% 46.00%,100.99% 48.00%,101.12% 50.00%,100.93% 52.00%,100.87% 54.00%,100.58% 56.00%,100.10% 58.00%,99.11% 60.00%,97.95% 62.00%,98.35% 64.00%,99.86% 66.00%,100.39% 68.00%,100.17% 70.00%,100.53% 72.00%,100.32% 74.00%,100.09% 76.00%,100.29% 78.00%,100.35% 80.00%,100.40% 82.00%,99.98% 84.00%,100.28% 86.00%,100.35% 88.00%,100.58% 90.00%,100.71% 92.00%,100.65% 94.00%,100.39% 96.00%,100.02% 98.00%,100.00% 98.19%,98.88% 98.51%,97.75% 99.01%,96.63% 99.85%,95.51% 99.40%,94.38% 99.09%,93.26% 99.00%,92.13% 99.34%,91.01% 99.38%,89.89% 99.15%,88.76% 99.59%,87.64% 99.27%,86.52% 99.30%,85.39% 99.27%,84.27% 99.58%,83.15% 99.51%,82.02% 99.43%,80.90% 98.99%,79.78% 99.17%,78.65% 99.48%,77.53% 99.10%,76.40% 99.52%,75.28% 99.74%,74.16% 99.45%,73.03% 99.46%,71.91% 99.19%,70.79% 98.68%,69.66% 98.56%,68.54% 98.81%,67.42% 99.13%,66.29% 99.03%,65.17% 98.06%,64.04% 97.84%,62.92% 97.60%,61.80% 98.06%,60.67% 98.62%,59.55% 98.72%,58.43% 98.15%,57.30% 98.39%,56.18% 98.81%,55.06% 98.96%,53.93% 99.48%,52.81% 99.40%,51.69% 99.21%,50.56% 98.84%,49.44% 98.99%,48.31% 98.84%,47.19% 98.80%,46.07% 99.00%,44.94% 99.34%,43.82% 99.42%,42.70% 99.60%,41.57% 99.79%,40.45% 99.37%,39.33% 99.20%,38.20% 99.33%,37.08% 99.57%,35.96% 99.70%,34.83% 100.17%,33.71% 100.76%,32.58% 100.83%,31.46% 100.09%,30.34% 100.05%,29.21% 100.33%,28.09% 100.36%,26.97% 100.09%,25.84% 99.88%,24.72% 98.26%,23.60% 97.03%,22.47% 96.30%,21.35% 97.14%,20.22% 97.83%,19.10% 99.04%,17.98% 100.17%,16.85% 100.19%,15.73% 100.51%,14.61% 100.85%,13.48% 100.67%,12.36% 100.80%,11.24% 101.01%,10.11% 101.10%,8.99% 100.63%,7.87% 100.66%,6.74% 101.19%,5.62% 100.83%,4.49% 101.17%,3.37% 100.52%,2.25% 100.38%,1.12% 99.56%,0.39% 100.00%,0.25% 98.00%,0.21% 96.00%,-0.21% 94.00%,0.16% 92.00%,0.39% 90.00%,0.28% 88.00%,0.05% 86.00%,0.34% 84.00%,0.54% 82.00%,0.69% 80.00%,1.53% 78.00%,2.38% 76.00%,2.37% 74.00%,1.48% 72.00%,0.38% 70.00%,0.37% 68.00%,0.13% 66.00%,0.54% 64.00%,0.11% 62.00%,-0.11% 60.00%,-0.14% 58.00%,-0.26% 56.00%,-0.76% 54.00%,-0.51% 52.00%,-0.41% 50.00%,-0.44% 48.00%,-0.18% 46.00%,-0.11% 44.00%,0.05% 42.00%,-0.00% 40.00%,0.12% 38.00%,0.35% 36.00%,0.27% 34.00%,0.70% 32.00%,0.81% 30.00%,0.81% 28.00%,0.70% 26.00%,0.65% 24.00%,0.67% 22.00%,0.63% 20.00%,0.47% 18.00%,0.25% 16.00%,0.05% 14.00%,-0.26% 12.00%,-0.18% 10.00%,-0.20% 8.00%,-0.16% 6.00%,-0.09% 4.00%,0.14% 2.00%)';
+function icelandLake(main) {
+  const figure = document.createElement('figure');
+  figure.className = 'ice-lake';
+  figure.innerHTML = `
+    <button class="ice-window" type="button" aria-label="Open the lake at night: touch the aurora to move and mend the light">
+      <span class="ice-water"><i class="flash" aria-hidden="true"></i><iframe src="custom/aurora/index.html?embed&v=3" loading="lazy" tabindex="-1" aria-hidden="true"
+        title="The aurora reflected in a lake at night"></iframe></span>
+      <img class="ice-rim" src="assets/iceland/torn-window.webp" alt="">
+    </button>
+    <button class="ice-camera" type="button" aria-label="Take the shot: save this lake as a picture">${camera('instant')}<span class="shot-note">take the shot</span></button>`;
+  figure.querySelector('.ice-water').style.clipPath = TEAR;
+  main.insertBefore(figure, main.querySelector('.desk'));
+  const button = figure.querySelector('.ice-window'), lake = lakeSheet(button);
+  // open the same lake that shows through the tear (custom/aurora/main.js: lakeApi.seed, begin)
+  // both can be dragged about the page like the other pieces (loose() in publication.js); a press that does not move them is a click
+  const draggable = el => {
+    if (typeof loose === 'function') loose(el);
+    let from = null; el.dragged = false;
+    el.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; el.dragged = false; });
+    el.addEventListener('pointermove', e => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 5) el.dragged = true; });
+    el.addEventListener('pointerup', () => { from = null; });
+    el.addEventListener('pointercancel', () => { from = null; el.dragged = true; });
+  };
+  const cam = figure.querySelector('.ice-camera'), water = figure.querySelector('iframe');
+  draggable(button); draggable(cam);
+  // the camera: a flash on the lake, a print slides out, and the lake that shows here is saved as a picture
+  cam.onclick = () => {
+    if (cam.dragged) { cam.dragged = false; return; }
+    [button, cam].forEach(el => { el.classList.remove('shot'); void el.offsetWidth; el.classList.add('shot'); });
+    setTimeout(() => water.contentWindow?.lakeApi?.save(), 260);
+  };
+  button.onclick = () => {
+    if (button.dragged) { button.dragged = false; return; }
+    lake.open();
+    const seed = figure.querySelector('iframe').contentWindow?.lakeApi?.seed();
+    const big = document.querySelector('dialog.lake iframe');
+    if (!seed || !big) return;
+    const paint = () => { const w = big.contentWindow; if (w?.lakeApi?.seed() !== seed) w?.begin?.(seed); };
+    if (big.contentWindow?.lakeApi) paint(); else big.addEventListener('load', () => setTimeout(paint, 300), { once: true });
+  };
+  return () => { lake.remove(); figure.remove(); };
+}
