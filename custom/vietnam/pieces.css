@@ -89,7 +89,7 @@
 .vn-book.inked .vn-hint {opacity:0}
 .vn-book-big .vn-daughter:focus-visible {outline:2px dashed #823730}
 
-/* ---------- tea cup: drawn in pencil and watercolour (pieces.js drawCup) ---------- */
+/* ---------- tea cup: painted in watercolour (pieces.js drawCup) ---------- */
 .vn-cup-art canvas {position:absolute; inset:0; width:100%; height:100%; display:block}
 .vn-pour {cursor:pointer}
 .vn-cup-lift {position:absolute; inset:0; transform-origin:50% 85%; transition:transform .6s var(--ease)}
@@ -185,3 +185,6 @@
 
 /* Vietnam's desk holds the gia phả, the floor, three stills and three notes: a little taller on a wide screen */
 @media (min-width:761px) { .desk:has(.vn-book) {aspect-ratio:1/.8} }
+
+/* the stills of the sketch on the desk: a solid print, so nothing shows through the margin while one is carried */
+.desk .sheet.has-image:has(> img[src*="assets/vietnam/still-"]) {background:var(--grain) #F4EEE3}

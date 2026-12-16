@@ -149,111 +149,182 @@ const vietnamPieces = (() => {
     }
   };
 
-  // ---------- 3. the tea cup: drawn in pencil and watercolour, a new one on every visit ----------
-  // A blue-and-white tea cup of the kind in almost any Vietnamese house, drawn by code on cream paper:
-  // graphite outlines gone over a few times, hatched shading, and cobalt washes for the glaze pattern
-  // (a band of scrolls under the rim, a few sprays of leaves and a cloud on the side, waves at the foot).
-  // Its pattern and the hand that draws it change with each visit (CUP_SEED). Tea is poured into it
-  // with a waterbrush: an unsteady stroke of tea from above the paper, pooling into a wash in the cup.
-  const CW = 760, CH = 812;                                  // the drawing, in its own pixels
-  const RIM = { x: 380, y: 296, rx: 304, ry: 70 };           // the mouth of the cup
-  const FOOT = { y: 652, rx: 142, ry: 26, h: 36 };
+  // ---------- 3. the tea cup: painted in watercolour, a new one on every visit ----------
+  // A flared, lobed blue-and-white tea cup of the kind in almost any Vietnamese house, painted by code
+  // on cream paper: a porcelain body in soft grey washes, divided into panels where the lobes meet, each
+  // panel painted in cobalt round the curve (a flowering branch, a landscape, bamboo), waves at the foot,
+  // and a dense band of waves inside the lip. Which panel shows what, and the hand that paints it,
+  // change with each visit (CUP_SEED).
+  // Tea is poured into it with a waterbrush: an unsteady stroke from above the paper, pooling as a wash.
+  const CW = 760, CH = 812;                                  // the painting, in its own pixels
+  const RIM = { x: 380, y: 258, rx: 300, ry: 66 };           // the mouth of the cup
+  const FOOT = { y: 640, rx: 186, ry: 34, h: 26 };
   const CUP_SEED = Math.floor(Math.random() * 1e6);
   const rand = seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  // The outside of the bowl, as a path: down the left from the rim to the foot, back up the right.
+  const COBALT = '34,58,124', DEEP = '22,36,88', TEA = '120,74,34';
+  // the left outline of the bowl, rim (t = 0) to foot (t = 1)
+  const B = [[RIM.x - RIM.rx, RIM.y], [RIM.x - RIM.rx + 34, RIM.y + 120], [RIM.x - FOOT.rx - 30, FOOT.y - 120], [RIM.x - FOOT.rx, FOOT.y]];   // straight, flaring walls
+  const bez = (t, k) => (1 - t) ** 3 * B[0][k] + 3 * (1 - t) ** 2 * t * B[1][k] + 3 * (1 - t) * t * t * B[2][k] + t ** 3 * B[3][k];
+  // a point on the outside of the bowl: u is the angle round it (0 faces us), t the height (0 rim, 1 foot)
+  const at = (u, t) => { const R = RIM.x - bez(t, 0), e = R * RIM.ry / RIM.rx; return [RIM.x + R * Math.sin(u), bez(t, 1) + e * Math.cos(u)]; };
   const bowl = (ctx) => {
     ctx.beginPath();
-    ctx.moveTo(RIM.x - RIM.rx, RIM.y);
-    ctx.bezierCurveTo(RIM.x - RIM.rx + 6, RIM.y + 190, RIM.x - FOOT.rx - 40, FOOT.y - 40, RIM.x - FOOT.rx, FOOT.y);
+    ctx.moveTo(...B[0]); ctx.bezierCurveTo(...B[1], ...B[2], ...B[3]);
     ctx.ellipse(RIM.x, FOOT.y, FOOT.rx, FOOT.ry, 0, Math.PI, 0, true);
-    ctx.bezierCurveTo(RIM.x + FOOT.rx + 40, FOOT.y - 40, RIM.x + RIM.rx - 6, RIM.y + 190, RIM.x + RIM.rx, RIM.y);
+    ctx.bezierCurveTo(2 * RIM.x - B[2][0], B[2][1], 2 * RIM.x - B[1][0], B[1][1], 2 * RIM.x - B[0][0], B[0][1]);
     ctx.ellipse(RIM.x, RIM.y, RIM.rx, RIM.ry, 0, 0, Math.PI, false);
     ctx.closePath();
   };
-  // a pencil line: the same path drawn a few times, each a little off, light and grey
-  const pencil = (ctx, r, trace, passes = 3, alpha = 0.32, width = 1.3) => {
-    for (let p = 0; p < passes; p++) {
-      ctx.save();
-      ctx.translate((r() - 0.5) * 2.4, (r() - 0.5) * 2.4);
-      ctx.strokeStyle = `rgba(58,54,60,${alpha * (0.6 + r() * 0.5)})`; ctx.lineWidth = width * (0.7 + r() * 0.6);
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      trace(ctx); ctx.stroke();
-      ctx.restore();
-    }
+  // the lobed rim: eight soft lobes round the mouth
+  const lobed = (ctx, k = 1, dy = 0) => {
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) { const a = i / 200 * Math.PI * 2, r = 1 + 0.024 * Math.pow(Math.abs(Math.cos(4 * a)), 0.6); ctx.lineTo(RIM.x + Math.cos(a) * RIM.rx * k * r, RIM.y + dy + Math.sin(a) * RIM.ry * k * r); }
+    ctx.closePath();
   };
-  // a watercolour mark: a shape laid down several times, slightly moved, thin; the pigment gathers at its edge
-  const wash = (ctx, r, shape, rgb, alpha = 0.16, layers = 5) => {
-    for (let k = 0; k < layers; k++) {
-      ctx.save();
-      ctx.translate((r() - 0.5) * 3, (r() - 0.5) * 3);
-      ctx.fillStyle = `rgba(${rgb},${alpha * (0.6 + r() * 0.6)})`;
-      shape(ctx, r); ctx.fill();
-      if (k === layers - 1) { ctx.strokeStyle = `rgba(${rgb},${alpha * 1.6})`; ctx.lineWidth = 1.1; ctx.stroke(); }
-      ctx.restore();
-    }
-  };
-  const COBALT = '44,70,132', TEA = '120,74,34', SHADE = '96,84,96';
   function drawCup(seed) {
     const canvas = document.createElement('canvas'); canvas.width = CW; canvas.height = CH;
     const ctx = canvas.getContext('2d'), r = rand(seed + 1);
-    // the paper: a cream sheet with a soft torn edge and a little tooth
+    // a brush: soft round dabs along a path, swelling and thinning, foreshortened round the cup
+    const dabs = (c, pts, w0, w1, rgb, alpha) => {
+      for (let i = 0; i < pts.length; i++) {
+        const k = i / Math.max(1, pts.length - 1), w = 1.45 * (w0 + (w1 - w0) * k) * (0.8 + 0.4 * Math.sin(k * 7 + r() * 0.5));
+        c.fillStyle = `rgba(${rgb},${Math.min(0.9, alpha * 1.5) * (0.6 + r() * 0.4)})`;
+        c.beginPath(); c.arc(pts[i][0], pts[i][1], Math.max(0.5, w * pts[i][2]), 0, Math.PI * 2); c.fill();
+      }
+    };
+    const path = (list, n = 40) => {                        // a curve through (u, t) points, as screen points
+      const out = [];
+      for (let i = 0; i < list.length - 1; i++) for (let j = 0; j < n; j++) {
+        const k = j / n, u = list[i][0] + (list[i + 1][0] - list[i][0]) * k, t = list[i][1] + (list[i + 1][1] - list[i][1]) * k;
+        if (Math.cos(u) < 0.06) continue;
+        const [x, y] = at(u, t); out.push([x, y, Math.sqrt(Math.cos(u))]);
+      }
+      return out;
+    };
+    // a wash: a ragged blot laid a few times, pigment gathering at the edge
+    const blot = (c, u, t, ru, rt, rgb, alpha, layers = 4) => {
+      if (Math.cos(u) < 0.1) return;
+      for (let l = 0; l < layers; l++) {
+        c.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const a = i / 24 * Math.PI * 2, j = 0.78 + r() * 0.36;
+          const [x, y] = at(u + Math.cos(a) * ru * j, t + Math.sin(a) * rt * j); c.lineTo(x, y);
+        }
+        c.fillStyle = `rgba(${rgb},${Math.min(0.8, alpha * 1.7) * (0.5 + r() * 0.5)})`; c.fill();
+        if (l === layers - 1) { c.strokeStyle = `rgba(${rgb},${Math.min(0.9, alpha * 2.4)})`; c.lineWidth = 1.4; c.stroke(); }
+      }
+    };
+    // the paper: cream, deckled, with tooth, and a pale warm wash behind the cup
     ctx.save();
     ctx.shadowColor = 'rgba(40,26,18,.28)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
     ctx.beginPath();
-    const edge = (x0, y0, x1, y1) => { for (let i = 0; i <= 40; i++) { const t = i / 40; ctx.lineTo(x0 + (x1 - x0) * t + (r() - .5) * 3, y0 + (y1 - y0) * t + (r() - .5) * 3); } };
+    const edge = (x0, y0, x1, y1) => { for (let i = 0; i <= 40; i++) { const t = i / 40; ctx.lineTo(x0 + (x1 - x0) * t + (r() - .5) * 4, y0 + (y1 - y0) * t + (r() - .5) * 4); } };
     ctx.moveTo(16, 14); edge(16, 14, CW - 18, 16); edge(CW - 18, 16, CW - 16, CH - 20); edge(CW - 16, CH - 20, 18, CH - 18); edge(18, CH - 18, 16, 14);
     ctx.fillStyle = '#F1E8D6'; ctx.fill();
     ctx.restore();
-    for (let i = 0; i < 2600; i++) { ctx.fillStyle = `rgba(${r() < .5 ? '120,100,80' : '255,255,250'},${0.05 + r() * 0.06})`; ctx.fillRect(18 + r() * (CW - 36), 16 + r() * (CH - 36), 1.4, 1.4); }
-    // its shadow on the table: a grey-rose wash
-    wash(ctx, r, c => { c.beginPath(); c.ellipse(RIM.x + 26, FOOT.y + 18, FOOT.rx * 1.9, FOOT.ry * 1.6, 0, 0, Math.PI * 2); }, '150,120,126', 0.07, 4);
-    // the glaze: white with the faintest warm shade on the right, in the bowl
+    for (let k = 0; k < 6; k++) {                            // a loose background wash
+      ctx.fillStyle = `rgba(${['196,170,150', '176,186,170', '210,186,168'][k % 3]},${0.07 + r() * 0.05})`;
+      ctx.beginPath(); ctx.ellipse(RIM.x + (r() - .5) * 160, 420 + (r() - .5) * 140, 260 + r() * 90, 200 + r() * 80, (r() - .5), 0, Math.PI * 2); ctx.fill();
+    }
+    for (let i = 0; i < 4200; i++) { ctx.fillStyle = `rgba(${r() < .5 ? '120,100,80' : '255,255,250'},${0.04 + r() * 0.06})`; ctx.fillRect(18 + r() * (CW - 36), 16 + r() * (CH - 36), 1.5, 1.5); }
+    // its shadow on the table
+    for (let k = 0; k < 4; k++) { ctx.fillStyle = `rgba(120,92,96,${0.06 + r() * 0.04})`; ctx.beginPath(); ctx.ellipse(RIM.x + 40 + (r() - .5) * 10, FOOT.y + 22, FOOT.rx * 2.1, FOOT.ry * 1.8, 0, 0, Math.PI * 2); ctx.fill(); }
+    // the porcelain: soft greys, light from the left, painted in long strokes round the body
     ctx.save(); bowl(ctx); ctx.clip();
-    const g = ctx.createLinearGradient(RIM.x - RIM.rx, 0, RIM.x + RIM.rx, 0);
-    g.addColorStop(0, 'rgba(250,247,240,.9)'); g.addColorStop(0.65, 'rgba(244,240,232,.9)'); g.addColorStop(1, 'rgba(200,196,200,.55)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
-    // the pattern on the outside
-    const bandY = RIM.y + 24;
-    for (let x = RIM.x - RIM.rx + 10; x < RIM.x + RIM.rx; x += 30 + r() * 10) {          // scrolls under the rim
-      const y = bandY + Math.sin((x - RIM.x) / RIM.rx * Math.PI / 2) * 0 + 6 + (Math.abs(x - RIM.x) / RIM.rx) ** 2 * -10;
-      wash(ctx, r, c => { c.beginPath(); c.ellipse(x, y + 10, 13, 9, 0, 0, Math.PI * 2); c.moveTo(x + 13, y + 10); c.ellipse(x + 3, y + 8, 6, 4, 0, 0, Math.PI * 2); }, COBALT, 0.13, 3);
+    ctx.fillStyle = '#F2F2EE'; ctx.fillRect(0, 0, CW, CH);
+    const sh = ctx.createLinearGradient(RIM.x - RIM.rx, 0, RIM.x + RIM.rx, 0);
+    sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(.45, 'rgba(180,186,196,.10)'); sh.addColorStop(.8, 'rgba(130,136,154,.34)'); sh.addColorStop(1, 'rgba(100,104,124,.5)');
+    ctx.fillStyle = sh; ctx.fillRect(0, 0, CW, CH);
+    const low = ctx.createLinearGradient(0, RIM.y, 0, FOOT.y);
+    low.addColorStop(0, 'rgba(150,156,170,0)'); low.addColorStop(1, 'rgba(126,130,146,.3)');
+    ctx.fillStyle = low; ctx.fillRect(0, 0, CW, CH);
+    for (let i = 0; i < 90; i++) {                           // the brush going round the bowl
+      const t = r(), u0 = -1.5 + r() * 2.6, pts = path([[u0, t], [u0 + 0.3 + r() * 0.5, t + (r() - .5) * 0.05]], 18);
+      dabs(ctx, pts, 3, 6, u0 > 0.2 ? '120,126,144' : '200,204,210', 0.05);
     }
-    ctx.strokeStyle = `rgba(${COBALT},.5)`; ctx.lineWidth = 2.2;
-    for (const dy of [0, 34]) { ctx.beginPath(); ctx.ellipse(RIM.x, RIM.y + 6 + dy, RIM.rx - 3 - dy * 0.3, RIM.ry, 0, Math.PI * .04, Math.PI * .96); ctx.stroke(); }
-    const sprays = 2 + Math.floor(r() * 3);                                                 // sprays of leaves, a branch
-    for (let s = 0; s < sprays; s++) {
-      const cx = RIM.x - 205 + (410 / Math.max(1, sprays - 1)) * s + (r() - .5) * 40, cy = 488 + (r() - .5) * 60;
-      ctx.strokeStyle = `rgba(${COBALT},.55)`; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.moveTo(cx - 48, cy + 48); ctx.quadraticCurveTo(cx - 12, cy - 12 + r() * 12, cx + 56, cy - 44); ctx.stroke();
-      for (let l = 0; l < 7; l++) {
-        const t = l / 7, lx = cx - 48 + 104 * t, ly = cy + 48 - 92 * t, a = (r() - .5) * 2.4 + (l % 2 ? 0.8 : -0.8), len = 22 + r() * 16;
-        wash(ctx, r, c => { c.beginPath(); c.ellipse(lx + Math.cos(a) * len / 2, ly + Math.sin(a) * len / 2, len / 2, len / 5, a, 0, Math.PI * 2); }, COBALT, 0.2, 4);
+    for (let k = 1; k < 8; k += 2) {                         // where the lobes meet: faint grooves down the body
+      const u = -Math.PI / 2 + k * Math.PI / 8;
+      dabs(ctx, path([[u, 0.02], [u, 0.8]], 50), 1.6, 0.6, '110,116,136', 0.1);
+    }
+    // the cobalt painting, wrapped round the curve: lines under the rim, then a motif in each panel
+    dabs(ctx, path([[-1.55, 0.03], [1.55, 0.03]], 140), 1.8, 1.8, COBALT, 0.5);
+    for (let k = 1; k < 8; k += 2) {                         // the panel edges, in blue, down the lobes
+      const u = -Math.PI / 2 + k * Math.PI / 8;
+      dabs(ctx, path([[u, 0.05], [u, 0.8]], 50), 1.4, 1.1, COBALT, 0.35);
+    }
+    const flowers = (uc) => {                               // a flowering branch rising from the foot
+      blot(ctx, uc - 0.08, 0.74, 0.2, 0.07, COBALT, 0.16, 4); blot(ctx, uc - 0.05, 0.76, 0.1, 0.035, DEEP, 0.2, 2);   // a rock
+      for (let s = 0; s < 4; s++) {
+        const u0 = uc + (s - 1.5) * 0.12 + (r() - .5) * 0.04, top = 0.16 + r() * 0.2, lean = (r() - .5) * 0.22;
+        dabs(ctx, path([[u0, 0.8], [u0 + lean * 0.5, 0.55], [u0 + lean, top]], 18), 2.2, 1, DEEP, 0.55);
+        for (let l = 0; l < 6; l++) { const t = top + 0.06 + l * 0.09, sd = l % 2 ? 1 : -1, u = u0 + lean * (1 - (t - top) / (0.8 - top));
+          blot(ctx, u + sd * 0.075, t, 0.075, 0.03, l % 3 ? COBALT : DEEP, 0.22, 3); dabs(ctx, path([[u, t], [u + sd * 0.1, t - 0.02]], 6), 1.2, .4, DEEP, .45); }
+        for (let p = 0; p < 6; p++) { const a = p / 6 * Math.PI * 2; blot(ctx, u0 + lean + Math.cos(a) * 0.05, top + Math.sin(a) * 0.036, 0.04, 0.024, COBALT, 0.26, 2); }
+        blot(ctx, u0 + lean, top, 0.01, 0.008, DEEP, 0.6, 2);
       }
-    }
-    const cl = { x: RIM.x + (r() - .5) * 260, y: 430 + r() * 50 };                          // a cloud
-    wash(ctx, r, c => { c.beginPath(); for (const [dx, dy, rr] of [[-24, 0, 16], [0, -8, 19], [24, 0, 15], [6, 10, 16]]) { c.moveTo(cl.x + dx + rr, cl.y + dy); c.arc(cl.x + dx, cl.y + dy, rr, 0, Math.PI * 2); } }, COBALT, 0.12, 5);
-    for (let x = RIM.x - FOOT.rx - 60; x < RIM.x + FOOT.rx + 60; x += 22) {                  // waves at the foot
-      ctx.strokeStyle = `rgba(${COBALT},${.32 + r() * .2})`; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(x, FOOT.y - 38 + (r() - .5) * 4, 10, Math.PI, Math.PI * 2); ctx.stroke();
-    }
-    // pencil shading on the turned-away side: hatching
-    ctx.strokeStyle = `rgba(${SHADE},.24)`; ctx.lineWidth = 1;
-    for (let i = 0; i < 150; i++) { const x = RIM.x + 100 + r() * 210, y = RIM.y + 30 + r() * 340; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 22 + r() * 10, y - 28 - r() * 8); ctx.stroke(); }
-    ctx.strokeStyle = `rgba(${SHADE},.12)`;
-    for (let i = 0; i < 60; i++) { const x = RIM.x + 170 + r() * 150, y = RIM.y + 60 + r() * 280; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 18, y - 24); ctx.stroke(); }   // cross-hatching in the deepest shade
+    };
+    const landscape = (uc) => {                             // hills, a tree and a hut by the water
+      const hill = []; for (let i = 0; i <= 24; i++) { const k = i / 24; hill.push([uc - 0.28 + k * 0.56, 0.52 - Math.sin(k * Math.PI) * (0.22 + r() * 0.05) + Math.sin(k * 13) * 0.02]); }
+      dabs(ctx, path(hill, 4), 2.4, 1.6, DEEP, 0.5);
+      blot(ctx, uc, 0.45, 0.22, 0.09, COBALT, 0.12, 4);
+      blot(ctx, uc + 0.12, 0.5, 0.12, 0.06, COBALT, 0.12, 3);
+      blot(ctx, uc - 0.14, 0.52, 0.09, 0.05, DEEP, 0.1, 2);
+      const tu = uc - 0.13; dabs(ctx, path([[tu, 0.74], [tu + 0.01, 0.42]], 16), 2.6, 1.2, DEEP, 0.55);
+      for (let i = 0; i < 9; i++) blot(ctx, tu + (r() - .5) * 0.12, 0.4 + r() * 0.16, 0.045, 0.025, COBALT, 0.22, 2);
+      dabs(ctx, path([[uc + 0.03, 0.66], [uc + 0.1, 0.62], [uc + 0.17, 0.66]], 8), 1.6, 1.6, DEEP, 0.55);   // the roof
+      dabs(ctx, path([[uc + 0.05, 0.66], [uc + 0.05, 0.72]], 6), 1.2, 1.2, DEEP, 0.5); dabs(ctx, path([[uc + 0.15, 0.66], [uc + 0.15, 0.72]], 6), 1.2, 1.2, DEEP, 0.5);
+      for (let w = 0; w < 3; w++) dabs(ctx, path([[uc - 0.28, 0.74 + w * 0.025], [uc + 0.28, 0.74 + w * 0.025]], 24), 1, 1, COBALT, 0.35);
+    };
+    const bamboo = (uc) => {                                // canes with their leaves, over a rock
+      blot(ctx, uc + 0.06, 0.75, 0.2, 0.07, COBALT, 0.16, 4);
+      for (let c = 0; c < 3; c++) {
+        const u0 = uc + (c - 1) * 0.13;
+        for (let n = 0; n < 4; n++) { const t0 = 0.8 - n * 0.14; dabs(ctx, path([[u0, t0], [u0 + 0.005, t0 - 0.125]], 10), 2.6, 2.2, COBALT, 0.45); }
+        for (let l = 0; l < 9; l++) { const t = 0.24 + r() * 0.4, sd = r() < .5 ? 1 : -1;
+          dabs(ctx, path([[u0, t], [u0 + sd * (0.12 + r() * 0.07), t + 0.04 + r() * 0.05]], 12), 3.8, 0.4, DEEP, 0.5); }
+      }
+    };
+    const kinds = [flowers, landscape, bamboo, flowers], start = Math.floor(r() * 3);
+    [-Math.PI / 4, 0, Math.PI / 4].forEach((uc, k) => kinds[(start + k) % 4](uc));   // the three panels facing us, between the lobe edges
+    for (const uc of [-1.35, 1.35]) blot(ctx, uc, 0.5, 0.06, 0.1, COBALT, 0.1, 2);   // the panels turning away, only hinted
+    // waves at the foot, and its rings
+    for (let row = 0; row < 2; row++) for (let u = -1.5 + row * 0.05; u < 1.5; u += 0.1) { const sc = []; for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; sc.push([u + Math.cos(a) * 0.045, 0.875 + row * 0.03 + Math.sin(a) * 0.018]); } dabs(ctx, path(sc, 3), 1.4, 1.4, COBALT, 0.42); }
+    dabs(ctx, path([[-1.55, 0.835], [1.55, 0.835]], 140), 1.6, 1.6, COBALT, 0.45);
+    dabs(ctx, path([[-1.55, 0.925], [1.55, 0.925]], 140), 2.2, 2.2, COBALT, 0.5);
     ctx.restore();
-    // inside the cup: the far wall in light shade
-    ctx.save(); ctx.beginPath(); ctx.ellipse(RIM.x, RIM.y, RIM.rx - 6, RIM.ry - 5, 0, 0, Math.PI * 2); ctx.clip();
-    ctx.fillStyle = '#F7F3EA'; ctx.fillRect(0, 0, CW, CH);
-    ctx.strokeStyle = `rgba(${SHADE},.13)`;
-    for (let i = 0; i < 46; i++) { const x = RIM.x - RIM.rx + r() * RIM.rx * 2, y = RIM.y - RIM.ry + r() * RIM.ry; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 16, y + 14); ctx.stroke(); }
-    ctx.strokeStyle = `rgba(${COBALT},.45)`; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.ellipse(RIM.x, RIM.y + 3, RIM.rx - 20, RIM.ry - 10, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    // the foot: an unglazed ring of warm biscuit
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(RIM.x - FOOT.rx, FOOT.y); ctx.lineTo(RIM.x - FOOT.rx + 5, FOOT.y + FOOT.h);
+    ctx.ellipse(RIM.x, FOOT.y + FOOT.h, FOOT.rx - 5, FOOT.ry, 0, Math.PI, 0, true); ctx.lineTo(RIM.x + FOOT.rx, FOOT.y);
+    ctx.ellipse(RIM.x, FOOT.y, FOOT.rx, FOOT.ry, 0, 0, Math.PI, false); ctx.closePath();
+    const ft = ctx.createLinearGradient(RIM.x - FOOT.rx, 0, RIM.x + FOOT.rx, 0);
+    ft.addColorStop(0, 'rgba(222,200,170,.9)'); ft.addColorStop(1, 'rgba(160,130,104,.9)'); ctx.fillStyle = ft; ctx.fill();
     ctx.restore();
-    // the pencil outlines, last
-    pencil(ctx, r, c => { bowl(c); }, 4, 0.5, 1.5);
-    pencil(ctx, r, c => { c.beginPath(); c.ellipse(RIM.x, RIM.y, RIM.rx, RIM.ry, 0, 0, Math.PI * 2); }, 4, 0.52, 1.4);
-    pencil(ctx, r, c => { c.beginPath(); c.ellipse(RIM.x, RIM.y + 2, RIM.rx - 7, RIM.ry - 6, 0, Math.PI, Math.PI * 2); }, 2, 0.25, 1);
-    pencil(ctx, r, c => { c.beginPath(); c.ellipse(RIM.x, FOOT.y + FOOT.h, FOOT.rx - 4, FOOT.ry, 0, 0, Math.PI); c.moveTo(RIM.x - FOOT.rx, FOOT.y); c.lineTo(RIM.x - FOOT.rx + 4, FOOT.y + FOOT.h); c.moveTo(RIM.x + FOOT.rx, FOOT.y); c.lineTo(RIM.x + FOOT.rx - 4, FOOT.y + FOOT.h); }, 3, 0.34, 1.3);
+    // inside: the glaze in shade on the left, and a band of waves under the lip, between two blue lines
+    ctx.save(); lobed(ctx, 0.975, 1); ctx.clip();
+    ctx.fillStyle = '#F4F3EF'; ctx.fillRect(0, 0, CW, CH);
+    const inn = ctx.createLinearGradient(RIM.x - RIM.rx, 0, RIM.x + RIM.rx, 0);
+    inn.addColorStop(0, 'rgba(120,126,146,.34)'); inn.addColorStop(.5, 'rgba(170,176,190,.08)'); inn.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = inn; ctx.fillRect(0, 0, CW, CH);
+    ctx.strokeStyle = `rgba(${COBALT},.5)`; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(RIM.x, RIM.y + 3, RIM.rx - 8, RIM.ry - 5, 0, Math.PI * 1.03, Math.PI * 1.97); ctx.stroke();
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 46; i++) {   // a band of waves (scale pattern) under the lip
+      const a = Math.PI * (1.03 + (i + (row % 2) * 0.5) / 46 * 0.94), rr = RIM.rx - 16 - row * 7, x = RIM.x + Math.cos(a) * rr, y = RIM.y + 4 + Math.sin(a) * (RIM.ry - 8 - row * 3.4);
+      ctx.strokeStyle = `rgba(${COBALT},${0.38 + r() * 0.2})`; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, y + 6, 6.5, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    }
+    ctx.strokeStyle = `rgba(${COBALT},.4)`; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(RIM.x, RIM.y + 7, RIM.rx - 40, RIM.ry - 18, 0, Math.PI * 1.04, Math.PI * 1.96); ctx.stroke();
+    ctx.restore();
+    // the edges, as a painter would put them in: a broken, soft line of grey-blue
+    const outline = (c, trace, alpha, width) => { for (let p = 0; p < 2; p++) { c.save(); c.translate((r() - .5) * 1.6, (r() - .5) * 1.6); c.strokeStyle = `rgba(64,70,96,${alpha * (0.6 + r() * 0.5)})`; c.lineWidth = width; c.lineCap = 'round'; c.setLineDash([40 + r() * 80, 3 + r() * 9]); trace(c); c.stroke(); c.restore(); } };
+    outline(ctx, c => bowl(c), 0.4, 2.2);
+    outline(ctx, c => lobed(c), 0.55, 2);
+    outline(ctx, c => { c.beginPath(); c.ellipse(RIM.x, RIM.y + 3, RIM.rx - 9, RIM.ry - 7, 0, Math.PI, Math.PI * 2); }, 0.25, 1.4);
+    outline(ctx, c => { c.beginPath(); c.ellipse(RIM.x, FOOT.y + FOOT.h, FOOT.rx - 5, FOOT.ry, 0, 0, Math.PI); }, 0.4, 1.8);
+    // a glint on the glaze
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.beginPath(); ctx.ellipse(...at(-0.75, 0.32), 9, 46, -0.25, 0, Math.PI * 2); ctx.fill();
     return canvas;
   }
   let cupArt = null;
@@ -276,7 +347,7 @@ const vietnamPieces = (() => {
   const cup = {
     face: () => { requestAnimationFrame(paintFaces); return `<div class="vn-cup-art vn-on-desk"><canvas data-vn-cup aria-hidden="true"></canvas></div>`; },
     view(exhibit) {
-      const box = el(`<div class="vn-cup-art vn-pour" role="button" tabindex="0" aria-label="A blue-and-white tea cup, drawn in pencil and watercolour. Click to drink it.">
+      const box = el(`<div class="vn-cup-art vn-pour" role="button" tabindex="0" aria-label="A blue-and-white tea cup, painted in watercolour. Click to drink it.">
         <p class="vn-cup-action" aria-live="polite">full.</p>
         <div class="vn-cup-lift"><canvas class="vn-cup-paper" aria-hidden="true"></canvas><canvas class="vn-cup-tea" aria-hidden="true"></canvas></div>
         <p class="vn-cup-count" aria-live="polite">click to drink it</p></div>`);

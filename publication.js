@@ -63,19 +63,19 @@ const documents = {
     {image:'assets/vietnam/2-clean-tiles.webp', framed:true, caption:'The front door: the patterned tiles, swept and still perfect.', width:22, height:18, rest:[85,21,-3], lean:-3},
     {image:'assets/vietnam/3-broken-tiles.webp', framed:true, caption:'The corridor: the same floor later on, the tiles cracking into shards.', width:21, height:18, rest:[86,45,4], lean:4},
     {draw:()=>kitchenPhoto(), framed:true, caption:'The kitchen at the very end, as an old photograph.', width:13, height:16.7, rest:[63,47,-2], lean:-2},   // custom/vietnam-kitchen.js
-    vnPiece('register', {width:34, height:23.29, rest:[20,13,-3], caption:'The family register (gia phả). Turn the page, then click the daughter’s name to write it in ink.'}),
+    vnPiece('register', {width:34, height:23.29, rest:[30,13,-1], caption:'The family register (gia phả). Turn the page, then click the daughter’s name to write it in ink.'}),
     vnPiece('cup', {width:14, height:14.96, rest:[30,14,0], lean:3, caption:'A traditional tea cup set, as in almost any Vietnamese household, drawn anew on every visit. Drink it, and it is filled again.'}),   // beside the second text (deskSpots)
     vnPiece('postcard', {width:28, height:18.67, rest:[43,40,-3], caption:'Greetings from the front door. Scratch the card: by the door the tiles hold, by the kitchen they wear away.'}),
     vnPiece('hours', {width:30, height:20.27, rest:[40,30,2], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the newspaper to open it.'}),
-    {...papers[4], rest:[56,13,3], cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', number:'Floor no.', which:''},
-    // stills of the sketch in vietnam/, beside it on the desk: three floors (seeds 214735, 458103, 907261), each caught part way through its wear
-    {image:'assets/vietnam/still-214735.jpg', caption:'As the wear begins: the clean tiles at the door, the collage spreading towards the kitchen.', width:34, height:19.12, rest:[20,34,-3]},
-    {image:'assets/vietnam/still-458103.jpg', caption:'Further into the wear: the pattern holds at the door; by the kitchen, brushstrokes and broken pieces.', width:34, height:19.12, rest:[57,34,2]},
-    {image:'assets/vietnam/still-907261.jpg', caption:'Near the end, just before a new floor is laid.', width:34, height:19.12, rest:[50,52,3]},
+    // stills of the sketch in vietnam/, around "Walk to the kitchen" (it lies over the first two, under the third): three floors (seeds 214735, 458103, 907261), each caught part way through its wear
+    {image:'assets/vietnam/still-214735.jpg', caption:'As the wear begins: the clean tiles at the door, the collage spreading towards the kitchen.', width:34, height:19.12, rest:[20,29,-2]},
+    {image:'assets/vietnam/still-907261.jpg', caption:'Near the end, just before a new floor is laid.', width:34, height:19.12, rest:[36,44,2]},
+    {...papers[4], rest:[49,30,2], cover:'Walk to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', number:'Floor no.', which:''},
+    {image:'assets/vietnam/still-458103.jpg', caption:'Further into the wear: the pattern holds at the door; by the kitchen, brushstrokes and broken pieces.', width:34, height:19.12, rest:[75,36,2]},
     // small notes torn from a notebook, as on the Afghanistan desk
-    {width:12,height:15.2, note:'the front of the house is for guests. the back is for her.', caption:'Written on the way home from the house.', rest:[88,12,5]},
-    {width:12,height:15.2, note:'who has time to be tired?', caption:'What the aunt said when I asked if she was tired.', rest:[88,34,4]},
-    {width:12,height:15.2, note:'i never saw who filled the cup.', caption:'The tea cup, again.', rest:[80,53,-5]}   // pressing it plays vietnam/
+    {width:12,height:15.2, note:'the front of the house is for guests. the back is for her.', caption:'Written on the way home from the house.', rest:[53,17,4]},
+    {width:12,height:15.2, note:'who has time to be tired?', caption:'What the aunt said when I asked if she was tired.', rest:[86,12,5]},
+    {width:12,height:15.2, note:'i never saw who filled the cup.', caption:'The tea cup, again.', rest:[62,43,-3]}   // pressing it plays vietnam/
   ],
   America:[],
   Iceland:[                                           // four lakes from custom/aurora/, saved as pictures (the living one is on the page: custom/iceland/layout.js)

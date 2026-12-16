@@ -1,10 +1,11 @@
 /* =========================================================================
    VIETNAM KITCHEN  (Vietnam page, beside the first sheet of text)
 
-   An old Vietnamese kitchen corner, drawn in code and printed as the asset
-   kit's "old photo" (custom/asset-kit/sketch.js): sepia, vignette, torn cream
-   mount, dark corner tabs, scratches and the halftone print look.
-   A new kitchen every time the page opens.
+   An old Vietnamese kitchen corner, drawn in code, then painted over in warm
+   watercolour (paintKitchen): a loose wash first, then short brush strokes that
+   follow the shapes, broad ones over the walls, fine ones on the pots and shelves.
+   It sits on the asset kit's torn cream mount with dark corner tabs
+   (custom/asset-kit/sketch.js). A new kitchen every time the page opens.
 
    publication.js calls   kitchenPhoto()   and puts the element it returns
    where a scrap picture would go. The picture is drawn once with p5, copied
@@ -53,22 +54,13 @@ function oldPhoto(p, gg, W, H) {
   ctx.save(); gg.beginClip(); poly(pts); gg.endClip();
   for (let i = 0; i < 4; i++) { gg.fill(C('#946C52', p.random(20, 60))); const r = p.random(3, 14); gg.ellipse(p.random(W), p.random(H), r, r); }
   ctx.restore();
-  // the photo: the kitchen, toned sepia with a vignette
-  const ph2 = makeKitchen(p, pw, ph);
-  ph2.loadPixels();
-  for (let i = 0; i < ph2.pixels.length; i += 4) {
-    const L = (ph2.pixels[i] * 0.3 + ph2.pixels[i + 1] * 0.59 + ph2.pixels[i + 2] * 0.11) / 255, x = (i / 4) % pw, y = Math.floor(i / 4 / pw);
-    const v = 1 - p.constrain(Math.sqrt(((x - pw / 2) / (pw / 2)) ** 2 + ((y - ph / 2) / (ph / 2)) ** 2) - 0.55, 0, 1) * 0.6;
-    ph2.pixels[i] = (58 + L * 174) * v; ph2.pixels[i + 1] = (36 + L * 175) * v; ph2.pixels[i + 2] = (24 + L * 150) * v;
-  }
-  ph2.updatePixels(); gg.image(ph2, px, py); ph2.remove();
-  // a crease and scratches, then the corner tabs
-  gg.stroke(C('#FFFFFF', 90)); gg.strokeWeight(3); gg.line(140 + ox, 520 + oy + p.random(-60, 60), 760 + ox, 470 + oy + p.random(-60, 60));
-  for (let k = 0; k < 30; k++) { const x = p.random(px, px + pw), y = p.random(py, py + ph); gg.stroke(C('#F4EDE0', 100)); gg.strokeWeight(1); gg.line(x, y, x + p.random(-40, 40), y + p.random(-60, 60)); }
+  // the kitchen, painted
+  const ph2 = makeKitchen(p, pw, ph), painted = paintKitchen(p, ph2, pw, ph);
+  gg.image(painted, px, py); ph2.remove(); painted.remove();
   gg.noStroke(); gg.fill('#1A0D0B');
   for (const [cx, cy, sx, sy] of [[130, 40, 1, 1], [770, 40, -1, 1], [130, 880, 1, -1], [770, 880, -1, -1]])
     gg.triangle(cx + ox - sx * 8, cy + oy - sy * 8, cx + ox + sx * 90, cy + oy - sy * 8, cx + ox - sx * 8, cy + oy + sy * 90);
-  printLook(p, gg, W, H, 0.3);
+  paperTooth(p, gg, W, H);
 }
 
 // The asset kit's print look: halftone, slight misregistration, ink fading toward the card.
@@ -91,7 +83,79 @@ function printLook(p, gg, W, H, reg) {
   gg.updatePixels();
 }
 
-// ---------- the kitchen, in greys: a bright, textured black-and-white photo ----------
+// The grey kitchen, painted: each tone becomes a warm watercolour colour (umber in the shadows,
+// rose and sage in the middle, cream in the light), laid as a soft wash and then as brush strokes
+// that run along the edges of things. Broad strokes everywhere, then finer ones where there is detail.
+function paintKitchen(p, src, u, v) {
+  src.loadPixels();
+  const L = new Float32Array(u * v);
+  for (let i = 0; i < u * v; i++) L[i] = src.pixels[i * 4] / 255;
+  const lum = (x, y) => L[Math.min(v - 1, Math.max(0, y | 0)) * u + Math.min(u - 1, Math.max(0, x | 0))];
+  const STOPS = [[0, [43, 27, 21]], [.3, [96, 66, 52]], [.5, [150, 108, 92]], [.65, [176, 150, 124]], [.8, [214, 196, 168]], [1, [242, 232, 214]]];
+  const colour = (t, x, y) => {
+    let k = 1; while (k < STOPS.length - 1 && STOPS[k][0] < t) k++;
+    const [t0, c0] = STOPS[k - 1], [t1, c1] = STOPS[k], f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
+    const c = c0.map((q, j) => q + (c1[j] - q) * f);
+    const n = p.noise(x * 0.008, y * 0.008), sage = Math.max(0, n - 0.55) * 1.4, rose = Math.max(0, 0.45 - n) * 1.2;   // drifts of sage and rose
+    return [c[0] - sage * 30 + rose * 26, c[1] + sage * 12 - rose * 8, c[2] - sage * 4 - rose * 4];
+  };
+  const g = p.createGraphics(u, v); g.pixelDensity(1);
+  const ctx = g.drawingContext;
+  // the wash: the picture blurred, coloured, laid down soft
+  const small = p.createGraphics(Math.ceil(u / 5), Math.ceil(v / 5)); small.pixelDensity(1);
+  small.image(src, 0, 0, small.width, small.height); small.loadPixels();
+  for (let i = 0; i < small.pixels.length; i += 4) {
+    const x = (i / 4) % small.width * 5, y = Math.floor(i / 4 / small.width) * 5, c = colour(small.pixels[i] / 255, x, y);
+    small.pixels[i] = c[0]; small.pixels[i + 1] = c[1]; small.pixels[i + 2] = c[2];
+  }
+  small.updatePixels();
+  ctx.imageSmoothingEnabled = true; ctx.filter = 'blur(3px)'; g.image(small, -4, -4, u + 8, v + 8); ctx.filter = 'none'; small.remove();
+  // the strokes
+  ctx.lineCap = 'round';
+  const stroke = (x, y, len, width, alpha) => {
+    const gx = lum(x + 2, y) - lum(x - 2, y), gy = lum(x, y + 2) - lum(x, y - 2), edge = Math.hypot(gx, gy);
+    const a = (edge > 0.02 ? Math.atan2(gy, gx) + Math.PI / 2 : p.noise(x * 0.01, y * 0.01) * Math.PI * 2) + p.random(-0.25, 0.25);
+    const c = colour(lum(x, y) + p.random(-0.04, 0.04), x, y), dx = Math.cos(a) * len / 2, dy = Math.sin(a) * len / 2;
+    ctx.strokeStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${alpha})`; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.quadraticCurveTo(x + dy * 0.2, y - dx * 0.2, x + dx, y + dy); ctx.stroke();
+    return edge;
+  };
+  for (let i = 0; i < 2200; i++) stroke(p.random(u), p.random(v), p.random(10, 22), p.random(5, 9), 0.34);
+  for (let i = 0; i < 17000; i++) {
+    const x = p.random(u), y = p.random(v), e = Math.hypot(lum(x + 2, y) - lum(x - 2, y), lum(x, y + 2) - lum(x, y - 2));
+    if (e < 0.03 && p.random() < 0.55) continue;                      // the fine brush goes where the detail is
+    stroke(x, y, p.random(4, 10), p.random(1.5, 3.4), 0.58);
+  }
+  // the edges of things drawn back in with a fine brush of umber, so the kitchen still reads
+  g.loadPixels();
+  for (let y = 1; y < v - 1; y++) for (let x = 1; x < u - 1; x++) {
+    const e = Math.hypot(L[y * u + x + 1] - L[y * u + x - 1], L[(y + 1) * u + x] - L[(y - 1) * u + x]);
+    if (e < 0.12) continue;
+    const i = (y * u + x) * 4, f = Math.min(0.45, (e - 0.12) * 1.6) * (0.7 + p.noise(x * 0.05, y * 0.05) * 0.6);
+    g.pixels[i] = g.pixels[i] * (1 - f) + 40 * f; g.pixels[i + 1] = g.pixels[i + 1] * (1 - f) + 26 * f; g.pixels[i + 2] = g.pixels[i + 2] * (1 - f) + 20 * f;
+  }
+  g.updatePixels();
+  // pigment pooled in the darks, and the paper showing through in the lights
+  for (let i = 0; i < 260; i++) {
+    const x = p.random(u), y = p.random(v), t = lum(x, y);
+    if (t < 0.35) { ctx.fillStyle = `rgba(36,22,16,${p.random(0.05, 0.12)})`; ctx.beginPath(); ctx.ellipse(x, y, p.random(6, 22), p.random(4, 14), p.random(3), 0, Math.PI * 2); ctx.fill(); }
+    else if (t > 0.75) { ctx.fillStyle = `rgba(250,244,232,${p.random(0.1, 0.25)})`; ctx.beginPath(); ctx.ellipse(x, y, p.random(4, 14), p.random(3, 9), p.random(3), 0, Math.PI * 2); ctx.fill(); }
+  }
+  return g;
+}
+
+// The paper's tooth over the whole card, in place of a photo's halftone.
+function paperTooth(p, gg, W, H) {
+  gg.loadPixels(); const px = gg.pixels;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4; if (px[i + 3] === 0) continue;
+    const k = 1 + (p.noise(x * 0.35, y * 0.35) - 0.5) * 0.09 + (Math.random() - 0.5) * 0.05;
+    px[i] *= k; px[i + 1] *= k; px[i + 2] *= k;
+  }
+  gg.updatePixels();
+}
+
+// ---------- the kitchen, in greys: the drawing underneath the paint ----------
 function makeKitchen(p, u, v) {
   const g = p.createGraphics(u, v); g.pixelDensity(1);
   const X = f => f * u, Y = f => f * v, ctx = g.drawingContext;
