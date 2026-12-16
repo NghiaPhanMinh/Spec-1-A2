@@ -168,19 +168,85 @@ function afghanStamp(i = 0) {
   </svg>`;
 }
 
+// The postmark struck on the back when the piece is taken: a double ring with the place and the day,
+// and wavy cancel lines, in red ink that has caught the paper unevenly. Each strike is a little different.
+function postmarkSvg(strike = 1) {
+  const day = new Date(), months = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+  const date = `${day.getDate()} ${months[day.getMonth()]} ${String(day.getFullYear()).slice(2)}`;
+  const wave = y => `M150,${y} q11,-10 22,0 t22,0 t22,0 t22,0 t22,0 t22,0`;
+  const tilt = (strike * 47) % 60 - 30;
+  return `<svg class="pm" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="pm-ink-${strike}" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="${strike * 13}" result="grain"/>
+        <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.75" result="spots"/>
+        <feComposite in="SourceGraphic" in2="spots" operator="in" result="inked"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="1" seed="${strike * 5}" result="wob"/>
+        <feDisplacementMap in="inked" in2="wob" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <linearGradient id="pm-press-${strike}" gradientTransform="rotate(${tilt} .5 .5)"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".82"/></linearGradient>
+      <mask id="pm-mask-${strike}"><rect width="300" height="180" fill="url(#pm-press-${strike})"/></mask>
+      <path id="pm-top-${strike}" d="M38,90a52,52 0 0 1 104,0"/><path id="pm-bottom-${strike}" d="M26,90a64,64 0 0 0 128,0"/>
+    </defs>
+    <g mask="url(#pm-mask-${strike})"><g filter="url(#pm-ink-${strike})" fill="none" stroke="#823730" style="font-family:'Darker Grotesque', sans-serif">
+      <circle cx="90" cy="90" r="78" stroke-width="4"/><circle cx="90" cy="90" r="70" stroke-width="1.6"/>
+      ${[42, 66, 90, 114, 138].map(y => `<path d="${wave(y)}" stroke-width="3.4" stroke-linecap="round"/>`).join('')}
+      <text fill="#823730" stroke="none" font-size="17" font-weight="800" letter-spacing="3" text-anchor="middle"><textPath href="#pm-top-${strike}" startOffset="50%">KABUL</textPath></text>
+      <text fill="#823730" stroke="none" font-size="15" font-weight="800" letter-spacing="2.4" text-anchor="middle"><textPath href="#pm-bottom-${strike}" startOffset="50%">AFGHANISTAN</textPath></text>
+      <text x="90" y="86" fill="#823730" stroke="none" font-size="22" font-weight="800" text-anchor="middle">${date}</text>
+      <text x="90" y="108" fill="#823730" stroke="none" font-size="12" font-weight="800" letter-spacing="3.5" text-anchor="middle">TAKEN</text>
+    </g></g>
+  </svg>`;
+}
+// The rubber stamp that strikes it, seen from above and a little to the side: a turned wooden knob on
+// a wooden block, the red rubber just showing under it.
+const STAMPER = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <radialGradient id="knob" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#C08A5A"/><stop offset=".55" stop-color="#8A5A36"/><stop offset="1" stop-color="#5A3620"/></radialGradient>
+    <linearGradient id="block" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9764A"/><stop offset="1" stop-color="#6E4528"/></linearGradient>
+  </defs>
+  <rect x="22" y="40" width="156" height="128" rx="10" fill="#6B2620"/>
+  <rect x="18" y="30" width="164" height="128" rx="12" fill="url(#block)"/>
+  <rect x="18" y="30" width="164" height="128" rx="12" fill="none" stroke="#4A2C18" stroke-width="2" opacity=".5"/>
+  <path d="M30 44 H170" stroke="#E7C49B" stroke-width="2" opacity=".35"/>
+  <ellipse cx="100" cy="104" rx="34" ry="14" fill="#4A2C18" opacity=".45"/>
+  <path d="M76 98 C78 70 122 70 124 98 Z" fill="#7A4C2C"/>
+  <circle cx="100" cy="62" r="40" fill="url(#knob)"/>
+  <ellipse cx="88" cy="48" rx="14" ry="8" fill="#F1D3AE" opacity=".35"/>
+</svg>`;
+
+// The fonts the card is printed in, for the saved picture: an SVG drawn as an image cannot reach the
+// page's fonts, so the stamp's lettering carries its own copy.
+let stampFont = null;
+function stampFontFace() {
+  stampFont ??= fetch('fonts/DarkerGrotesque.ttf').then(r => r.blob()).then(b => new Promise(done => {
+    const read = new FileReader(); read.onload = () => done(`@font-face{font-family:'Darker Grotesque';src:url(${read.result}) format('truetype');font-weight:300 900}`); read.readAsDataURL(b);
+  })).catch(() => '');
+  return stampFont;
+}
+function svgImage(svg, w, h, css = '') {
+  let text = svg.replace(/<svg([^>]*)>/, (m, a) => `<svg${a.includes('xmlns=') ? a : a + ' xmlns="http://www.w3.org/2000/svg"'} width="${w}" height="${h}">${css ? `<style>${css}</style>` : ''}`);
+  return new Promise((done, fail) => {
+    const img = new Image();
+    img.onload = () => done(img); img.onerror = fail;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text);
+  });
+}
+
 function paintStudio(sheet) {
   const dialog = document.createElement('dialog');
   dialog.className = 'viewer studio paint-studio';
   dialog.setAttribute('aria-label', 'Paint it yourself');
-  // The painting is the front of a postcard. Turned over, its back is a postcard's back: a note,
-  // who it is to and from, a stamp, and Take the piece. Both sides are always there; turning the
-  // card only shows one or the other, so nothing written or painted is lost.
+  // The painting is the front of a postcard, inside a woven border (kilim.js). Turned over, its back is
+  // a postcard's back: a note, who it is to and from, a stamp, and a line printed on it. Both sides are
+  // always there; turning the card only shows one or the other, so nothing written or painted is lost.
   dialog.innerHTML = `
     <div class="stage">
       <div class="postcard">
         <div class="card">
-          <div class="face front" title="Turn the postcard over"><div class="canvas"></div></div>
+          <div class="face front" role="button" tabindex="0" aria-label="Turn the postcard over"><canvas class="pc-border" aria-hidden="true"></canvas><div class="canvas"></div></div>
           <div class="face back" inert>
+            <canvas class="pc-border" aria-hidden="true"></canvas>
             <p class="pc-head" aria-hidden="true">Post card</p>
             <textarea class="pc-message" aria-label="Your note" maxlength="600" placeholder="Write a few lines from this place, for someone you would like to send a little of it to…"></textarea>
             <p class="pc-place" aria-hidden="true"></p>
@@ -188,47 +254,74 @@ function paintStudio(sheet) {
               <div class="pc-stamp">${afghanStamp()}</div>
               <label class="pc-line pc-to"><span>To</span><input type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="someone far away"></label>
               <label class="pc-line pc-from"><span>From</span><input type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="your name"></label>
-              <button class="take">Take the piece</button>
+              <p class="pc-cta">Taking the mic has a cost.<br>Silence costs more.</p>
             </div>
           </div>
         </div>
       </div>
-      <button class="pc-flip" aria-pressed="false">Turn it over</button>
+      <p class="pc-hint" aria-hidden="true">Click to turn it over</p>
     </div>
     <div class="caption">
       <h2>Paint it yourself</h2>
       <p class="which" aria-live="polite"></p>
       <div class="tools">
-        <button class="new" data-stroke>New</button>
+        <button class="new" data-stroke>Take new one</button>
+        <button class="take" data-stroke>Take the piece</button>
       </div>
       <button class="close" data-stroke>Back</button>
     </div>`;
   const find = s => dialog.querySelector(s);
   const holder = find('.canvas'), status = find('.which'), take = find('.take'), make = find('.new');
-  const postcard = find('.postcard'), front = find('.front'), back = find('.back'), flipper = find('.pc-flip'), printed = find('.pc-place');
-  let flipped = false;
-  let stampNow = -1;
-  function restamp() {                     // every new postcard gets a stamp of its own, never the last one again
+  const postcard = find('.postcard'), front = find('.front'), back = find('.back'), hint = find('.pc-hint'), printed = find('.pc-place');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let flipped = false, stampNow = -1, design = null, strikes = 0;
+
+  // ---------- the woven border ----------
+  const bandFor = w => Math.round(Math.max(18, Math.min(44, w * .042)));
+  function weave() {
+    if (!design || typeof Kilim === 'undefined') return;
+    const w = front.offsetWidth, band = bandFor(w), dpr = Math.min(2, devicePixelRatio || 1);
+    postcard.style.setProperty('--band', band + 'px');
+    dialog.querySelectorAll('.pc-border').forEach(c => {
+      const face = c.parentElement, W = face.offsetWidth, H = face.offsetHeight;
+      if (!W || !H) return;
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+      const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+      Kilim.paint(x, W, H, band, design);
+    });
+    const mark = back.querySelector('.pc-postmark');     // a postmark already struck stays on its stamp as the card resizes
+    if (mark && !stamping) { const at = strikePlace(); Object.assign(mark.style, { left: at.left + 'px', top: at.top + 'px', width: at.width + 'px' }); }
+  }
+  let woven = 0;
+  new ResizeObserver(() => { cancelAnimationFrame(woven); woven = requestAnimationFrame(weave); }).observe(front);
+
+  // Every new postcard gets a stamp of its own, never the last one again, and a border of its own.
+  function restamp() {
     let i;
     do i = Math.floor(Math.random() * STAMPS.length); while (i === stampNow && STAMPS.length > 1);
     stampNow = i; find('.pc-stamp').innerHTML = afghanStamp(i);
+    if (typeof Kilim !== 'undefined') design = Kilim.compose(1 + Math.floor(Math.random() * 1e9));
+    back.querySelectorAll('.pc-postmark').forEach(m => m.remove());       // a new card has not been struck
+    weave();
   }
+
   // Turn the card over (or back). The card lifts a little as it turns.
   function flip(over = !flipped) {
-    if (over === flipped) return;
+    if (over === flipped || stamping) return;
     flipped = over;
     postcard.classList.toggle('flipped', over);
     back.inert = !over; front.inert = over;
-    flipper.textContent = over ? 'Turn it back' : 'Turn it over';
-    flipper.setAttribute('aria-pressed', over);
+    hint.textContent = over ? 'Click to turn it back' : 'Click to turn it over';
     if (!still.matches) postcard.animate([{ transform: 'none' }, { transform: 'translateY(-1.2%) scale(1.035)', offset: .45 }, { transform: 'none' }], { duration: 900, easing: 'ease-in-out' });
   }
   front.onclick = () => flip(true);
-  flipper.onclick = () => flip();
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  front.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(true); } };
+  back.onclick = e => { if (!e.target.closest('input, textarea, label')) flip(false); };   // the paper turns it back, not the places to write
+  hint.onclick = () => flip();
   document.body.append(dialog);
-  let sketch = null, kit = null, busy = false;
+  let sketch = null, kit = null, busy = false, stamping = false;
   const wind = typeof forestWind === 'function' ? forestWind(holder) : null;   // the breeze over a finished forest: wind.js
+  const wait = ms => new Promise(done => setTimeout(done, ms));
 
   function fade(el, from, to, duration, pseudoElement) {
     if (still.matches) return Promise.resolve();
@@ -239,7 +332,7 @@ function paintStudio(sheet) {
 
   // ---------- the original main.js, in instance mode ----------
   function run(p) {
-    let forest = null, painting = null, saving = false, wanted = false, seedNow = 0, lookX = 0, lookY = 0, aimX = 0, aimY = 0;
+    let forest = null, painting = null, seedNow = 0, lookX = 0, lookY = 0, aimX = 0, aimY = 0;
     const formatNow = () => p.width >= p.height * .95 ? 'wide' : 'tall';
     const size = () => [holder.clientWidth || 10, holder.clientHeight || 10];
     const freshSeed = () => 1 + Math.floor(Math.random() * 999998);
@@ -260,13 +353,12 @@ function paintStudio(sheet) {
     };
 
     function begin(seed) {
-      if (saving || !kit) return;
+      if (!kit) return;
       const { Forest } = kit;
       seedNow = seed; status.textContent = 'Place no. ' + seed; printed.textContent = '';
       const format = formatNow(), [w, h] = Forest.FORMATS[format], need = Math.max(p.width / w, p.height / h) * p.pixelDensity();
       if (forest) forest.planes.forEach(g => g.remove());
       if (painting?.result && painting.result !== forest) painting.result.planes.forEach(g => g.remove());
-      wanted = false; take.textContent = 'Take the piece';
       wind?.stop();
       forest = null; painting = { steps: Forest.paint(seed, format, p.constrain(need, .8, 1.5)) };
       p.clear(); p.loop();
@@ -285,11 +377,10 @@ function paintStudio(sheet) {
         if (forest && !painting.named) {          // the place is decided before a stroke is painted: say what it is
           painting.named = true;
           status.textContent = `Place no. ${seedNow}: ${forest.scene.name}`;
-          printed.textContent = `No. ${seedNow}  \u00B7  ${forest.scene.name}`;
+          printed.textContent = `No. ${seedNow}  ·  ${forest.scene.name}`;
         }
         if (done) {
           painting = null;
-          if (wanted) { wanted = false; setTimeout(save, 0); }   // Take the piece was pressed while it was painting
           if (!dialog.open) pin();                                // finished after the studio was closed
           wind?.start(forest.planes, place);                     // painted: now the wind may rise
           p.drawingContext.canvas.setAttribute('aria-label', `A painted place: ${forest.scene.name}, in ${forest.scene.family} colours. Place no. ${seedNow}.`);
@@ -319,36 +410,6 @@ function paintStudio(sheet) {
       p.resizeCanvas(w, h); p.loop(); clearTimeout(settle);
       settle = setTimeout(() => { if (kit && forest && kit.Forest.FORMATS[formatNow()][0] !== forest.scene.W) begin(seedNow); }, 350);
     }
-    // The saved picture is painted again from the same seed at 4000 pixels wide, not enlarged.
-    function save() {
-      if (painting) { wanted = true; take.textContent = 'Finishing the painting'; return; }
-      if (saving || !forest) return;
-      saving = true; setBusy(true);
-      const label = 'Take the piece', seed = seedNow, format = forest.scene.W > forest.scene.H ? 'wide' : 'tall';
-      const job = { steps: kit.Forest.paint(seed, format, STUDIO.exportUnit) };
-      const finish = text => {
-        take.textContent = text; saving = false; setBusy(false);
-        setTimeout(() => { if (!saving) take.textContent = label; }, 2500);
-      };
-      const tick = () => {
-        try {
-          const done = work(job, 60);
-          take.textContent = 'Painting ' + Math.round((job.result ? job.result.progress : 0) * 100) + '%';
-          if (!done) return setTimeout(tick, 0);
-          const [first, ...rest] = job.result.planes, c = first.drawingContext;
-          c.setTransform(1, 0, 0, 1, 0, 0); rest.forEach(g => c.drawImage(g.elt, 0, 0));
-          first.elt.toBlob(blob => {
-            job.result.planes.forEach(g => g.remove());
-            if (!blob) return finish('Could not save');
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob); a.download = `place-${seed}.png`;
-            document.body.append(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(a.href), 20000); finish('Taken');
-          }, 'image/png');
-        } catch (e) { console.error(e); finish('Could not save'); }
-      };
-      tick();
-    }
     // The forest as it stands, flattened and seen straight on, small enough for the sheet on the desk.
     function snapshot() {
       if (!forest) return null;
@@ -360,17 +421,175 @@ function paintStudio(sheet) {
     }
     p.studio = {
       fresh: () => (restamp(), begin(freshSeed())),
-      save,
       snapshot,
+      seed: () => seedNow,
       painting: () => !!painting,
       rest: () => { aimX = aimY = 0; lookX = lookY = 0; if (!painting) p.noLoop(); }   // an unfinished forest goes on being painted
     };
   }
   // ------------------------------------------------------------
 
+  // ---------- Take the piece: the back is struck with a postmark, then saved ----------
+  // Where the postmark falls: its ring over the left edge of the stamp, its cancel lines across it.
+  function strikePlace() {
+    const s = find('.pc-stamp'), w = s.offsetWidth * 1.02 * 300 / 156;   // a ring as wide as the stamp; the card is 300 by 180, the ring 156 across at (90, 90)
+    return { left: s.offsetLeft - w * .3, top: s.offsetTop + s.offsetHeight * .62 - w * .3, width: w };
+  }
+  async function strike() {
+    back.querySelectorAll('.pc-postmark').forEach(m => m.remove());
+    const at = strikePlace(), turn = -8 - Math.random() * 10;
+    const mark = document.createElement('div');
+    mark.className = 'pc-postmark'; mark.innerHTML = postmarkSvg(++strikes);
+    Object.assign(mark.style, { left: at.left + 'px', top: at.top + 'px', width: at.width + 'px', rotate: turn + 'deg' });
+    back.append(mark);
+    if (still.matches) return;
+    const tool = document.createElement('div'), size = at.width * 156 / 300 * 1.24;
+    const cx = at.left + at.width * .3, cy = at.top + at.width * .3;          // the middle of the ring (90, 90 of 300 by 180)
+    tool.className = 'pc-stamper'; tool.innerHTML = STAMPER;
+    Object.assign(tool.style, { left: cx - size / 2 + 'px', top: cy - size * .47 + 'px', width: size + 'px' });
+    back.append(tool);
+    const T = 1250, ease = 'cubic-bezier(.5,0,.75,0)';
+    // down fast with a turn, a squash on impact, a hold while the ink takes, then lifted away
+    const fall = tool.animate([
+      { transform: `translate(18%,-150%) scale(1.45) rotate(${turn - 16}deg)`, opacity: 0, easing: ease },
+      { transform: `translate(8%,-70%) scale(1.25) rotate(${turn - 9}deg)`, opacity: 1, offset: .22, easing: 'cubic-bezier(.55,0,1,.45)' },
+      { transform: `translate(0,0) scale(1) rotate(${turn - 4}deg)`, opacity: 1, offset: .42 },
+      { transform: `translate(0,1%) scale(1.04,.9) rotate(${turn - 4}deg)`, opacity: 1, offset: .48 },
+      { transform: `translate(0,0) scale(.98) rotate(${turn - 4}deg)`, opacity: 1, offset: .6, easing: 'cubic-bezier(.2,.6,.3,1)' },
+      { transform: `translate(-10%,-140%) scale(1.4) rotate(${turn + 4}deg)`, opacity: 0 }
+    ], { duration: T, fill: 'forwards' });
+    const ink = mark.animate([
+      { opacity: 0, transform: 'scale(1.06)', filter: 'blur(1.2px)' },
+      { opacity: 0, transform: 'scale(1.06)', filter: 'blur(1.2px)', offset: .45 },
+      { opacity: .95, transform: 'scale(1.01)', filter: 'blur(.5px)', offset: .5 },
+      { opacity: .9, transform: 'scale(1)', filter: 'blur(0)', offset: .7 },
+      { opacity: .9, transform: 'scale(1)', filter: 'blur(0)' }
+    ], { duration: T, fill: 'forwards' });
+    const card = find('.card'), bump = postcard.animate([{ translate: '0 0' }, { translate: '0 0', offset: .42 }, { translate: '0 .35%', offset: .48 }, { translate: '0 0', offset: .62 }, { translate: '0 0' }], { duration: T });
+    await Promise.all([fall.finished, ink.finished, bump.finished].map(a => a.catch(() => {})));
+    tool.remove();
+    ink.commitStyles?.(); ink.cancel();
+  }
+
+  // The back of the card, drawn again into a picture: the paper, its border, the writing, the stamp and
+  // the postmark, where they lie on the card, at 2400 pixels across. Nothing but the card is in it.
+  async function picture() {
+    await document.fonts.ready;
+    const W = back.offsetWidth, H = back.offsetHeight, S = 2400 / W, band = bandFor(front.offsetWidth);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(W * S); canvas.height = Math.round(H * S);
+    const x = canvas.getContext('2d');
+    x.scale(S, S);
+    // the paper and its grain
+    x.fillStyle = '#F2EADC'; x.fillRect(0, 0, W, H);
+    const grain = getComputedStyle(document.documentElement).getPropertyValue('--grain').trim().match(/url\("?(.*?)"?\)$/s)?.[1];
+    if (grain) {
+      const g = await new Promise(done => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = grain.replace(/\\"/g, '"'); });
+      if (g) { x.fillStyle = x.createPattern(g, 'repeat'); x.fillRect(0, 0, W, H); }
+    }
+    if (design) Kilim.paint(x, W, H, band, design);
+    // where an element lies on the card, as laid out (not as the turned, tilted card is seen)
+    const box = el => { let l = 0, t = 0, e = el; while (e && e !== back) { l += e.offsetLeft; t += e.offsetTop; e = e.offsetParent; } return { l, t, w: el.offsetWidth, h: el.offsetHeight }; };
+    const px = v => parseFloat(v) || 0;
+    // lines of text set as CSS sets them: the same font, spacing, case and half-leading
+    function lines(el, text, { wrap = true, maxLines = Infinity } = {}) {
+      const st = getComputedStyle(el), b = box(el);
+      const size = px(st.fontSize), lh = st.lineHeight === 'normal' ? size * 1.2 : px(st.lineHeight);
+      x.save();
+      x.font = `${st.fontStyle} ${st.fontWeight} ${size}px ${st.fontFamily}`;
+      x.letterSpacing = st.letterSpacing === 'normal' ? '0px' : st.letterSpacing;
+      x.fillStyle = st.color; x.globalAlpha *= px(st.opacity) || 1;
+      if (st.textTransform === 'uppercase') text = text.toUpperCase();
+      const left = b.l + px(st.paddingLeft), width = b.w - px(st.paddingLeft) - px(st.paddingRight);
+      const out = [];
+      text.split('\n').forEach(par => {
+        if (!wrap) return out.push(par);
+        let line = '';
+        par.split(/(\s+)/).forEach(word => {
+          const next = line + word;
+          if (line && x.measureText(next.trimEnd()).width > width) { out.push(line.trimEnd()); line = word.trimStart(); } else line = next;
+        });
+        out.push(line.trimEnd());
+      });
+      const m = x.measureText('Hg'), asc = m.fontBoundingBoxAscent ?? size * .8, desc = m.fontBoundingBoxDescent ?? size * .2;
+      const align = st.textAlign === 'end' || st.textAlign === 'right' ? 'right' : st.textAlign === 'center' ? 'center' : 'left';
+      x.textAlign = align; x.textBaseline = 'alphabetic';
+      const ax = align === 'right' ? left + width : align === 'center' ? left + width / 2 : left;
+      out.slice(0, maxLines).forEach((ln, i) => x.fillText(ln, ax, b.t + px(st.paddingTop) + i * lh + (lh - asc - desc) / 2 + asc));
+      x.restore();
+    }
+    lines(find('.pc-head'), 'Post card');
+    const note = find('.pc-message'), noteStyle = getComputedStyle(note);
+    lines(note, note.value, { maxLines: Math.floor((note.clientHeight - px(noteStyle.paddingTop)) / (px(noteStyle.lineHeight) || 30)) });
+    // the place, printed up the divider (or along it, on a phone)
+    const place = printed, ps = getComputedStyle(place), pb = box(place);
+    x.save(); x.strokeStyle = 'rgba(71,44,35,.55)'; x.lineWidth = 1;
+    if (ps.writingMode.startsWith('vertical')) {
+      x.beginPath(); x.moveTo(pb.l + .5, pb.t); x.lineTo(pb.l + .5, pb.t + pb.h); x.stroke();
+      x.font = `${ps.fontStyle} ${ps.fontWeight} ${ps.fontSize} ${ps.fontFamily}`; x.letterSpacing = ps.letterSpacing;
+      x.fillStyle = ps.color; x.globalAlpha = px(ps.opacity) || 1; x.textAlign = 'right'; x.textBaseline = 'middle';
+      x.translate(pb.l + px(ps.paddingLeft) + (pb.w - px(ps.paddingLeft)) / 2, pb.t); x.rotate(-Math.PI / 2);
+      x.fillText(place.textContent, 0, 0);
+      x.restore();
+    } else {
+      x.beginPath(); x.moveTo(pb.l, pb.t + .5); x.lineTo(pb.l + pb.w, pb.t + .5); x.stroke(); x.restore();
+      lines(place, place.textContent);
+    }
+    // To and From, each on its line
+    dialog.querySelectorAll('.pc-line').forEach(label => {
+      const b = box(label);
+      x.save(); x.strokeStyle = 'rgba(71,44,35,.5)'; x.lineWidth = 1; x.beginPath(); x.moveTo(b.l, b.t + b.h - .5); x.lineTo(b.l + b.w, b.t + b.h - .5); x.stroke(); x.restore();
+      const span = label.querySelector('span'), input = label.querySelector('input');
+      lines(span, span.textContent, { wrap: false });
+      if (input.value) lines(input, input.value, { wrap: false });
+    });
+    lines(find('.pc-cta'), 'Taking the mic has a cost.\nSilence costs more.', { wrap: false });
+    // the stamp, turned as it is stuck on, with its shadow, then the postmark over it
+    const css = await stampFontFace();
+    const draw = async (el, svg, shadow) => {
+      const b = box(el), st = getComputedStyle(el), turn = px(st.rotate) * Math.PI / 180;
+      const h = svg.offsetHeight || b.h, img = await svgImage(svg.outerHTML, Math.round(b.w * S), Math.round(h * S), css);
+      x.save();
+      x.translate(b.l + b.w / 2, b.t + h / 2); x.rotate(turn);
+      if (shadow) { x.shadowColor = 'rgba(26,13,11,.35)'; x.shadowBlur = S; x.shadowOffsetY = S; }
+      x.globalAlpha = px(st.opacity) || 1;
+      if (!shadow) x.globalCompositeOperation = 'multiply';
+      x.drawImage(img, -b.w / 2, -h / 2, b.w, h);
+      x.restore();
+    };
+    const stamp = find('.pc-stamp');
+    await draw(stamp, stamp.querySelector('svg'), true);
+    const mark = back.querySelector('.pc-postmark');
+    if (mark) await draw(mark, mark.querySelector('svg'), false);
+    return new Promise(done => canvas.toBlob(done, 'image/png'));
+  }
+
+  async function takePiece() {
+    if (busy || stamping || !sketch?.studio) return;
+    setBusy(true);
+    const label = 'Take the piece', say = t => { take.textContent = t; };
+    try {
+      if (!flipped) { flip(true); await wait(still.matches ? 0 : 950); }   // the back is what is struck and saved
+      stamping = true; postcard.classList.add('stamping');
+      say('Stamping…');
+      await strike();
+      say('Saving…');
+      const blob = await picture();
+      if (!blob) throw new Error('no picture');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `postcard-${sketch.studio.seed()}.png`;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+      say('Taken');
+    } catch (e) { console.error(e); say('Could not save'); }
+    stamping = false; postcard.classList.remove('stamping');
+    setBusy(false);
+    setTimeout(() => { if (!busy) say(label); }, 2200);
+  }
+
   function setBusy(on) { busy = on; make.disabled = take.disabled = on; }
   // Out of the studio, the sheet on the desk shows the forest just painted; pressed, it opens the studio
-  // again on that same forest, with New and Take the piece as before.
+  // again on that same forest, with its card as it was left.
   function pin() {
     const shot = sketch?.studio?.snapshot();
     if (!shot) return;
@@ -386,7 +605,7 @@ function paintStudio(sheet) {
   async function fresh() {
     if (busy || !sketch?.studio) return;
     setBusy(true);
-    if (flipped) { flip(false); await new Promise(done => setTimeout(done, still.matches ? 0 : 650)); }   // show the front, then paint the new place on it
+    if (flipped) { flip(false); await wait(still.matches ? 0 : 650); }   // show the front, then paint the new place on it
     await fade(holder, 1, 0, 220);          // the old place fades, the new one is painted in
     sketch.studio.fresh();
     holder.getAnimations().forEach(a => a.cancel());
@@ -398,9 +617,11 @@ function paintStudio(sheet) {
     sketch?.loop();                          // back on the forest left here
     if (!sketch) loadP5().then(P5 => { sketch = new P5(run, holder); })
       .catch(() => { status.textContent = 'The forest could not be loaded.'; });
+    requestAnimationFrame(weave);
     await both(0, 1, 280);
   }
   async function close() {
+    if (stamping) return;
     await both(1, 0, 220);
     dialog.close();
     wind?.pause();
@@ -410,7 +631,7 @@ function paintStudio(sheet) {
     sheet.focus({ preventScroll: true });
   }
   make.onclick = fresh;
-  take.onclick = () => sketch?.studio?.save();
+  take.onclick = takePiece;
   find('.close').onclick = close;
   dialog.oncancel = e => { e.preventDefault(); close(); };
   dialog.onclick = e => { if (e.target === dialog) close(); };
@@ -418,7 +639,7 @@ function paintStudio(sheet) {
     if (e.target.matches('input, textarea')) return;                       // writing on the card
     if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
     if (e.key === 'n' || e.key === 'N') fresh();
-    if (e.key === 's' || e.key === 'S') sketch?.studio?.save();
+    if (e.key === 's' || e.key === 'S') takePiece();
   };
   return { open, remove: () => { wind?.stop(); sketch?.remove(); dialog.remove(); } };
 }

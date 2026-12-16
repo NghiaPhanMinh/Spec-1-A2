@@ -453,12 +453,12 @@ html:has(.viewer[open]) {overflow:hidden}
    its upright axis to a postcard's back: the note on the left, the address side on the right with
    the stamp at its top. Each side hides once it is turned away, so the other never shows through. */
 .paint-studio .stage {aspect-ratio:auto; width:min(100%, calc((92svh - 120px) * 1.5)); display:grid; justify-items:end; gap:clamp(6px,.8vw,12px)}
-.postcard {--pc-pad:clamp(8px,1.1vw,16px); --pc-ink:var(--plum); --pc-print:#472C23; width:100%; perspective:2400px; rotate:-.6deg}
+.postcard {--band:20px; --pc-pad:clamp(8px,1.1vw,16px); --pc-ink:var(--plum); --pc-print:#472C23; width:100%; perspective:2400px; rotate:-.6deg}
 .postcard .card {position:relative; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.45,.05,.2,1)}
 .postcard.flipped .card {transform:rotateY(180deg)}
 .postcard .face {background:var(--grain) #F2EADC; box-shadow:0 1px 0 rgb(26 13 11 / .3), .6vw 1.2vw 2.4vw rgb(0 0 0 / .45);
   -webkit-backface-visibility:hidden; backface-visibility:hidden; transition:visibility 0s .45s}
-.postcard .front {position:relative; padding:var(--pc-pad); cursor:pointer}
+.postcard .front {position:relative; padding:calc(var(--band) + clamp(5px,.7vw,10px)); cursor:pointer}   /* the painting inside the woven border (--band: studio.js) */
 .postcard.flipped .front, .postcard:not(.flipped) .back {visibility:hidden}
 .postcard .front .canvas {position:relative; aspect-ratio:1.6; overflow:hidden; background:#E8DCC8}
 .postcard .front .canvas::after {content:''; position:absolute; inset:0; z-index:2; pointer-events:none;   /* printed on card: the paper's tooth through the ink */
@@ -470,7 +470,7 @@ html:has(.viewer[open]) {overflow:hidden}
 .postcard .back {position:absolute; inset:0; transform:rotateY(180deg); color:var(--pc-print); overflow:hidden;
   display:grid; grid-template-columns:minmax(0,1.15fr) auto minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
   grid-template-areas:"head head head" "note place stamp" "note place ." "note place to" "note place from" "note place cta";
-  column-gap:clamp(14px,2vw,32px); padding:clamp(14px,2.1vw,32px) clamp(16px,2.4vw,38px) clamp(14px,2vw,30px)}
+  column-gap:clamp(14px,2vw,32px); padding:calc(var(--band) + clamp(8px,1.3vw,20px)) calc(var(--band) + clamp(12px,1.8vw,28px)) calc(var(--band) + clamp(8px,1.2vw,18px)); cursor:pointer}
 .pc-address {display:contents}
 .pc-head {grid-area:head; margin:0 0 clamp(8px,1.2vw,18px); font:700 clamp(11px,.95vw,15px)/1 var(--type); letter-spacing:.5em; text-transform:uppercase; text-align:center; opacity:.7}
 .pc-message {grid-area:note; width:100%; height:100%; min-height:0; margin:0; padding:0; border:0; resize:none; background:none; color:var(--pc-ink);
@@ -487,16 +487,17 @@ html:has(.viewer[open]) {overflow:hidden}
 .pc-message:focus, .pc-line input:focus {outline:none}
 .pc-message:focus-visible {outline:1px dashed rgb(115 67 88 / .45); outline-offset:6px}
 .pc-line:focus-within {border-bottom-color:var(--pc-ink)}
-/* Take the piece: inked on the card like a rubber stamp, the card's one red */
-.paint-studio .take {grid-area:cta; justify-self:end; margin-top:clamp(12px,1.7vw,26px); padding:.42em .85em .32em; color:var(--red); background:none;
-  border:2px solid currentColor; outline:1px solid currentColor; outline-offset:3px; rotate:-2.5deg;
-  font:800 clamp(12px,1.05vw,17px)/1 var(--type); letter-spacing:.2em; text-transform:uppercase; transition:background-color .2s, scale .2s}
-.paint-studio .take:not(:disabled):hover {background-color:rgb(130 55 48 / .08); scale:1.03}
-.paint-studio .take:disabled {opacity:.55; cursor:progress}
-.paint-studio .take:focus-visible {outline:2px solid var(--red); outline-offset:5px}
-.pc-flip {margin-right:1.5%; font:normal clamp(26px,2.2vw,38px)/1 var(--note); color:#EFE6D8; transition:opacity .3s}
-.pc-flip::after {content:''; display:inline-block; width:.9em; height:.55em; margin-left:.3em; border:2px solid currentColor; border-left:0; border-radius:0 1em 1em 0; translate:0 -.05em}   /* a small turning arrow */
-.pc-flip:hover {opacity:.8}
+/* the line printed on the card, in its one red */
+.pc-cta {grid-area:cta; justify-self:end; margin:clamp(12px,1.7vw,26px) 0 0; font:italic 400 clamp(15px,1.4vw,23px)/1.18 var(--title); color:var(--red); text-align:right}
+/* the woven border (kilim.js), the postmark struck when the piece is taken, and the stamp that strikes it */
+.postcard .pc-border {position:absolute; inset:0; z-index:0; pointer-events:none}
+.pc-message, .pc-line input {cursor:text}
+.pc-postmark {position:absolute; z-index:3; pointer-events:none; opacity:.9; mix-blend-mode:multiply; transform-origin:30% 50%}
+.pc-postmark svg, .pc-stamper svg {display:block; width:100%; height:auto}
+.pc-stamper {position:absolute; z-index:4; pointer-events:none; filter:drop-shadow(0 18px 14px rgb(26 13 11 / .4))}
+.postcard.stamping .back {cursor:progress}
+/* how to turn it: a note under the card, not a button; the card itself turns */
+.pc-hint {margin:0 1.5% 0 0; font:normal clamp(20px,1.6vw,27px)/1 var(--note); color:#EFE6D8; opacity:.62; cursor:pointer; user-select:none}
 @media (max-width:900px) and (orientation:portrait), (max-width:600px) {.paint-studio .stage {justify-items:center}}
 /* phones: the card stands upright, its painting tall, and the back is laid out down the card */
 @media (max-width:600px) {
@@ -504,14 +505,14 @@ html:has(.viewer[open]) {overflow:hidden}
   .postcard {--pc-pad:9px}
   .postcard .front .canvas {aspect-ratio:2/3}
   .postcard .back {grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto auto auto minmax(0,1fr) auto;
-    grid-template-areas:"head head" "to stamp" "from stamp" "place place" "note note" "cta cta"; column-gap:14px; padding:16px 16px 14px}
+    grid-template-areas:"head head" "to stamp" "from stamp" "place place" "note note" "cta cta"; column-gap:14px; padding:calc(var(--band) + 10px) calc(var(--band) + 10px) calc(var(--band) + 8px)}
   .pc-head {margin-bottom:8px}
   .pc-stamp {width:86px; align-self:start}
   .pc-line {align-self:end; padding-top:4px}
   .pc-line input {font-size:24px}
   .pc-place {writing-mode:horizontal-tb; rotate:none; border:0; border-top:1px solid rgb(71 44 35 / .55); padding:6px 0 0; margin-top:14px; text-align:start; font-size:10px}
   .pc-message {padding-top:10px; font-size:24px}
-  .paint-studio .take {margin-top:10px; justify-self:center}
+  .pc-cta {margin-top:10px; justify-self:center; text-align:center; font-size:16px}
 }
 @media (prefers-reduced-motion:reduce) {.postcard .card {transition:none} .postcard .face {transition:none}}
 
