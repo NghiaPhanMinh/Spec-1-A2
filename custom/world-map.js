@@ -288,7 +288,7 @@ function mapSuggestions(host, question) {
       <i class="tape" data-hue="2" aria-hidden="true"></i>
       <label for="next-country">which country should I go next?</label>
       <input id="next-country" name="country" autocomplete="off" maxlength="${SUGGEST.longest}" placeholder="a country…" required>
-      <div class="suggest-tools"><button type="submit" data-stroke>Pin it on the map</button><button type="button" class="cancel" data-stroke>Back</button></div>
+      <div class="suggest-tools"><button type="button" class="cancel" data-stroke>Back</button><button type="submit" data-stroke>Pin it on the map</button></div>
     </form>`;
   document.body.append(card);
   const input = card.querySelector('input'), form = card.querySelector('form');

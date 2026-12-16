@@ -105,8 +105,8 @@
 .ice-view .more {font:500 clamp(18px,1.35vw,22px)/1.3 var(--type); margin-top:.7em}
 .ice-view .more p {margin:0 0 .6em}
 .ice-view .more .hint {font:normal clamp(24px,1.8vw,30px)/1.1 var(--note); opacity:.85}
-.ice-view .more footer {margin-top:1em; font-size:.85em; opacity:.8}
-.ice-view .more footer a {display:block; text-decoration:underline; text-underline-offset:3px}
+.ice-view .more footer {margin-top:1em}
+.ice-view .more footer a {display:block}
 .ice-view .words {font-weight:700}
 @media (max-width:760px) {
   .ice-view .stage {aspect-ratio:auto}

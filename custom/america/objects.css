@@ -83,7 +83,7 @@ path.chosen{fill:#823730;stroke-width:4}
 ellipse.chosen{stroke-width:8}
 path[fill="#505b3f"],ellipse{cursor:pointer}
 .more footer{margin-top:12px}
-.more a,.more button:not([data-map]){display:inline-block;margin:3px 10px;text-decoration:underline;text-underline-offset:4px}
+.more button:not([data-map]){display:inline-block;margin:3px 10px;text-decoration:underline;text-underline-offset:4px}
 output{display:block;margin:10px 0;color:#ebd098}
 .attachment{display:flex;justify-content:center;align-items:center;margin:0 0 16px;gap:6%}
 .memo{width:53%;rotate:-3deg}
@@ -116,7 +116,6 @@ output{display:block;margin:10px 0;color:#ebd098}
 &.opened .map .panel{pointer-events:auto}
 .hinges .stock:after{opacity:.52;background:linear-gradient(transparent 32%,#74503d66 33.3%,#fff7e6 33.6%,transparent 35%,transparent 65%,#74503d55 66.6%,#fff7e6 67%,transparent 69%)}
 .map .hinges .stock:after{background:linear-gradient(90deg,transparent 32%,#74503d66 33.3%,#fff7e6 33.6%,transparent 35%,transparent 65%,#74503d55 66.6%,#fff7e6 67%,transparent 69%),linear-gradient(transparent 48%,#74503d55 50%,transparent 51%)}
-.more a{color:#efdab0}
 .item .s0{top:0;left:0}
 .item .s1{top:30%;left:1%}
 .s1:before{right:var(--offset);height:8cqw}

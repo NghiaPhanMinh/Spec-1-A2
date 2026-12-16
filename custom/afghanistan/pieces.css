@@ -90,8 +90,7 @@
 .exhibit.piece-view {background:none; box-shadow:none; filter:drop-shadow(5px 12px 12px rgb(26 13 11 / .45))}
 .exhibit.piece-view > * {transform-origin:0 0}
 .loose-piece:focus-visible, .sticky:focus-visible {outline:2px solid var(--af-ink); outline-offset:4px}
-.viewer .sources {display:flex; flex-wrap:wrap; gap:.3em 1em; margin:0 0 1.4em; font:normal clamp(20px,1.6vw,26px)/1.2 var(--note)}
-.viewer .sources a {color:inherit}
+.viewer .sources {display:flex; flex-wrap:wrap; gap:.3em 1em; margin:0 0 1.4em}
 
 @media (max-width:1100px) {   /* no room beside the text: the pieces join the row above or below it */
   .beside-note, .beside-tags {flex-wrap:wrap}

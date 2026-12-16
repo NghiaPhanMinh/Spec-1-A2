@@ -103,8 +103,7 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
 .inside small, .page small, .slip small, .invite small {display:block; font:600 4.2cqi/1.35 var(--type); letter-spacing:.12em; text-transform:uppercase}
 .inside em, .page em, .slip em, .pocket em {display:block; font:normal 9cqi/1 var(--note); rotate:-2deg}
 .about {margin:.9em 0; font:500 clamp(18px,1.45cqw,22px)/1.45 var(--type)}
-.sources {display:grid; gap:.3em; margin:0 0 1em; font:normal clamp(20px,1.6cqw,26px)/1.1 var(--note)}
-.sources a {color:inherit}
+.sources {display:grid; justify-items:start; gap:.1em; margin:0 0 1em}
 
 /* ---------- feelings: always handwriting on a small lined page (the group's rule) ---------- */
 .note {--w:max(17cqw,160px); color:var(--brick)}
@@ -275,3 +274,7 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
   #taj {aspect-ratio:1}
   .print {width:min(100%,calc(var(--tall,100dvh) - 320px))}
 }
+/* a link to a source: as on every page of the site (style.css) */
+a[target="_blank"][href] {display:inline-block; font:500 clamp(14px,1vw,17px)/1.35 var(--type); letter-spacing:.02em; color:#EFDAB0; opacity:.72;
+  text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; transition:opacity .25s}
+a[target="_blank"][href]:is(:hover,:focus-visible) {opacity:1}

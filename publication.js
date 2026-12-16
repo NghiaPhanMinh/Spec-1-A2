@@ -1,5 +1,7 @@
 const info = {
-  heading:'The central question of gender equality is a question of power.',
+  heading:'Dispatches on Power',
+  subheading:'From Kabul to Reykjavík',
+  quote:'The central question of gender equality is a question of power.',   // over the second sheet
   // above the map, one paragraph each
   introduction:[
     '“The central question of gender equality is a question of power.” This claim becomes clearer when we look at history. For thousands of years, women have been subjected to oppressive customs, restrictive laws and expectations beyond what any human being should reasonably be asked to bear. A key reason lies in the long-standing view of women as the “weaker sex”: more fragile and more in need of protection. Ironically, this view became the very basis on which men justified their control over women. What began as a difference in physical strength gradually became a deeply rooted mindset, shaping how women were perceived, addressed and treated. Given this biological disadvantage from the outset, resistance came at a far greater cost than silence.',
@@ -130,8 +132,22 @@ function backTag() {
   a.classList.add('back');
   a.setAttribute('aria-label','Back to About');
   a.querySelector('.label').replaceChildren(...[...'Back'].map((letter,i)=>{const el=document.createElement('i'); el.textContent=letter; el.style.setProperty('--i',i); return el}));
-  document.body.append(a);
-  return ()=>a.remove();
+  // a thread in the corner, through the tag's hole: in from the left edge of the window, out at the bottom
+  const string=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  string.classList.add('thread','back-thread');
+  string.ariaHidden='true';
+  string.innerHTML='<path/><path/>';
+  document.body.append(string,a);
+  const draw=()=>{
+    const box=a.getBoundingClientRect(), em=parseFloat(getComputedStyle(a).fontSize);
+    const x=box.right-.95*em, y=box.top+box.height*.42-Math.sin(3*Math.PI/180)*(box.width/2), h=innerHeight;   // the hole, near the right end
+    const d=`M-12,${y-2.4*em} C${x*.35},${y-2.2*em} ${x-1.6*em},${y-.9*em} ${x},${y} C${x+1.1*em},${y+.8*em} ${x+.6*em},${h-y>2*em?y+1.6*em:h-6} ${x+1.6*em},${h+12}`;
+    string.querySelectorAll('path').forEach(p=>p.setAttribute('d',d));
+  };
+  const sizes=new ResizeObserver(draw); sizes.observe(a);
+  const later=()=>requestAnimationFrame(draw);   // once the window has its new size
+  addEventListener('resize',later);
+  return ()=>{a.remove();string.remove();sizes.disconnect();removeEventListener('resize',later)};
 }
 // A silver paper clip on the top edge of a sheet: the clip of assets/kit/clip.webp, made silver in style.css.
 function clip() {
@@ -297,7 +313,7 @@ function thread(berg) {
 }
 function contents() {
   main.innerHTML=`<section class="info">
-    <header class="title static"><h1></h1></header>
+    <header class="title static"><h1></h1><p class="subtitle"></p></header>
     <div class="intro-sheet first"><span class="paper"><i></i></span></div>
     <div class="intro-sheet second"><span class="paper"><i></i></span></div>
     <div class="map-sheet"><span class="paper"><i></i></span><div class="world-map"></div></div>
@@ -316,16 +332,16 @@ function contents() {
     </div>
   </section>`;
   main.querySelector('.map-sheet').append(clip());
-  const [before,after]=info.heading.split(/ (?=a question of power)/);   // two lines, the second from "a question of power"
-  const second=document.createElement('span');
-  second.className='line';
-  second.textContent=after;
-  main.querySelector('h1').append(before,' ',second);
+  main.querySelector('h1').textContent=info.heading;
+  main.querySelector('.subtitle').textContent=info.subheading;
   // The text on four sheets: the first paragraph, the second and third, then the fourth under the map and the fifth beside the iceberg.
   const paragraphs=(el,texts)=>el.append(...texts.map(t=>{const p=document.createElement('p'); p.textContent=t; return p}));
   const [first,...rest]=info.introduction, [fourth,fifth]=info.supporting;
   paragraphs(main.querySelector('.intro-sheet.first'),[first]);
   paragraphs(main.querySelector('.intro-sheet.second'),rest);
+  const quote=document.createElement('blockquote');
+  quote.textContent=info.quote;
+  main.querySelector('.intro-sheet.second').prepend(quote);   // small, over the second paragraph
   paragraphs(main.querySelector('.intro-sheet.third'),[fourth]);
   paragraphs(main.querySelector('.supporting'),[fifth]);
   main.querySelector('.intro-sheet.first').prepend(postmark(['Departure','Five countries','SDG 5']));   // stamped on the first sheet, top right
