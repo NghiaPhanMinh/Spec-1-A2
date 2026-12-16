@@ -736,7 +736,7 @@ function noteSheetStyle() {               // kept here with the code that needs 
     mark.marker {color:inherit; padding:0 .12em; margin:0 -.06em; -webkit-box-decoration-break:clone; box-decoration-break:clone;
       background:linear-gradient(176deg,transparent 18%,rgb(236 132 104 / .5) 20% 84%,transparent 86%)}
     .flag-heading.flag-right .title-flag {grid-column:3; justify-self:end; margin-right:5vw; rotate:5deg; top:calc(clamp(48px,9vh,120px) + 3vh + clamp(30px,4.6vw,80px)); z-index:6}
-    .leaf.note-leaf .text.sticky-text {flex:0 1 44%; padding:2.2em 1.4em 1.5em 1.6em; font:500 clamp(20px,1rem + .55vw,28px)/1.28 var(--type); color:var(--brick); filter:var(--lift); rotate:-2deg}
+    .leaf.note-leaf .text.sticky-text {flex:0 1 44%; padding:2.2em 1.4em 1.5em 1.6em; font:normal clamp(25px,1.15rem + .85vw,36px)/1.1 var(--note); color:var(--brick); filter:var(--lift); rotate:-2deg}
     .leaf.note-leaf.right .text.sticky-text {rotate:2.5deg}
     .sticky-text::before {content:''; position:absolute; z-index:-1; inset:0; background:var(--grain) #E9D7A1; clip-path:polygon(0 1%,100% 0,99% 97%,100% 100%,2% 99%)}
     .sticky-text > .tape {--w:clamp(80px,7vw,120px); --tape-x:46%; --tape-turn:-3deg}
@@ -896,7 +896,7 @@ function countryPage(country) {
   // India's full-page p5 sketch has its own typography and global callbacks.
   if(country.name==='India'){
     const page=document.createElement('iframe');
-    page.src='india/index.html?v=2';
+    page.src='india/index.html?v=3';
     page.title='India — journal';
     page.style.cssText='display:block;width:100%;aspect-ratio:1920/10360;border:0;position:relative';
     page.setAttribute('scrolling','no');

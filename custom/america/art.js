@@ -24,7 +24,7 @@ function chart(random){
  let line=points.map(([x,y],i)=>i?`Q${(x+points[i-1][0])/2} ${(y+points[i-1][1])/2+random(-4,4)} ${x} ${y}`:`M${x} ${y}`).join('')
  return `<svg viewBox="0 0 465 160"><path d="M19 12L18 125L451 126 M20 127L447 125" fill="none" stroke="#74503d" stroke-width="1.6"/>
  <path d="${line}" fill="none" stroke="#472c23" stroke-width="3"/>
- ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" fill="${i%3?'#472c23':'#823730'}"/><text x="${x}" y="153" text-anchor="middle" font-family="Darker Grotesque" font-weight="600" font-size="26">${[2020,2023,2024,2025][i]}</text>`).join('')}</svg>`
+ ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" fill="${i%3?'#472c23':'#823730'}"/><text x="${x}" y="153" text-anchor="middle" font-family="Kiya Handwrite, Reenie Beanie, cursive" font-size="26">${[2020,2023,2024,2025][i]}</text>`).join('')}</svg>`
 }
 function note(i,{hand,pick,random}){
  let rows=evidence.notes[i].map((s,j)=>{

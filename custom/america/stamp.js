@@ -23,14 +23,10 @@ function americaStamp(page, desk) {
   tool.className = 'banned-stamp-tool';
   tool.setAttribute('aria-label', 'Banned stamp. Drag and release to stamp');
   tool.innerHTML = `<span class="wood"></span><span class="relief">
-    <svg viewBox="0 0 120 54" aria-hidden="true" fill="currentColor">
-      <path d="M14 45h38l4 5H10zM18 40h30l3 4H15z"/>
-      <g transform="translate(48 22) rotate(22)">
-        <rect x="-13" y="-13" width="26" height="26" rx="2"/>
-        <rect x="-17" y="-18" width="34" height="4" rx="1"/>
-        <rect x="-17" y="14" width="34" height="4" rx="1"/>
-        <path d="M14-3H29V3H14zM30-4L62-5Q69 0 62 5L30 4Z"/>
-      </g>
+    <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+      <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M32 13v33M16 23h32M16 23l-7 15h14l-7-15m32 0-7 15h14l-7-15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M9 38h14a7 6 0 0 1-14 0Zm32 0h14a7 6 0 0 1-14 0ZM32 44l-10 7h20Z"/>
     </svg></span>`;
   socket.append(tool);
   desk.after(socket);

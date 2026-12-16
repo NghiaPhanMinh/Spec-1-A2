@@ -260,7 +260,3 @@ body[data-page=afghanistan] .beside-tags .postmark-stamp {--was:clamp(200px,18vw
 .law-card p {max-width:66%; margin-top:2.2cqi; font-size:2.3cqi; line-height:1.42}   /* the left of the cover, which the grille and the prints leave in sight */
 .law-card .thought {margin-top:2cqi; font-size:4.4cqi; line-height:1; rotate:-1.5deg; transform-origin:0 50%}
 .law-card {position:relative; height:100%; box-sizing:border-box}
-.squared ol,.polaroid .thought,.law-card .thought,.look-hint,.grille-sheet .try,.desk-writing p {
- font-family:var(--type);font-weight:600
-}
-.squared ol {font-size:7.6cqi}
