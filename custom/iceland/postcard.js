@@ -87,7 +87,7 @@ function icelandPostcard(main, lakeFigure) {
   const SPREAD = 'The lake stays lit only while someone is holding the light. Take a piece of this night and write on it to ' +
     'someone you care about: what you believe, what you have seen, what should not go unsaid. In 1975 the women of ' +
     'Iceland stopped work and filled the streets, and they are still walking. Your voice can walk with them.';
-  const CTA = 'Taking the mic has a cost.\nSilence costs more.';
+  const CTA = 'The light holds while someone holds it.\nNow it is your turn.';
 
   const card = document.createElement('section');
   card.className = 'ice-postcard';
