@@ -697,9 +697,11 @@ a[target="_blank"][href] {display:inline-block; margin:2px 10px 2px 0; font:500 
 a[target="_blank"][href]:is(:hover,:focus-visible) {opacity:1}
 /* words highlighted for good, see-through as a highlighter is: About's opening sentence in blue; on the
    country pages, ==words== in yellow and ==~words== in blue (publication.js, inline). The ink lies behind the words. */
-mark:is(.blue,.yellow) {color:inherit; padding:.02em .12em; margin:0 -.12em; -webkit-box-decoration-break:clone; box-decoration-break:clone;
+mark:is(.blue,.yellow,.moss,.plum) {color:inherit; padding:.02em .12em; margin:0 -.12em; -webkit-box-decoration-break:clone; box-decoration-break:clone;
   background:linear-gradient(176deg,transparent 4%,var(--ink) 9% 91%,transparent 96%)}
 mark.blue {--ink:rgb(124 200 242 / .45)}
 mark.yellow {--ink:rgb(240 200 50 / .62)}
+mark.moss {--ink:rgb(124 136 104 / .55)}   /* the green of the Quiet resistance tag */
+mark.plum {--ink:rgb(122 62 96 / .42)}     /* the plum of the Allies tag */
 
 .copy .text p,.intro-sheet p,.supporting p {mix-blend-mode:multiply}

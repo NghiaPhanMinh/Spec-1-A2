@@ -879,15 +879,16 @@ function spotColumn(country,i) {
   return column;
 }
 // A line of text with its marks: *words* in italics, ==words== highlighted for good in yellow,
-// ==~words== in blue (for a sheet whose paper is itself yellow). The ink lies behind the words.
+// ==~words== in blue (for a sheet whose paper is itself yellow), ==moss:words== and ==plum:words== in the
+// colours of the index tags (Quiet resistance, Allies). The ink lies behind the words.
 function inline(element,line) {
   line.split(/(\*[^*]+\*|==~?[^=]+==)/).forEach(part=>{
     if(!part) return;
     if(part.startsWith('*')) {const em=document.createElement('em'); em.textContent=part.slice(1,-1); element.append(em)}
     else if(part.startsWith('==')) {
-      const mark=document.createElement('mark'), blue=part[2]==='~';
-      mark.className=blue?'blue':'yellow';
-      mark.textContent=part.slice(blue?3:2,-2);
+      const mark=document.createElement('mark'), [,ink='',words]=part.match(/^==(~|moss:|plum:)?([\s\S]*)==$/);
+      mark.className={'~':'blue','moss:':'moss','plum:':'plum'}[ink]||'yellow';
+      mark.textContent=words;
       element.append(mark);
     } else element.append(part);
   });

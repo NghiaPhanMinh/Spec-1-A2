@@ -233,21 +233,37 @@ afghanTools.look = () => {
   addEventListener('resize', size);
   requestAnimationFrame(() => veil.classList.add('on'));
   document.body.classList.add('through-grille');   // the sheet is held up to the eye: it is no longer on the desk (pieces.css)
-  const back = document.querySelector('.tag.back');
-  back?.setAttribute('aria-label', 'Stop looking through the grille');
+  // It stays on the eye from page to page: going to another page does not take it away, only the
+  // Back tag in the corner (or Escape) does. A page with no Back tag of its own (About) is given one
+  // for as long as the grille is worn.
+  const label = 'Stop looking through the grille';
+  let own = null;   // the closer of the Back tag lent to a page that has none
+  const keepTag = () => {
+    const tags = [...document.querySelectorAll('.tag.back')];
+    const theirs = tags.filter(t => !t.dataset.grille);
+    if (theirs.length && own) { own(); own = null; }
+    if (!theirs.length && !own && typeof backTag === 'function') {
+      own = backTag();
+      document.querySelectorAll('.tag.back:not([data-grille])').forEach(t => t.dataset.grille = 'on');
+    }
+    document.querySelectorAll('.tag.back').forEach(t => t.getAttribute('aria-label') !== label && t.setAttribute('aria-label', label));
+  };
+  const watch = new MutationObserver(keepTag);
+  watch.observe(document.body, { childList: true });
+  keepTag();
   const leave = () => {
     veil.classList.remove('on');
     document.body.classList.remove('through-grille');
     setTimeout(() => veil.remove(), 300);
-    back?.setAttribute('aria-label', 'Back to About');
+    watch.disconnect();
+    own?.(); own = null;
+    document.querySelectorAll('.tag.back').forEach(t => t.setAttribute('aria-label', 'Back to About'));
     document.removeEventListener('click', onBack, true);
     removeEventListener('keydown', onKey);
-    removeEventListener('hashchange', leave);
     removeEventListener('resize', size);
   };
   const onBack = e => { if (e.target.closest?.('.tag.back')) { e.preventDefault(); e.stopPropagation(); leave(); } };
   const onKey = e => { if (e.key === 'Escape') leave(); };
   document.addEventListener('click', onBack, true);
   addEventListener('keydown', onKey);
-  addEventListener('hashchange', leave);
 };

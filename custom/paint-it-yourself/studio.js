@@ -541,9 +541,9 @@ function paintStudio(sheet) {
       settle = setTimeout(() => { if (kit && forest && kit.Forest.FORMATS[formatNow()][0] !== forest.scene.W) begin(seedNow); }, 350);
     }
     // The forest as it stands, flattened and seen straight on, small enough for the sheet on the desk.
-    function snapshot() {
+    function snapshot(most = 1000) {
       if (!forest) return null;
-      const [first] = forest.planes, w = Math.min(1000, first.elt.width), c = document.createElement('canvas');
+      const [first] = forest.planes, w = Math.min(most, first.elt.width), c = document.createElement('canvas');
       c.width = w; c.height = Math.round(w * first.elt.height / first.elt.width);
       const x = c.getContext('2d');
       forest.planes.forEach(g => x.drawImage(g.elt, 0, 0, c.width, c.height));
@@ -607,23 +607,65 @@ function paintStudio(sheet) {
     ink.commitStyles?.(); ink.cancel();
   }
 
-  // The back of the card, drawn again into a picture: the paper, its border, the writing, the stamp and
-  // the postmark, where they lie on the card, at 2400 pixels across. Nothing but the card is in it.
+  // The postcard as it is taken away: both its faces in one picture, the front (the painting) and the
+  // back (the note, the stamp, the postmark), side by side when the card stands upright (a phone),
+  // one above the other otherwise, on a little of the desk around them.
   async function picture() {
-    await document.fonts.ready;
-    const W = back.offsetWidth, H = back.offsetHeight, S = 2400 / W, band = bandFor(front.offsetWidth);
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(W * S); canvas.height = Math.round(H * S);
-    const x = canvas.getContext('2d');
-    x.scale(S, S);
-    // the paper and its grain
+    const [face, rear] = await Promise.all([frontPicture(), backPicture()]);
+    const across = rear.height > rear.width, gap = Math.round(rear.width * (across ? .06 : .04)), pad = gap;
+    const c = document.createElement('canvas');
+    c.width = across ? face.width + rear.width + gap + pad * 2 : Math.max(face.width, rear.width) + pad * 2;
+    c.height = across ? Math.max(face.height, rear.height) + pad * 2 : face.height + rear.height + gap + pad * 2;
+    const x = c.getContext('2d');
+    x.fillStyle = '#E4DACB'; x.fillRect(0, 0, c.width, c.height);
+    const lay = (img, l, t) => {
+      x.save(); x.shadowColor = 'rgba(26,13,11,.28)'; x.shadowBlur = gap * .35; x.shadowOffsetY = gap * .12;
+      x.drawImage(img, l, t); x.restore();
+    };
+    lay(face, pad, pad);
+    if (across) lay(rear, pad + face.width + gap, pad); else lay(rear, pad, pad + face.height + gap);
+    return new Promise(done => c.toBlob(done, 'image/png'));
+  }
+  // The paper of a face: its colour, the grain and the woven border, at S pixels to the card's pixel.
+  async function paper(x, W, H) {
     x.fillStyle = '#F2EADC'; x.fillRect(0, 0, W, H);
     const grain = getComputedStyle(document.documentElement).getPropertyValue('--grain').trim().match(/url\("?(.*?)"?\)$/s)?.[1];
     if (grain) {
       const g = await new Promise(done => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = grain.replace(/\\"/g, '"'); });
       if (g) { x.fillStyle = x.createPattern(g, 'repeat'); x.fillRect(0, 0, W, H); }
     }
-    if (design) Kilim.paint(x, W, H, band, design);
+    if (design && typeof Kilim !== 'undefined') Kilim.paint(x, W, H, bandFor(front.offsetWidth), design);
+  }
+  // The front of the card, drawn again: the paper and border, and the painting filling its window,
+  // as the card shows it, at 2400 pixels across.
+  async function frontPicture() {
+    const W = front.offsetWidth, H = front.offsetHeight, S = 2400 / W;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(W * S); canvas.height = Math.round(H * S);
+    const x = canvas.getContext('2d');
+    x.scale(S, S);
+    await paper(x, W, H);
+    const shot = sketch?.studio?.snapshot(3000);
+    if (shot) {
+      let l = 0, t = 0, e = holder; while (e && e !== front) { l += e.offsetLeft; t += e.offsetTop; e = e.offsetParent; }
+      const w = holder.offsetWidth, h = holder.offsetHeight, k = Math.max(w / shot.width, h / shot.height);
+      x.save(); x.beginPath(); x.rect(l, t, w, h); x.clip();
+      x.fillStyle = '#E8DCC8'; x.fillRect(l, t, w, h);
+      x.drawImage(shot, l + (w - shot.width * k) / 2, t + (h - shot.height * k) / 2, shot.width * k, shot.height * k);
+      x.restore();
+    }
+    return canvas;
+  }
+  // The back of the card, drawn again into a picture: the paper, its border, the writing, the stamp and
+  // the postmark, where they lie on the card, at 2400 pixels across. Nothing but the card is in it.
+  async function backPicture() {
+    await document.fonts.ready;
+    const W = back.offsetWidth, H = back.offsetHeight, S = 2400 / W;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(W * S); canvas.height = Math.round(H * S);
+    const x = canvas.getContext('2d');
+    x.scale(S, S);
+    await paper(x, W, H);
     // where an element lies on the card, as laid out (not as the turned, tilted card is seen)
     const box = el => { let l = 0, t = 0, e = el; while (e && e !== back) { l += e.offsetLeft; t += e.offsetTop; e = e.offsetParent; } return { l, t, w: el.offsetWidth, h: el.offsetHeight }; };
     const px = v => parseFloat(v) || 0;
@@ -697,7 +739,7 @@ function paintStudio(sheet) {
     await draw(stamp, stamp.querySelector('svg'), true);
     const mark = back.querySelector('.pc-postmark');
     if (mark) await draw(mark, mark.querySelector('svg'), false);
-    return new Promise(done => canvas.toBlob(done, 'image/png'));
+    return canvas;
   }
 
   async function takePiece() {
