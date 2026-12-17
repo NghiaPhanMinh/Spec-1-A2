@@ -618,8 +618,41 @@ function vietnamPostcard(sheet, asset) {
     say(); placeNotes(true);
     setBusy(false);
   }
+  // ---------- the kitchen, heard while the card is open ----------
+  const Context = window.AudioContext || window.webkitAudioContext;
+  const ROOM = 'assets/sounds/kitchen-ambience.mp3', LOUD = .3;
+  let ear = null, room = null, roomData = null;
+  function hush() {
+    const r = room; room = null;
+    if (!r?.s) return;
+    const now = ear.currentTime;
+    r.g.gain.cancelScheduledValues(now);
+    r.g.gain.setValueAtTime(r.g.gain.value, now);
+    r.g.gain.linearRampToValueAtTime(0, now + .6);
+    r.s.stop(now + .65);
+  }
+  function listen() {
+    if (!Context) return;
+    ear ??= new Context();
+    if (ear.state === 'suspended') ear.resume().catch(() => {});
+    hush();
+    const mine = room = {};
+    roomData ??= fetch(ROOM).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+      .then(data => ear.decodeAudioData(data)).catch(() => { roomData = null; return null; });
+    roomData.then(buffer => {
+      if (!buffer || room !== mine) return;
+      const s = ear.createBufferSource(), g = ear.createGain(), now = ear.currentTime;
+      s.buffer = buffer; s.loop = true; s.loopStart = .05; s.loopEnd = buffer.duration - .05;
+      g.gain.setValueAtTime(0, now);
+      g.gain.linearRampToValueAtTime(LOUD, now + 2);
+      s.connect(g).connect(ear.destination); s.start();
+      Object.assign(mine, { s, g });
+    });
+  }
+
   async function open() {
     dialog.showModal();
+    listen();
     if (frame) run('loop(); try { getAudioContext().resume() } catch (e) {}');   // kept: it goes on where it was left
     start();
     run('try { startAudio() } catch (e) {}');
@@ -630,6 +663,7 @@ function vietnamPostcard(sheet, asset) {
   }
   async function close() {
     if (stamping) return;
+    hush();
     await both(1, 0, 220);
     dialog.close();
     clearInterval(watch);
@@ -651,5 +685,5 @@ function vietnamPostcard(sheet, asset) {
   };
   // on the desk: the paper with its title until the card is first opened; after that, the postcard as it was left (pin())
   sheet.classList.add('vn-card');
-  return { open, remove: () => { clearInterval(watch); frame?.remove(); dialog.remove(); } };
+  return { open, remove: () => { hush(); clearInterval(watch); frame?.remove(); dialog.remove(); } };
 }
