@@ -230,3 +230,17 @@
 
 /* the desk sits closer under the last sheet of text: there is room there */
 @media (min-width:761px) { .desk:has(.vn-book) {margin-top:clamp(-200px,-9vw,-60px)} }
+
+/* ---------- "From the door to the kitchen" as a postcard (postcard.js): dressed by style.css's .paint-studio,
+   as Afghanistan's and Iceland's cards are; only what differs is here. The floor runs in the card's window,
+   at its own 16:9, on a phone too, and the card turns over when pressed (the floor itself takes no clicks). */
+.vn-studio .postcard .front .canvas {aspect-ratio:16/9}
+.vn-studio .postcard .front .canvas iframe {position:absolute; inset:0; width:100%; height:100%; border:0; display:block; pointer-events:none}
+.vn-studio .pc-stamp {width:clamp(72px,8vw,128px)}
+.vn-studio .pc-cta {font-size:clamp(12px,.95vw,17px)}
+.vn-studio .caption .pc-tale {font-size:clamp(15px,1vw,18px)}
+@media (max-width:600px) {
+  .vn-studio .postcard .front .canvas {aspect-ratio:16/9}
+  .vn-studio .pc-stamp {width:86px}
+  .vn-studio .pc-cta {font-size:14px}
+}
