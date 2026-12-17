@@ -70,7 +70,7 @@ function drape(tg,o) {
   const wp=o.mask || (o.horiz ? pl.map(p=>[p[1],p[0]]) : pl),xs=wp.map(p=>p[0]),ys=wp.map(p=>p[1]);
   if (tg === L.bld) SHAPES.push(o.mask || Array.from({ length:30 },(_,i)=>{ const t=(i < 15 ? i : 29-i)/14;return [(i < 15 ? xl : xr)(t),lerp(y0,y1,t)];}));
   const bx0=max(0,floor(M.min(...xs))-2),by0=max(0,floor(M.min(...ys))-2),bx1=min(W,ceil(M.max(...xs))+2),by1=min(H,ceil(M.max(...ys))+2),bw=bx1-bx0,bh=by1-by0;
-  c.clearRect(bx0,by0,bw,bh);c.save();path(c,wp);c.clip();c.save();
+  c.clearRect(bx0,by0,bw,bh);c.save();c.beginPath();c.rect(bx0,by0,bw,bh);c.clip();c.save();
   if (o.horiz) c.transform(0,1,1,0,0,0);
   // pleats: uneven widths, edges wander down the cloth
   const u=[0],ox=[],sw0=[],oy=[],sv=[],wm=M.max(...[0,.25,.5,.68,.85,1].map(t=>xr(t)-xl(t)))*(ro ? 1.35 : 1.06),o0=2*floor(random(240));let run=random(480);
@@ -95,6 +95,8 @@ function drape(tg,o) {
     [[0,.3],[.2,.02],[.3,0],[.62,0],[1,.36]].forEach(([s,a])=>gr.addColorStop(s,'rgba(50,30,24,'+a+')'));
     c.fillStyle=gr;c.fillRect(bx0,by0,bw,bh);
   }
+  // cut the cloth to its outline (in Safari this is much faster than painting every row inside the outline)
+  c.globalCompositeOperation='destination-in';c.fillStyle='#000';path(c,wp);c.fill();c.globalCompositeOperation='source-atop';
   // outline: a pooled soft band and a thin line, broken and partly lost
   [[5,.09],[1.6,.26]].forEach(([lw,al])=>{ c.lineWidth=lw;c.strokeStyle='rgba(71,44,35,'+al+')';
     wp.forEach((p,i)=>{ if (noise(i*.17+ns+9+lw) < .42) return;const b=wp[(i+1) % wp.length];c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(b[0],b[1]);c.stroke();});});

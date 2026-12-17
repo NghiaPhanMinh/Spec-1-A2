@@ -673,18 +673,19 @@ const Diwali = (() => {
     ART.back=wideRows({ y0:-20,y1:SKY+30,w:168,t0:CONFIG.back,dur:3,col:tone,tilt,dry:.1 });
     times(12,i=>{ const x=random(W),y=random(SKY),l=random(200,480)*random([-1,1]);ART.back.push(wideStroke({ x0:x-l,x1:x+l,y0:y-l*tilt,y1:y+l*tilt,w:random(60,130),col:mixc(b,pick(ART.list).col,random(.12,.4)),t0:CONFIG.back+1.4+i*.17,dur:.6,dry:.55,bend:random(-30,30) }));});
   }
-  // the mood: the soft clouds of this sky and three light washes spread out over the background like wet paint
+  // the mood: the soft clouds of this sky and three light washes spread out over the background like wet paint.
+  // It is a lot of work, so it gives back smaller steps
   function paintMood() {
     const soft=ART.list.filter(s=>s.k === 'cloud' && s.w > 500),cols=ART.list.filter(s=>s.k !== 'cloud').map(s=>s.col),t0=i=>CONFIG.back+1.8+i/soft.length*1.6;
     ART.list=ART.list.filter(s=>!soft.includes(s));
     drawWide(ART.N,ART.back,99);ART.back.forEach(s=>{ s.full=false;s.hairs.forEach(h=>{ h.i=0;});});   // a finished copy under the wet colour
-    soft.forEach((s,i)=>{ putMark(ART.N,{ ...s,w:s.w*1.4,h:s.h*1.4 },1);bleed(ART.WN,{ x:s.x,y:s.y,rx:s.w*.55,ry:s.h*.6,t0:t0(i),dur:1.5 });});
-    times(3,i=>{ const x=(i+random(.2,.8))*W/3,y=random(120,SKY-120),rx=random(240,420),ry=random(110,190);water(ART.N,{ pts:deform(round2(x,y,rx,ry,9),3,.3),cols:[[x-rx,y,pick(cols)],[x+rx,y,pick(cols)]],d:.4,soft:.75,run:44,rim:.3,bloom:1,rough:0 });bleed(ART.WN,{ x,y,rx:rx*1.5,ry:ry*1.7,t0:t0(i*5),dur:1.5 });});
+    return [...soft.map((s,i)=>()=>{ putMark(ART.N,{ ...s,w:s.w*1.4,h:s.h*1.4 },1);bleed(ART.WN,{ x:s.x,y:s.y,rx:s.w*.55,ry:s.h*.6,t0:t0(i),dur:1.5 });}),
+      ...[0,1,2].map(i=>()=>{ const x=(i+random(.2,.8))*W/3,y=random(120,SKY-120),rx=random(240,420),ry=random(110,190);water(ART.N,{ pts:deform(round2(x,y,rx,ry,9),3,.3),cols:[[x-rx,y,pick(cols)],[x+rx,y,pick(cols)]],d:.4,soft:.75,run:44,rim:.3,bloom:1,rough:0 });bleed(ART.WN,{ x,y,rx:rx*1.5,ry:ry*1.7,t0:t0(i*5),dur:1.5 });})];
   }
   // one frame on the 2D context c. Returns true when the picture is finished (then it stays and the memory is given back)
   function draw(c) {
     if (ART.done) return true;
-    const t=clock+=min(deltaTime,50)/1000,ends=(m,q)=>t > m+q;
+    const t=clock+=min(deltaTime,300)/1000,ends=(m,q)=>t > m+q;
     c.globalCompositeOperation='source-over';c.fillStyle=PAPER;c.fillRect(0,0,W,H);
     // the background, then the wet colour on it. When the first stroke of the sky begins, all of it is dry
     drawWide(ART.SC,ART.back,t);

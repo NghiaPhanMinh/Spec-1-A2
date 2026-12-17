@@ -24,8 +24,8 @@ const CONFIG = {
 };
 const W=1920,H=1080,CX=960,B=780;
 let S,ZH,ZV,PALE=[],RICH=[],STR=[],L={},MAIN,LOOK;
-let jobs=[],own=[],clock=0,washing=0,number=0;   // jobs = pictures of the page still to draw, own = steps of the visitor's picture, clock = seconds into the animation, number = the picture's number
-let painting=false,resting=false,layersOf=-1;   // painting = the visitor's picture is not on the page yet, resting = it only lies there, layersOf = the number of the saree in the layers
+let pages=[],jobs=[],own=[],clock=0,washing=0,number=0;   // pages = pictures of the page still to paint, jobs = steps of the first of them, own = steps of the visitor's picture, clock = seconds into the animation, number = the picture's number
+let painting=false,resting=false,layersOf;   // painting = the visitor's picture is not on the page yet, resting = it only lies there, layersOf = the number of the saree in the layers (-1 = the land of the page)
 const STILL=matchMedia('(prefers-reduced-motion: reduce)').matches;   // some people switch animation off
 
 // small helpers
@@ -55,14 +55,15 @@ let art=SAREE;
 const newSeed=()=>asked === null ? art.seed() : Number(asked);
 // a card is clicked: the first time a new picture is painted, after that the visitor's own picture is still there
 function openArt(a) {
-  art=a;el('name').textContent=a.name;el('taj').ariaLabel=a.label;openView(stage);paper();
+  art=a;jobs=[];el('name').textContent=a.name;el('taj').ariaLabel=a.label;openView(stage);paper();
   if (!a.kept) { Postcard.blank();prepare(newSeed());return;}
   number=a.number;title();Postcard.restore(a.mail);resting=a === SKY || layersOf !== number;drawingContext.drawImage(a.kept,0,0);loop();
 }
 // the postcard is closed: what the visitor made is finished and goes onto the page, over the words of the card they clicked.
 // The idea and the way it works come from our Afghanistan page (pin() in studio.js, by jjadeu)
 function pin() {
-  own.length=0;if (!painting) return;
+  own=[];if (pages.length) loop();
+  if (!painting) return;
   painting=false;
   if (art === SKY) Diwali.finish(drawingContext);
   else { clock=max(clock,END+.1);show(clock);}
@@ -80,22 +81,20 @@ function setup() {
   }),{ rootMargin:'600px' });
   document.querySelectorAll('.postcard, .cluster, .night').forEach(b=>eye.observe(b));
   el('open').onclick=()=>openArt(SAREE);el('sky').onclick=()=>openArt(SKY);
-  el('again').onclick=()=>{ if (!jobs.length && !own.length && !Postcard.isBusy()) { washing=14;prepare(newSeed());}};
-  el('take').onclick=()=>{ if (!jobs.length && !own.length) Postcard.keep(number);};
+  el('again').onclick=()=>{ if (!own.length && !Postcard.isBusy()) { washing=14;prepare(newSeed());}};
+  el('take').onclick=()=>{ if (!own.length) Postcard.keep(number);};
   stage.addEventListener('close',pin);
 }
 // the pictures on the page: finished Diwali skies (data-sky = the number, empty = another one every time), or one painted land with
 // finished monuments: data-monument = which one, empty = three others after every reload. Every time in another saree
 function pictures(board) {
-  const keep=p=>{ p.getContext('2d').drawImage(drawingContext.canvas,0,0,p.width,p.height);p.style.background='none';},skies=board.querySelectorAll('[data-sky]');
-  skies.forEach(p=>jobs.push(...Diwali.steps(Number(p.dataset.sky) || SKY.seed(),true),()=>{ Diwali.draw(drawingContext);keep(p);}));
-  if (skies.length) { loop();return;}
-  layers();jobs.push(()=>{ layersOf=-1;fresh(31,LAYERS);},landscape,finish);
+  const keep=p=>{ p.getContext('2d').drawImage(drawingContext.canvas,0,0,p.width,p.height);p.style.background='none';};
+  board.querySelectorAll('[data-sky]').forEach(p=>pages.push(()=>[...Diwali.steps(Number(p.dataset.sky) || SKY.seed(),true),()=>{ Diwali.draw(drawingContext);keep(p);}]));
   board.querySelectorAll('[data-monument]').forEach((p,i)=>{
-    const k=p.dataset.monument === '' ? turn+others[i] : Number(p.dataset.monument);
+    const k=p.dataset.monument === '' ? turn+others[i] : Number(p.dataset.monument),land=()=>[()=>{ layersOf=null;fresh(31,LAYERS);},landscape,finish,()=>{ layersOf=-1;}];
     if (p.dataset.monument === '') p.parentElement.dataset.closer=p.parentElement.ariaLabel=MONUMENTS[k].line;
-    jobs.push(()=>{ MON=MONUMENTS[k];layersOf=-1;fresh(numberFor(k),['bld','pallu','ground']);makePatterns();planting(MON.plants);},building,makePallu,
-      ()=>{ ['sky','hills','trees','fields','bld','ground','pallu','over'].forEach(n=>drawingContext.drawImage(L[n].canvas,0,0));keep(p);});
+    pages.push(()=>{ layers();return [...(layersOf === -1 ? [] : land()),()=>{ MON=MONUMENTS[k];fresh(numberFor(k),['bld','pallu','ground']);},makePatterns,()=>planting(MON.plants),building,makePallu,
+      ()=>{ ['sky','hills','trees','fields','bld','ground','pallu','over'].forEach(n=>drawingContext.drawImage(L[n].canvas,0,0));keep(p);}];});
   });
   loop();
 }
@@ -103,20 +102,30 @@ const paper=()=>{ drawingContext.fillStyle=PAPER;drawingContext.fillRect(0,0,W,H
 const layers=()=>{ if (!L.sky) { LAYERS.forEach(k=>L[k]=mk(W,H));S=mk(W,H);}};
 // the same seed gives the same saree
 const fresh=(seed,list)=>{ randomSeed(seed);noiseSeed(seed);times(5,()=>random());list.forEach(k=>L[k].clear());[...PALE,...RICH,ZH,ZV].forEach(g=>g && g.remove());PALE=[];RICH=[];ZH=ZV=null;makeFolds();};   // (p5 stops if the same fabric is removed twice)
-const title=()=>{ el('number').textContent=(art === SAREE ? of(number).name+', '+of(number).city+'. ' : '')+art.kind+' no. '+number;};
+const title=()=>{ el('number').textContent=own.length ? 'Mixing the colours…' : (art === SAREE ? of(number).name+', '+of(number).city+'. ' : '')+art.kind+' no. '+number;};
 // a new picture, in small steps (one per frame) so the page never freezes
 function prepare(seed) {
-  number=seed;title();Postcard.fresh(seed,art.kind);painting=resting=false;
+  number=seed;Postcard.fresh(seed,art.kind);painting=resting=false;
   if (art === SKY) own=Diwali.steps(seed);
   else { layers();own=[()=>{ MON=of(seed);layersOf=seed;fresh(seed,LAYERS);},makePatterns,landscape,()=>planting(MON.plants),building,makePallu,finish,...DRAWING,()=>{ clock=STILL ? END+3 : 0;}];}
-  own.push(()=>{ painting=true;});loop();
+  own.push(()=>{ painting=true;title();});title();loop();
 }
+// the next steps of a picture: as many as fit in 30 milliseconds, at least one. A step may give back smaller steps
+const step=(list,end=performance.now()+30)=>{
+  paper();const more=list.shift()();if (Array.isArray(more)) list.unshift(...more);
+  if (list.length && performance.now() < end) step(list,end);
+};
 function draw() {
   if (washing) { washing--;drawingContext.fillStyle=rgba(PAPER,.25);drawingContext.fillRect(0,0,W,H);return;}   // the old picture washes away
-  if (jobs.length || own.length) { paper();(jobs.length ? jobs : own).shift()();if (resting) drawingContext.drawImage(art.kept,0,0);return;}
+  if (own.length) { step(own);return;}   // the visitor's picture always goes first
+  if (!stage.open && pages.length) {   // then the pictures of the page, one after another. One that was interrupted starts again
+    if (!jobs.length) jobs=pages[0]();
+    step(jobs);if (!jobs.length) pages.shift();
+    return;
+  }
   if (!stage.open || resting) { noLoop();return;}
   if (art === SKY) { if (Diwali.draw(drawingContext)) noLoop();return;}   // a finished sky stays
-  clock += min(deltaTime,50)/1000*CONFIG.speed;
+  clock += min(deltaTime,300)/1000*CONFIG.speed;   // a slow computer skips a little instead of painting slower
   show(clock);
   if (STILL) noLoop();
 }
