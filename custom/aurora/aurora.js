@@ -903,13 +903,13 @@ const Aurora = (() => {
       aur.forEach(g => tc.drawImage(g.elt, 0, 0, t.width, t.height));
       const d = tc.getImageData(0, 0, t.width, t.height).data, rows = Array.from({ length: t.height }, (_, y) => { let n = 0; for (let x = 0; x < t.width; x++) { const a = d[(y * t.width + x) * 4 + 3]; if (a > 40) n += a; } return n; });
       const all = rows.reduce((p, q) => p + q, 0), at = f => { let n = 0; for (let y = 0; y < rows.length; y++) { n += rows[y]; if (n >= all * f) return y * 16; } return H; };
-      if (all) dy = top ? Math.max(0, Math.min(depth + 180 - at(.08), H * .7 - at(.5))) : Math.min(0, Math.max(H - depth - 180 - at(.92), H * .32 - at(.5)));
+      if (all) dy = top ? Math.max(0, Math.min(depth + 80 - at(.08), H * .7 - at(.5))) : Math.min(0, Math.max(H - depth - 80 - at(.92), H * .32 - at(.5)));
       dy = Math.round(dy);
     }
     // the banks, grown by a margin of dark water and softened
     const mask = make(W, H), mc = mask.getContext('2d');
     mc.filter = 'blur(40px)'; mc.fillStyle = '#000';
-    const land = make(W, H), lc = land.getContext('2d'); lc.lineJoin = 'round'; lc.lineWidth = 320; lc.strokeStyle = lc.fillStyle = '#000';
+    const land = make(W, H), lc = land.getContext('2d'); lc.lineJoin = 'round'; lc.lineWidth = 120; lc.strokeStyle = lc.fillStyle = '#000';
     for (const { pt, R, corner } of s.bankGeo || []) {
       const line = []; for (let a = -.1; a <= Math.PI / 2 + .1; a += .025) line.push(pt(a, R(a)));
       const sy = corner[0] === 't' ? 1 : -1, cy = sy > 0 ? -90 : H + 90;
