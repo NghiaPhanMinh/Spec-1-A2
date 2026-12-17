@@ -152,6 +152,7 @@ function notebookIllustration(host,studio,{seed=35,duration=16500}={}){
     const t=animate?clamp((now-startTime)/length):1;
     if(t<1&&now-previous<32){frame=requestAnimationFrame(paint);return}
     previous=now;
+    if(animate&&typeof paperSounds!=='undefined')paperSounds.hold('pencil-short',t<.89)   // the pencil on the paper, while it draws
     const time=t*score/.89
     for(const p of plates){
      const local=(time-p.start)/p.span

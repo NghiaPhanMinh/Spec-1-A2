@@ -171,6 +171,7 @@ function lakeSheet(sheet, { onShot } = {}) {
       stage.querySelector('.developing')?.remove();
       const print = document.createElement('figure');
       print.className = 'developing';
+      if (typeof paperSounds !== 'undefined') paperSounds.tool('photo-image');   // the print comes up
       print.innerHTML = `<img src="${picture}" alt=""><figcaption><b>${dayTaken()}</b>lake no. ${seed}</figcaption>`;
       stage.append(print);
       onShot?.(picture, seed);

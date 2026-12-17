@@ -307,7 +307,10 @@ const iceland = (() => {
 
     if (id === 'prints') {
       exhibit.innerHTML = '<div class="pair">' + print(1, 'night one') + print(2, 'night two') + '</div>';
-      exhibit.querySelectorAll('.ice-print').forEach(p => p.onclick = () => p.classList.add('developed'));
+      exhibit.querySelectorAll('.ice-print').forEach(p => p.onclick = () => {
+        if (!p.classList.contains('developed') && typeof paperSounds !== 'undefined') paperSounds.tool('photo-image');   // the print comes up
+        p.classList.add('developed');
+      });
     }
     if (id === 'ranking') {
       exhibit.innerHTML = `<div class="fold">${ranking.top}<div class="flap"><div class="side">${ranking.bottom}</div><div class="side outside"></div></div></div>`;

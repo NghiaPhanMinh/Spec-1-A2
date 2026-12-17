@@ -292,6 +292,7 @@ const strokes = (() => {
     clearTimeout(timers.get(el));
     if (show && el.dataset.ink !== 'in') {
       if (!el.dataset.ink) paint(el);
+      if (el.closest('nav, .contents') && typeof paperSounds !== 'undefined') paperSounds.tool('highlighter');   // the marker drawn under the open page
       void el.offsetWidth;                 // start from the hidden state
       el.dataset.ink = 'in';
     } else if (!show && el.dataset.ink) el.dataset.ink = 'out';

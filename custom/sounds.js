@@ -132,5 +132,47 @@ const paperSounds = (() => {
   });
   addEventListener('keydown', wake, true);
 
-  return { play };
+  // ---------- the tools' own sounds (assets/sounds/<name>.mp3) ----------
+  //   highlighter   the marker stroke under a navigation label or a country in the list (hover-stroke.js)
+  //   water-brush   the watercolour brush while the forest is being painted (paint-it-yourself/studio.js)
+  //   pencil-short  the pencil scratching on the paper while America's drawing is drawn (america/illustration.js)
+  //   photo-image   a print coming up as it develops (iceland/objects.js, aurora/lake-sheet.js)
+  // They are only heard once the visitor has pressed or typed something, never queued up before that.
+  const TOOLS = { highlighter: .45, 'water-brush': .4, 'pencil-short': .35, 'photo-image': .6 };
+  const toolBase = new URL('../assets/sounds/', document.currentScript?.src || location.href).href;
+  const toolData = {}, toolBuffers = {};
+  const fetchTool = name => toolData[name] ??= fetch(toolBase + name + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  addEventListener('load', () => setTimeout(() => Object.keys(TOOLS).forEach(fetchTool), 1600));
+  const toolBuffer = name => toolBuffers[name] ??= fetchTool(name).then(d => d && ctx.decodeAudioData(d)).catch(() => null);
+  // Once: the whole recording, a little higher or lower each time.
+  function tool(name, { gain = TOOLS[name] ?? .5, rate = 1 } = {}) {
+    if (!ctx || ctx.state !== 'running') return null;
+    const g = ctx.createGain(); g.gain.value = gain; g.connect(ctx.destination);
+    const voice = { gain: g, source: null, done: false };
+    toolBuffer(name).then(buffer => {
+      if (!buffer || voice.done) return;
+      const s = voice.source = ctx.createBufferSource();
+      s.buffer = buffer; s.playbackRate.value = rate * (.94 + Math.random() * .12);
+      s.connect(g); s.start();
+      s.onended = () => { voice.done = true; g.disconnect(); };
+    });
+    return voice;
+  }
+  // For as long as something goes on: hold(name, true) again and again (every frame will do); the
+  // recording is played over and over, and dies away soon after it is no longer held.
+  const holds = {};
+  function hold(name, on) {
+    const h = holds[name] ??= { until: 0, voice: null, timer: 0 };
+    if (!on) { h.until = 0; return; }
+    h.until = performance.now() + 350;
+    if (h.timer) return;
+    const again = () => {
+      if (performance.now() > h.until) { fade(h.voice); h.voice = null; h.timer = 0; return; }
+      if (!h.voice || h.voice.done) h.voice = tool(name);
+      h.timer = setTimeout(again, 120);
+    };
+    again();
+  }
+
+  return { play, tool, hold };
 })();

@@ -676,12 +676,10 @@ body:not([data-page=about]) main {padding-bottom:clamp(70px,10vh,110px)}   /* ro
 .passport-view .flap .inside {position:absolute; inset:0; rotate:y 180deg; backface-visibility:hidden; border-radius:8px 0 0 8px;
   background:var(--grain) #EFE6D8; box-shadow:inset -14px 0 18px -12px rgb(26 13 11 / .4)}
 .passport-view .spread {translate:-25% 0}
-.passport-view .left {opacity:0}
-.passport-view.opened .spread {animation:passport-centre 1s var(--ease) .15s forwards}
-.passport-view.opened .flap {animation:open-passport 1s var(--ease) .15s forwards}
-.passport-view.opened .left {animation:passport-left 1s linear .15s forwards}
+.passport-view .left {opacity:1}   /* its words are there from the start, not only once the cover has passed */
+.passport-view.opened .spread {animation:passport-centre .5s var(--ease) forwards}
+.passport-view.opened .flap {animation:open-passport .5s var(--ease) forwards}
 @keyframes passport-centre {to {translate:0 0}}
-@keyframes passport-left {0%,52% {opacity:0} 53%,100% {opacity:1}}
 @media(max-width:760px), (prefers-reduced-motion:reduce) {
   .passport-view .spread, .passport-view.opened .spread {translate:none; animation:none}
   .passport-view .left, .passport-view.opened .left {opacity:1; animation:none}

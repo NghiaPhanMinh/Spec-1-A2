@@ -499,6 +499,7 @@ function paintStudio(sheet) {
       return r.done;
     }
     p.draw = () => {
+      if (typeof paperSounds !== 'undefined') paperSounds.hold('water-brush', !!painting && dialog.open);   // the brush, while the forest is painted in the studio
       if (painting) {
         const done = work(painting, STUDIO.frameBudget);
         if (painting.result) forest = painting.result;
