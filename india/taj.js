@@ -2,16 +2,16 @@
 // India: my generative piece (A2)
 //
 // MY PLAN
-// 1. Idea: the Taj Mahal built out of a woman's sari. Beautiful outside, tragic inside.
-//    It is a tomb for a woman who died giving birth. It stands for women all over India.
+// 1. Idea: the famous monuments of India, built out of a woman's saree. Everyone looks at the building, nobody asks about her.
+//    The Taj Mahal is a tomb for a woman who died giving birth. Behind the windows of the Hawa Mahal, women could see but not be seen.
 // 2. What repeats: Indian patterns on the fabric.
-// 3. What is different every time it opens? Which patterns and colours go where, the folds, the land.
-// 4. What moves: a hand makes the picture. The land is painted in watercolour, the Taj Mahal is sketched in pencil and
-//    filled in with crayon, and the last strokes bring out the patterns of the sari. The finished picture stays, with only the wind.
+// 3. What is different every time? The monument (seven of them, never the same twice in a row), the patterns, the colours, the folds, the land.
+// 4. What moves: a hand makes the picture. First a pencil sketch, then the land in wide wet strokes, then every piece of the
+//    monument in one loose colour, and at last the patterns of the saree with a small brush. The finished picture stays, with only the wind.
 // 5. Which of my group's tools do I use? Maxie's watercolour wash and torn edge.
 // 6. How it opens: the written card on the page, like the lake on our Iceland page. It plays only while it is open.
 //
-// Code written with AI help (Claude). "New" or a click on the picture = new fabrics, drawn again (?seed=7 in the URL gives the same one).
+// Code written with AI help (Claude). "New" = new fabrics, drawn again. A click on the picture turns the postcard over (postcard.js) (?seed=7 in the URL gives the same one).
 
 // CONFIG: the knobs that matter
 const CONFIG = {
@@ -24,7 +24,8 @@ const CONFIG = {
 };
 const W=1920,H=1080,CX=960,B=780;
 let S,ZH,ZV,PALE=[],RICH=[],STR=[],L={},MAIN,LOOK;
-let jobs=[],clock=0,washing=0,number=0;   // jobs = drawing still to do, clock = seconds into the animation, number = the saree's number
+let jobs=[],own=[],clock=0,washing=0,number=0;   // jobs = pictures of the page still to draw, own = steps of the visitor's picture, clock = seconds into the animation, number = the picture's number
+let painting=false,resting=false,layersOf=-1;   // painting = the visitor's picture is not on the page yet, resting = it only lies there, layersOf = the number of the saree in the layers
 const STILL=matchMedia('(prefers-reduced-motion: reduce)').matches;   // some people switch animation off
 
 // small helpers
@@ -41,7 +42,35 @@ const soft=(a,b,x)=>{ const k=min(1,max(0,(x-a)/(b-a)));return k*k*(3-2*k);};   
 const ZO={ fixed:true,torn:1,shade:.4 };
 
 const el=id=>document.getElementById(id),stage=el('stage'),asked=new URLSearchParams(location.search).get('seed');
-const newSeed=()=>asked === null ? floor(Math.random()*1000000) : Number(asked);
+// the number of a picture also says which monument it is: the rest after dividing by 7. So the same number always gives the same picture
+const of=seed=>MONUMENTS[seed % MONUMENTS.length],numberFor=k=>floor(Math.random()*140000)*MONUMENTS.length+k;
+// the browser remembers what it showed last, so a reload always brings other monuments (some browsers do not allow it, then it starts at 0)
+const remember=(key,change)=>{ let v=0;try { v=change(Number(localStorage.getItem(key)) || 0);localStorage.setItem(key,v);} catch (e) { v=change(floor(Math.random()*6));}return v;};
+const turn=remember('turn',last=>last+1) % 2*3,others=[1,2,3].sort(()=>Math.random()-.5);   // the three monuments on the page this time: 1 to 3, after a reload 4 to 6
+const free=[0,1,2,3].map(i=>i && i+3-turn);   // the four that do not lie there: one of these is for the visitor, never the same twice in a row
+// the two arts that share the postcard: the monuments (this file) and the Diwali sky (diwali.js)
+const SAREE={ name:'Your own saree creation',kind:'Saree',seed:()=>numberFor(free[remember('monument',last=>(last+1+floor(Math.random()*3)) % 4)]),label:'A famous monument of India, painted in the patterns of saree fabric' };
+const SKY={ name:'Colour the sky',kind:'Sky',seed:()=>Date.now()%1e9,label:'A Diwali sky full of brush strokes. Below it, women in brown sweep, cook, carry water and light the lamps' };   // the clock as a number: no sky comes back
+let art=SAREE;
+const newSeed=()=>asked === null ? art.seed() : Number(asked);
+// a card is clicked: the first time a new picture is painted, after that the visitor's own picture is still there
+function openArt(a) {
+  art=a;el('name').textContent=a.name;el('taj').ariaLabel=a.label;openView(stage);paper();
+  if (!a.kept) { Postcard.blank();prepare(newSeed());return;}
+  number=a.number;title();Postcard.restore(a.mail);resting=a === SKY || layersOf !== number;drawingContext.drawImage(a.kept,0,0);loop();
+}
+// the postcard is closed: what the visitor made is finished and goes onto the page, over the words of the card they clicked.
+// The idea and the way it works come from our Afghanistan page (pin() in studio.js, by jjadeu)
+function pin() {
+  own.length=0;if (!painting) return;
+  painting=false;
+  if (art === SKY) Diwali.finish(drawingContext);
+  else { clock=max(clock,END+.1);show(clock);}
+  const copy=(w,h)=>{ const v=document.createElement('canvas');v.width=w;v.height=h;return v;},card=el(art === SKY ? 'sky' : 'open');
+  if (!art.kept) { art.kept=copy(W,H);card.prepend(copy(1200,round(1200*card.offsetHeight/card.offsetWidth)));card.classList.add('made');}
+  art.kept.getContext('2d').drawImage(drawingContext.canvas,0,0);art.number=number;art.mail=Postcard.state();
+  Postcard.small(card.querySelector('canvas'),art.kept);card.ariaLabel='Your picture: '+el('number').textContent+'. Open it again';
+}
 function setup() {
   const cnv=createCanvas(W,H);
   pixelDensity(1);cnv.parent('taj');noLoop();
@@ -49,37 +78,44 @@ function setup() {
   const eye=new IntersectionObserver(es=>es.forEach(e=>{
     if (e.isIntersecting) { eye.unobserve(e.target);pictures(e.target);}
   }),{ rootMargin:'600px' });
-  document.querySelectorAll('.postcard, .cluster').forEach(b=>eye.observe(b));
-  el('open').onclick=()=>{ openView(stage);paper();prepare(newSeed());};
-  el('again').onclick=el('taj').onclick=()=>{ if (!jobs.length) { washing=14;prepare(newSeed());}};
-  el('take').onclick=()=>{ if (!jobs.length) saveCanvas('saree-'+number,'png');};
+  document.querySelectorAll('.postcard, .cluster, .night').forEach(b=>eye.observe(b));
+  el('open').onclick=()=>openArt(SAREE);el('sky').onclick=()=>openArt(SKY);
+  el('again').onclick=()=>{ if (!jobs.length && !own.length && !Postcard.isBusy()) { washing=14;prepare(newSeed());}};
+  el('take').onclick=()=>{ if (!jobs.length && !own.length) Postcard.keep(number);};
+  stage.addEventListener('close',pin);
 }
-// the pictures on the page: one painted land, and the finished Taj Mahal in different fabrics (data-saree = its number)
+// the pictures on the page: finished Diwali skies (data-sky = the number, empty = another one every time), or one painted land with
+// finished monuments: data-monument = which one, empty = three others after every reload. Every time in another saree
 function pictures(board) {
-  layers();jobs.push(()=>fresh(31,LAYERS),landscape,finish);
-  board.querySelectorAll('canvas').forEach(p=>jobs.push(
-    ()=>{ fresh(Number(p.dataset.saree),['bld','pallu']);makePatterns();},building,makePallu,
-    ()=>{
-      const c=drawingContext;
-      ['sky','hills','trees','fields','bld','ground','pallu','over'].forEach(k=>c.drawImage(L[k].canvas,0,0));
-      p.getContext('2d').drawImage(c.canvas,0,0,p.width,p.height);p.style.background='none';
-    }));
+  const keep=p=>{ p.getContext('2d').drawImage(drawingContext.canvas,0,0,p.width,p.height);p.style.background='none';},skies=board.querySelectorAll('[data-sky]');
+  skies.forEach(p=>jobs.push(...Diwali.steps(Number(p.dataset.sky) || SKY.seed(),true),()=>{ Diwali.draw(drawingContext);keep(p);}));
+  if (skies.length) { loop();return;}
+  layers();jobs.push(()=>{ layersOf=-1;fresh(31,LAYERS);},landscape,finish);
+  board.querySelectorAll('[data-monument]').forEach((p,i)=>{
+    const k=p.dataset.monument === '' ? turn+others[i] : Number(p.dataset.monument);
+    if (p.dataset.monument === '') p.parentElement.dataset.closer=p.parentElement.ariaLabel=MONUMENTS[k].line;
+    jobs.push(()=>{ MON=MONUMENTS[k];layersOf=-1;fresh(numberFor(k),['bld','pallu','ground']);makePatterns();planting(MON.plants);},building,makePallu,
+      ()=>{ ['sky','hills','trees','fields','bld','ground','pallu','over'].forEach(n=>drawingContext.drawImage(L[n].canvas,0,0));keep(p);});
+  });
   loop();
 }
 const paper=()=>{ drawingContext.fillStyle=PAPER;drawingContext.fillRect(0,0,W,H);};
 const layers=()=>{ if (!L.sky) { LAYERS.forEach(k=>L[k]=mk(W,H));S=mk(W,H);}};
 // the same seed gives the same saree
 const fresh=(seed,list)=>{ randomSeed(seed);noiseSeed(seed);times(5,()=>random());list.forEach(k=>L[k].clear());[...PALE,...RICH,ZH,ZV].forEach(g=>g && g.remove());PALE=[];RICH=[];ZH=ZV=null;makeFolds();};   // (p5 stops if the same fabric is removed twice)
+const title=()=>{ el('number').textContent=(art === SAREE ? of(number).name+', '+of(number).city+'. ' : '')+art.kind+' no. '+number;};
 // a new picture, in small steps (one per frame) so the page never freezes
 function prepare(seed) {
-  layers();number=seed;el('number').textContent='Saree no. '+seed;
-  jobs.push(()=>fresh(seed,LAYERS),makePatterns,landscape,building,makePallu,finish,...DRAWING,()=>{ clock=STILL ? END+3 : 0;});
-  loop();
+  number=seed;title();Postcard.fresh(seed,art.kind);painting=resting=false;
+  if (art === SKY) own=Diwali.steps(seed);
+  else { layers();own=[()=>{ MON=of(seed);layersOf=seed;fresh(seed,LAYERS);},makePatterns,landscape,()=>planting(MON.plants),building,makePallu,finish,...DRAWING,()=>{ clock=STILL ? END+3 : 0;}];}
+  own.push(()=>{ painting=true;});loop();
 }
 function draw() {
   if (washing) { washing--;drawingContext.fillStyle=rgba(PAPER,.25);drawingContext.fillRect(0,0,W,H);return;}   // the old picture washes away
-  if (jobs.length) { paper();jobs.shift()();return;}
-  if (!stage.open) { noLoop();return;}
+  if (jobs.length || own.length) { paper();(jobs.length ? jobs : own).shift()();if (resting) drawingContext.drawImage(art.kept,0,0);return;}
+  if (!stage.open || resting) { noLoop();return;}
+  if (art === SKY) { if (Diwali.draw(drawingContext)) noLoop();return;}   // a finished sky stays
   clock += min(deltaTime,50)/1000*CONFIG.speed;
   show(clock);
   if (STILL) noLoop();
@@ -88,14 +124,14 @@ function draw() {
 function show(t) {
   const c=drawingContext,wind=CONFIG.wind*(STILL ? 0 : soft(END-3,END+2,t)),sway=(y,a,f)=>a*sin(t*f+y*.011),done=t > END;
   paintLand(c,t);
-  const [bld,pal]=done ? [L.bld.canvas,L.pallu.canvas] : drawTaj(t);
+  const [bld,pal]=done ? [L.bld.canvas,L.pallu.canvas] : paintMonument(t);
   // (loops need their { } here: the p5 editor adds its own line before every loop)
   if (wind) {
-    for (let y=96;y < B;y += 3) { c.drawImage(bld,260,y,1400,3,260+wind*(B-y)/(B-96)*(sway(y,.6,.9)+sway(y,.4,.4)),y,1400,3);}
+    for (let y=96;y < B;y += 4) { c.drawImage(bld,380,y,1160,4,380+wind*(B-y)/(B-96)*(sway(y,.6,.9)+sway(y,.4,.4)),y,1160,4);}
   } else c.drawImage(bld,0,0,W,B,0,0,W,B);
   c.drawImage(bld,0,B,W,H-B,0,B,W,H-B);
-  c.drawImage(paint(L.ground,LAND.ground,t),0,0);
-  for (let y=762;y < H;y += 3) { c.drawImage(pal,400,y,1120,3,400+7/3*wind*max(0,y-790)/300*sway(y,1,1.1),y,1120,3);}
+  uncover(c,COATS.plants,t);
+  for (let y=762;y < H;y += 4) { c.drawImage(pal,400,y,1120,4,400+7/3*wind*max(0,y-790)/300*sway(y,1,1.1),y,1120,4);}
   c.globalAlpha=soft(0,4,t);c.drawImage(L.over.canvas,0,0);c.globalAlpha=1;
 }
 

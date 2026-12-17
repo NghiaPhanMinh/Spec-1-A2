@@ -1,19 +1,29 @@
 // India: builds the page around the text in index.html.
-// Layout and tools come from our group's site (NghiaPhanMinh/Spec-1-A2): paper edge, tape, tucked notes.
+// Layout and tools come from our group's site (NghiaPhanMinh/Spec-1-A2): paper edge, clips, tape, tucked notes.
 
-// ---------- inside the group's notebook: no paper of its own, and the frame as tall as this page ----------
-let frame = null;
+// ---------- inside the group's notebook: no paper of its own ----------
+// The frame is as tall as this page and reaches over the whole folder, so a small piece can also be carried off the paper.
+let frame = null, beside = null;   // beside = how far the frame reaches past the page on each side
 try { if (parent.document.querySelector('.folder')) frame = window.frameElement; } catch (e) {}   // only the notebook has a .folder
 if (frame) {
   document.documentElement.classList.add('in-notebook');
-  frame.style.aspectRatio = 'auto';
-  new ResizeObserver(() => requestAnimationFrame(() => { frame.style.height = document.body.offsetHeight + 'px'; })).observe(document.body);
+  const main = frame.parentElement;
+  const spread = () => requestAnimationFrame(() => {
+    const page = main.getBoundingClientRect(), all = parent.document.body.getBoundingClientRect();
+    beside = { top: page.top - all.top, right: all.right - page.right, bottom: all.bottom - page.bottom + parseFloat(parent.getComputedStyle(main).paddingBottom), left: page.left - all.left };
+    document.documentElement.style.padding = [beside.top, beside.right, beside.bottom, beside.left].map(v => v + 'px').join(' ');
+    Object.assign(frame.style, { aspectRatio: 'auto', top: -beside.top + 'px', left: -beside.left + 'px', width: all.width + 'px',
+      height: document.body.offsetHeight + beside.top + beside.bottom + 'px', marginBottom: -beside.top - beside.bottom + 'px' });
+  });
+  new ResizeObserver(spread).observe(document.body);
+  parent.addEventListener('resize', spread);
+  window.addEventListener('pagehide', () => parent.removeEventListener('resize', spread));
 }
 
 // the same number always gives the same wobble, from 0 to 1
 const wobble = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
 
-// ---------- sheets: paper behind the text, then tape on sticky notes ----------
+// ---------- sheets: paper behind the text, then a clip or tape ----------
 const add = (parent, kind) => { const i = document.createElement('i'); i.className = kind; parent.append(i); return i; };
 
 document.querySelectorAll('.leaf').forEach((leaf, n) => {
@@ -26,6 +36,7 @@ document.querySelectorAll('.leaf').forEach((leaf, n) => {
   paper.className = 'paper';
   words.prepend(paper);
   tornEdge(add(paper, ''), 4, n * 37 + 5);
+  add(words, 'clip');
 });
 
 // the uneven edge of torn paper. seed: the same number gives the same edge
@@ -45,7 +56,7 @@ function tornEdge(el, depth, seed) {
   })).observe(el);
 }
 
-// ---------- papers that open: the clipping, the wedding card and the RG Kar file ----------
+// ---------- papers that open: the clipping, the wedding card, the RG Kar file and the equality slip ----------
 document.querySelectorAll('.cols').forEach(cols => Array.from({ length: cols.closest('.front') ? 12 : 6 }, (_, i) => { add(cols, '').style.width = 70 + wobble(i + 3) * 30 + '%'; }));   // grey lines instead of an article
 document.querySelector('.tally').innerHTML = Array.from({ length: 81 }, (_, i) => {   // 81 marks in groups of five, every fifth one lies across
   const group = Math.floor(i / 5), n = i % 5, left = group % 5 * 11.6, top = Math.floor(group / 5) * 13.4, w = k => (wobble(i * 3 + k) - .5) * 1.1;
@@ -62,21 +73,17 @@ document.querySelectorAll('[data-open]').forEach(piece => {
   const turn = on => { button.firstChild.data = words[+paper.classList.toggle('opened', on)]; };
   piece.prepend(paper.querySelector('.cover').cloneNode(true));   // closed, it also lies on the page
   paper.onclick = button.onclick = () => turn();
-  piece.onclick = () => {
-    turn(false); openView(view);
-    if (paper.matches('.file')) setTimeout(() => turn(view.open), 650);   // the RG Kar page comes out by itself
-  };
+  piece.onclick = () => { turn(false); openView(view); };   // it comes closer, still closed
 });
 document.querySelectorAll('.news').forEach((half, n) => tornEdge(half, 4, n * 53 + 11));
-document.querySelector('.lift').onclick = e => { const slip = e.currentTarget; slip.setAttribute('aria-expanded', slip.classList.toggle('opened')); };
 
 // ---------- the opened views: the art and the clipping ----------
 // The notebook shows this page in one very tall frame, so a view has to sit on the part that is on the screen.
 function fitView(view) {
   if (!frame) return;
-  const r = frame.getBoundingClientRect(), top = Math.max(0, r.top);
-  view.style.setProperty('--top', top - r.top + 'px');
-  view.style.setProperty('--tall', Math.min(r.bottom, parent.innerHeight) - top + 'px');
+  const r = frame.getBoundingClientRect(), top = Math.max(0, r.top + beside.top);
+  const place = { top: top - r.top, tall: Math.min(r.bottom - beside.bottom, parent.innerHeight) - top, left: beside.left, across: document.body.clientWidth };
+  Object.entries(place).forEach(([name, v]) => view.style.setProperty('--' + name, v + 'px'));
 }
 const holdPage = on => { (frame ? parent : window).document.documentElement.style.overflow = on ? 'hidden' : ''; };   // the page behind stays still
 function openView(view) { fitView(view); view.showModal(); view.scrollTop = 0; holdPage(true); }
@@ -94,12 +101,11 @@ window.addEventListener('resize', () => document.querySelectorAll('.stage[open]'
   const show = n => {
     now = (n + things.length) % things.length;
     const thing = things[now], twin = thing.cloneNode(true), tone = getComputedStyle(thing).getPropertyValue('--tone');
-    twin.querySelectorAll('.tape').forEach(strip=>strip.remove());
     ['id', 'data-closer', 'tabindex', 'role', 'aria-label', 'style'].forEach(name => { twin.removeAttribute(name); });
-    twin.classList.remove('piece', 'postcard', 'custom', 'cost', 'flag');   // no drag, no place on the page
+    twin.classList.remove('piece', 'postcard', 'custom', 'cost', 'flag', 'night');   // no drag, no place on the page
     if (tone) { twin.style.setProperty('--tone', tone); }
     const pixels = thing.querySelector('canvas'), flat = twin.querySelector('canvas');
-    if (flat) { ['id', 'data-saree'].forEach(name => { flat.removeAttribute(name); }); flat.getContext('2d').drawImage(pixels, 0, 0); }
+    if (flat) { ['id', 'data-monument', 'data-sky'].forEach(name => { flat.removeAttribute(name); }); flat.getContext('2d').drawImage(pixels, 0, 0); }
     exhibit.replaceChildren(twin);
     view.querySelector('.which').textContent = 'Document ' + (now + 1) + ' of ' + things.length;
     view.querySelector('.about').textContent = thing.dataset.closer;
@@ -117,7 +123,7 @@ window.addEventListener('resize', () => document.querySelectorAll('.stage[open]'
   view.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { show(now - 1); } if (e.key === 'ArrowRight') { show(now + 1); } });
 }
 
-// ---------- every .piece can be dragged anywhere on the page, even over the title ----------
+// ---------- every .piece can be dragged anywhere, also over the title and past the edge of the page ----------
 // The motion is the one of the small notes on our Afghanistan page: it follows the hand exactly, the last one
 // touched lies on top, and when it is let go it slides on a little before it settles.
 const pieces = document.querySelectorAll('.piece'), calm = matchMedia('(prefers-reduced-motion: reduce)'), outside = frame ? parent : window;
@@ -126,9 +132,9 @@ const forget = [];
 matchMedia('(max-width:640px)').onchange = () => forget.forEach(f => f());   // the phone has its own places
 
 pieces.forEach(piece => {
-  let at = [0, 0], grip = null, start, hand, room, trail = [], far = 0, slide = 0, creep = 0;   // at = how far it lies from its place, in % of the page width
+  let at = [0, 0], grip = null, start, hand, trail = [], far = 0, slide = 0, creep = 0;   // at = how far it lies from its place, in % of the page width
   const move = (x, y) => {
-    at = [x, y].map((v, i) => Math.min(room[i][1], Math.max(room[i][0], v)) / unit);   // never lost off the page
+    at = [x / unit, y / unit];
     piece.style.translate = at.map(v => v + 'cqw').join(' ');
   };
   const follow = () => move(hand[0] - grip[0], hand[1] - grip[1]);
@@ -139,8 +145,7 @@ pieces.forEach(piece => {
     if (e.button) return;
     cancelAnimationFrame(slide);
     unit = document.body.clientWidth / 100;
-    const [x, y] = at.map(v => v * unit), me = piece.getBoundingClientRect(), all = document.body.getBoundingClientRect();
-    room = [[x + all.left - me.left, x + all.right - me.right], [y + all.top - me.top, y + all.bottom - me.bottom]];
+    const [x, y] = at.map(v => v * unit);
     start = hand = [e.pageX, e.pageY]; grip = [e.pageX - x, e.pageY - y]; trail = []; far = 0;
     piece.setPointerCapture(e.pointerId);
     piece.style.zIndex = ++front;
@@ -174,7 +179,9 @@ pieces.forEach(piece => {
     const glide = time => {
       const dt = Math.min(32, time - before), keep = .87 ** (dt / 16);
       before = time; move(at[0] * unit + vx * dt, at[1] * unit + vy * dt); vx *= keep; vy *= keep;
-      if (Math.hypot(vx, vy) > .02) slide = requestAnimationFrame(glide);
+      const me = piece.getBoundingClientRect(), all = document.documentElement.getBoundingClientRect();
+      const gone = Math.min(me.right - all.left, all.right - me.left, me.bottom - all.top, all.bottom - me.top) < 60;   // a throw alone never takes it out of sight, a hand can
+      if (Math.hypot(vx, vy) > .02 && !gone) slide = requestAnimationFrame(glide);
     };
     slide = requestAnimationFrame(glide);
   };

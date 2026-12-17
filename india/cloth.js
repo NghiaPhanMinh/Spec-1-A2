@@ -68,6 +68,7 @@ function drape(tg,o) {
   times(N+1,i=>pl.push([xr(1-i/N)+jg(i+99,am),y0+(y1-y0)*(1-i/N)]));
   times(nb+1,i=>pl.push([lerp(xr(0),xl(0),i/nb),y0+jg(i+150,am*.5)]));
   const wp=o.mask || (o.horiz ? pl.map(p=>[p[1],p[0]]) : pl),xs=wp.map(p=>p[0]),ys=wp.map(p=>p[1]);
+  if (tg === L.bld) SHAPES.push(o.mask || Array.from({ length:30 },(_,i)=>{ const t=(i < 15 ? i : 29-i)/14;return [(i < 15 ? xl : xr)(t),lerp(y0,y1,t)];}));
   const bx0=max(0,floor(M.min(...xs))-2),by0=max(0,floor(M.min(...ys))-2),bx1=min(W,ceil(M.max(...xs))+2),by1=min(H,ceil(M.max(...ys))+2),bw=bx1-bx0,bh=by1-by0;
   c.clearRect(bx0,by0,bw,bh);c.save();path(c,wp);c.clip();c.save();
   if (o.horiz) c.transform(0,1,1,0,0,0);

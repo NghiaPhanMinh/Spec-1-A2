@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>India</title>
     <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css">
   </head>
   <body>
     <article>
@@ -31,10 +31,10 @@
           <p>Next to those notes sits the RG Kar file, and I can't put it down and can't get through it either. She was thirty-one, a trainee doctor who'd worked thirty-six hours with no proper rest room, so on 9 August 2024 she lay down in her hospital's seminar room, the one place she should have been safe enough to close her eyes for a bit. She was raped and killed there.</p>
         </div>
 
-        <figure class="piece postcard" data-closer="The Taj Mahal, made from the patterns of a saree. It looks like a palace. It is a tomb."><canvas width="720" height="405" data-saree="40"></canvas><i class="tape"></i></figure>
-        <aside class="piece note custom" data-closer="What I kept thinking while I read about child marriage."><span>i'm so tired of being told it's <b>tradition</b>.</span></aside>
+        <figure class="piece postcard" data-closer="The Taj Mahal, made from the patterns of a saree. It looks like a palace. It is a tomb."><canvas width="1280" height="720" data-monument="0"></canvas><i class="tape"></i></figure>
+        <aside class="piece note custom" data-closer="What I kept thinking while I read about child marriage."><span>i'm so tired of being told it's <b>tradition</b>.</span><i class="clip"></i></aside>
 
-        <div class="leaf sticky left piece">
+        <div class="leaf sticky left">
           <p>Before sharing the post-mortem findings, staff called her parents and said it was suicide.</p>
         </div>
 
@@ -49,27 +49,33 @@
           <p>Rs 16 lakh to punish a girl's family for saying no, and Rs 17 lakh offered to parents whose daughter was murdered at work,</p>
         </div>
 
-        <div class="leaf sticky rose right piece">
+        <figure class="piece night" data-closer="Another night, another sky. The women are still doing the same work."><canvas width="960" height="540" data-sky=""></canvas><i class="tape"></i></figure>   <!-- a small Diwali sky, another one after every reload -->
+
+        <div class="leaf sticky rose right">
           <p>and I honestly don't know what anyone thought money like that was supposed to fix, while they're still asking who else was in that room.</p>
         </div>
 
-        <aside class="piece note cost" data-closer="Rs 16 lakh was the price the panchayat put on Santadevi saying no."><span>why does a girl's <b>no</b> always cost so much?</span></aside>
+        <aside class="piece note cost" data-closer="Rs 16 lakh was the price the panchayat put on Santadevi saying no."><span>why does a girl's <b>no</b> always cost so much?</span><i class="clip"></i></aside>
 
         <div class="leaf left">
           <p>Looking back over everything I brought home from India, it feels like neither end of a woman's life is ever really left alone. The whole thing just leaves a bitter, heavy quiet aftertaste behind.</p>
         </div>
 
-        <!-- my generative art. Finished ones (data-saree = which fabric). The written card opens the art, and only then does it play. -->
+        <!-- my generative art: three monuments of India in saree fabric, others after every reload (taj.js also writes their captions). The written card opens the art, and only then does it play. -->
         <div class="cluster">
-          <figure class="piece" data-closer="The Taj Mahal was built for Mumtaz Mahal. She died in 1631, giving birth to her fourteenth child."><canvas width="720" height="405" data-saree="10"></canvas><i class="tape"></i></figure>
-          <figure class="piece" data-closer="The same building in another saree. Every one is drawn by code, with its own patterns and colours."><canvas width="720" height="405" data-saree="18"></canvas><i class="tape"></i></figure>
-          <figure class="piece" data-closer="Beautiful from far away. You have to come closer to see what it is for."><canvas width="800" height="450" data-saree="12"></canvas></figure>
-          <button class="piece card" id="open">Your own<br>saree creation<i class="tape"></i></button>
-          <button class="piece lift" aria-expanded="false">
-            <span class="slip"><small>Gender equality in India</small><b class="data">64.5%</b><span>131st out of 145 countries</span><span class="fine">World Economic Forum, 2026</span><em>so why is nothing changing?</em></span>
-            <span class="lid"><span class="slip"><b>How equal<br>is India?</b><small>Lift to see</small><i class="tape"></i></span></span>
-          </button>
-          <button class="piece report" data-open="clipping" aria-label="Open the newspaper clipping about Santadevi"></button>
+          <figure class="piece" data-closer="A famous monument of India, painted in the patterns of a saree."><canvas width="1280" height="720" data-monument=""></canvas><i class="tape"></i></figure>
+          <figure class="piece" data-closer="A famous monument of India, painted in the patterns of a saree."><canvas width="1280" height="720" data-monument=""></canvas><i class="tape"></i></figure>
+          <figure class="piece" data-closer="A famous monument of India, painted in the patterns of a saree."><canvas width="1280" height="720" data-monument=""></canvas><i class="clip"></i></figure>
+          <button class="piece card" id="open"><span>Your own<br>saree creation</span><i class="tape"></i></button>
+          <button class="piece lift" data-open="equal" aria-label="Open the slip: how equal is India?"></button>
+          <button class="piece report" data-open="clipping" aria-label="Open the newspaper clipping about Santadevi"><i class="clip"></i></button>
+        </div>
+
+        <!-- my second generative art: the Diwali sky (diwali.js). One finished sky (data-sky = its number), and the card that opens it -->
+        <div class="cluster sky">
+          <figure class="piece" data-closer="Everyone looks up at the Diwali sky. The women below are still working."><canvas width="1280" height="720" data-sky="72"></canvas><i class="tape"></i></figure>
+          <button class="piece card" id="sky"><span>Colour<br>the sky</span><i class="tape"></i></button>
+          <figure class="piece" data-closer="The sky is different every night. The work below it never is."><canvas width="1280" height="720" data-sky=""></canvas><i class="tape"></i></figure>   <!-- another sky after every reload -->
         </div>
 
       </div>
@@ -77,10 +83,28 @@
 
     <!-- the opened art -->
     <dialog class="stage" id="stage" aria-labelledby="name">
-      <div class="print"><div id="taj" role="img" aria-label="A Taj Mahal, painted and drawn in the patterns of saree fabric"></div></div>
+      <!-- a postcard: the art on the front, the back to write on (postcard.js) -->
+      <div class="mail"><div class="pc-card">
+        <div class="pc-front" role="button" tabindex="0" aria-label="Turn the postcard over"><canvas class="pc-border" aria-hidden="true"></canvas><div id="taj" role="img" aria-label="A famous monument of India, painted in the patterns of saree fabric"></div></div>
+        <div class="pc-back" inert>
+          <canvas class="pc-border" aria-hidden="true"></canvas>
+          <p class="pc-head" aria-hidden="true">Post card</p>
+          <textarea class="pc-message" aria-label="Your note" maxlength="600" placeholder="Write to a daughter, a sister, a friend, or the girl you once were…"></textarea>
+          <p class="pc-place" aria-hidden="true"></p>
+          <div class="pc-stamp"></div>
+          <label class="pc-line pc-to"><span>To</span><input type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="someone you love"></label>
+          <label class="pc-line pc-from"><span>From</span><input type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="your name"></label>
+          <p class="pc-cta">Let her choose the day.<br>Let her own the night.</p>
+        </div>
+      </div></div>
       <div>
         <h2 id="name">Your own saree creation</h2>
         <p class="quiet" id="number"></p>
+        <button data-stroke class="pc-turn" id="turn">Turn it over and write</button>
+        <div class="pc-word" hidden>
+          <h3>Write it down</h3>
+          <p>Santadevi was eleven months old when they married her, and sixteen when she said no. A doctor in Kolkata worked thirty-six hours, lay down to rest, and never came home. One was never asked. One was never safe. Write to someone you care about: what you believe, what you have seen, what has to change.</p>
+        </div>
         <div class="tools"><button data-stroke id="again">New</button><button data-stroke id="take">Take the piece</button></div>
         <button data-stroke class="back">Back</button>
       </div>
@@ -106,11 +130,12 @@
             <p>Santadevi</p>
           </div>
         </div></div>
+        <i class="clip"></i>
       </div>
       <div>
         <h2 id="report">One of the old reports</h2>
         <p class="quiet">about Santadevi</p>
-        <div class="tools"><button data-stroke autofocus data-words="Fold">Unfold</button></div>
+        <div class="tools"><button data-stroke autofocus data-words="Click to fold">Click to unfold</button></div>
         <button data-stroke class="back">Back</button>
       </div>
     </dialog>
@@ -136,12 +161,25 @@
         <h2 id="wedding-name">The wedding card</h2>
         <p class="about">Not a real invitation. I made it from what happened to Santadevi. Open it for how many girls it still happens to.</p>
         <p class="sources"><a href="https://www.oneindia.com/india/child-marriage-rate-drops-in-india-national-family-health-survey-8103343.html" target="_blank" rel="noopener">National Family Health Survey 6, 2023-24 ↗</a></p>
-        <div class="tools"><button data-stroke autofocus data-words="Close it">Open it</button></div>
+        <div class="tools"><button data-stroke autofocus data-words="Click to close">Click to open</button></div>
         <button data-stroke class="back">Back</button>
       </div>
     </dialog>
 
-    <!-- the RG Kar file: the page slides up out of its pocket, lies down on top of it, then 81 marks are drawn -->
+    <!-- the gender equality slip: .cover is the pink flap, which folds up to show the slip under it -->
+    <dialog class="stage" id="equal" aria-labelledby="equal-name">
+      <div class="lift opens">
+        <span class="slip"><small>Gender equality in India</small><b class="data">64.5%</b><span>131st out of 145 countries</span><span class="fine">World Economic Forum, 2026</span><em>so why is nothing changing?</em></span>
+        <span class="lid cover"><span class="slip"><b>How equal<br>is India?</b><small>Lift to see</small><i class="tape"></i></span></span>
+      </div>
+      <div>
+        <h2 id="equal-name">How equal is India?</h2>
+        <div class="tools"><button data-stroke autofocus data-words="Click to close">Click to open</button></div>
+        <button data-stroke class="back">Back</button>
+      </div>
+    </dialog>
+
+    <!-- the RG Kar file: the page lies in its pocket, and a click slides it out; 81 marks are then drawn -->
     <dialog class="stage" id="rgkar" aria-labelledby="rgkar-name">
       <div class="file opens">
         <div class="page">
@@ -157,7 +195,7 @@
         <h2 id="rgkar-name">The RG Kar file</h2>
         <p class="about">Hers was the case everyone heard about. This is one ordinary day in the same year. Cases where she is also killed are counted on a separate list.</p>
         <p class="sources"><a href="https://theprint.in/india/ncrb-report-out-crimes-against-women-saw-minor-dip-in-2024-maximum-cases-were-cruelty-by-husband/2924248/" target="_blank" rel="noopener">Crime in India 2024, NCRB ↗</a></p>
-        <div class="tools"><button data-stroke autofocus data-words="Put it back">Take it out</button></div>
+        <div class="tools"><button data-stroke autofocus data-words="Click to put back">Click to inspect</button></div>
         <button data-stroke class="back">Back</button>
       </div>
     </dialog>
@@ -191,14 +229,17 @@
     </dialog>
 
     <script src="https://nghiaphanminh.github.io/Spec-1-A2/custom/hover-stroke.js"></script>     <!-- our group's pencil line under a word (data-stroke) -->
-    <script src="sketch.js?v=3"></script>     <!-- builds the sheets -->
-    <!-- my generative art: the Taj Mahal drawn from saree fabric -->
+    <script src="sketch.js"></script>     <!-- builds the sheets -->
+    <!-- my generative art: monuments of India painted in saree fabric, and the Diwali sky -->
     <script src="flag.js"></script>
     <script src="patterns.js"></script>
     <script src="cloth.js"></script>
     <script src="scene.js"></script>
+    <script src="monuments.js"></script>
     <script src="drawing.js"></script>
-    <script src="taj.js"></script>
+    <script src="postcard.js"></script>     <!-- the card round the art: border, stamp, writing -->
+    <script src="diwali.js"></script>     <!-- the second art: the Diwali sky -->
+    <script src="taj.js"></script>     <!-- starts and shows both arts -->
     <script defer src="https://nghiaphanminh.github.io/Spec-1-A2/custom/paper-selection.js"></script>   <!-- the highlighter of the whole site -->
   </body>
 </html>

@@ -1,217 +1,192 @@
 // noprotect
-// India, part 4: how the picture is drawn
-// First the land paints itself in watercolour. Then the Taj Mahal is drawn by hand, in three coats on the same spot:
-// a pencil sketch, crayon strokes that each take their colour from the cloth under them, and a last coat that brings out the real patterns.
+// India, part 5: how the picture is painted
+// 1 a pencil sketch, 2 the land in wide wet strokes, 3 the monument in loose washes of colour, 4 the patterns of the saree with a smaller brush.
+// The finished picture is ready before the first stroke; the brush only uncovers it. Every stroke is a bundle of hairs, so its edges are rough.
+// Wet paint is darker, creeps a little into the paper, and dries.
 
-// ---------- watercolour that paints itself ----------
-// every layer has a small map that says when the paint reaches each spot
-const MW=480,MH=270,LAND={},END=17;
-let DRY;
-const small=()=>{ const v=document.createElement('canvas');v.width=MW;v.height=MH;return v.getContext('2d');};
-const MASK=small(),RIM=small(),MI=MASK.createImageData(MW,MH),RI=RIM.createImageData(MW,MH),MP=new Uint32Array(MI.data.buffer),RP=new Uint32Array(RI.data.buffer);
-// fn(x,y) = second when the paint arrives there; edge = how wet and slow the front is, in seconds
-function arrive(name,edge,rough,fn) {
-  const n=field(MW,MH,[[60,1],[18,.6],[5,.35],[2,.15]]),map=new Float32Array(MW*MH);let first=99,last=0;
-  times(MH,y=>{ for (let x=0;x < MW;x++) { const i=y*MW+x;map[i]=max(0,fn(x*4,y*4)+n[i]*rough);first=min(first,map[i]);last=max(last,map[i]);}});
-  LAND[name]=[map,last+edge,edge,first];
-}
-// the layer as it looks after t seconds: a soft front, a darker wet rim behind it, then it dries
-function paint(layer,[map,dry,edge,first],t) {
-  if (t <= first) return L.none.canvas;       // nothing yet
-  if (t >= dry) return layer.canvas;          // all dry
-  map.forEach((m,i)=>{
-    const d=(t-m)/edge;
-    MP[i]=d <= 0 ? 0 : d >= 1 ? 0xff000000 : ((d*(1.9-.9*d)*255)|0) << 24;
-    RP[i]=d <= 0 || d >= 1 ? 0x142848 : ((d < .25 ? d*4 : (1-d)/.75)*105|0) << 24 | 0x142848;
-  });
-  MASK.putImageData(MI,0,0);RIM.putImageData(RI,0,0);
-  const c=dc(L.tmp);c.imageSmoothingQuality='medium';
-  c.globalCompositeOperation='copy';c.drawImage(layer.canvas,0,0);
-  c.globalCompositeOperation='source-atop';c.drawImage(RIM.canvas,0,0,W,H);
-  c.globalCompositeOperation='destination-in';c.drawImage(MASK.canvas,0,0,W,H);
-  c.globalCompositeOperation='source-over';
-  return L.tmp.canvas;
-}
-function startPainting() {
-  const c=dc(L.back);c.fillStyle=PAPER;c.fillRect(0,0,W,H);DRY=[];
-  // broad brush strokes, left then right, down the sky
-  const strokes=(y0,h,t0,each,len)=>(x,y)=>{ const r=max(0,floor((y-y0)/h+.12*sin(x*.006+y0)));return t0+r*each+(r%2 ? W-x : x)/W*len;};
-  arrive('sky',1.5,.9,strokes(0,170,0,.45,1.5));
-  arrive('hills',1.1,.8,(x,y)=>2+x/W*1.5+(800-y)/800*.5);
-  const tr=[[30,0],[190,.25],[345,.5],[470,.75],[1450,.85],[1575,.6],[1730,.35],[1890,.1]];
-  arrive('trees',.9,.7,(x,y)=>3+M.min(...tr.map(([a,t])=>t+dist(x,y,a,770)/260)));
-  arrive('fields',1.1,.8,strokes(816,90,4,.4,1.1));
-  arrive('ground',.6,.3,(x,y)=>{ const s=constrain((abs(x-CX)-262)/230,0,1);return 5.1+s*.8+(876+196*pow(s,1.2)-y)/300;});
-}
-function paintLand(c,t) {
-  const wet=['sky','hills','trees','fields'].filter(k=>!DRY.includes(k));
-  wet.forEach(k=>{ if (t >= LAND[k][1]) { dc(L.back).drawImage(L[k].canvas,0,0);DRY.push(k);}});   // dry: it stays on the paper
-  c.drawImage(L.back.canvas,0,0);
-  wet.forEach(k=>{ if (!DRY.includes(k)) c.drawImage(paint(L[k],LAND[k],t),0,0);});
-}
+const END=21;
+let COATS={},LINES=[],SKETCH,OUT,TOOTH;
 
-// ---------- the shapes of the building and the path, as polygons a little bigger than the real thing ----------
-// angles are the direction of the strokes, in degrees from the left; the left half is the mirror image of the right half
-const mir=p=>p.map(([x,y])=>[2*CX-x,y]);
-const block=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
-const half=y=>(72+(CONFIG.palluW-72)*pow(max(0,(y-780)/300),1.25))/2;   // half the width of the path, without its noise
-function parts() {
-  const R=(a,b,y0,y1)=>block(CX+a,y0,CX+b,y1),yb=B+4;
-  const hat=(cx,by,k)=>{ const a=46*k+6,b=26*k+6,m=by-69*k-6,top=by-120*k-8;return [[cx-a,by+4],[cx-a,m],[cx-b,m],[cx-b,top],[cx+b,top],[cx+b,m],[cx+a,m],[cx+a,by+4]];};
-  const tw=[[352,.88],[440,1]],dm=Array.from({ length:17 },(_,i)=>[CX-dprof(i/16)-8,B-588+i*13.5]);
-  const ys=Array.from({ length:16 },(_,i)=>758+i*22),wide=y=>half(y)+8+25*max(0,(y-780)/300);
-  const part=(s,a,polys,twin=1,dir=1)=>polys.flatMap(p=>twin ? [{ p,a,b:a+28,s,dir },{ p:mir(p),a:180-a,b:152-a,s,dir }] : [{ p,a,b:a+28,s,dir }]);
-  return [
-    ...part(6.4,4,[block(CX-500,B-12,CX+500,B+90)],0),   // the base
-    ...part(6.8,8,tw.map(([d,k])=>R(d-32*k-6,d+32*k+6,yb-107*k-4,yb+10))),   // feet of the towers
-    ...part(7.4,72,[R(100,213,B-276,B+14),R(197,293,B-270,B+14),R(100,124,B-374,B-338),R(193,217,B-312,B-276),R(273,297,B-306,B-270)]),
-    ...part(8,70,[block(CX-116,B-342,CX+116,B+14)],0),
-    ...part(8.6,70,[hat(CX+125,B-266,.83),hat(CX+168,B-266,1)]),
-    ...part(8.6,74,[block(CX-121,B-389,CX+121,B-262)],0),
-    ...part(9,60,[[...dm,[CX-124,B-364],[CX+124,B-364],...mir(dm).reverse()]],0),
-    ...part(9.4,80,[block(CX-20,B-678,CX+20,B-570)],0),
-    ...part(9.2,10,tw.flatMap(([d,k])=>[R(d-32*k-6,d+32*k+6,yb-322*k-8*k-6,yb-107*k+4),hat(CX+d,yb-328*k,46*k/84)])),   // towers upward
-    ...part(9.6,6,[[...ys.map(y=>[leave(y)-wide(y),y]),...ys.map(y=>[leave(y)+wide(y),y]).reverse()]],0,-1)   // the path, from the door to the viewer
-  ];
-}
-// the lines of a pencil sketch, big shapes first, small things after
-function outlines() {
-  const out=[],sd=[-1,1],late=[];
-  const ln=(a,b)=>{ const l=dist(a[0],a[1],b[0],b[1]) || 1,o=random(6,14),e=random(6,14),u=[(b[0]-a[0])/l,(b[1]-a[1])/l];out.push([[a[0]-u[0]*o,a[1]-u[1]*o],[b[0]+u[0]*e,b[1]+u[1]*e]]);};   // a line that overshoots its corners
-  const box=(x0,y0,x1,y1)=>block(x0,y0,x1,y1).forEach((a,i,q)=>ln(a,q[(i+1)%4]));
-  const hat=(cx,by,k)=>{
-    const ey=by-55*k,side=s=>Array.from({ length:9 },(_,i)=>[cx+s*dprof(i/8)*26*k/140,ey-54*k+i*5.25*k]);
-    ln([cx-38*k,ey],[cx-38*k,by]);ln([cx+38*k,ey],[cx+38*k,by]);box(cx-46*k,ey-14*k,cx+46*k,ey);
-    out.push(side(-1),side(1));ln([cx,ey-54*k],[cx,ey-65*k]);
-  };
-  const tower=(cx,k)=>{
-    const hs=322*k,y=i=>B+4-hs*i/3,hw=yy=>(27-8*(B+4-yy)/hs)*k;
-    sd.forEach(s=>ln([cx+s*hw(B+4),B+4],[cx+s*hw(y(3)),y(3)]));
-    [1,2,3].forEach(i=>ln([cx-32*k,y(i)-1],[cx+32*k,y(i)-1]));   // the three rings
-    late.push(()=>hat(cx,y(3)-6*k,46*k/84));
-  };
-  const arch=(cx,by,w,h)=>{
-    const r=w*.85,ph=acos(1-w/(2*r)),sp=by-h+r*sin(ph),l=[[cx-w/2,by],[cx-w/2,sp]];
-    times(12,i=>{ const a=ph*(i+1)/12;l.push([cx-w/2+r-r*cos(a),sp-r*sin(a)]);});
-    out.push([...l,...l.slice(0,-1).reverse().map(([x,y])=>[2*cx-x,y])]);
-  };
-  ln([CX-560,B],[CX+560,B]);box(CX-492,B-4,CX+492,B+80);
-  sd.forEach(s=>tower(CX+s*440,1));sd.forEach(s=>tower(CX+s*352,.88));
-  sd.forEach(s=>{ box(CX+s*108,B-268,CX+s*205,B+6);box(CX+s*205,B-262,CX+s*285,B+6);});
-  box(CX-108,B-330,CX+108,B+6);ln([CX-108,B-318],[CX+108,B-318]);box(CX-112,B-376,CX+112,B-268);
-  const dm=Array.from({ length:17 },(_,i)=>[dprof(i/16),B-588+i*13.5]);   // the dome
-  out.push([...dm.map(([w,y])=>[CX-w,y]).reverse(),...dm.slice(1).map(([w,y])=>[CX+w,y])]);
-  arch(CX,B+2,136,262);arch(CX,B+2,70,150);
-  sd.forEach(s=>[[B-18,108,156.5,56],[B-146,92,156.5,56],[B-18,98,245,40],[B-142,82,245,40]].forEach(([by,h,d,w])=>arch(CX+s*d,by,w,h)));
-  sd.forEach(s=>out.push(Array.from({ length:17 },(_,i)=>{ const y=764+i*19.75;return [leave(y)+s*half(y),y];})));   // the edges of the path
-  ln([CX,B-604],[CX,B-668]);out.push(Array.from({ length:9 },(_,i)=>[CX+4.6*cos(.2+i*.34),B-668+4.6*sin(.2+i*.34)]));
-  sd.forEach(s=>{ hat(CX+s*125,B-266,.83);hat(CX+s*168,B-266,1);});
-  late.forEach(f=>f());
-  return out;
-}
-
-// ---------- drawn by hand ----------
-let SKETCH,CRAYON,REAL,OUT,TMP,CLOTH,TOOTH,LINES,STROKES;   // CRAYON, REAL, OUT, CLOTH: 0 = building, 1 = path
-// a line with its running length: d = how much is drawn, i = the point it has reached
-const track=p=>{ const c=[0];p.slice(1).forEach((q,i)=>c.push(c[i]+dist(p[i][0],p[i][1],q[0],q[1])));return { p,c,d:0,i:0 };};
-// a pencil line: a point about every 25 px, each a little off
-function hand(pts) {
-  const o=[],j=()=>random(-1,1);
-  pts.slice(1).forEach((b,i)=>{ const a=pts[i],n=max(1,round(dist(a[0],a[1],b[0],b[1])/25));times(n,k=>o.push([lerp(a[0],b[0],k/n)+j(),lerp(a[1],b[1],k/n)+j()]));});
-  const e=pts[pts.length-1];o.push([e[0]+j(),e[1]+j()]);return track(o);
-}
-// one long zigzag, like a hand going back and forth: lines every gap px, tilted by deg, joined at their ends
-function scribble(poly,deg,gap,seg,dir) {
-  const a=radians(deg),co=cos(a),si=sin(a),q=poly.map(([x,y])=>[x*co+y*si,y*co-x*si]),ys=q.map(p=>p[1]),rows=[],o=[];
-  for (let y=M.min(...ys)+gap/2;y < M.max(...ys);y += gap) {
-    const xs=[];
-    q.forEach((p,i)=>{ const n=q[(i+1) % q.length];if ((p[1]-y)*(n[1]-y) < 0) xs.push(lerp(p[0],n[0],(y-p[1])/(n[1]-p[1])));});
-    if (xs.length) rows.push([y,M.min(...xs),M.max(...xs)]);
-  }
-  const low=r=>(r[1]+r[2])/2*si+r[0]*co;   // how low on the picture a row is
-  if ((low(rows[0]) < low(rows[rows.length-1])) === (dir > 0)) rows.reverse();   // dir 1 starts at the bottom, -1 at the top
-  rows.forEach(([y,x0,x1],i)=>{
-    const [u,v]=(i % 2 ? [x1,x0] : [x0,x1]).map(x=>x+random(-3,3)),n=max(1,round(abs(v-u)/seg)),yy=y+random(-1,1);
-    times(n+1,j=>o.push([lerp(u,v,j/n),yy+(j % n ? random(-1.2,1.2) : 0)]));
+// ---------- one stroke of the brush ----------
+// a line with its running length: i = the point it has reached, d = how much is drawn
+const track=p=>{ const c=[0];p.slice(1).forEach((q,i)=>c.push(c[i]+dist(p[i][0],p[i][1],q[0],q[1])));return { p,c,d:0,i:0,len:c[c.length-1] };};
+// points every few px, bent like the swing of an arm, never quite straight
+function swing(pts,step,off) {
+  const o=[];
+  pts.slice(1).forEach((b,i)=>{
+    const a=pts[i],l=dist(a[0],a[1],b[0],b[1]) || 1,n=max(1,round(l/step)),bow=random(-1,1)*min(l*.02,26),id=random(99),nx=(a[1]-b[1])/l,ny=(b[0]-a[0])/l;
+    times(n,k=>{ const u=k/n,s=bow*sin(u*PI)+(noise(id,u*l*.003)-.5)*off*min(1,u*6,(1-u)*6);o.push([lerp(a[0],b[0],u)+nx*s,lerp(a[1],b[1],u)+ny*s]);});
   });
-  return o.map(([x,y])=>[x*co-y*si,x*si+y*co]);
+  o.push(pts[pts.length-1]);return o;
 }
-// rough paper: little clumps of grain, so a stroke leaves holes (they never cross the edge, so it tiles)
-function grain(cover,col) {
-  const g=document.createElement('canvas'),c=g.getContext('2d'),o=[0,-256];
-  g.width=g.height=256;c.fillStyle=col;
-  times(round(-M.log(1-cover)*65536/6),()=>{
-    const x=random(256),y=random(256),w=random(2,3.2),h=random(2,3.2);c.globalAlpha=random(.5,1);
-    o.forEach(a=>o.forEach(b=>{ if ((!a || x+w > 256) && (!b || y+h > 256)) c.fillRect(x+a,y+b,w,h);}));
-  });
-  return c.createPattern(g,'repeat');
+// o = how far a hair lies from the middle of the brush, w = width, a = how much paint it carries. Outer hairs touch the paper later and leave it earlier
+function brush(pts,size) {
+  const s=track(swing(pts,max(9,size*.3),size*.5)),n=constrain(round(size/5),6,26);s.id=random(99);
+  s.hairs=Array.from({ length:n },(_,i)=>{ const u=i/(n-1)-.5,e=abs(u)*2;return { o:u*size+random(-2,2),w:size/n*random(.9,2.2),a:random(.3,1),from:random(size*.5)*e,to:s.len-random(size*.9)*e-random(size*.2),dry:random(99) };});
+  return s;
 }
-function startSheets() {
-  const sheets=n=>Array.from({ length:n },()=>mk(W,H)),v=document.createElement('canvas'),x=v.getContext('2d',{ willReadFrequently:true });
-  if (SKETCH) [SKETCH,...CRAYON,...REAL].forEach(g=>g.clear());
-  else { [SKETCH,TMP]=sheets(2);[CRAYON,REAL,OUT]=[sheets(2),sheets(2),sheets(2)];}
-  v.width=W;v.height=H;x.globalCompositeOperation='copy';
-  CLOTH=[L.bld,L.pallu].map(l=>{ x.drawImage(l.canvas,0,0);return x.getImageData(0,0,W,H).data;});   // the colours the crayon picks up
+// when is every stroke made? hands = how many strokes at the same time. A long stroke takes longer, and the hand rests a moment in between
+function schedule(list,t0,dur,hands) {
+  const load=s=>70+s.len,total=list.reduce((sum,s)=>sum+load(s),0)/hands,free=Array(hands).fill(0);
+  list.forEach(s=>{ const h=free.indexOf(M.min(...free)),a=free[h],b=a+load(s);free[h]=b;s.t0=t0+a/total*dur;s.t1=t0+lerp(a,b,.86)/total*dur;});
+  return list;
 }
-function startSketch() {
-  const lines=outlines();
-  LINES=[[],[]];TOOTH=[grain(.62,P('soot')),grain(.3,'#000')];
-  [0,1].forEach(k=>lines.forEach((p,j)=>{ const s=hand(p),t=3.4+j/lines.length*2.5+k*.15;LINES[k].push({ ...s,t0:t,t1:t+M.min(1.6,.3+s.c[s.c.length-1]/400) });}));
-  LINES[0].push({ ...hand([[CX,B+95],[CX,B-690]]),t0:3.6,t1:5.4 });   // the faint centre axis, drawn once
-}
-// a crayon is a bundle of hairs: how far each one lies from the middle of the stroke, how wide, how much wax
-const hairs=(n,w)=>Array.from({ length:n },(_,i)=>[(n > 1 ? i/(n-1)-.5 : 0)*w+random(-.6,.6),w/n*random(.8,1.5),random(.4,.95)]);
-function startScribbles() {   // every part: thick crayon, thick crayon across it, a sharp one for the small shapes, then the real cloth
-  STROKES=[];
-  parts().forEach(({ p,a,b,s,dir })=>[[a,12,20,s,2,5,11],[b,10,16,s+.9,2.2,5,9],[a+9,5,8,s+2,2.5,2,4.4],[b-9,5,30,s+3.2,2.2,0,0]].forEach(([ang,gap,seg,t0,dur,n,w])=>
-    STROKES.push({ ...track(scribble(p,ang,gap,seg,dir)),t0,t1:t0+dur,on:+(dir < 0),hairs:hairs(n,w),tone:random(.9,1.08) })));
-}
-const DRAWING=[startPainting,startSheets,startSketch,startScribbles];   // one job each, see taj.js
-// the part of a line that is new since last time, piece by piece: each(from,to)
+// the part of a stroke that is new since the last frame, piece by piece: each(from,to,length so far). The hand starts slowly and slows down again
 function grow(s,t,each) {
-  const n=s.p.length-1,to=s.c[n]*min(1,(t-s.t0)/(s.t1-s.t0)),u=l=>(l-s.c[s.i])/(s.c[s.i+1]-s.c[s.i] || 1);
-  const at=k=>[lerp(s.p[s.i][0],s.p[s.i+1][0],k),lerp(s.p[s.i][1],s.p[s.i+1][1],k)];
-  while (s.i < n && s.d < to) {
+  const n=s.p.length-1,to=s.len*soft(0,1,(t-s.t0)/(s.t1-s.t0)),at=l=>{ const k=(l-s.c[s.i])/(s.c[s.i+1]-s.c[s.i] || 1);return [lerp(s.p[s.i][0],s.p[s.i+1][0],k),lerp(s.p[s.i][1],s.p[s.i+1][1],k)];};
+  while (s.i < n && (s.d < to || t >= s.t1)) {
     const end=min(to,s.c[s.i+1]);
-    each(at(u(s.d)),at(u(end)));s.d=end;
+    each(at(s.d),at(end),s.d);s.d=end;
     if (end === s.c[s.i+1]) s.i++;
   }
 }
 const alive=(list,t)=>list.filter(s=>t > s.t0 && s.i < s.p.length-1);
-// plain lines: the pencil, and the strokes that uncover the real cloth
-function pencil(g,ink,w,a,list,t) {
-  const c=dc(g);
-  c.strokeStyle=ink;c.lineWidth=w;c.globalAlpha=a;c.lineJoin=c.lineCap='round';c.beginPath();
-  list.forEach(s=>grow(s,t,(p,q)=>{ c.moveTo(...p);c.lineTo(...q);}));
-  c.stroke();c.globalAlpha=1;
+
+// ---------- a coat of paint: a layer, and what the brush has uncovered of it ----------
+// mask = where paint is, wet = where it is still wet (half size: that is sharp enough and fast)
+const halfSheet=()=>{ const v=document.createElement('canvas');v.width=960;v.height=540;const c=v.getContext('2d');c.scale(.5,.5);return c;};
+function coat(name,layer,y0,y1,list,end,creep=2) {   // creep = how far the water goes
+  const o=COATS[name] || { mask:halfSheet(),wet:halfSheet() };
+  [o.mask,o.wet].forEach(c=>{ c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);});
+  COATS[name]=Object.assign(o,{ layer,y0,y1,list,end,creep,t0:M.min(...list.map(s=>s.t0)),last:0,crept:0,dry:false });
 }
-// crayon: every short piece looks at the cloth under it and takes that colour. No cloth there = no wax
-function crayon(s,t) {
-  const c=dc(CRAYON[s.on]),px=CLOTH[s.on];c.lineCap='round';
-  grow(s,t,(p,q)=>{
-    const i=(floor((p[1]+q[1])/2)*W+floor((p[0]+q[0])/2))*4,l=dist(p[0],p[1],q[0],q[1]) || 1,nx=(p[1]-q[1])/l,ny=(q[0]-p[0])/l;
-    if (!(px[i+3] > 110)) return;
-    c.strokeStyle='rgb('+[0,1,2].map(k=>min(255,px[i+k]*s.tone)|0)+')';
-    s.hairs.forEach(([o,w,a])=>{ c.globalAlpha=a;c.lineWidth=w;c.beginPath();c.moveTo(p[0]+nx*o,p[1]+ny*o);c.lineTo(q[0]+nx*o,q[1]+ny*o);c.stroke();});
+function work(o,t) {
+  const { mask,wet }=o,dt=min(.1,t-o.last);o.last=t;
+  wet.globalCompositeOperation='destination-out';wet.globalAlpha=1-M.exp(-dt*1.5);wet.fillRect(0,0,W,H);wet.globalCompositeOperation='source-over';   // it dries
+  wet.strokeStyle='#2E1A14';
+  alive(o.list,t).forEach(s=>grow(s,t,(p,q,d)=>{
+    mask.strokeStyle=s.col || TOOTH;
+    const l=dist(p[0],p[1],q[0],q[1]) || 1,press=.7+.6*noise(s.id,d*.0025),nx=(p[1]-q[1])/l*press,ny=(q[0]-p[0])/l*press;   // press = how hard the hand presses: the stroke gets wider
+    s.hairs.forEach((h,i)=>{
+      const to=[q[0]+nx*h.o,q[1]+ny*h.o],from=h.at || [p[0]+nx*h.o,p[1]+ny*h.o];h.at=to;   // every hair goes on from where it was
+      if (d < h.from || d > h.to) return;
+      const paint=h.a*min(1,2.4*noise(h.dry,d*.012));   // it runs dry here and there
+      const line=(c,a,w)=>{ c.globalAlpha=a;c.lineWidth=w;c.beginPath();c.moveTo(from[0],from[1]);c.lineTo(to[0],to[1]);c.stroke();};
+      line(mask,paint,h.w);if (i % 3 === 0) line(wet,paint*.25,h.w*2.6);   // the wetness needs only every third hair
+    });
+  }));
+  if (o.layer && t-o.crept > .08) {   // the water creeps into the paper and fills the gaps between the hairs
+    o.crept=t;const a=random(TAU);mask.globalAlpha=.6;mask.drawImage(mask.canvas,cos(a)*o.creep,sin(a)*o.creep,W,H);
+    if (t > o.end-1.2) { mask.globalAlpha=.16;mask.fillRect(0,0,W,H);}
+  }
+}
+// draws on c what is uncovered at t seconds
+function uncover(c,o,t) {
+  if (t < o.t0) return;
+  const part=[0,o.y0,W,o.y1-o.y0],small=part.map(v=>v/2),put=(k,op,g,from)=>{ k.globalCompositeOperation=op;k.drawImage(g,...from,...part);};
+  if (o.layer && t >= o.end) { c.drawImage(o.layer.canvas,...part,...part);return;}
+  work(o,t);
+  const k=dc(L.tmp);
+  if (o.layer) put(k,'copy',o.layer.canvas,part);
+  else put(k,'copy',o.mask.canvas,small);   // a coat without a layer: every stroke has its own colour
+  put(k,'source-atop',o.wet.canvas,small);if (o.layer) put(k,'destination-in',o.mask.canvas,small);
+  c.drawImage(L.tmp.canvas,...part,...part);
+}
+
+// ---------- which strokes? ----------
+// back and forth over a shape, like a hand that fills it in. deg = direction of the strokes, gap = distance between them
+function scribble(poly,deg,gap,loose,down) {
+  const a=radians(deg),co=cos(a),si=sin(a),q=poly.map(([x,y])=>[x*co+y*si,y*co-x*si]),ys=q.map(p=>p[1]),y0=M.min(...ys),y1=M.max(...ys),n=max(1,round((y1-y0)/gap)),rows=[];
+  times(n,r=>{
+    const y=lerp(y0,y1,(r+.5)/n),xs=[];
+    q.forEach((p,i)=>{ const b=q[(i+1) % q.length];if ((p[1]-y)*(b[1]-y) < 0) xs.push(lerp(p[0],b[0],(y-p[1])/(b[1]-p[1])));});
+    if (xs.length) { const u=M.min(...xs),v=M.max(...xs),e=min(gap*.55,(v-u)*.35);rows.push([y,u+e+random(-loose,loose),v-e+random(-loose,loose)]);}   // e: half a brush away from the edge
   });
+  const low=r=>(r[1]+r[2])/2*si+r[0]*co;
+  if (rows.length > 1 && low(rows[0]) > low(rows[rows.length-1]) === down) rows.reverse();
+  return rows.flatMap(([y,x0,x1],i)=>(i % 2 ? [x1,x0] : [x0,x1]).map(x=>[x*co-y*si,x*si+y*co+random(-.1,.1)*gap]));
+}
+const box=p=>{ const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x=M.min(...xs),y=M.min(...ys),w=M.max(...xs)-x,h=M.max(...ys)-y;return { p,x,y,w,h,thin:min(w,h),cx:x+w/2,cy:y+h/2 };};
+// the hand goes on with the piece next to it
+function nextTo(list) {
+  const rest=list.slice(),out=[];let x=CX,y=100;
+  list.forEach(()=>{ const far=s=>dist(s.cx,s.cy,x,y),s=rest.reduce((a,b)=>far(b) < far(a) ? b : a);rest.splice(rest.indexOf(s),1);out.push(s);x=s.cx;y=s.cy;});
+  return out;
+}
+// the strokes that fill the pieces of the monument, along their folds
+const fill=(list,size,loose=.2)=>nextTo(list).map(s=>{ const w=size(s);return brush(s.thin < w*1.3 ? middle(s) : scribble(s.p,s.w > s.h*1.5 ? random(-4,4) : 90+random(-9,9),w*.6,w*loose,true),w);});
+const middle=s=>s.w > s.h ? [[s.x-4,s.cy],[s.x+s.w+4,s.cy+random(-2,2)]] : [[s.cx,s.y-4],[s.cx+random(-2,2),s.y+s.h+4]];
+// wide loose strokes from side to side: n of them, more or less from the top y0 down to y1
+const across=(n,y0,y1,size)=>listOf(n,i=>{
+  const y=lerp(y0,y1,constrain((i+random(-1.6,1.6))/(n-1),0,1)),l=random(420,1150),x=[-.05,.55,.22,.85][i % 4]*W+random(-160,160),k=random(-.07,.07),o=[x-l/2,x+l/2].map(v=>[v,y+(v-x)*k]);
+  return brush(random() < .5 ? o.reverse() : o,size*random(.6,1.25));
+});
+const blot=(x,y,rx,ry,size)=>brush(scribble(Array.from({ length:8 },(_,i)=>[x+rx*cos(i*.785),y+ry*sin(i*.785)]),random(-50,50),size*.6,size*.4,random() < .5),size);
+
+// ---------- the plan of the whole picture ----------
+function startPainting() {
+  const c=dc(L.back),k=dc(L.tmp),f=dc(L.fields),put=(d,op,g)=>{ d.globalCompositeOperation=op;d.drawImage(g.canvas,0,0);d.globalCompositeOperation='source-over';};c.fillStyle=PAPER;c.fillRect(0,0,W,H);TOOTH=grain(.8);
+  // the sky ends behind the fields: below them the paper is still white, so the fields bring their own ground
+  k.clearRect(0,0,W,H);times(5,()=>put(k,'source-over',L.fields));put(k,'source-in',L.sky);put(f,'destination-over',L.tmp);put(dc(L.sky),'destination-out',L.fields);
+  if (!SKETCH) { SKETCH=mk(W,H);OUT=[mk(W,H),mk(W,H)];}
+  SKETCH.clear();
+  coat('sky',L.sky,0,900,schedule(across(34,20,810,165),1.4,5.2,4),7.6);
+  coat('hills',L.hills,470,910,schedule(across(12,600,810,95),5,2.4,2),8.4);
+  coat('trees',L.trees,440,910,schedule([30,470,1450,1890,190,345,1575,1730].flatMap(x=>listOf(4,()=>blot(x+random(-60,60),random(680,820),random(50,90),random(40,70),46))),5.8,3,3),9.8);
+  coat('fields',L.fields,760,H,schedule(across(18,835,1080,100),6.4,3,3),10.6);
+  coat('plants',L.ground,500,H,schedule(listOf(12,i=>{ const s=floor(i/2)/5,y=876+196*pow(s,1.2),x=CX+(i % 2*2-1)*(262+(y-840)*1.12),[w,h]={ cypress:[16+26*s,90+195*s],palm:[70+80*s,190+300*s],bush:[40+60*s,60+70*s] }[MON.plants];return brush(scribble([[x-w,y+6],[x+w,y+6],[x+w,y-h],[x-w,y-h]],random(-8,8),24+16*s,8,false),34+22*s);}),9,3.2,2),13.5);
+}
+const listOf=(n,f)=>Array.from({ length:n },(_,i)=>f(i));
+function startMonument() {
+  const v=document.createElement('canvas'),x=v.getContext('2d'),n=12;v.width=W/n;v.height=H/n;
+  x.imageSmoothingQuality='high';x.drawImage(L.bld.canvas,0,0,v.width,v.height);
+  // the first coat: one colour for every piece, mixed from its cloth. The dark doors and windows come last
+  const tone=s=>{
+    const d=x.getImageData(s.x/n|0,s.y/n|0,ceil(s.w/n),ceil(s.h/n)).data,q=[0,0,0,0];
+    times(d.length/4,i=>{ const [r,g,b,a]=d.slice(i*4,i*4+4),v=a*pow((r+g+b)/300,4);[r,g,b,1].forEach((c,k)=>{ q[k]+=c*v;});});   // light threads count more than dark ones
+    return 'rgb('+q.slice(0,3).map(c=>round(c/(q[3] || 1)*random(.94,1.06)))+')';
+  };
+  const all=SHAPES.map(box),big=all.filter(s=>s.thin > 34 && s.w*s.h > 3000),inside=(a,b)=>a !== b && b.w*b.h > a.w*a.h && a.x > b.x-8 && a.y > b.y-8 && a.x+a.w < b.x+b.w+8 && a.y+a.h < b.y+b.h+8;
+  const first=big.filter(a=>!big.some(b=>inside(a,b))),then=big.filter(a=>!first.includes(a)),flat=list=>nextTo(list).map(s=>Object.assign(fill([s],q=>constrain(q.thin*.4,22,50),.02)[0],{ col:tone(s) }));
+  coat('wash',null,60,900,schedule([...flat(first),...flat(then)],7.2,6,2),21);
+  coat('cloth',L.bld,60,900,schedule(fill(all.filter(s=>s.thin > 7 && s.w*s.h > 500),s=>constrain(s.thin*.42,11,30)),10.6,8.2,4),20.5,.7);
+  const ys=listOf(15,i=>768+i*24),wide=y=>(72+(CONFIG.palluW-72)*pow(max(0,(y-780)/300),1.25))/2+14;
+  coat('path',L.pallu,740,H,schedule([brush(scribble([...ys.map(y=>[leave(y)-wide(y),y]),...ys.map(y=>[leave(y)+wide(y),y]).reverse()],5,27,10,true),44)],14.5,4.6,1),20.5,1);
+}
+// rough paper: little holes, so a stroke looks dry until the water has filled them
+function grain(cover) {
+  const g=document.createElement('canvas'),c=g.getContext('2d'),o=[0,-256];g.width=g.height=256;
+  times(round(-M.log(1-cover)*65536/7),()=>{ const x=random(256),y=random(256),w=random(1.5,4),h=random(1.5,4);c.globalAlpha=random(.5,1);o.forEach(a=>o.forEach(b=>c.fillRect(x+a,y+b,w,h)));});
+  return c.createPattern(g,'repeat');
+}
+
+// ---------- the pencil sketch: the edges of every piece of cloth ----------
+function startSketch() {
+  const out=[],add=p=>{ const a=p[0],b=p[p.length-1],near=(u,v)=>dist(u[0],u[1],v[0],v[1]) < 9;if (track(p).len > 16 && !out.some(q=>near(q[0],a) && near(q[q.length-1],b))) out.push(p);};
+  SHAPES.map(box).filter(s=>max(s.w,s.h) > 22).forEach(s=>{
+    if (s.thin < 22) { add(middle(s));return;}
+    const n=s.p.length,turn=(a,b,c)=>{ const u=atan2(b[1]-a[1],b[0]-a[0]),v=atan2(c[1]-b[1],c[0]-b[0]);return abs(atan2(sin(v-u),cos(v-u)));};
+    const cut=s.p.map((b,i)=>i).filter(i=>turn(s.p[(i+n-1) % n],s.p[i],s.p[(i+1) % n]) > .6);   // the corners: the pencil is lifted there
+    if (!cut.length) { add(s.p.concat([s.p[0]]));return;}
+    cut.forEach((i,k)=>{ const e=cut[(k+1) % cut.length],m=(e-i+n) % n || n;add(listOf(m+1,j=>s.p[(i+j) % n]));});
+  });
+  const lines=out.map(p=>{   // straight lines run a little past their corners
+    const a=p[0],b=p[p.length-1],l=dist(a[0],a[1],b[0],b[1]) || 1,k=random(3,11)/l,j=random(3,11)/l,o=[[a[0]-(b[0]-a[0])*k,a[1]-(b[1]-a[1])*k],...p.slice(1,-1),[b[0]+(b[0]-a[0])*j,b[1]+(b[1]-a[1])*j]];
+    return Object.assign(track(swing(o,5,.35)),{ w:random(1.2,2.1),id:random(99) });
+  }).sort((a,b)=>b.len-a.len);
+  LINES=schedule(lines,.3,5.4,4);
+}
+function sketch(t) {
+  const c=dc(SKETCH);c.strokeStyle=P('soot');c.lineCap='round';
+  alive(LINES,t).forEach(s=>grow(s,t,(p,q,d)=>{ const v=noise(s.id,d*.03);c.globalAlpha=min(.8,.15+v);c.lineWidth=s.w*(.5+v);c.beginPath();c.moveTo(...p);c.lineTo(...q);c.stroke();}));   // the hand presses harder here and softer there
   c.globalAlpha=1;
 }
-// the building and the path as drawn at t seconds: [building canvas with the sketch, path canvas]
-function drawTaj(t) {
-  if (t < 3.4) return [L.none.canvas,L.none.canvas];
-  LINES.forEach((list,k)=>pencil(SKETCH,TOOTH[0],2.3-k*.7,.6,alive(list,t),t));
-  const on=alive(STROKES,t);
-  on.forEach(s=>{ if (s.hairs.length) crayon(s,t);});
-  REAL.forEach((g,n)=>pencil(g,'#000',8,1,on.filter(s=>!s.hairs.length && s.on === n),t));
-  const fin=soft(15,END,t);   // the last seconds: the finished layer comes through everywhere
-  return [L.bld,L.pallu].map((layer,n)=>{
-    const o=dc(OUT[n]),k=dc(TMP);
-    const put=(c,g,op,a=1)=>{ c.globalCompositeOperation=op;c.globalAlpha=a;c.drawImage(g.canvas,0,0);c.globalAlpha=1;};
-    put(o,CRAYON[n],'copy');
-    o.globalCompositeOperation='destination-out';o.globalAlpha=.4;o.fillStyle=TOOTH[1];o.fillRect(0,0,W,H);   // the paper shows through the wax
-    if (!n && t < 16) put(o,SKETCH,'source-over',1-soft(13,16,t));                  // the pencil on top, fading away
-    put(k,layer,'copy');put(k,REAL[n],'destination-in');put(o,TMP,'source-over');   // the real cloth where the last coat was drawn
-    if (fin) { put(k,OUT[n],'copy',1-fin);put(k,layer,'lighter',fin);put(o,TMP,'copy');}
-    return OUT[n].canvas;
+const DRAWING=[startPainting,startMonument,startSketch];   // one job each, see taj.js
+
+// ---------- one moment ----------
+function paintLand(c,t) {
+  c.drawImage(L.back.canvas,0,0);
+  ['sky','hills','trees','fields'].forEach(k=>{
+    const o=COATS[k];
+    if (!o.dry && t >= o.end) { o.dry=true;[dc(L.back),c].forEach(k=>uncover(k,o,t));}   // dry: it stays on the paper
+    else if (!o.dry) uncover(c,o,t);
   });
+}
+// the monument and the path at t seconds: wash, pencil, then the cloth
+function paintMonument(t) {
+  const [a,b]=OUT.map(g=>{ g.clear();return dc(g);}),fade=(v,f)=>{ a.globalAlpha=v;if (v) { f();}a.globalAlpha=1;};
+  sketch(t);
+  fade(1-soft(17,20,t),()=>uncover(a,COATS.wash,t));fade(1-soft(14,19.5,t),()=>a.drawImage(SKETCH.canvas,0,0));
+  uncover(a,COATS.cloth,t);uncover(b,COATS.path,t);
+  return OUT.map(g=>g.canvas);
 }

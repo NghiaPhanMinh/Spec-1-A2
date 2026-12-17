@@ -1,5 +1,5 @@
 // noprotect
-// India, part 3: the land, the Taj Mahal and the loose end of the sari
+// India, part 3: the land, the pieces every monument is built from, and the loose end of the saree
 
 // mix two group colours (by name) into one hex colour
 const cmx=(a,b,t)=>'#'+[1,3,5].map(i=>round(lerp(parseInt(P(a).slice(i,i+2),16),parseInt(P(b).slice(i,i+2),16),t)).toString(16).padStart(2,'0')).join('');
@@ -19,12 +19,32 @@ function landscape() {
   [[816,1100,cmx('moss','straw',.5),.15,9,6],[868,H+60,'moss',.07,7,12],[960,H+60,cmx('moss','straw',.3),.1,7,14],[1035,H+60,'brick',.07,6,16]].forEach(([a,b,k,al,ly,am])=>wash(L.fields,torn(-60,a,W+60,b,am),k[0] === '#' ? k : P(k),al,ly,.7,1));   // fields
   const m=cloud(.32,.6,.035);   // the same paper stains on every layer
   ['sky','hills','trees','fields'].forEach(k=>{ const d=dc(L[k]);d.save();d.globalCompositeOperation='source-atop';d.drawImage(m,0,0,W,H);d.restore();});
-  times(12,i=>{   // cypress rows
-    const s=floor(i/2)/5,y=876+196*pow(s,1.2),x=CX+(i % 2*2-1)*(262+(y-840)*1.12),h=84+190*s,w=10+19*s,half=t=>w*sin(min(1,t*1.5+.06)*1.57)*(1-.35*t),pts=[];
+}
+// what grows along the path: cypress trees, palms or round bushes. s = 0 far away, 1 near
+function planting(kind) {
+  const gg=L.ground;
+  times(12,i=>{
+    const s=floor(i/2)/5,y=876+196*pow(s,1.2),x=CX+(i % 2*2-1)*(262+(y-840)*1.12);
+    if (kind !== 'cypress') { (kind === 'palm' ? palm : bush)(gg,x+random(-14,14),y,s);return;}
+    const h=84+190*s,w=10+19*s,half=t=>w*sin(min(1,t*1.5+.06)*1.57)*(1-.35*t),pts=[];
     times(11,k=>pts.push([x-half(k/10),y-h*(1-k/10)]));times(11,k=>pts.push([x+half(1-k/10),y-h*k/10]));
     wash(gg,pts,cmx('moss','soot',.35),.2,7,.42,1);
     wash(gg,pts.map(([a,b])=>[x+(a-x)*.5+w*.3,b+4]),cmx('moss','soot',.7),.14,4,.6,0);   // shaded side
   });
+}
+function palm(g,x,y,s) {
+  const h=120+230*s,lean=random(-.12,.12)*h,w=5+6*s,top=[x+lean,y-h],trunk=[];
+  times(7,i=>trunk.push([x+lean*pow(i/6,2)-w*(1.3-i/9),y-h*i/6]));times(7,i=>trunk.push([x+lean*pow(1-i/6,2)+w*(1.3-(6-i)/9),y-h*(1-i/6)]));
+  wash(g,trunk,cmx('wood','soot',.35),.24,6,.13,0);
+  times(11,i=>{   // the leaves: long thin shapes that hang down at their ends
+    const a=-PI*(i/10)*1.16+.25,l=(44+64*s)*random(.8,1.15),up=[],down=[];
+    times(7,k=>{ const u=k/6,px=top[0]+cos(a)*l*u,py=top[1]+sin(a)*l*u*.75+l*.42*u*u,t=(5+7*s)*sin(u*PI*.9+.2);up.push([px,py-t*.4]);down.unshift([px,py+t]);});
+    wash(g,up.concat(down),cmx('moss','soot',random(.15,.55)),.22,5,.5,0);
+  });
+}
+function bush(g,x,y,s) {
+  const r=20+34*s;
+  times(5,i=>{ const bx=x+random(-.9,.9)*r,by=y-random(.2,.8)*r;wash(g,Array.from({ length:9 },(_,k)=>[bx+r*random(.6,.8)*cos(k*.698),by+r*random(.5,.7)*sin(k*.698)]),cmx('moss',i % 2 ? 'soot' : 'straw',i % 2 ? .4 : .15),.16,5,.9,1);});
 }
 // ---------- building ----------
 const DP=[0,14,50,98,132,140,128,112],DT=[0,.06,.15,.3,.5,.68,.85,1];
@@ -62,53 +82,17 @@ function arch(cx,by,w,h,pat,n,veil) {
   c.lineJoin='round';[[.6,1,0],[.3,.5,1.5]].forEach(([al,k,e])=>{ c.strokeStyle=rgba(LOOK.hem,al);c.lineWidth=(w > 100 ? 6 : 3.5)*k;path(c,o.map(p=>[p[0]+e,p[1]+e]),1);c.stroke();});   // painted hem band
   stitch(L.bld,o,LOOK.thread);
 }
+// the monument of this picture (monuments.js), made of cloth, then painted over
 function building() {
-  const bl=L.bld,c=dc(bl),p=shuffle(PALE),q=shuffle(RICH),sd=[-1,1];MAIN=p[0];
-  // left and right always match, like the real building
-  const wall=(s,a,b,top,bot,pat,n,sh)=>panel(bl,CX+(s < 0 ? -b : a),top,CX+(s < 0 ? -a : b),bot,pat,n,{ torn:3,shade:sh });
-  // underpainting: loose washes a bit bigger than the shapes, bleeding onto the sky
-  const dm=Array.from({ length:17 },(_,i)=>[CX-6-dprof(i/16),B-590+i*13.6]);
-  [[dm.concat(dm.slice().reverse().map(([x,y])=>[2*CX-x,y])),'cream','rose',.15],
-   [[[CX-292,B+12],[CX-292,B-272],[CX-114,B-278],[CX-114,B-340],[CX+114,B-340],[CX+114,B-278],[CX+292,B-272],[CX+292,B+12]],'cream','straw',.2],
-   ].forEach(([pts,a,b,t])=>wash(bl,pts.map(([x,y])=>[x+random(-7,7),y+random(-6,6)]),cmx(a,b,t),.08,6,1.1,1));
-  sd.forEach(s=>{ minaret(CX+s*352,.88,.72,[p[1],p[2],p[1]],p[4]);chhatri(CX+s*125,B-266,70,p[4],.8);});
-  // drum, then the main dome: gathered cloth tied in a knot at the top
-  panel(bl,CX-112,B-376,CX+112,B-268,p[4],15,{ round:true,torn:1.5 });
-  onion(CX,B-588,B-372,140,p[3],24,1);
-  panel(bl,CX-113,B-380,CX+113,B-364,ZH,1,{ ...ZO,threads:false });
-  finial(CX,B-604,64,1);
-  const kn=t=>4+15*pow(abs(t-.6),1.1);drape(bl,{ y0:B-616,y1:B-576,xl:t=>CX-kn(t),xr:t=>CX+kn(t),pat:p[3],n:6,torn:2 });
-  stitch(bl,[[CX-6,B-593],[CX+6,B-593]],LOOK.hem);stitch(bl,[[CX-6,B-590],[CX+6,B-590]],LOOK.hem);
-  // walls: two layers of cloth hang over each other on every bay
-  sd.forEach(s=>{
-    wall(s,205,285,B-150,B+6,p[2],5,1.2);wall(s,205,285,B-262,B-122,p[5],5,1.2);
-    wall(s,108,205,B-156,B+6,p[5],6,1);wall(s,108,205,B-268,B-126,p[1],6,1);
-  });
-  wall(1,-108,108,B-330,B+6,p[0],11,1);
-  sd.forEach(s=>{
-    [[B-18,108],[B-146,92]].forEach(([by,h])=>arch(CX+s*156.5,by,56,h,q[0],5,.4));
-    [[B-18,98],[B-142,82]].forEach(([by,h])=>arch(CX+s*245,by,40,h,q[0],4,.4));
-    panel(bl,CX+s*156.5-49,B-272,CX+s*156.5+49,B-256,ZH,1,ZO);panel(bl,CX+s*245-40,B-266,CX+s*245+40,B-250,ZH,1,ZO);
-    panel(bl,CX+s*100-8,B-332,CX+s*100+8,B+4,ZV,1,ZO);   // sari border around the portal
-  });
-  panel(bl,CX-108,B-334,CX+108,B-318,ZH,1,ZO);
-  [[112,346],[205,284],[285,278]].forEach(([x,top])=>sd.forEach(s=>{
-    panel(bl,CX+s*x-6,B-top,CX+s*x+6,B+4,p[4],2,{ round:true,torn:1.2 });finial(CX+s*x,B-top,16,1);
-  }));
-  arch(CX,B+2,136,262,q[1],9,.5);arch(CX,B+2,70,150,q[0],5,.68);
-  sd.forEach(s=>chhatri(CX+s*168,B-266,84,p[4],1));
-  // the base: the pleats at the feet of a sari
-  const hem=[];times(98,i=>hem.push([CX+492-i*10.14,B+66+16*(noise(i*.35,7)-.5)+5*sin(i*1.3)]));
-  panel(bl,CX-492,B-4,CX+492,B+80,p[0],46,{ mask:[[CX-480,B-5],[CX+480,B-5],...hem],shade:1.4 });
-  panel(bl,CX-480,B-6,CX+480,B+10,ZH,1,ZO);
-  sd.forEach(s=>minaret(CX+s*440,1,1,[p[2],p[1],p[2]],p[4]));
+  const bl=L.bld,c=dc(bl),p=shuffle(PALE);MAIN=p[0];SHAPES=[];
+  MON.draw(bl,p,shuffle(RICH));
   // see-through washes: shade on the right, blotches all over
   c.save();c.globalCompositeOperation='source-atop';
   wash(bl,torn(CX+40,90,W,880,20),P('wood'),.03,7,.4,0);
   mottle(c,0,.45,.07);
   c.restore();
   // painting filter, then blooms and splashes
-  watercolour(bl,420,90,1080,800,1);
+  watercolour(bl,400,70,1120,820,1);
   bloom(bl,20,CX-470,CX+470,B-570,B+60);
   specks(bl,100,CX,B-250,380,230);
 }
