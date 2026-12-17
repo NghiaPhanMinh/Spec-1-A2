@@ -76,7 +76,7 @@ const paperSounds = (() => {
 
   // ---------- lifting a sheet into a dialog, and laying it down ----------
   let lifted = -1e9;
-  const large = d => !d.matches('.suggest-card');
+  const large = d => !d.matches('.suggest-card, .lake');   // the lake comes up with its own water (custom/iceland/sound.js)
   const paper = () => { lifted = performance.now(); play('open'); };
   if (window.HTMLDialogElement) {
     const D = HTMLDialogElement.prototype, showModal = D.showModal, close = D.close;
@@ -127,6 +127,7 @@ const paperSounds = (() => {
   addEventListener('click', e => {
     const now = performance.now(), t = e.target;
     if (now - lifted < 120 || now - dropped < 300 || !(t instanceof Element)) return;
+    if (t.closest('.ice-window, .ice-camera, dialog.lake .camera')) return;   // water and shutter instead
     if (!t.closest('a, button, [role="button"], summary, label, input, select, .inspectable') && getComputedStyle(t).cursor !== 'pointer') return;
     play('click');
   });
