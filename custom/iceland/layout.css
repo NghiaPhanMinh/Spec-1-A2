@@ -160,3 +160,15 @@
   .ice-shot img, .lake .developing img {margin-bottom:29%}
   .ice-shot figcaption, .lake .developing figcaption {font-size:12px}
 }
+/* the ranking and the route map are read on the page, so they lie large: one under the other, a little askew */
+@media (min-width:1101px) {
+  [data-page=iceland] .leaf.wide:has(.spot.for-2) {min-height:clamp(610px,53vw,840px)}
+  [data-page=iceland] .leaf.wide .spot.for-2 {left:55.5%; width:min(34%,470px); top:0}
+  [data-page=iceland] .leaf.wide .spot.for-3 {left:62%; width:min(36%,490px); top:55%}
+}
+@media (max-width:600px) {
+  [data-page=iceland] .leaf.wide:has(.spot.for-2) {margin-bottom:calc(132% + 90px)}
+  [data-page=iceland] .leaf.wide .spot.for-2 {left:0; width:84%}
+  [data-page=iceland] .leaf.wide .spot.for-3 {left:auto; right:0; width:84%; top:calc(100% + 26px + (100vw - 60px) * .71)}
+}
+@media (max-width:600px) {[data-page=iceland] .leaf.wide:has(.spot.for-5) {margin-top:calc(132% + 34% + 190px)}}
