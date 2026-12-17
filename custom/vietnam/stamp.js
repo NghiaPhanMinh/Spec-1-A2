@@ -58,12 +58,12 @@ function vietnamStamp(page) {
     ctx.restore();
   }
   // The print: the tile, turned a little, the ink broken up where the rubber did not quite touch.
-  function inkPrint(size, kind = Math.floor(Math.random() * 4)) {
+  function inkPrint(size, kind = Math.floor(Math.random() * 4), turn = 0) {
     const ink = document.createElement('canvas');
     ink.width = ink.height = size * 2;
     const ctx = ink.getContext('2d');
     ctx.scale(2, 2);
-    ctx.translate(size / 2, size / 2); ctx.rotate((Math.random() - .5) * .08); ctx.translate(-size / 2, -size / 2);
+    ctx.translate(size / 2, size / 2); ctx.rotate(turn * Math.PI / 180 + (Math.random() - .5) * .05); ctx.translate(-size / 2, -size / 2);
     tile(ctx, size, kind);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'destination-out';
@@ -122,9 +122,23 @@ function vietnamStamp(page) {
     probes.forEach(p => p.remove());
     return new DOMMatrix([(r.x - o.x) / 100, (r.y - o.y) / 100, (d.x - o.x) / 100, (d.y - o.y) / 100, o.x, o.y]).inverse();
   };
+  // What the ink does on each surface, as on the America page each surface takes its own part of the
+  // print, and here also its own ink: on a photograph it sits thin and beads; on a sticky note it soaks
+  // in darker; on paper it prints as it is. Off the edge of a sheet, where the rubber was held up by the
+  // sheet above, it barely touches.
+  function material(surface) {
+    if (!surface) return { opacity: .78, bead: 0 };
+    if (surface.matches('.sticky-text')) return { opacity: .95, bead: 0 };
+    const photo = surface.matches('.sheet') && surface.querySelector(':scope > img, :scope canvas, .vn-cup-art') && !surface.querySelector('.text, p');
+    return photo ? { opacity: .55, bead: 1 } : { opacity: .84, bead: 0 };
+  }
+  // the stamp is set down a little turned, one way and then the other, as the America stamp is
+  let turn = 7;
   // Print at (x, y) on the window: each surface under the print gets the part of it that lies on it.
   function stamp(x, y) {
-    const size = Math.round(tool.offsetWidth * .78), ink = inkPrint(size);
+    turn = -turn; tool.style.rotate = (turn - 6) + 'deg';
+    const size = Math.round(tool.offsetWidth * .78), ink = inkPrint(size, undefined, turn);
+    const middle = document.elementFromPoint(x, y)?.closest(printable) ?? null;   // the surface the rubber came down on
     const left = Math.round(x - size / 2), top = Math.round(y - size / 2);
     const parts = new Map(), step = Math.max(2, Math.ceil(size / 90));
     for (let row = 0; row < size; row += step) for (let col = 0; col < size; col += step) {
@@ -139,6 +153,13 @@ function vietnamStamp(page) {
       piece.className = 'vn-stamp-print';
       piece.width = piece.height = size * 2;
       const c = piece.getContext('2d'); c.clip(mask); c.drawImage(ink, 0, 0);
+      const m = material(surface);
+      if (m.bead) {                                            // on a photograph's coating: the ink gathers into beads
+        c.globalCompositeOperation = 'destination-out';
+        for (let i = 0; i < size * size * 1.2; i++) { c.fillStyle = `rgba(0,0,0,${.4 + Math.random() * .6})`; c.beginPath(); c.arc(Math.random() * size * 2, Math.random() * size * 2, .6 + Math.random() * 1.4, 0, 7); c.fill(); }
+        piece.style.filter = 'blur(.3px)';
+      }
+      piece.style.opacity = (m.opacity * (surface === middle ? 1 : .62)).toFixed(2);
       piece.style.width = piece.style.height = size + 'px';
       piece.style.transform = inverse(layer).translate(left, top).toString();
       layer.append(piece);

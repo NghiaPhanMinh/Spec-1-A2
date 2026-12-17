@@ -52,25 +52,47 @@ const vietnamWashi = (() => {
     let tear = `M${len} ${y0} L4 ${y0}`;
     for (let y = y0, k = 0; y < y1; y += 5.3, k++) tear += ` L${k % 2 ? 0 : 6} ${Math.min(y1, y + 5.3).toFixed(1)}`;
     tear += ` L${len} ${y1} Z`;
-    return `<svg viewBox="-6 40 480 170" aria-hidden="true">${defs(id)}
+    const cx = len + 62, cy = 108;
+    return `<svg viewBox="-6 40 480 190" aria-hidden="true">${defs(id)}
+     <defs>
+      <filter id="${id}-blur6" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="${id}-blur2" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <radialGradient id="${id}-dome" cx=".32" cy=".28" r=".85"><stop offset="0" stop-color="#FFF8EA" stop-opacity=".42"/><stop offset=".45" stop-color="#FFF8EA" stop-opacity="0"/><stop offset="1" stop-color="#2B1B14" stop-opacity=".38"/></radialGradient>
+      <radialGradient id="${id}-hole" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#ECE4D6"/><stop offset=".9" stop-color="#B9A688"/><stop offset="1" stop-color="#6E4E3A"/></radialGradient>
+      <linearGradient id="${id}-bend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8EA" stop-opacity=".38"/><stop offset=".18" stop-color="#FFF8EA" stop-opacity=".06"/><stop offset=".75" stop-color="#2B1B14" stop-opacity="0"/><stop offset="1" stop-color="#2B1B14" stop-opacity=".26"/></linearGradient>
+      <linearGradient id="${id}-lift" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF8EA" stop-opacity=".35"/><stop offset="1" stop-color="#FFF8EA" stop-opacity="0"/></linearGradient>
+     </defs>
      <g filter="url(#${id}-tooth)">
       ${scraps(id)}
+      <!-- shadows first: the roll stands up off the desk; the strip lies flat but for its torn end, which lifts -->
+      <ellipse cx="${cx + 16}" cy="${cy + 20}" rx="66" ry="62" fill="#1A0D0B" opacity=".42" filter="url(#${id}-blur6)"/>
+      <path d="M14 ${y0 + 6} L${len} ${y0 + 4} L${len} ${y1 + 3} L10 ${y1 + 9} Z" fill="#1A0D0B" opacity=".3" filter="url(#${id}-blur2)"/>
       <g filter="url(#${id}-ink)">
        <path d="${tear}" fill="url(#${id}-tiles)"/>
        <path d="${tear}" fill="url(#${id}-sheen)"/>
+       <path d="${tear}" fill="url(#${id}-bend)"/>
+       <path d="M0 ${y0} H34 V${y1} H0Z" fill="url(#${id}-lift)" clip-path="none" opacity=".9"/>
+       <path d="M30 ${y0 + 2} Q34 ${(y0 + y1) / 2} 29 ${y1 - 2}" stroke="#2B1B14" stroke-width="1" fill="none" opacity=".22"/>
+       ${[0.31, 0.58, 0.83].map((f, i) => `<path d="M${(len * f).toFixed(0)} ${y0 + 2} l${8 + i * 3} ${T - 4}" stroke="#FFF8EA" stroke-width="1.1" opacity=".3"/>`).join('')}
        <path d="M4 ${y0 + .8} H${len}" stroke="#FFF8EA" stroke-width="1.4" opacity=".6"/>
-       <g transform="translate(${len + 62} 108)">
+       <g transform="translate(${cx} ${cy})">
+        <!-- the roll's side, seen as it stands: a band below the top face, darker -->
+        <circle cx="5" cy="9" r="64" fill="url(#${id}-wound)"/>
+        <circle cx="5" cy="9" r="64" fill="#2B1B14" opacity=".38"/>
+        ${[2, 4, 6, 8].map(o => `<circle cx="${o * .6}" cy="${o * 1.1}" r="64" fill="none" stroke="#2B1B14" stroke-width=".6" opacity=".25"/>`).join('')}
         <circle r="64" fill="url(#${id}-wound)"/>
-        <circle r="64" fill="#F4EBDD" opacity=".28"/>
+        <circle r="64" fill="#F4EBDD" opacity=".22"/>
+        <circle r="64" fill="url(#${id}-dome)"/>
         <circle r="64" fill="none" stroke="#CDBFAA" stroke-width="1.2"/>
         <circle r="58" fill="none" stroke="#3D2A22" stroke-width=".8" opacity=".25"/><circle r="52" fill="none" stroke="#3D2A22" stroke-width=".8" opacity=".2"/>
         <circle r="47" fill="url(#${id}-core)" stroke="#6E4E3A" stroke-width="1.2"/>
-        <circle r="38" fill="#ECE4D6" stroke="#8C6648" stroke-width="1.2"/>
-        <path d="M-60 6 A60 60 0 0 1 -40 -44" fill="none" stroke="#FFFDF7" stroke-width="3" opacity=".7"/>
+        <circle r="38" fill="url(#${id}-hole)" stroke="#8C6648" stroke-width="1.2"/>
+        <path d="M-34 -14 A36 36 0 0 1 14 -35" fill="none" stroke="#5A4030" stroke-width="5" opacity=".28"/>
+        <path d="M-60 6 A60 60 0 0 1 -40 -44" fill="none" stroke="#FFFDF7" stroke-width="3" opacity=".75"/>
        </g>
        <path d="M${len - 4} ${y0} C${len + 10} ${y0} ${len + 16} ${y0 + 34} ${len + 2} ${y1 - 12} L${len - 4} ${y1} Z" fill="url(#${id}-tiles)" opacity=".85"/>
+       <path d="M${len - 4} ${y0} C${len + 10} ${y0} ${len + 16} ${y0 + 34} ${len + 2} ${y1 - 12} L${len - 4} ${y1} Z" fill="#2B1B14" opacity=".2"/>
       </g>
-      <g opacity=".45" filter="url(#${id}-soft)"><path d="M6 ${y1 + 3} H${len - 6}" stroke="#1A0D0B" stroke-width="3"/><circle cx="${len + 66}" cy="114" r="62" fill="none" stroke="#1A0D0B" stroke-width="3" opacity=".5"/></g>
      </g></svg>`;
   };
   return function lay(desk, where, walk) {

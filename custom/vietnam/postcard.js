@@ -279,7 +279,16 @@ function vietnamPostcard(sheet, asset) {
   // ---------- the floor, running in the card's window ----------
   const floor = () => frame?.contentWindow;
   const run = code => { try { return floor()?.eval(code); } catch { return undefined; } };
+  // The sketch, left to itself, lays a new floor when one has finished; here a floor stays until
+  // "Take new one" is pressed. Its timeline is given no end, each time a floor is laid.
+  const hold = () => run(`if (typeof generate === 'function' && !generate.held) {
+      const lay = generate;
+      generate = function (keep) { const out = lay(keep); if (typeof scene !== 'undefined' && scene && scene.timeline) scene.timeline.end = Infinity; return out; };
+      generate.held = true;
+    }
+    if (typeof scene !== 'undefined' && scene && scene.timeline) scene.timeline.end = Infinity;`);
   function say() {                                       // which palette this floor is painted in
+    hold();
     const name = run('typeof COLOUR_VERSIONS !== "undefined" && paletteNow ? COLOUR_VERSIONS[paletteNow].name : ""');
     which.textContent = name ? 'In ' + name.replace(/&/g, 'and').toLowerCase() : 'The floor is being laid\u2026';
   }
@@ -287,6 +296,7 @@ function vietnamPostcard(sheet, asset) {
     if (frame) return;
     frame = document.createElement('iframe');
     frame.src = asset.live; frame.title = VN_CARD.title; frame.tabIndex = -1;
+    frame.onload = hold;
     holder.append(frame);
   }
 

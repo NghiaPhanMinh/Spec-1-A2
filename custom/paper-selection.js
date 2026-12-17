@@ -10,6 +10,11 @@
    the one that stands out most from that paper while the words over it can
    still be read. It is laid with multiply, as real ink is, so the letters show
    through it.
+
+   The ink is laid on the paper its words are on (in a thin layer inside that
+   sheet, in the sheet's own coordinates), not over the whole page: what lies on
+   that paper (a picture, a stamp, a note being dragged across it) lies over the
+   ink too, and a sheet that is moved takes its ink with it.
    ========================================================================= */
 (() => {
   const main = document.querySelector('main') || document.body;   // the site, or a page of its own (india/index.html)
@@ -140,17 +145,38 @@
       portion.setStart(node, node === range.startContainer ? range.startOffset : 0);
       portion.setEnd(node, node === range.endContainer ? range.endOffset : node.length);
       const { ink, blend, alpha } = inkFor(node.parentElement);
+      const host = hostOf(node.parentElement);
+      if (!into.has(host)) into.set(host, []);
       for (const rect of portion.getClientRects()) {
         if (rect.width < 1) continue;
-        const mark = document.createElement('i');
-        mark.style.cssText = `left:${rect.left + scrollX - 1}px;top:${rect.top + scrollY}px;width:${rect.width + 2}px;height:${rect.height}px;--ink:${ink};--alpha:${alpha};mix-blend-mode:${blend}`;
-        into.append(mark);
+        into.get(host).push({ rect, style: `--ink:${ink};--alpha:${alpha};mix-blend-mode:${blend}` });
       }
     }
   }
+  // the paper the words are on: the nearest element that places its children (a sheet, a leaf, a note)
+  function hostOf(el) {
+    for (let e = el; e && e !== main && e !== document.body; e = e.parentElement) {
+      if (getComputedStyle(e).position !== 'static' && (e.offsetWidth > 40 || e.closest('.sheet') === e)) return e;
+    }
+    return main === document.body ? document.body : main;
+  }
+  // the host's own coordinates (it may be turned or moved), from three probes; the ink is placed in them
+  function inverseOf(layer) {
+    const probes = [[0, 0], [100, 0], [0, 100]].map(([x, y]) => {
+      const p = document.createElement('b');
+      p.style.cssText = `position:absolute;width:0;height:0;left:${x}px;top:${y}px`;
+      layer.append(p);
+      return p;
+    });
+    const [o, rt, dn] = probes.map(p => p.getBoundingClientRect());
+    probes.forEach(p => p.remove());
+    const m = new DOMMatrix([(rt.x - o.x) / 100, (rt.y - o.y) / 100, (dn.x - o.x) / 100, (dn.y - o.y) / 100, o.x, o.y]);
+    return { inv: m.inverse(), scale: Math.hypot(m.a, m.b) || 1 };
+  }
+  const hosted = new Set();
   function render() {
     frame = undefined;
-    const marks = document.createDocumentFragment();
+    const marks = new Map();
     if (!forcedColors.matches) {
       for (const o of kept[page()] || []) { const r = rangeAt(o); if (r) marksFor(r, marks); }
       const selection = document.getSelection();
@@ -159,7 +185,25 @@
     }
     main.classList.toggle('ink-selection', live.length > 0);
     if (main === document.body) layer.classList.add('paper-selection');
-    layer.replaceChildren(marks);
+    layer.replaceChildren();
+    ignoring = true;
+    hosted.forEach(l => l.remove()); hosted.clear();
+    for (const [host, list] of marks) {
+      if (!list.length) continue;
+      const sheetLayer = document.createElement('span');
+      sheetLayer.className = 'paper-selection hosted';
+      sheetLayer.setAttribute('aria-hidden', 'true');
+      host.append(sheetLayer); hosted.add(sheetLayer);
+      const { inv, scale } = inverseOf(sheetLayer);
+      for (const { rect, style } of list) {
+        const c = inv.transformPoint(new DOMPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+        const w = (rect.width + 2) / scale, h = rect.height / scale;
+        const mark = document.createElement('i');
+        mark.style.cssText = `left:${c.x - w / 2}px;top:${c.y - h / 2}px;width:${w}px;height:${h}px;${style}`;
+        sheetLayer.append(mark);
+      }
+    }
+    queueMicrotask(() => { ignoring = false; });
   }
   function update() { if (frame === undefined) frame = requestAnimationFrame(render); }
 
@@ -170,6 +214,11 @@
   forcedColors.addEventListener('change', update);
   new ResizeObserver(update).observe(main);
   // a page built afresh (another page, or this one again): draw what was kept on it, once it has settled
-  new MutationObserver(() => { clearTimeout(restoring); restoring = setTimeout(update, 250); }).observe(main, { childList: true, subtree: true });
+  let ignoring = false;                     // the ink's own layers coming and going are not the page changing
+  const own = n => n.nodeType === 1 && n.classList.contains('hosted');
+  new MutationObserver(records => {
+    if (ignoring || records.every(r => r.target.closest?.('.hosted') || [...r.addedNodes, ...r.removedNodes].every(own))) return;
+    clearTimeout(restoring); restoring = setTimeout(update, 250);
+  }).observe(main, { childList: true, subtree: true });
   document.fonts?.ready.then(update);
 })();

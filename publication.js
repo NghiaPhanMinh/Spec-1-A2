@@ -63,7 +63,7 @@ const documents = {
     {image:'assets/vietnam/2-clean-tiles.webp', framed:true, caption:'The front door: the patterned tiles, swept and still perfect.', width:22, height:18, rest:[85,21,-3], lean:-3},
     {image:'assets/vietnam/3-broken-tiles.webp', framed:true, caption:'The corridor: the same floor later on, the tiles cracking into shards.', width:21, height:18, rest:[86,45,4], lean:4},
     {draw:()=>kitchenPhoto(), framed:true, caption:'The kitchen at the very end, as an old photograph.', width:13, height:16.7, rest:[63,47,-2], lean:-2},   // custom/vietnam-kitchen.js
-    vnPiece('register', {width:34, height:23.29, rest:[32.5,13,-1], tablet:[32,12,-1,38], phone:[42,11,-2,70], caption:'The family register (gia phả). Turn the page, then click the daughter’s name to write it in ink.'}),
+    vnPiece('register', {width:40, height:27.4, rest:[33,15,-1], tablet:[33,14,-1,44], phone:[46,12,-2,80], caption:'The family register (gia phả). Turn the page, then click the daughter’s name to write it in ink.'}),
     vnPiece('cup', {width:14, height:14.96, rest:[30,14,0], lean:3, caption:'A traditional tea cup set, as in almost any Vietnamese household, drawn anew on every visit. Drink it, and it is filled again.'}),   // beside the second text (deskSpots)
     vnPiece('postcard', {width:28, height:18.67, rest:[43,40,-3], caption:'Greetings from the front door. Scratch the card: by the door the tiles hold, by the kitchen they wear away.'}),
     vnPiece('hours', {width:30, height:20.27, rest:[40,30,2], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the newspaper to open it.'}),
@@ -701,7 +701,7 @@ function collection(desk,country) {
 // Desk pictures that lie beside a sheet of text, in a column where a scrap picture would go:
 // by country, the sheet of text (counted from 0) and the desk pictures (counted from 0) beside it.
 const deskSpots={
-  Vietnam:{0:[{picture:0}], 1:[{picture:4, width:'92%', at:'flex-start'}], 2:[{picture:6}], 3:[{picture:1}], 4:[{picture:2}], 5:[{picture:5, at:'flex-start'}]}
+  Vietnam:{0:[{picture:0}], 1:[{picture:4, width:'92%', at:'flex-start'}], 2:[{picture:6, width:'118%', at:'flex-end'}], 3:[{picture:1}], 4:[{picture:2}], 5:[{picture:5, at:'flex-start'}]}
 };
 // A country whose text goes one paragraph to a sheet, each laid to the left or the right in turn.
 // side: where the sheet lies. look: the paper (lined notebook page, graph paper, index card, kraft).
@@ -711,7 +711,7 @@ const noteSheets={
   Vietnam:[
     {side:'left', look:'lined'},                   // the door: the clean tiles beside it
     {side:'right', look:'grid'},
-    {side:'left', sticky:'yellow', mark:'I never saw who filled it'},   // tucked under the tea cup
+    {side:'left', sticky:'yellow'},   // tucked under the tea cup (its 'I never saw who filled it' is a ==gen:== highlight in articles.js)
     {side:'right', look:'card'},                   // the corridor: the broken tiles
     {side:'left', look:'kraft', tall:true},        // the kitchen: the old photo, larger, over the sticky note below
     {side:'right', sticky:'rose'}                  // the scratch postcard beside it
@@ -880,18 +880,34 @@ function spotColumn(country,i) {
 }
 // A line of text with its marks: *words* in italics, ==words== highlighted for good in yellow,
 // ==~words== in blue (for a sheet whose paper is itself yellow), ==moss:words== and ==plum:words== in the
-// colours of the index tags (Quiet resistance, Allies). The ink lies behind the words.
+// colours of the index tags (Quiet resistance, Allies), ==gen:words== in a highlighter stroke drawn afresh
+// on every visit (genInk; Vietnam). A mark may hold *italics*. The ink lies behind the words.
 function inline(element,line) {
-  line.split(/(\*[^*]+\*|==~?[^=]+==)/).forEach(part=>{
+  line.split(/(==~?[^=]+==|\*[^*]+\*)/).forEach(part=>{
     if(!part) return;
-    if(part.startsWith('*')) {const em=document.createElement('em'); em.textContent=part.slice(1,-1); element.append(em)}
-    else if(part.startsWith('==')) {
-      const mark=document.createElement('mark'), [,ink='',words]=part.match(/^==(~|moss:|plum:)?([\s\S]*)==$/);
-      mark.className={'~':'blue','moss:':'moss','plum:':'plum'}[ink]||'yellow';
-      mark.textContent=words;
+    if(part.startsWith('==')) {
+      const mark=document.createElement('mark'), [,ink='',words]=part.match(/^==(~|moss:|plum:|gen:)?([\s\S]*)==$/);
+      mark.className={'~':'blue','moss:':'moss','plum:':'plum','gen:':'gen'}[ink]||'yellow';
+      if(ink==='gen:') mark.style.backgroundImage=genInk();
+      inline(mark,words);
       element.append(mark);
-    } else element.append(part);
+    } else if(part.startsWith('*')) {const em=document.createElement('em'); em.textContent=part.slice(1,-1); element.append(em)}
+    else element.append(part);
   });
+}
+// One stroke of highlighter, drawn afresh: a band with wavering edges and ragged ends, in one of a few
+// soft inks, with a second, lighter pass over part of it where the pen went back. As an SVG to lay
+// behind the words (stretched over each line the mark runs across).
+function genInk() {
+  const r=Math.random, inks=['242 196 64','236 150 160','160 196 120','128 186 222','240 164 100','196 160 210'];
+  const ink=inks[Math.floor(r()*inks.length)], a=(.48+r()*.16).toFixed(2), n=9;
+  const edge=(y0,amp)=>Array.from({length:n+1},(_,i)=>[i*200/n,y0+(r()-.5)*amp]);
+  const top=edge(5+r()*3,4), bottom=edge(33-r()*3,4).reverse();
+  const end=x=>[[x,(top[0][1]+bottom[0][1])/2+(r()-.5)*6]];
+  const pts=[...end(r()*4),...top,...end(200-r()*4),...bottom], d='M'+pts.map(([x,y])=>x.toFixed(1)+' '+y.toFixed(1)).join(' L')+'Z';
+  const pass=8+r()*40, w=60+r()*90, y=10+r()*14;
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 38' preserveAspectRatio='none'><path d='${d}' fill='rgb(${ink} / ${a})'/><path d='M${pass.toFixed(0)} ${y.toFixed(1)} h${w.toFixed(0)}' stroke='rgb(${ink} / .35)' stroke-width='${(6+r()*6).toFixed(1)}' stroke-linecap='round'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 function countryPage(country) {
   // India's full-page p5 sketch has its own typography and global callbacks.
