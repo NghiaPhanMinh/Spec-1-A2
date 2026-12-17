@@ -1,30 +1,11 @@
 .ice-postcard {position:relative; z-index:4; width:min(70%,720px); min-width:280px; margin:clamp(40px,6vh,80px) auto 40px; text-align:center}
 .ice-pc-desk {display:block; width:100%; padding:0; border:0; background:none; rotate:-1deg; cursor:zoom-in; box-shadow:0 10px 24px rgb(26 13 11 / .35)}
-.ice-pc-desk canvas, .ice-pc-face > canvas {display:block; width:100%; height:auto}
+.ice-pc-desk canvas {display:block; width:100%; height:auto}
 .ice-pc-cap {margin-top:16px; font-family:var(--type)}
-.ice-pc-dialog {width:min(94vw,960px); max-width:none; max-height:96vh; padding:0; border:0; background:none; color:#EFE6D8; text-align:center}
-.ice-pc-dialog::backdrop {background:rgb(26 13 11 / .82)}
-.ice-pc-face {display:block; position:relative; width:100%; padding:0; border:0; background:none; container-type:inline-size}
-.ice-pc[data-side=front] .pc-back, .ice-pc[data-side=back] .pc-front {display:none}
-.ice-pc-face.pc-front {cursor:pointer}
-.ice-pc-inner {position:absolute; inset:7.4cqw; display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); grid-template-rows:auto 1fr auto; column-gap:2.4cqw; color:#472C23; text-align:left}
-.ice-pc-inner .pc-h {grid-column:1/-1; margin:0; text-align:center; font:700 1.7cqw var(--type); letter-spacing:.5em; text-transform:uppercase}
-.ice-pc-inner textarea {border:0; border-right:1px solid rgb(71 44 35 / .5); background:none; resize:none; padding:1.5cqw 2cqw 0 0; font:3cqw/1.2 var(--note); color:#734358}
-.ice-pc-inner .pc-side {display:flex; flex-direction:column; justify-content:flex-end; gap:1.4cqw; min-height:0}
-.ice-pc-inner .pc-st {align-self:flex-end; width:12cqw; margin-bottom:auto; rotate:2deg; filter:drop-shadow(0 1px 2px rgb(26 13 11 / .35))}
-.ice-pc-inner .pc-st svg {display:block; width:100%; height:auto}
-.ice-pc-inner label {display:flex; gap:1cqw; align-items:baseline; border-bottom:1px solid rgb(71 44 35 / .5); font:700 1.5cqw var(--type); letter-spacing:.2em; text-transform:uppercase}
-.ice-pc-inner input {flex:1; min-width:0; border:0; background:none; font:3cqw var(--note); letter-spacing:0; color:#734358}
-.ice-pc-inner .pc-say {margin:0; text-align:right; font:italic 2.2cqw/1.25 var(--title); color:#823730}
-.ice-pc-inner .pc-small {grid-column:1/-1; margin:0; font:1.2cqw var(--type); opacity:.7}
-.ice-pc-hint {font-family:var(--type); margin:14px 0 8px}
-.ice-pc-tools button {margin:0 10px; padding:4px 8px; border:0; background:none; color:inherit; font:26px var(--note); cursor:pointer}
-.ice-pc-dialog {box-sizing:border-box; overflow-x:hidden}
-.ice-pc-inner input, .ice-pc-inner textarea, .ice-pc-inner label {width:100%; min-width:0; box-sizing:border-box}
-.ice-pc-inner label input {width:auto}
-@media (max-width:640px) {
-  .ice-postcard {width:100%; min-width:0}
-  .ice-pc-inner .pc-st {width:9cqw}
-  .ice-pc-inner .pc-h {font-size:2.6cqw} .ice-pc-inner textarea {font-size:4cqw} .ice-pc-inner input {font-size:4cqw}
-  .ice-pc-inner label {font-size:2.2cqw} .ice-pc-inner .pc-say {font-size:3cqw} .ice-pc-inner .pc-small {display:none}
-}
+@media (max-width:640px) {.ice-postcard {width:100%; min-width:0}}
+/* in the studio the card is dressed by style.css (.paint-studio), as Afghanistan's is; only what differs is here */
+.ice-studio .postcard .front .canvas img {display:block; width:100%; height:100%; object-fit:cover}
+.ice-studio .pc-stamp {width:clamp(72px,8vw,128px)}
+@media (max-width:600px) {.ice-studio .pc-stamp {width:86px}}
+.ice-studio .pc-cta {font-size:clamp(12px,.92vw,17px)}
+@media (max-width:600px) {.ice-studio .pc-cta {font-size:14px}}
