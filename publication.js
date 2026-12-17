@@ -896,7 +896,7 @@ function countryPage(country) {
   // India's full-page p5 sketch has its own typography and global callbacks.
   if(country.name==='India'){
     const page=document.createElement('iframe');
-    page.src='india/index.html?v=5';
+    page.src='india/index.html?v=6';
     page.title='India — journal';
     page.style.cssText='display:block;width:100%;aspect-ratio:1920/10360;border:0;position:relative';
     page.setAttribute('scrolling','no');
