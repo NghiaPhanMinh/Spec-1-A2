@@ -11,7 +11,7 @@ window.icelandSound = (() => {
     open: { files: takes('sinh-hoat-mo-ho', [1, 2, 3, 4]), gain: .7 },
     ripple: { files: takes('sinh-hoat-nuoc-gon', [7, 8, 9, 10, 11, 12]), gain: .45 },
     shutter: { files: takes('sinh-hoat-shutter', [1, 2, 3, 4, 5]), gain: .65 },
-    aurora: { files: ['ambient-cuc-quang.mp3'], gain: .35 },
+    aurora: { files: ['ambient-cuc-quang.mp3'], gain: .45 },
   };
   const Context = window.AudioContext || window.webkitAudioContext;
   let ctx = null, loop = null, rippled = 0;
