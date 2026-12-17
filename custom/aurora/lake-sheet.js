@@ -148,9 +148,10 @@ function lakeSheet(sheet, { onShot } = {}) {
   let frame = null;
   function open() {
     dialog.showModal();
+    window.icelandSound?.open();
     if (!frame) {
       frame = document.createElement('iframe');
-      frame.src = 'custom/aurora/index.html?embed&v=7';
+      frame.src = 'custom/aurora/index.html?embed&v=8';
       frame.title = 'The aurora reflected in a lake at night';
       frame.style.cssText = 'border:0;width:100%;height:100%;display:block';
       holder.append(frame);
@@ -166,6 +167,7 @@ function lakeSheet(sheet, { onShot } = {}) {
   cam.onclick = () => {
     const picture = api()?.shot?.(), seed = api()?.seed();
     if (!picture) return;                                       // still painting
+    window.icelandSound?.shutter();
     [easel, cam].forEach(el => { el.classList.remove('shot'); void el.offsetWidth; el.classList.add('shot'); });
     setTimeout(() => {
       stage.querySelector('.developing')?.remove();
@@ -180,8 +182,9 @@ function lakeSheet(sheet, { onShot } = {}) {
   setInterval(() => { if (dialog.open) label(); }, 1000);
   // closed, the lake is let go, so nothing keeps painting behind the page
   function close() { dialog.close(); frame?.remove(); frame = null; stage.querySelector('.developing')?.remove(); sheet.focus({ preventScroll: true }); }
+  dialog.addEventListener('close', () => window.icelandSound?.close());
   dialog.querySelector('.close').onclick = close;
   dialog.oncancel = e => { e.preventDefault(); close(); };
   dialog.onclick = e => { if (e.target === dialog) close(); };
-  return { open, remove: () => dialog.remove() };
+  return { open, remove: () => { window.icelandSound?.close(); dialog.remove(); } };
 }
