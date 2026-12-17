@@ -71,7 +71,7 @@ const documents = {
     {image:'assets/vietnam/still-rose-214735.jpg', caption:'In dusty rose and antique pink: the clean tiles at the door, worn and painted over towards the kitchen.', width:34, height:19.12, rest:[19,30,-2], tablet:[21,31,-2,38], phone:[33,30,-3,62]},
     {image:'assets/vietnam/still-terracotta-907261.jpg', caption:'In olive and burnt terracotta, near the end, just before a new floor is laid.', width:34, height:19.12, rest:[32,46,3], tablet:[36,47,3,38], phone:[36,50,2,62]},
     {image:'assets/vietnam/still-plum-458103.jpg', caption:'In burgundy and muted plum: the pattern holds at the door; by the kitchen, brushstrokes and broken pieces.', width:34, height:19.12, rest:[72,27,2], tablet:[76,28,2,38], phone:[68,37,3,60]},
-    {...papers[4], rest:[45,34,2], tablet:[49,36,2,40], phone:[48,40,2,56], washi:true, cover:'From the door to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', tools:true, keep:true, postcard:true, image:'assets/vietnam/still-rose-214735.jpg'},
+    {...papers[4], rest:[45,34,2], tablet:[49,36,2,40], phone:[48,40,2,56], washi:true, cover:'From the door to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', tools:true, keep:true, postcard:true},
     // small notes torn from a notebook, as on the Afghanistan desk
     {width:12,height:15.2, note:'the front of the house is for guests. the back is for her.', caption:'Written on the way home from the house.', rest:[89,27,4], tablet:[82,11,4,17], phone:[15,9,-4,26]},
     {width:12,height:15.2, note:'who has time to be tired?', caption:'What the aunt said when I asked if she was tired.', rest:[13,39,-2], tablet:[11,43,-2,17], phone:[85,12,5,26]},

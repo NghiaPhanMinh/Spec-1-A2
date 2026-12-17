@@ -639,8 +639,7 @@ function vietnamPostcard(sheet, asset) {
     if (e.key === 'n' || e.key === 'N') another();
     if (e.key === 's' || e.key === 'S') takePiece();
   };
-  // before it is first opened, the desk already shows a postcard: a still of the floor in its border
+  // on the desk: the paper with its title until the card is first opened; after that, the postcard as it was left (pin())
   sheet.classList.add('vn-card');
-  if (asset.image) { const first = new Image(); first.onload = () => { if (!frame) pin(first); }; first.src = asset.image; }
   return { open, remove: () => { clearInterval(watch); frame?.remove(); dialog.remove(); } };
 }
