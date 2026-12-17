@@ -72,10 +72,11 @@
 .lake .easel.shot .flash {animation:ice-flash .9s ease-out}
 @keyframes ice-flash {0% {opacity:0} 12% {opacity:.92} 100% {opacity:0}}
 .lake .caption {position:relative; z-index:4}
+@media (hover:none) {.lake .camera:focus-visible {outline:none}}   /* a phone draws a box round the camera as the lake opens */
 @media (max-width:900px) and (orientation:portrait), (max-width:600px) {
-  .lake .stage {margin-bottom:22%}
-  .lake .camera {width:36%; right:-2%; bottom:-34%}
-  .lake .shot-note {right:auto; left:-80%; top:62%}
+  .lake .stage {margin-bottom:30%}
+  .lake .camera {width:30%; right:2%; bottom:auto; top:calc(100% + 10px)}   /* under the picture, never on it */
+  .lake .shot-note {right:108%; left:auto; top:42%}
 }
 @media (prefers-reduced-motion:reduce) {.lake .camera svg {transition:none} .lake .camera.shot svg, .lake .camera.shot .print, .lake .easel.shot .flash {animation:none}}
 .ice-water {position:absolute; inset:0; background:#1A0D0B}
@@ -152,3 +153,10 @@
   [data-page=iceland] .leaf.wide .spot.for-5 {left:3%; top:auto; width:94%}
 }
 .sheet.lined-note[aria-label*="e will show up"] p::after {content:'— Marta Ólöf Jónsdóttir, Reykjavík, 24 October 2025'; display:block; margin-top:2.6cqi; font-size:3.9cqi; line-height:1.3; color:var(--brick)}
+/* once a print is lying there, the words make way for it */
+@media (max-width:600px), (max-width:900px) and (orientation:portrait) {.lake .stage:has(.developing) .shot-note {visibility:hidden}}
+/* a small print: smaller writing and a deeper lower edge, so the date is not under the picture */
+@media (max-width:600px), (max-width:900px) and (orientation:portrait) {
+  .ice-shot img, .lake .developing img {margin-bottom:29%}
+  .ice-shot figcaption, .lake .developing figcaption {font-size:12px}
+}
