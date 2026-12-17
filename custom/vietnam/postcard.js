@@ -183,16 +183,16 @@ const VN_CARD = {
     'nearly twice what men give. Every tile here is someone\u2019s labour, holding up what can be seen.',
   note: 'Write a few lines to someone whose work keeps a home going, and who has never been thanked for it\u2026',
   place: 'A tube house in Viet Nam \u00b7 from the door to the kitchen',
-  cta: 'Every clean floor has hands behind it.\nSee them, then share the load.',
+  cta: 'Carry what was carried for you.',
   spread: 'Take a piece of this floor and write on it to someone whose work keeps your home going: a mother, a grandmother, ' +
     'a sister, yourself. Say what you have seen and never said. The work no one sees is the easiest to leave unshared; ' +
     'naming it is where sharing begins.',
   // the notes, each at a place in the picture (as fractions of it): the door is on the left, the kitchen on the right
   notes: [
-    { at: [.1, .42], text: 'By the door the tiles stay perfect: the floor guests see.' },
-    { at: [.47, .22], text: 'Cracks spread a little each day, as the work does, and no one counts them.' },
-    { at: [.86, .5], text: 'At the kitchen end, brushstrokes over broken tiles: the hands that kept the house, painted over.' },
-    { at: [.6, .84], text: 'Scraps laid over the gaps, the way a day is patched together.' }
+    { at: [.1, .42], text: 'The door: tiles kept perfect for guests.' },
+    { at: [.47, .22], text: 'Cracks no one counts.' },
+    { at: [.86, .5], text: 'The kitchen: work painted over.' },
+    { at: [.6, .84], text: 'A day, patched together.' }
   ]
 };
 
@@ -212,7 +212,7 @@ function vietnamPostcard(sheet, asset) {
             <p class="pc-place" aria-hidden="true">${VN_CARD.place}</p>
             <div class="pc-address">
               <div class="pc-stamp"></div>
-              <label class="pc-line pc-to"><span>To</span><input type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="someone close to home"></label>
+              <label class="pc-line pc-to"><span>To</span><input type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="someone close"></label>
               <label class="pc-line pc-from"><span>From</span><input type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="your name"></label>
               <p class="pc-cta">${VN_CARD.cta.replace('\n', '<br>')}</p>
             </div>
@@ -570,8 +570,8 @@ function vietnamPostcard(sheet, asset) {
   // ---------- on the desk: the card as it was left, its border and the floor in its window ----------
   const grain = new Image();
   grain.src = (getComputedStyle(document.documentElement).getPropertyValue('--grain').trim().match(/url\("?(.*?)"?\)$/s)?.[1] || '').replace(/\\"/g, '"');
-  function pin() {
-    const shot = snapshot();
+  function pin(still) {
+    const shot = still || snapshot();
     if (!shot) return;
     const W = 1200, H = Math.round(W * (sheet.offsetHeight / sheet.offsetWidth || 1 / 1.6)), band = Math.round(W * .042), edge = band + Math.round(W * .015);
     const c = document.createElement('canvas'), x = c.getContext('2d');
@@ -639,5 +639,8 @@ function vietnamPostcard(sheet, asset) {
     if (e.key === 'n' || e.key === 'N') another();
     if (e.key === 's' || e.key === 'S') takePiece();
   };
+  // before it is first opened, the desk already shows a postcard: a still of the floor in its border
+  sheet.classList.add('vn-card');
+  if (asset.image) { const first = new Image(); first.onload = () => { if (!frame) pin(first); }; first.src = asset.image; }
   return { open, remove: () => { clearInterval(watch); frame?.remove(); dialog.remove(); } };
 }

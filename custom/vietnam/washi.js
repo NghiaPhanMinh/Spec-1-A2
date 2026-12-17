@@ -6,7 +6,7 @@
 
    A roll of washi tape printed with the floor itself: six tiles cut from a still of
    the generative floor (assets/vietnam/washi-tiles.jpg), lying at the bottom-right
-   corner of "Walk to the kitchen". Pressed, a little more is pulled out and the
+   corner of "From the door to the kitchen". Pressed, a little more is pulled out and the
    generative floor opens, as the brush opens the studio on the Afghanistan page.
 
    vietnamWashi(desk, where, walk) lays it on the desk and returns a function that
@@ -76,7 +76,7 @@ const vietnamWashi = (() => {
   return function lay(desk, where, walk) {
     const tools = document.createElement('div');
     tools.className = 'vn-tools';
-    tools.innerHTML = `<button type="button" class="vn-tool vn-washi" aria-label="A roll of washi tape printed with the floor tiles: walk to the kitchen">
+    tools.innerHTML = `<button type="button" class="vn-tool vn-washi" aria-label="A roll of washi tape printed with the floor tiles: open From the door to the kitchen">
         <span class="state rolled">${tape('vn-washi0', false)}</span><span class="state pulled">${tape('vn-washi1', true)}</span></button>`;
     desk.append(tools);
     const button = tools.querySelector('button');

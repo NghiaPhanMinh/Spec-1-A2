@@ -189,7 +189,7 @@
 /* the stills of the sketch on the desk: a solid print, so nothing shows through the margin while one is carried */
 .desk .sheet.has-image:has(> img[src*="assets/vietnam/still-"]) {background:var(--grain) #F4EEE3}
 
-/* ---------- a roll of washi tape at the corner of "Walk to the kitchen", lying as Afghanistan's scissors and America's pencil do (washi.js) ---------- */
+/* ---------- a roll of washi tape at the corner of "From the door to the kitchen", lying as Afghanistan's scissors and America's pencil do (washi.js) ---------- */
 .vn-tools {position:absolute; inset:0; z-index:40; pointer-events:none; overflow:clip}
 .vn-tool {position:absolute; padding:0; border:0; background:none; cursor:pointer; pointer-events:auto; touch-action:manipulation;
   filter:drop-shadow(1px 2px 2px rgb(61 43 34 / .3)); transition:filter .2s}
@@ -203,7 +203,7 @@
 .vn-washi .state.pulled {width:100%}
 @media(min-width:761px) and (max-width:1279px) { .vn-washi {width:44%} }
 @media(max-width:760px) { .vn-washi {width:58%} }
-.desk .paint-sheet[aria-label="Walk to the kitchen"] > span {max-width:86%; text-align:center; font-size:min(clamp(30px,4.6vw,84px), 13cqw)}   /* on a smaller screen it keeps inside its card */
+.desk .paint-sheet.vn-card > span {max-width:86%; text-align:center; font-size:min(clamp(30px,4.6vw,84px), 13cqw)}   /* on a smaller screen it keeps inside its card */
 
 /* ---------- a tile stamp beside the newspaper, worked as America's BANNED stamp (stamp.js) ---------- */
 .vn-stamp-socket {display:flex; justify-content:flex-end; margin-top:-2vh; padding-right:4%; pointer-events:none}
@@ -226,7 +226,8 @@
 .vn-stamp-print {position:absolute; left:0; top:0; display:block; pointer-events:none; transform-origin:0 0; opacity:.82; mix-blend-mode:multiply}
 
 /* the generative floor, kept: the sheet shows where it was left (live-sheet.js) */
-.desk .paint-sheet[aria-label="Walk to the kitchen"].has-painting img.painted {inset:4%; width:92%; height:92%}
+.desk .sheet.paint-sheet.vn-card.has-painting {background:none; box-shadow:none}   /* on the desk it is just the postcard, no paper round it */
+.desk .sheet.paint-sheet.vn-card.has-painting img.painted {inset:0; width:100%; height:100%; filter:drop-shadow(0 .4vw .7vw rgb(26 13 11 / .3))}
 
 /* the desk sits closer under the last sheet of text: there is room there */
 @media (min-width:761px) { .desk:has(.vn-book) {margin-top:clamp(-200px,-9vw,-60px)} }
@@ -237,7 +238,7 @@
 .vn-studio .postcard .front .canvas {aspect-ratio:16/9}
 .vn-studio .postcard .front .canvas iframe {position:absolute; inset:0; width:100%; height:100%; border:0; display:block; pointer-events:none}
 .vn-studio .pc-stamp {width:clamp(72px,8vw,128px)}
-.vn-studio .pc-cta {font-size:clamp(12px,.95vw,17px)}
+.vn-studio .pc-cta {font-size:clamp(13px,1.1vw,20px); margin-top:clamp(6px,.9vw,14px)}
 .vn-studio .caption .pc-tale {font-size:clamp(15px,1vw,18px)}
 @media (max-width:600px) {
   .vn-studio .postcard .front .canvas {aspect-ratio:16/9}
