@@ -137,6 +137,7 @@ function vietnamStamp(page) {
   // Print at (x, y) on the window: each surface under the print gets the part of it that lies on it.
   function stamp(x, y) {
     turn = -turn; tool.style.rotate = (turn - 6) + 'deg';
+    typeof paperSounds !== 'undefined' && paperSounds.variant('stamp-small');                 // custom/sounds.js: one of three recordings
     const size = Math.round(tool.offsetWidth * .78), ink = inkPrint(size, undefined, turn);
     const middle = document.elementFromPoint(x, y)?.closest(printable) ?? null;   // the surface the rubber came down on
     const left = Math.round(x - size / 2), top = Math.round(y - size / 2);

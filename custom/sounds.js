@@ -111,6 +111,7 @@ const paperSounds = (() => {
       const held = now.target.closest?.('.held, .moving, .piece');
       if (!held) return;
       now.moved = true;
+      if (held.closest('.map-flag')) { variant('peel-sticky-note'); return; }   // a flag on the About map: its tape peeled up
       now.voice = play(held.matches(THIN) || held.querySelector(':scope > .sticky, :scope > .sticky-text') ? 'soft' : 'drag');
     });
   }, true);
@@ -126,8 +127,9 @@ const paperSounds = (() => {
   // Anything that can be pressed, unless the press lifted or laid down a sheet, or ended a drag.
   addEventListener('click', e => {
     const now = performance.now(), t = e.target;
-    if (now - lifted < 120 || now - dropped < 300 || !(t instanceof Element)) return;
+    if (now - lifted < 120 || now - dropped < 300 || now - own < 400 || !(t instanceof Element)) return;   // own: a stamp, the scissors, the Back tag... have their own sound
     if (t.closest('.ice-window, .ice-camera, dialog.lake .camera')) return;   // water and shutter instead
+    if (t.closest('.tag.back, .banned-stamp-tool, .vn-stamp-tool, .af-scissors, .vn-washi')) return;   // their own sounds instead (below)
     if (!t.closest('a, button, [role="button"], summary, label, input, select, .inspectable') && getComputedStyle(t).cursor !== 'pointer') return;
     play('click');
   });
@@ -175,5 +177,41 @@ const paperSounds = (() => {
     again();
   }
 
-  return { play, tool, hold };
+  // ---------- sounds recorded three times (assets/sounds/<name>-01.mp3 to -03.mp3) ----------
+  //   back-button       the Back tag in the corner of every country page
+  //   peel-sticky-note  a flag on the About map peeled up off its tape to be moved
+  //   scissor           the scissors cutting the diamonds out of Afghanistan's grille (afghanistan/tools.js)
+  //   stamp-small       Vietnam's tile stamp printing (vietnam/stamp.js)
+  //   washi-tape        Vietnam's roll of washi tape pulled out (vietnam/washi.js)
+  //   stamp-big         America's BANNED stamp coming down (america/stamp.js)
+  //   paper-sliding     America's pinned papers coming by on the wire as the page is scrolled (america/flight.js)
+  // (Vietnam's tape on the kitchen tiles plays peel-tape-01 to -03 inside the sketch: vietnam/sketch.js.)
+  // Each time one of the three is picked at random, never the one heard just before.
+  const VARIANTS = { 'back-button': .6, 'peel-sticky-note': .6, scissor: .7, 'stamp-small': .7, 'washi-tape': .6, 'stamp-big': .8, 'paper-sliding': .35 };
+  const variantData = {}, variantBuffers = {}, variantLast = {};
+  let own = -1e9;   // when one of these was last played: the light tap is not played over it
+  const fetchVariants = name => variantData[name] ??= [1, 2, 3].map(i =>
+    fetch(`${toolBase}${name}-0${i}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
+  addEventListener('load', () => setTimeout(() => Object.keys(VARIANTS).forEach(fetchVariants), 2000));
+  // passive: not from a press (scrolling), so it is skipped until the visitor has pressed something
+  function variant(name, { passive = false } = {}) {
+    if (passive ? !ctx || ctx.state !== 'running' : (wake(), !ctx)) return;
+    own = performance.now();
+    const list = variantBuffers[name] ??= fetchVariants(name).map(p => p.then(d => d && ctx.decodeAudioData(d)).catch(() => null));
+    const before = variantLast[name];
+    let i = Math.floor(Math.random() * (before == null ? list.length : list.length - 1));
+    if (before != null && i >= before) i++;
+    variantLast[name] = i;
+    const g = ctx.createGain(); g.gain.value = VARIANTS[name] ?? .6; g.connect(ctx.destination);
+    list[i].then(buffer => {
+      if (!buffer) return;
+      const s = ctx.createBufferSource();
+      s.buffer = buffer; s.connect(g); s.start();
+      s.onended = () => g.disconnect();
+    });
+  }
+  // The Back tag (publication.js, backTag): before the page's own handler takes the visitor away.
+  addEventListener('click', e => { if (e.target instanceof Element && e.target.closest('.tag.back')) variant('back-button'); }, true);
+
+  return { play, tool, hold, variant };
 })();

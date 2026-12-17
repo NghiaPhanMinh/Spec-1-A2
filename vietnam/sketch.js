@@ -2473,7 +2473,9 @@ const RENDER = { brush: renderBrush, line: renderLine, wash: renderWash, splat: 
 const SOUND_FILES = {
   ambient: 'assets/sounds/kitchen-ambience.mp3',   // looping room tone
   paper: 'assets/sounds/paper.mp3',                // a panel landing
-  tape: 'assets/sounds/tape.mp3',                  // tape pressed on a kitchen tile
+  // tape pressed on a kitchen tile: three recordings, one picked at random each time (never the same
+  // one twice in a row). '../' because this page runs in its own frame from vietnam/.
+  tape: [1, 2, 3].map((i) => `../assets/sounds/peel-tape-0${i}.mp3`),
   sweep: 'assets/sounds/sweep.mp3',                // broom, when the wear starts
   dishes: 'assets/sounds/dishes.mp3',              // bowls, when the kitchen is fully worn
 };
@@ -2482,7 +2484,12 @@ let audioOn = false;
 
 function initSounds() {
   if (typeof loadSound !== 'function') { return; }
-  for (const [name, file] of Object.entries(SOUND_FILES)) { loadSound(file, (s) => { SFX[name] = s; }, () => console.warn('sound not found:', file)); }
+  for (const [name, file] of Object.entries(SOUND_FILES)) {
+    if (Array.isArray(file)) {                    // several takes of one sound
+      SFX[name] = [];
+      file.forEach((f) => loadSound(f, (s) => { SFX[name].push(s); }, () => console.warn('sound not found:', f)));
+    } else { loadSound(file, (s) => { SFX[name] = s; }, () => console.warn('sound not found:', file)); }
+  }
 }
 
 function startAudio() {                         // browsers only allow audio after a click
@@ -2491,8 +2498,15 @@ function startAudio() {                         // browsers only allow audio aft
   if (SFX.ambient) { SFX.ambient.setVolume(0.25); SFX.ambient.loop(); }
 }
 
+const lastTake = {};
 function playSfx(name, vol = 0.6) {             // small random pitch/volume so repeats differ
-  const s = SFX[name];
+  let s = SFX[name];
+  if (Array.isArray(s)) {                         // one of the takes at random, not the one just heard
+    if (!s.length) { return; }
+    let i = floor(random(s.length));
+    if (s.length > 1 && i === lastTake[name]) { i = (i + 1 + floor(random(s.length - 1))) % s.length; }
+    lastTake[name] = i; s = s[i];
+  }
   if (!audioOn || !s) { return; }
   s.rate(random(0.88, 1.12)); s.setVolume(vol * random(0.7, 1)); s.play();
 }
@@ -2671,4 +2685,4 @@ function keyPressed() {
   if (COLOUR_VERSIONS[key]) { PALETTE_CHOICE = Number(key); generate(true); }   // same composition, another palette
   if (key === '0') { PALETTE_CHOICE = 0; generate(); }                          // back to a random palette per piece
   if (key === 'f' || key === 'F') { fullscreen(!fullscreen()); }
-}
+}

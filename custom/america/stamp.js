@@ -129,6 +129,7 @@ function americaStamp(page, desk) {
   function stamp(x, y) {
     const width = Math.round(tool.offsetWidth * .95);
     stampAngle=-stampAngle;
+    typeof paperSounds !== 'undefined' && paperSounds.variant('stamp-big');   // custom/sounds.js: one of three recordings
     tool.style.rotate=stampAngle+'deg';
     // Allow for the thickness of the wood above the rubber sole.
     const offset=tool.offsetHeight*.09, angle=stampAngle*Math.PI/180;

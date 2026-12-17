@@ -102,7 +102,7 @@ const vietnamWashi = (() => {
         <span class="state rolled">${tape('vn-washi0', false)}</span><span class="state pulled">${tape('vn-washi1', true)}</span></button>`;
     desk.append(tools);
     const button = tools.querySelector('button');
-    button.onclick = () => { button.classList.add('done'); walk?.(); };   // pulled out a little more, and the floor opens
+    button.onclick = () => { typeof paperSounds !== 'undefined' && paperSounds.variant('washi-tape'); button.classList.add('done'); walk?.(); };   // pulled out a little more (its sound: custom/sounds.js), and the floor opens
     // at the bottom-right corner of the note, the strip running in under it
     const place = () => {
       const b = where?.(); if (!b || !desk.clientWidth) return;

@@ -184,6 +184,7 @@ const afghanTools = (() => {
     scissorsButton.onclick = () => {
       if (done.cut) return;
       done.cut = true; tools.classList.add('cutting'); show();
+      typeof paperSounds !== 'undefined' && paperSounds.variant('scissor');   // custom/sounds.js: one of three recordings
     };
     show();
     // cut where the window ends, not where the paper does (and never wider than the page)
