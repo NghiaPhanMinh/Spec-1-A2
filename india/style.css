@@ -65,7 +65,7 @@ figure.piece, .card {background:var(--grain) var(--tone); box-shadow:0 1px 0 rgb
 .piece canvas {display:block; width:100%; background:#EDE4D3; border-radius:1.5px}
 .postcard, .cluster figure {--w:calc(152*var(--mm)); padding:calc(4*var(--mm))}   /* a 4 x 6 inch photo */
 :is(.postcard,.cluster figure) canvas {aspect-ratio:144/94; object-fit:cover}
-.night {--w:calc(84*var(--mm)); --r:3deg; --tone:#734358; padding:calc(3*var(--mm))}   /* a small print */
+.night {--w:calc(124*var(--mm)); --r:3deg; --tone:#734358; padding:calc(4*var(--mm))}   /* a print, a little smaller than the photos */
 .postcard {--r:-4deg; --tone:#734358}
 
 .flag {--w:calc(76*var(--mm)); --r:2.5deg; --tone:#F3EEE3; padding:.5cqw}   /* a 2 x 3 inch print */
@@ -160,7 +160,6 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
 /* ---------- feelings: always handwriting on a small lined page (the group's rule) ---------- */
 .note {--w:calc(76*var(--mm)); color:var(--brick)}   /* a page of a small pocket notebook */
 .note b {font-weight:normal; color:var(--red)}
-.note .clip {width:22px; left:78%}
 .note span {display:block; aspect-ratio:12/15.2; padding:29cqi 4cqi 0 22cqi; font:normal 15.6cqi/16cqi var(--note); text-wrap:balance; background:
   linear-gradient(315deg,#EDE6DA 50%,#DCD0BD 50%) 100% 100%/15% 12% no-repeat,
   linear-gradient(90deg,transparent 17%,rgb(166 76 64 / .6) 17% calc(17% + 1.5px),transparent 0),
@@ -243,7 +242,7 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
 .report {--x:68%; --y:6%; --w:calc(100*var(--mm)); --r:4deg; aspect-ratio:15/12}   /* two newspaper columns */
 .news {padding:7cqi; color:var(--brick); background:var(--grain) #E9DFCD}
 .front {position:relative; z-index:1; aspect-ratio:15/12}
-.news .mast {display:flex; justify-content:space-between; margin:0 0 3cqi; padding:0 15cqi 1.6cqi 0; border-bottom:.5cqi double; font:600 4.2cqi/1 var(--type); letter-spacing:.12em; text-transform:uppercase}
+.news .mast {display:flex; justify-content:space-between; margin:0 0 3cqi; padding:0 0 1.6cqi; border-bottom:.5cqi double; font:600 4.2cqi/1 var(--type); letter-spacing:.12em; text-transform:uppercase}
 .news h3 {margin:0; font:normal 9.6cqi/1 var(--title); color:var(--red)}
 .news .deck {margin:2.4cqi 0 0; font:italic 5.2cqi/1.2 var(--title); text-wrap:balance}
 .cols {display:grid; grid-template-columns:1fr 1fr; gap:2.3cqi 5cqi; margin-top:3.6cqi}
@@ -259,14 +258,7 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
 .opened .under {scale:1 1; filter:none}
 @media (prefers-reduced-motion:reduce) {.opens, .opens *, .lid, .mail * {transition:none !important}}
 
-/* ---------- clip and tape ---------- */
-.clip {
-  position:absolute; z-index:3; left:7%; top:0; width:clamp(17px,1.76cqw,26px); aspect-ratio:128/524; translate:0 -52%; rotate:-4deg; pointer-events:none;
-  background:url('https://nghiaphanminh.github.io/Spec-1-A2/assets/kit/clip.webp') 0 0/390.6% auto no-repeat;
-  filter:grayscale(1) sepia(.1) hue-rotate(170deg) brightness(1.34) contrast(1.2);
-}
-.right .clip, .report .clip, .fold .clip {left:86%; rotate:4deg}
-.fold .clip {width:clamp(26px,2.6cqw,42px); translate:0 -36%}
+/* ---------- tape ---------- */
 .tape {
   --w:clamp(80px,7vw,120px); position:absolute; z-index:3; left:46%; top:0; width:var(--w); height:calc(var(--w)*.24);
   translate:-50% -50%; rotate:-3deg; pointer-events:none; opacity:.78;
@@ -280,7 +272,6 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
 .flag {grid-area:1/10/auto/13; place-self:start end; margin:calc(-62*var(--mm)) -2cqw 0 0}   /* at the top of the page, beside the title */
 .piece.invite {grid-area:1/10/auto/13; place-self:center end; margin-right:-2.4cqw}
 .leaf:nth-of-type(2) {grid-area:2/4/auto/13; position:relative; z-index:1}   /* lies on the photo */
-.leaf:nth-of-type(2) .clip {left:10%}   /* beside the wedding card, not under it */
 .custom {grid-area:2/1/auto/4; place-self:start center; margin-top:calc(-11*var(--mm))}
 .postcard {grid-area:2/1/auto/4; place-self:end; z-index:0; margin:0 calc(-12*var(--mm)) calc(26*var(--mm)) 0}
 .leaf:nth-of-type(3) {grid-area:3/1/auto/10; margin-top:calc(-1*var(--gap) - 22px)}   /* tucked over the sheet before, below its last words */
@@ -291,7 +282,6 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
 .leaf:nth-of-type(6) {grid-area:6/4/auto/13; margin-top:calc(-1*var(--gap) - 12px)}   /* the second half of the same sentence */
 .cost {grid-area:6/1/8/4; place-self:start center; margin-top:calc(8*var(--mm))}
 .leaf:nth-of-type(7) {grid-area:7/4/auto/13}
-.leaf:nth-of-type(7) .clip {left:64%}
 
 /* the opened note, flag or picture: a tilted copy on the same paper, with a pencil arrow on each side */
 .gallery {display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:1cqw; pointer-events:none}   /* a click beside it still closes */
@@ -303,9 +293,7 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
 .exhibit > figure {width:min(86%,calc(var(--tall-1)*100)); padding:3%; background:var(--grain) var(--tone); box-shadow:0 1px 0 rgb(26 13 11 / .22),5px 9px 14px rgb(26 13 11 / .26)}
 .exhibit > .note {width:min(70%,calc(var(--tall-1)*58))}
 .exhibit canvas {display:block; width:100%; background:#EDE4D3; border-radius:1.5px}
-.exhibit figure .clip {left:8%; width:clamp(26px,2.6cqw,42px); translate:0 -36%}
 .exhibit .tape {--w:clamp(110px,10cqw,150px)}
-.exhibit .note .clip {width:10cqi}
 .turn {width:64px; height:60px; display:grid; place-items:center}
 .turn svg {width:60px; overflow:visible; fill:none; stroke:#EFE6D8; stroke-width:3; stroke-linecap:round; stroke-linejoin:round}
 .previous svg {scale:-1 1}
@@ -336,14 +324,12 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
   .leaf:nth-of-type(n), .copy > .piece {grid-row:auto}
   .leaf.sticky:nth-of-type(n) {grid-column:1/12; margin:calc(-1*var(--gap) - 4px) 0 0}
   .leaf.sticky.right:nth-of-type(n) {grid-column:2/13}
-  .leaf:nth-of-type(4) .clip {display:none}   /* it would lie half under the yellow note */
-  .leaf:nth-of-type(7) .clip {left:12%}
   .flag {--w:34cqw; grid-column:8/13; margin:-34px -6px -26px 0}
   .piece.invite {--w:46cqw; grid-column:4/13; place-self:auto; margin:0}
   .postcard {--w:48cqw; grid-column:1/8; margin:0 0 0 -8px}
   .custom {--w:36cqw; grid-column:8/13; align-self:start; margin:20px 0 0}
   .piece.file {--w:56cqw; grid-column:3/13; margin:0}
-  .night {--w:46cqw; grid-column:1/13; margin:0 0 0 6px}
+  .night {--w:58cqw; grid-column:1/13; margin:0 0 0 6px}
   .cost {--w:36cqw; grid-column:6/13; place-self:auto; margin:-10px 0 -40px}
   .text {padding:30px 20px 28px}
   .cluster {width:auto; justify-self:stretch; aspect-ratio:1/2.2}

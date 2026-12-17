@@ -1,5 +1,5 @@
 // India: builds the page around the text in index.html.
-// Layout and tools come from our group's site (NghiaPhanMinh/Spec-1-A2): paper edge, clips, tape, tucked notes.
+// Layout and tools come from our group's site (NghiaPhanMinh/Spec-1-A2): paper edge, tape, tucked notes.
 
 // ---------- inside the group's notebook: no paper of its own ----------
 // The frame is as tall as this page and reaches over the whole folder, so a small piece can also be carried off the paper.
@@ -24,7 +24,7 @@ if (frame) {
 // the same number always gives the same wobble, from 0 to 1
 const wobble = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
 
-// ---------- sheets: paper behind the text, then a clip or tape ----------
+// ---------- sheets: paper behind the text ----------
 const add = (parent, kind) => { const i = document.createElement('i'); i.className = kind; parent.append(i); return i; };
 
 document.querySelectorAll('.leaf').forEach((leaf, n) => {
@@ -32,12 +32,11 @@ document.querySelectorAll('.leaf').forEach((leaf, n) => {
   words.className = 'text';
   words.append(...leaf.children);
   leaf.append(words);
-  if (leaf.matches('.sticky')) { add(words, 'tape'); return; }
+  if (leaf.matches('.sticky')) { add(words, 'tape'); return; }   // the coloured ones are taped on
   const paper = document.createElement('span');
   paper.className = 'paper';
   words.prepend(paper);
   tornEdge(add(paper, ''), 4, n * 37 + 5);
-  add(words, 'clip');
 });
 
 // the uneven edge of torn paper. seed: the same number gives the same edge
