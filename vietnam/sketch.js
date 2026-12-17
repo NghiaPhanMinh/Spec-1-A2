@@ -2685,4 +2685,4 @@ function keyPressed() {
   if (COLOUR_VERSIONS[key]) { PALETTE_CHOICE = Number(key); generate(true); }   // same composition, another palette
   if (key === '0') { PALETTE_CHOICE = 0; generate(); }                          // back to a random palette per piece
   if (key === 'f' || key === 'F') { fullscreen(!fullscreen()); }
-}
+}
