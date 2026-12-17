@@ -8,7 +8,7 @@ function icelandLake(main, country) {
   figure.className = 'ice-lake';
   figure.innerHTML = `
     <button class="ice-window" type="button" aria-label="Open the lake at night: touch the aurora to move and mend the light">
-      <span class="ice-water"><iframe src="custom/aurora/index.html?embed&still&v=6" loading="lazy" tabindex="-1" aria-hidden="true"
+      <span class="ice-water"><iframe src="custom/aurora/index.html?embed&still&v=7" loading="lazy" tabindex="-1" aria-hidden="true"
         title="The aurora reflected in a lake at night"></iframe></span>
       <img class="ice-rim" src="assets/iceland/torn-window.webp" alt="">
     </button>
