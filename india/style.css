@@ -11,7 +11,8 @@
   --type:'Darker Grotesque', sans-serif;      /* every paragraph of my text */
   --note:'Reenie Beanie', cursive;            /* every feeling: handwriting, on small lined paper */
   --title:'IM Fell English', Georgia, serif;  /* page title, and the findings that open (with small capitals in --type) */
-  --mm:min(100cqw/296,5px);   /* real size: the page is an open A5 notebook (296 mm wide), so every paper below has its true size in mm. 5px = 1 mm on a laptop screen, so nothing gets bigger than in real life */
+  --vh:1vh;                                   /* 1% of the window's height; inside the notebook sketch.js fills it in */
+  --mm:min(100cqw/296,5.9px);   /* real size: the page is an open A5 notebook (296 mm wide), so every paper below has its true size in mm. The sheets grow with the window until 1500px together, as the desk on our Afghanistan page */
   --lift:drop-shadow(0 1px 0 rgb(26 13 11 / .22)) drop-shadow(5px 9px 9px rgb(26 13 11 / .24));
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75 .5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .04 .5 .3 0 0 -.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");
 }
@@ -22,15 +23,15 @@ body {margin:0; background:#F1EBE0; container-type:inline-size}   /* 1cqw = 1% o
 :root:not(.in-notebook) article {overflow:clip}   /* a piece carried past the edge never makes the page wider or longer */
 
 /* ---------- title and text ---------- */
-article {position:relative; padding:64px 5.49cqw 0 8.78cqw}
-h1 {margin:0 -5.49cqw 0 -8.78cqw; text-align:center; font:normal clamp(60px,9.88cqw,170px)/1 var(--title); letter-spacing:-.01em; color:var(--red)}
-.copy {margin:clamp(48px,6.5cqw,90px) 0 0; padding-bottom:clamp(60px,8cqw,110px); color:var(--black); font:500 clamp(21px,1.65cqw,23px)/1.48 var(--type)}
+article {position:relative; padding:clamp(40px,8*var(--vh),90px) 5vw 0 8vw}   /* these sizes follow the window (vw) exactly as on our Afghanistan page */
+h1 {margin:0 -5vw 0 -8vw; text-align:center; font:normal clamp(60px,9vw,170px)/1 var(--title); letter-spacing:-.01em; color:var(--red)}
+.copy {margin:clamp(48px,9*var(--vh),120px) 0 0; padding-bottom:clamp(60px,12*var(--vh),130px); color:var(--black); font:500 clamp(18px,.95rem + .45vw,23px)/1.48 var(--type)}
 .copy p {margin:0 0 1em}                /* the space between two paragraphs on one sheet */
 .copy p:last-of-type {margin-bottom:0}
 
-/* ---------- sheets of paper: laid out on 12 columns. 7 columns = 148 mm = one A5 page ---------- */
+/* ---------- sheets of paper: laid out on 12 columns. A sheet takes 9 of them and they go left, right, left, right: the width and the shift of our Afghanistan page ---------- */
 .copy {width:min(100%,254*var(--mm)); margin-inline:auto; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:start; row-gap:var(--gap); --gap:clamp(38px,4.2cqw,60px)}
-.leaf {--pad:clamp(28px,3.6cqw,58px); --side:clamp(24px,3.8cqw,58px)}
+.leaf {--pad:clamp(28px,1.2rem + 2.6vw,70px); --side:clamp(22px,.9rem + 3.6vw,80px)}
 .text {position:relative; isolation:isolate; padding:var(--pad) var(--side)}
 .paper {position:absolute; z-index:-1; inset:0; filter:var(--lift); rotate:var(--lean)}
 .paper i {position:absolute; inset:0; background:var(--grain) var(--tone)}
@@ -57,6 +58,8 @@ h1 {margin:0 -5.49cqw 0 -8.78cqw; text-align:center; font:normal clamp(60px,9.88
 
 /* ---------- .piece = everything that can be dragged (sketch.js) ---------- */
 .piece {position:relative; z-index:3; margin:0; width:var(--w); rotate:var(--r); cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none}
+/* the findings keep their true sizes next to each other, but all at 56% of real life. A photo is then a little under half of my text sheet and a note a fifth, the same as on our Afghanistan page: the paragraph is always the biggest paper */
+.piece, .cluster {--mm:clamp(1.4px,100cqw/296*.56,3.3px)}
 .piece:active {cursor:grabbing}
 figure.piece, .card {background:var(--grain) var(--tone); box-shadow:0 1px 0 rgb(26 13 11 / .22),5px 9px 14px rgb(26 13 11 / .26)}
 .piece canvas {display:block; width:100%; background:#EDE4D3; border-radius:1.5px}
@@ -69,23 +72,23 @@ figure.piece, .card {background:var(--grain) var(--tone); box-shadow:0 1px 0 rgb
 .flag canvas {background:none}
 
 /* ---------- the last pieces: my generative art, the gender equality slip and the clipping ---------- */
-.cluster {grid-column:1/13; position:relative; aspect-ratio:1/1.17}
-.cluster .piece {position:absolute; left:var(--x); top:var(--y)}
-.cluster figure:nth-child(1) {--x:-5%; --y:0%; --r:-4deg; --tone:#946C52}
-.cluster figure:nth-child(2) {--x:43%; --y:59.5%; --r:1.5deg; --tone:#CAB277}
-.cluster figure:nth-child(3) {--x:-2%; --y:36.5%; --r:-2deg; --tone:#505B3F}
-.cluster.sky {aspect-ratio:1/.88}   /* the second art: two pictures and its card */
-.cluster.sky figure {--x:1%; --y:2%; --r:2deg; --tone:#823730}
-.cluster.sky .card {--x:56%; --y:17%; --r:-4deg}
-.cluster.sky figure:nth-child(3) {--x:7%; --y:51%; --r:-3deg; --tone:#C3AD5D}
+.cluster {grid-column:1/13; --mm:calc(min(100cqw,1746px)/296*.56); position:relative; aspect-ratio:1/.56}   /* a desk: everything on it grows and shrinks with it */
+.cluster .piece {--mm:inherit; position:absolute; left:var(--x); top:var(--y)}
+.cluster figure:nth-child(1) {--x:1%; --y:1%; --r:-4deg; --tone:#946C52}
+.cluster figure:nth-child(2) {--x:63.5%; --y:50%; --r:3deg; --tone:#CAB277}
+.cluster figure:nth-child(3) {--x:-4%; --y:47%; --r:2deg; --tone:#505B3F}
+.cluster.sky {aspect-ratio:1/.33}   /* the second art: two pictures and its card */
+.cluster.sky figure {--x:0%; --y:2%; --r:2deg; --tone:#823730}
+.cluster.sky .card {--x:60.5%; --y:7%; --r:3deg}
+.cluster.sky figure:nth-child(3) {--x:28%; --y:25%; --r:-3deg; --tone:#C3AD5D}
 /* after the visitor has made a picture, its postcard covers the words of the card (as on our Afghanistan page) */
 .card.made > span {visibility:hidden}
 .card > canvas {position:absolute; inset:0; height:100%; background:none; pointer-events:none; animation:arrive .6s}
 @keyframes arrive {from {opacity:0}}
 .card {
-  --x:51%; --y:29%; --w:calc(127*var(--mm)); --r:6deg; --tone:#F3ECDF; aspect-ratio:127/76;   /* a 3 x 5 inch index card */
+  --x:28.5%; --y:44%; --w:calc(165*var(--mm)); --r:-2deg; --tone:#F3ECDF; aspect-ratio:127/76;   /* the biggest paper on the desk: it opens the art */
   padding:0; white-space:nowrap; border:0;
-  font:normal calc(21*var(--mm))/.95 var(--note); word-spacing:-.14em; color:var(--brick);
+  font:normal calc(27*var(--mm))/.95 var(--note); word-spacing:-.14em; color:var(--brick);
 }
 
 /* ---------- the art when it is open: the layout of the opened lake on our Iceland page ---------- */
@@ -99,31 +102,33 @@ figure.piece, .card {background:var(--grain) var(--tone); box-shadow:0 1px 0 rgb
 #taj {aspect-ratio:16/9; background:#EDE4D3; overflow:hidden; border-radius:1.5px}   /* the tiny radius keeps a tilted edge smooth */
 #taj canvas {display:block; width:100% !important; height:100% !important; object-fit:cover}   /* small screens crop the sides, never the building */
 
-/* the postcard round the art (postcard.js). How it turns and how its back is laid out: our group's Afghanistan page. 1cqi = 1% of the card's width */
+/* the postcard round the art (postcard.js). How it turns, its grid and its proportions: our group's Afghanistan page (style.css, studio.js, by jjadeu).
+   1cqw = 1% of the card's width, so the whole card grows and shrinks as one picture. Not cqi: on the line that is printed upwards,
+   cqi would measure the height of the whole page */
 .mail {--plum:#734358; container-type:inline-size; justify-self:end; width:min(100%,calc(var(--tall-1)*118)); perspective:2400px; rotate:-.6deg}
 .pc-card {position:relative; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.45,.05,.2,1)}
 .turned .pc-card {transform:rotateY(180deg)}
-.pc-front, .pc-back {background:var(--grain) #F2EADC; box-shadow:0 1px 0 rgb(26 13 11 / .3),.6cqi 1.4cqi 2.8cqi rgb(0 0 0 / .45); -webkit-backface-visibility:hidden; backface-visibility:hidden; cursor:pointer; transition:visibility 0s .45s}
-.pc-front {position:relative; padding:calc(var(--band) + 1cqi)}
+.pc-front, .pc-back {background:var(--grain) #F2EADC; box-shadow:0 1px 0 rgb(26 13 11 / .3),.6cqw 1.4cqw 2.8cqw rgb(0 0 0 / .45); -webkit-backface-visibility:hidden; backface-visibility:hidden; cursor:pointer; transition:visibility 0s .45s}
+.pc-front {position:relative; padding:calc(var(--band) + 1cqw)}
 .turned .pc-front, .mail:not(.turned) .pc-back {visibility:hidden}
-.pc-back {position:absolute; inset:0; transform:rotateY(180deg); overflow:hidden; color:var(--brick); display:grid; column-gap:3cqi; padding:calc(var(--band) + 2cqi) calc(var(--band) + 2.8cqi);
+.pc-back {position:absolute; inset:0; transform:rotateY(180deg); overflow:hidden; color:var(--brick); display:grid; column-gap:3.5cqw; padding:calc(var(--band) + 1.8cqw) calc(var(--band) + 3cqw) calc(var(--band) + 1.6cqw);
   grid-template:"head head head" auto "note place stamp" auto "note place ." minmax(0,1fr) "note place to" auto "note place from" auto "note place cta" auto / minmax(0,1.15fr) auto minmax(0,1fr)}
 .pc-border {position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
 .pc-back p {margin:0}
-.pc-back .pc-head {grid-area:head; margin:0 0 1.6cqi; font:700 1.5cqi/1 var(--type); letter-spacing:.5em; text-transform:uppercase; text-align:center; opacity:.7}
-.pc-message {grid-area:note; width:100%; height:100%; margin:0; padding:0; border:0; resize:none; background:none; color:var(--plum); font:normal 3.7cqi/1.12 var(--note); overflow:auto}
-.pc-place {grid-area:place; padding-left:1.2cqi; border-left:1px solid rgb(71 44 35 / .55); writing-mode:vertical-rl; rotate:180deg; font:600 1.35cqi/1 var(--type); letter-spacing:.08em; text-align:end; opacity:.75}   /* printed up the middle, as on old cards */
-.pc-stamp {grid-area:stamp; justify-self:end; width:15cqi; rotate:2.4deg; filter:drop-shadow(0 1px 1px rgb(26 13 11 / .35))}
+.pc-back .pc-head {grid-area:head; margin:0 0 1.4cqw; font:700 1.6cqw/1 var(--type); letter-spacing:.5em; text-transform:uppercase; text-align:center; opacity:.7}
+.pc-message {grid-area:note; width:100%; height:100%; min-height:0; margin:0; padding:0; border:0; resize:none; background:none; color:var(--plum); font:normal 4cqw/1.12 var(--note); overflow:auto}
+.pc-place {grid-area:place; padding-left:1.6cqw; border-left:1px solid rgb(71 44 35 / .55); writing-mode:vertical-rl; rotate:180deg; font:600 1.5cqw/1 var(--type); letter-spacing:.08em; text-align:end; opacity:.75}   /* printed up the middle, as on old cards */
+.pc-stamp {grid-area:stamp; justify-self:end; width:15.5cqw; rotate:2.4deg; filter:drop-shadow(0 1px 1px rgb(26 13 11 / .35))}
 .pc-stamp svg, .pc-postmark svg, .pc-stamper svg {display:block; width:100%; height:auto}
-.pc-line {display:flex; align-items:baseline; gap:.6em; padding-top:1cqi; border-bottom:1px solid rgb(71 44 35 / .5); cursor:text}
+.pc-line {display:flex; align-items:baseline; gap:.6em; min-width:0; padding-top:.9cqw; border-bottom:1px solid rgb(71 44 35 / .5); cursor:text}
 .pc-to {grid-area:to} .pc-from {grid-area:from}
-.pc-line span {font:700 1.5cqi/1 var(--type); letter-spacing:.22em; text-transform:uppercase; opacity:.75}
-.pc-line input {flex:1; min-width:0; padding:0; border:0; background:none; color:var(--plum); font:normal 3.3cqi/1.2 var(--note)}
+.pc-line span {flex:none; font:700 1.7cqw/1 var(--type); letter-spacing:.22em; text-transform:uppercase; opacity:.75}
+.pc-line input {flex:1; min-width:0; padding:0; border:0; background:none; color:var(--plum); font:normal 3.6cqw/1.2 var(--note)}
 .pc-message::placeholder, .pc-line input::placeholder {color:rgb(115 67 88 / .5); opacity:1}
 .pc-message:focus, .pc-line input:focus {outline:none}
 .pc-message:focus-visible {outline:1px dashed rgb(115 67 88 / .45); outline-offset:6px}
 .pc-line:focus-within {border-bottom-color:var(--plum)}
-.pc-back .pc-cta {grid-area:cta; margin-top:1.9cqi; font:italic 400 2.5cqi/1.18 var(--title); color:var(--red); text-align:right}
+.pc-back .pc-cta {grid-area:cta; margin-top:1.7cqw; font:italic 400 2.5cqw/1.16 var(--title); color:var(--red); text-align:right}
 .pc-postmark {position:absolute; pointer-events:none; opacity:.9; mix-blend-mode:multiply; transform-origin:30% 50%}
 .pc-stamper {position:absolute; pointer-events:none; filter:drop-shadow(0 18px 14px rgb(26 13 11 / .4))}
 .stage .pc-turn {margin-bottom:.4em; font-size:clamp(25px,2cqw,32px); text-align:left}
@@ -165,7 +170,7 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
 .cost {--r:-3deg}
 
 /* ---------- gender equality: a slip under a taped flap, which folds up in its opened view ---------- */
-.piece.lift {--x:69%; --y:1%; --w:calc(76*var(--mm)); --r:3deg; aspect-ratio:1/1.02}
+.piece.lift {--x:42%; --y:3%; --w:calc(76*var(--mm)); --r:3deg; aspect-ratio:1/1.02}
 .lift.opens {--wide:min(58%,calc(var(--tall-1)*44)); justify-self:center; width:var(--wide); margin:calc(var(--wide)*.39) 0; perspective:1900px; rotate:1.5deg; cursor:pointer; color:var(--brick); transition:transform 1.1s cubic-bezier(.45,.05,.2,1)}   /* the margins leave room for the flap above and the slide down */
 .lift.opened {transform:translateY(38%)}
 .slip {display:grid; gap:3.4cqi; padding:9cqi 7cqi 7cqi; aspect-ratio:1/1.02; place-content:center; justify-items:center; text-align:center; background:var(--grain) #EFE6D8; font:600 7cqi/1.15 var(--type)}
@@ -235,7 +240,7 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
 @keyframes closer {from {scale:.5; opacity:0}}
 
 /* ---------- the newspaper clipping: folded on the board, unfolds in its opened view, as on our Iceland page. 1cqi = 1% of its width ---------- */
-.report {--x:4%; --y:72.5%; --w:calc(100*var(--mm)); --r:4deg; aspect-ratio:15/12}   /* two newspaper columns */
+.report {--x:68%; --y:6%; --w:calc(100*var(--mm)); --r:4deg; aspect-ratio:15/12}   /* two newspaper columns */
 .news {padding:7cqi; color:var(--brick); background:var(--grain) #E9DFCD}
 .front {position:relative; z-index:1; aspect-ratio:15/12}
 .news .mast {display:flex; justify-content:space-between; margin:0 0 3cqi; padding:0 15cqi 1.6cqi 0; border-bottom:.5cqi double; font:600 4.2cqi/1 var(--type); letter-spacing:.12em; text-transform:uppercase}
@@ -263,7 +268,7 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
 .right .clip, .report .clip, .fold .clip {left:86%; rotate:4deg}
 .fold .clip {width:clamp(26px,2.6cqw,42px); translate:0 -36%}
 .tape {
-  --w:clamp(80px,7.69cqw,120px); position:absolute; z-index:3; left:46%; top:0; width:var(--w); height:calc(var(--w)*.24);
+  --w:clamp(80px,7vw,120px); position:absolute; z-index:3; left:46%; top:0; width:var(--w); height:calc(var(--w)*.24);
   translate:-50% -50%; rotate:-3deg; pointer-events:none; opacity:.78;
   background:repeating-linear-gradient(90deg,rgb(255 255 255 / .16) 0 6px,transparent 6px 12px),#D9C99B;
   clip-path:polygon(0 8%,4% 0,96% 4%,100% 0,98% 22%,100% 40%,97% 58%,100% 78%,96% 100%,3% 94%,0 100%,2% 76%,0 55%,3% 36%,0 18%);
@@ -271,26 +276,22 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
 .rose .tape {left:30%; rotate:6deg}
 
 /* ---------- desktop: my text goes straight down, one sheet under the other. What belongs to a paragraph lies beside it ---------- */
-.leaf:nth-of-type(1) {grid-area:1/1/auto/8}
-.flag {grid-area:1/8/auto/13; place-self:start end; margin:calc(-44*var(--mm)) -2cqw 0 0}   /* at the top of the page, beside the title */
-.piece.invite {grid-area:1/8/auto/13; place-self:start end; margin:calc(9*var(--mm)) calc(-4*var(--mm)) calc(-12*var(--mm)) 0}
-.leaf:nth-of-type(2) {grid-area:2/6/auto/13; position:relative; z-index:1}   /* lies on the photo */
+.leaf:nth-of-type(1) {grid-area:1/1/auto/10}
+.flag {grid-area:1/10/auto/13; place-self:start end; margin:calc(-62*var(--mm)) -2cqw 0 0}   /* at the top of the page, beside the title */
+.piece.invite {grid-area:1/10/auto/13; place-self:center end; margin-right:-2.4cqw}
+.leaf:nth-of-type(2) {grid-area:2/4/auto/13; position:relative; z-index:1}   /* lies on the photo */
 .leaf:nth-of-type(2) .clip {left:10%}   /* beside the wedding card, not under it */
-.custom {grid-area:2/1/auto/6; place-self:start center; margin-top:calc(-32*var(--mm))}
-.postcard {grid-area:2/1/auto/6; z-index:0; margin:calc(72*var(--mm)) 0 0 calc(-24*var(--mm))}
-.leaf:nth-of-type(3) {grid-area:3/1/auto/8; margin-top:calc(-1*var(--gap) - 22px)}   /* tucked over the sheet before, below its last words */
-.leaf:nth-of-type(4) {grid-area:4/6/auto/13; margin-top:calc(-1*var(--gap) - 12px)}
-.piece.file {grid-area:4/1/auto/6; align-self:center; margin:calc(4*var(--mm)) 0 0 calc(-24*var(--mm))}
-.leaf:nth-of-type(5) {grid-area:5/1/auto/8}
-.night {grid-area:5/8/auto/13; place-self:center end; margin:calc(-40*var(--mm)) calc(-12*var(--mm)) 0 0}   /* in the free space beside the brown sheet */
-.leaf:nth-of-type(6) {grid-area:6/6/auto/13; margin-top:calc(-1*var(--gap) - 12px)}   /* the second half of the same sentence */
-.cost {grid-area:6/1/8/6; place-self:start center; margin-top:calc(5*var(--mm))}
-.leaf:nth-of-type(7) {grid-area:7/6/auto/13}
+.custom {grid-area:2/1/auto/4; place-self:start center; margin-top:calc(-11*var(--mm))}
+.postcard {grid-area:2/1/auto/4; place-self:end; z-index:0; margin:0 calc(-12*var(--mm)) calc(26*var(--mm)) 0}
+.leaf:nth-of-type(3) {grid-area:3/1/auto/10; margin-top:calc(-1*var(--gap) - 22px)}   /* tucked over the sheet before, below its last words */
+.leaf:nth-of-type(4) {grid-area:4/4/auto/13; margin-top:calc(-1*var(--gap) - 12px)}
+.piece.file {grid-area:4/1/auto/4; place-self:center end; margin:0 calc(-5*var(--mm)) 0 0}
+.leaf:nth-of-type(5) {grid-area:5/1/auto/10}
+.night {grid-area:5/10/auto/13; place-self:center; margin:calc(-30*var(--mm)) 0 0}
+.leaf:nth-of-type(6) {grid-area:6/4/auto/13; margin-top:calc(-1*var(--gap) - 12px)}   /* the second half of the same sentence */
+.cost {grid-area:6/1/8/4; place-self:start center; margin-top:calc(8*var(--mm))}
+.leaf:nth-of-type(7) {grid-area:7/4/auto/13}
 .leaf:nth-of-type(7) .clip {left:64%}
-@media (max-width:1330px) {   /* the first sheet gets taller than the wedding card: the note and the photo move down */
-  .custom {margin-top:calc(-7*var(--mm))}
-  .postcard {margin-top:calc(94*var(--mm))}
-}
 
 /* the opened note, flag or picture: a tilted copy on the same paper, with a pencil arrow on each side */
 .gallery {display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:1cqw; pointer-events:none}   /* a click beside it still closes */
@@ -313,7 +314,7 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
 @media (max-width:900px) and (orientation:portrait), (max-width:760px) {   /* the opened art: picture above, words below */
   .stage {padding:30px 22px}
   .stage[open] {grid-template-columns:minmax(0,1fr); align-content:safe center; gap:30px}
-  .mail {justify-self:center; width:min(100%,calc((var(--tall,100dvh) - 300px)*1.3))}
+  .mail {justify-self:center; width:min(100%,calc((var(--tall,100dvh) - 300px)*1.5))}
   .invite.opens {width:min(62%,calc((var(--tall,100dvh) - 360px)*.8))}
   .file.opens {--wide:min(96%,calc((var(--tall,100dvh) - 330px)*.7))}
   .lift.opens {--wide:min(62%,calc((var(--tall,100dvh) - 360px)*.5))}
@@ -324,14 +325,13 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
   .gallery .next {grid-area:2/2; justify-self:end}
   .exhibit > figure {width:min(100%,calc((var(--tall,100dvh) - 340px)*1.6))}
   .exhibit > .note {width:min(66%,calc((var(--tall,100dvh) - 380px)/1.27))}
-  #taj {aspect-ratio:4/3}
 }
 
 /* ---------- mobile: one column ---------- */
-@media (max-width:640px) {
+@media (max-width:760px) {
   article {padding:34px 16px 0 30px}
-  h1 {margin:0 -16px 0 -30px; font-size:min(64px,16cqw)}   /* the longest name fits a phone */
-  .copy {--gap:34px; width:auto; margin-left:-10px; margin-right:-8px; font-size:20px}
+  h1 {margin:0 -16px 0 -30px}
+  .copy {--gap:34px; width:auto; margin-left:-10px; margin-right:-8px}
   .leaf:nth-of-type(n) {grid-column:1/13}
   .leaf:nth-of-type(n), .copy > .piece {grid-row:auto}
   .leaf.sticky:nth-of-type(n) {grid-column:1/12; margin:calc(-1*var(--gap) - 4px) 0 0}
@@ -339,14 +339,14 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
   .leaf:nth-of-type(4) .clip {display:none}   /* it would lie half under the yellow note */
   .leaf:nth-of-type(7) .clip {left:12%}
   .flag {--w:34cqw; grid-column:8/13; margin:-34px -6px -26px 0}
-  .piece.invite {--w:52cqw; grid-column:3/13; place-self:auto; margin:0}
-  .postcard {--w:50cqw; grid-column:1/8; margin:0 0 0 -8px}
-  .custom {--w:38cqw; grid-column:8/13; align-self:start; margin:20px 0 0}
-  .piece.file {--w:66cqw; grid-column:2/13; margin:0}
-  .night {--w:58cqw; grid-column:1/13; margin:0 0 0 6px}
-  .cost {--w:40cqw; grid-column:6/13; place-self:auto; margin:-10px 0 -40px}
+  .piece.invite {--w:46cqw; grid-column:4/13; place-self:auto; margin:0}
+  .postcard {--w:48cqw; grid-column:1/8; margin:0 0 0 -8px}
+  .custom {--w:36cqw; grid-column:8/13; align-self:start; margin:20px 0 0}
+  .piece.file {--w:56cqw; grid-column:3/13; margin:0}
+  .night {--w:46cqw; grid-column:1/13; margin:0 0 0 6px}
+  .cost {--w:36cqw; grid-column:6/13; place-self:auto; margin:-10px 0 -40px}
   .text {padding:30px 20px 28px}
-  .cluster {aspect-ratio:1/2.2}
+  .cluster {width:auto; justify-self:stretch; aspect-ratio:1/2.2}
   .piece.lift {--x:24%; --y:4%; --w:56%}
   .cluster figure:nth-child(n) {--w:60%}   /* too narrow for real sizes: everything a little smaller, the photos still 4 x 6 */
   .cluster figure:nth-child(1) {--x:0%; --y:32%}
@@ -358,16 +358,20 @@ button.piece:not(.card) {padding:0; border:0; background:none; text-align:left; 
   .cluster figure:nth-child(3) {--x:2%; --y:60%}
   .cluster figure:nth-child(2) {--x:38%; --y:73%}
   .report {--x:3%; --y:80%; --w:54%}
+}
+@media (max-width:600px) {
+  h1 {font-size:min(64px,14.5vw)}
+  /* the postcard stands upright: the address above, the note below */
   .mail {width:min(100%,calc((var(--tall,100dvh) - 330px)*.88))}
   #taj {aspect-ratio:.86}
-  .pc-back {column-gap:14px; padding:calc(var(--band) + 10px); grid-template:"head head" auto "to stamp" auto "from stamp" auto "place place" auto "note note" minmax(0,1fr) "cta cta" auto / minmax(0,1fr) auto}
-  .pc-back .pc-head {margin-bottom:8px; font-size:11px}
-  .pc-stamp {width:24cqi}
-  .pc-line {align-self:end}
-  .pc-line span {font-size:11px}
-  .pc-line input, .pc-message {font-size:23px}
-  .pc-back .pc-place {margin-top:12px; padding:6px 0; border:0; border-top:1px solid rgb(71 44 35 / .55); writing-mode:horizontal-tb; rotate:none; font-size:11px; text-align:left}
-  .pc-back .pc-cta {margin-top:6px; font-size:17px; text-align:center}
+  .pc-back {column-gap:4cqw; padding:calc(var(--band) + 2.8cqw) calc(var(--band) + 2.8cqw) calc(var(--band) + 2.3cqw); grid-template:"head head" auto "to stamp" auto "from stamp" auto "place place" auto "note note" minmax(0,1fr) "cta cta" auto / minmax(0,1fr) auto}
+  .pc-back .pc-head {margin-bottom:2.3cqw; font-size:3cqw}
+  .pc-stamp {width:24cqw; align-self:start}
+  .pc-line {align-self:end; padding-top:1.1cqw}
+  .pc-line span {font-size:3cqw}
+  .pc-line input, .pc-message {font-size:6.6cqw}
+  .pc-back .pc-place {margin-top:3.4cqw; padding:1.7cqw 0; border:0; border-top:1px solid rgb(71 44 35 / .55); writing-mode:horizontal-tb; rotate:none; font-size:2.9cqw; text-align:left}
+  .pc-back .pc-cta {margin-top:1.7cqw; font-size:4.8cqw; text-align:center}
 }
 /* a link to a source: as on every page of the site (style.css) */
 a[target="_blank"][href] {display:inline-block; font:500 clamp(14px,1vw,17px)/1.35 var(--type); letter-spacing:.02em; color:#EFDAB0; opacity:.72;

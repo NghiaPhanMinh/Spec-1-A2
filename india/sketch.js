@@ -11,6 +11,7 @@ if (frame) {
   const spread = () => requestAnimationFrame(() => {
     const page = main.getBoundingClientRect(), all = parent.document.body.getBoundingClientRect();
     beside = { top: page.top - all.top, right: all.right - page.right, bottom: all.bottom - page.bottom + parseFloat(parent.getComputedStyle(main).paddingBottom), left: page.left - all.left };
+    document.documentElement.style.setProperty('--vh', parent.innerHeight / 100 + 'px');   // the frame is as tall as the page, so 1vh in here would be far too much
     document.documentElement.style.padding = [beside.top, beside.right, beside.bottom, beside.left].map(v => v + 'px').join(' ');
     Object.assign(frame.style, { aspectRatio: 'auto', top: -beside.top + 'px', left: -beside.left + 'px', width: all.width + 'px',
       height: document.body.offsetHeight + beside.top + beside.bottom + 'px', marginBottom: -beside.top - beside.bottom + 'px' });
@@ -85,7 +86,11 @@ function fitView(view) {
   const place = { top: top - r.top, tall: Math.min(r.bottom - beside.bottom, parent.innerHeight) - top, left: beside.left, across: document.body.clientWidth };
   Object.entries(place).forEach(([name, v]) => view.style.setProperty('--' + name, v + 'px'));
 }
-const holdPage = on => { (frame ? parent : window).document.documentElement.style.overflow = on ? 'hidden' : ''; };   // the page behind stays still
+const holdPage = on => {   // the page behind stays still, and the notebook's own Back tag does not lie over an opened view
+  const page = (frame ? parent : window).document;
+  page.documentElement.style.overflow = on ? 'hidden' : '';
+  if (frame) page.querySelectorAll('.tag.back, .back-thread').forEach(tag => { tag.style.visibility = on ? 'hidden' : ''; });
+};
 function openView(view) { fitView(view); view.showModal(); view.scrollTop = 0; holdPage(true); }
 document.querySelectorAll('.stage').forEach(view => {
   view.onclick = e => { if (e.target === view) view.close(); };   // a click beside the picture
@@ -129,7 +134,7 @@ window.addEventListener('resize', () => document.querySelectorAll('.stage[open]'
 const pieces = document.querySelectorAll('.piece'), calm = matchMedia('(prefers-reduced-motion: reduce)'), outside = frame ? parent : window;
 let front = 3, unit = 1;   // front = the highest layer so far, unit = 1% of the page width in pixels
 const forget = [];
-matchMedia('(max-width:640px)').onchange = () => forget.forEach(f => f());   // the phone has its own places
+matchMedia('(max-width:760px)').onchange = () => forget.forEach(f => f());   // the phone has its own places
 
 pieces.forEach(piece => {
   let at = [0, 0], grip = null, start, hand, trail = [], far = 0, slide = 0, creep = 0;   // at = how far it lies from its place, in % of the page width
