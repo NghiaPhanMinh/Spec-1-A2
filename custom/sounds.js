@@ -184,10 +184,9 @@ const paperSounds = (() => {
   //   stamp-small       Vietnam's tile stamp printing (vietnam/stamp.js)
   //   washi-tape        Vietnam's roll of washi tape pulled out (vietnam/washi.js)
   //   stamp-big         America's BANNED stamp coming down (america/stamp.js)
-  //   paper-sliding     America's pinned papers coming by on the wire as the page is scrolled (america/flight.js)
   // (Vietnam's tape on the kitchen tiles plays peel-tape-01 to -03 inside the sketch: vietnam/sketch.js.)
   // Each time one of the three is picked at random, never the one heard just before.
-  const VARIANTS = { 'back-button': .6, 'peel-sticky-note': .6, scissor: .7, 'stamp-small': .7, 'washi-tape': .6, 'stamp-big': .8, 'paper-sliding': .35 };
+  const VARIANTS = { 'back-button': .6, 'peel-sticky-note': .6, scissor: .7, 'stamp-small': .7, 'washi-tape': .6, 'stamp-big': .8 };
   const variantData = {}, variantBuffers = {}, variantLast = {};
   let own = -1e9;   // when one of these was last played: the light tap is not played over it
   const fetchVariants = name => variantData[name] ??= [1, 2, 3].map(i =>

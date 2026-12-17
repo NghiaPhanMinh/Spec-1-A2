@@ -57,19 +57,7 @@ function americaFlight(page, copy) {
   page.addEventListener('america-paper-moved',reroute);
   window.addEventListener('resize',reroute);
   route();
-  // As the page is scrolled, each pinned paper on the wire comes by with the sound of paper sliding
-  // (one of three recordings, custom/sounds.js). Not when the page first opens, and not too often.
-  let heard=-1e9, first=true;
-  const coming=new IntersectionObserver(entries=>{
-    if(first){first=false;return}
-    const now=performance.now();
-    if(now-heard<600 || !entries.some(e=>e.isIntersecting))return;
-    heard=now;
-    if(typeof paperSounds!=='undefined')paperSounds.variant('paper-sliding',{passive:true});
-  },{rootMargin:'-8% 0px'});
-  pins.slice(0,-1).forEach(pin=>coming.observe(pin));
   return ()=>{
-    coming.disconnect();
     svg.remove();
     pins.forEach(pin=>pin.remove());
     cancelAnimationFrame(pending);
