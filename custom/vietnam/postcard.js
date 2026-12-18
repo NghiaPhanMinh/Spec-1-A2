@@ -181,6 +181,7 @@ const VN_CARD = {
     'they crack, wear thin and are painted over, as housework wears on the women who do it, unpaid and unthanked. ' +
     'A clean floor is only noticed when it is not. In Viet Nam women give about three hours a day to this work, ' +
     'nearly twice what men give. Every tile here is someone\u2019s labour, holding up what can be seen.',
+  hint: 'Drag across the floor to scrub it clean. Stop, and the grime comes back.',
   note: 'Write a few lines to someone whose work keeps a home going, and who has never been thanked for it\u2026',
   place: 'A tube house in Viet Nam \u00b7 from the door to the kitchen',
   cta: 'Carry what was carried for you.',
@@ -228,6 +229,7 @@ function vietnamPostcard(sheet, asset) {
       <div class="pc-story">
         <p class="pc-theme">${VN_CARD.theme}<i>${VN_CARD.mood}</i></p>
         <p class="pc-tale">${VN_CARD.tale}</p>
+        <p class="pc-tale pc-hint"><i>${VN_CARD.hint}</i></p>
         <button class="pc-turn" type="button" data-stroke>Turn it over and spread your word</button>
       </div>
       <div class="pc-word" hidden><p class="pc-theme">Spread your word</p><p class="pc-tale">${VN_CARD.spread}</p></div>
@@ -281,16 +283,20 @@ function vietnamPostcard(sheet, asset) {
   const run = code => { try { return floor()?.eval(code); } catch { return undefined; } };
   // The sketch, left to itself, lays a new floor when one has finished; here a floor stays until
   // "Take new one" is pressed. Its timeline is given no end, each time a floor is laid.
-  const hold = () => run(`if (typeof generate === 'function' && !generate.held) {
-      const lay = generate;
-      generate = function (keep) { const out = lay(keep); if (typeof scene !== 'undefined' && scene && scene.timeline) scene.timeline.end = Infinity; return out; };
-      generate.held = true;
+  const hold = () => run(`if (typeof swapIn === 'function' && !swapIn.held) {
+      const put = swapIn;
+      swapIn = function () { const out = put.apply(this, arguments); if (typeof scene !== 'undefined' && scene && scene.timeline) scene.timeline.end = Infinity; return out; };
+      swapIn.held = true;
     }
     if (typeof scene !== 'undefined' && scene && scene.timeline) scene.timeline.end = Infinity;`);
-  function say() {                                       // which palette this floor is painted in
+  const HOUSE_WORDS = { full: 'the whole floor', corridor: 'the corridor', stove: 'by the stove', morning: 'morning', evening: 'evening', night: 'night', scrub: 'scrubbed', repair: 'patched' };
+  function say() {                                       // which palette and which house this floor is
     hold();
     const name = run('typeof COLOUR_VERSIONS !== "undefined" && paletteNow ? COLOUR_VERSIONS[paletteNow].name : ""');
+    const h = run('(typeof build !== "undefined" && build && build.sc.house) || (typeof scene !== "undefined" && scene && scene.house) || null');
+    const house = h ? [HOUSE_WORDS[h.comp], HOUSE_WORDS[h.light] + ' light', h.wear.map(w => HOUSE_WORDS[w]).join(' and ')].join(', ') : '';
     which.textContent = name ? 'In ' + name.replace(/&/g, 'and').toLowerCase() : 'The floor is being laid\u2026';
+    if (name && house) { const small = document.createElement('span'); small.className = 'pc-house'; small.textContent = house; which.append(small); }
   }
   function start() {
     if (frame) return;

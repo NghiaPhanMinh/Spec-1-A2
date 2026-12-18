@@ -236,7 +236,7 @@
    as Afghanistan's and Iceland's cards are; only what differs is here. The floor runs in the card's window,
    at its own 16:9, on a phone too, and the card turns over when pressed (the floor itself takes no clicks). */
 .vn-studio .postcard .front .canvas {aspect-ratio:16/9}
-.vn-studio .postcard .front .canvas iframe {position:absolute; inset:0; width:100%; height:100%; border:0; display:block; pointer-events:none}
+.vn-studio .postcard .front .canvas iframe {position:absolute; inset:0; width:100%; height:100%; border:0; display:block; touch-action:none}
 .vn-studio .pc-stamp {width:clamp(72px,8vw,128px)}
 .vn-studio .pc-cta {font-size:clamp(13px,1.1vw,20px); margin-top:clamp(6px,.9vw,14px)}
 .vn-studio .caption .pc-tale {font-size:clamp(15px,1vw,18px)}
@@ -249,3 +249,5 @@
 /* ==gen:words== (publication.js, inline / genInk): a highlighter stroke drawn afresh on each visit, behind the words */
 mark.gen {color:inherit; padding:.04em .16em; margin:0 -.16em; -webkit-box-decoration-break:clone; box-decoration-break:clone;
   background-color:transparent; background-repeat:no-repeat; background-position:0 0; background-size:100% 100%}
+
+.vn-studio .which .pc-house {display:block; font-size:.62em; font-style:italic; opacity:.8; margin-top:.25em}

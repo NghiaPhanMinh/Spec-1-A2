@@ -17,7 +17,7 @@ const vietnamWashi = (() => {
   const TILES = 'assets/vietnam/washi-tiles.jpg', T = 64;   // six tiles of the floor, cut from a still of the sketch in vietnam/; T: one tile, across the tape
   const defs = id => `<defs>
       <filter id="${id}-ink" x="-4%" y="-10%" width="108%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
-      <filter id="${id}-tooth" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" values="0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 .04  0 0 0 -1.4 .9" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gr"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gr"/></feMerge></filter>
+      <filter id="${id}-tooth" filterUnits="userSpaceOnUse" x="-20" y="20" width="540" height="230"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" values="0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 .04  0 0 0 -1.4 .9" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gr"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gr"/></feMerge></filter>
       <filter id="${id}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>
       <pattern id="${id}-tiles" patternUnits="userSpaceOnUse" x="0" y="118" width="${T * 6}" height="${T}"><image href="${TILES}" width="${T * 6}" height="${T}" preserveAspectRatio="none"/></pattern>
       <pattern id="${id}-wound" patternUnits="userSpaceOnUse" width="${T * 6}" height="${T}" patternTransform="rotate(90)"><image href="${TILES}" width="${T * 6}" height="${T}" preserveAspectRatio="none"/></pattern>
@@ -53,20 +53,20 @@ const vietnamWashi = (() => {
     for (let y = y0, k = 0; y < y1; y += 5.3, k++) tear += ` L${k % 2 ? 0 : 6} ${Math.min(y1, y + 5.3).toFixed(1)}`;
     tear += ` L${len} ${y1} Z`;
     const cx = len + 62, cy = 108;
-    return `<svg viewBox="-6 40 480 190" aria-hidden="true">${defs(id)}
+    return `<svg viewBox="-6 40 480 190" overflow="visible" style="overflow:visible" aria-hidden="true">${defs(id)}
      <defs>
-      <filter id="${id}-blur6" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
-      <filter id="${id}-blur2" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <filter id="${id}-blur6" filterUnits="userSpaceOnUse" x="${cx - 90}" y="${cy - 80}" width="220" height="210"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="${id}-blur2" filterUnits="userSpaceOnUse" x="-20" y="${y0 - 20}" width="${len + 60}" height="${T + 50}"><feGaussianBlur stdDeviation="2.6"/></filter>
       <radialGradient id="${id}-dome" cx=".32" cy=".28" r=".85"><stop offset="0" stop-color="#FFF8EA" stop-opacity=".42"/><stop offset=".45" stop-color="#FFF8EA" stop-opacity="0"/><stop offset="1" stop-color="#2B1B14" stop-opacity=".38"/></radialGradient>
       <radialGradient id="${id}-hole" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#ECE4D6"/><stop offset=".9" stop-color="#B9A688"/><stop offset="1" stop-color="#6E4E3A"/></radialGradient>
       <linearGradient id="${id}-bend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8EA" stop-opacity=".38"/><stop offset=".18" stop-color="#FFF8EA" stop-opacity=".06"/><stop offset=".75" stop-color="#2B1B14" stop-opacity="0"/><stop offset="1" stop-color="#2B1B14" stop-opacity=".26"/></linearGradient>
       <linearGradient id="${id}-lift" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF8EA" stop-opacity=".35"/><stop offset="1" stop-color="#FFF8EA" stop-opacity="0"/></linearGradient>
      </defs>
+     <!-- shadows first, soft and whole: the roll stands up off the desk; the strip lies flat but for its torn end, which lifts -->
+     <path d="M14 ${y0 + 6} L${len} ${y0 + 4} L${len + 30} ${y1 + 6} L10 ${y1 + 8} Z" fill="#1A0D0B" opacity=".28" filter="url(#${id}-blur2)"/>
+     <ellipse cx="${cx + 12}" cy="${cy + 17}" rx="67" ry="63" fill="#1A0D0B" opacity=".4" filter="url(#${id}-blur6)"/>
      <g filter="url(#${id}-tooth)">
       ${scraps(id)}
-      <!-- shadows first: the roll stands up off the desk; the strip lies flat but for its torn end, which lifts -->
-      <ellipse cx="${cx + 16}" cy="${cy + 20}" rx="66" ry="62" fill="#1A0D0B" opacity=".42" filter="url(#${id}-blur6)"/>
-      <path d="M14 ${y0 + 6} L${len} ${y0 + 4} L${len} ${y1 + 3} L10 ${y1 + 9} Z" fill="#1A0D0B" opacity=".3" filter="url(#${id}-blur2)"/>
       <g filter="url(#${id}-ink)">
        <path d="${tear}" fill="url(#${id}-tiles)"/>
        <path d="${tear}" fill="url(#${id}-sheen)"/>
