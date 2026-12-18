@@ -251,3 +251,6 @@ mark.gen {color:inherit; padding:.04em .16em; margin:0 -.16em; -webkit-box-decor
   background-color:transparent; background-repeat:no-repeat; background-position:0 0; background-size:100% 100%}
 
 .vn-studio .which .pc-house {display:block; font-size:.62em; font-style:italic; opacity:.8; margin-top:.25em}
+.vn-studio .pc-scrub {position:absolute; margin:0; text-align:center; font:italic normal 16px/1.3 var(--type); color:#EFE6D8; opacity:.72}
+.vn-studio .pc-key .pc-scrub {position:static; list-style:none; text-align:left; margin-left:-1.3em}
+.vn-studio .pc-notes.fresh .pc-scrub {animation:pc-note .9s var(--ease) both}

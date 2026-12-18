@@ -197,6 +197,32 @@ const VN_CARD = {
   ]
 };
 
+// Where each note points depends on the house: the door-to-kitchen floor, the corridor, or the stove.
+// The sketch's canvas is 1920 x 1080; a house gives its corridor's centre and angle, and its stove's corner.
+function houseNotes(h) {
+  const W = 1920, H = 1080, at = (x, y) => [Math.min(.94, Math.max(.06, x / W)), Math.min(.92, Math.max(.08, y / H))];
+  if (h.comp === 'corridor') {
+    const along = t => at(h.cx + Math.cos(h.ang) * W * t, h.cy + Math.sin(h.ang) * W * t);
+    const off = (t, d) => at(h.cx + Math.cos(h.ang) * W * t - Math.sin(h.ang) * d, h.cy + Math.sin(h.ang) * W * t + Math.cos(h.ang) * d);
+    return [
+      { at: along(-.36), text: 'The door end: laid neat for guests.' },
+      { at: along(.02), text: 'One narrow path, walked every day.' },
+      { at: off(-.1, -(h.bandW || 520) / 2 - 170), text: 'The dark either side: the house no one shows.' },
+      { at: along(.4), text: 'The kitchen end: tiles missing, pieces thrown off.' }
+    ];
+  }
+  if (h.comp === 'stove') {
+    const ring = (r, a) => at(h.sx + Math.cos(a) * r, h.sy + Math.sin(a) * r);
+    return [
+      { at: ring(150, -2.4), text: 'The stove: soot where the day is cooked.' },
+      { at: ring(560, -2.5), text: 'Round and round the same work.' },
+      { at: ring(1250, -2.75), text: 'Far from the fire, the pattern holds.' },
+      { at: ring(420, -1.75), text: 'Scrubbed bare, patched, scrubbed again.' }
+    ];
+  }
+  return VN_CARD.notes;
+}
+
 function vietnamPostcard(sheet, asset) {
   const dialog = document.createElement('dialog');
   dialog.className = 'viewer studio paint-studio vn-studio';
@@ -229,7 +255,6 @@ function vietnamPostcard(sheet, asset) {
       <div class="pc-story">
         <p class="pc-theme">${VN_CARD.theme}<i>${VN_CARD.mood}</i></p>
         <p class="pc-tale">${VN_CARD.tale}</p>
-        <p class="pc-tale pc-hint"><i>${VN_CARD.hint}</i></p>
         <button class="pc-turn" type="button" data-stroke>Turn it over and spread your word</button>
       </div>
       <div class="pc-word" hidden><p class="pc-theme">Spread your word</p><p class="pc-tale">${VN_CARD.spread}</p></div>
@@ -249,7 +274,7 @@ function vietnamPostcard(sheet, asset) {
   const wait = ms => new Promise(done => setTimeout(done, ms));
   const fresh = () => 1 + Math.floor(Math.random() * 1e9);
   let flipped = false, busy = false, stamping = false, strikes = 0, design = VnBorder.compose(fresh()), frame = null, watch = 0;
-  const notes = VN_CARD.notes;
+  let notes = VN_CARD.notes, notesFor = 'full';
 
   // ---------- the tile border ----------
   const bandFor = w => Math.round(Math.max(18, Math.min(44, w * .042)));
@@ -293,10 +318,14 @@ function vietnamPostcard(sheet, asset) {
   function say() {                                       // which palette and which house this floor is
     hold();
     const name = run('typeof COLOUR_VERSIONS !== "undefined" && paletteNow ? COLOUR_VERSIONS[paletteNow].name : ""');
-    const h = run('(typeof build !== "undefined" && build && build.sc.house) || (typeof scene !== "undefined" && scene && scene.house) || null');
+    const h = run('(() => { const o = (typeof build !== "undefined" && build && build.sc.house) || (typeof scene !== "undefined" && scene && scene.house); return o ? { comp: o.comp, light: o.light, wear: o.wear.slice(), cx: o.cx, cy: o.cy, ang: o.ang, sx: o.sx, sy: o.sy, bandW: o.bandW } : null; })()');
     const house = h ? [HOUSE_WORDS[h.comp], HOUSE_WORDS[h.light] + ' light', h.wear.map(w => HOUSE_WORDS[w]).join(' and ')].join(', ') : '';
     which.textContent = name ? 'In ' + name.replace(/&/g, 'and').toLowerCase() : 'The floor is being laid\u2026';
     if (name && house) { const small = document.createElement('span'); small.className = 'pc-house'; small.textContent = house; which.append(small); }
+    if (h) {                                             // the notes follow the kind of house on the card
+      const k = [h.comp, h.cx, h.cy, h.ang, h.sx, h.sy].map(v => typeof v === 'number' ? v.toFixed(3) : v).join();
+      if (k !== notesFor) { notesFor = k; notes = houseNotes(h); placeNotes(true); }
+    }
   }
   function start() {
     if (frame) return;
@@ -324,7 +353,7 @@ function vietnamPostcard(sheet, asset) {
     return [h.left - s.left + u * h.width, h.top - s.top + v * h.height];
   }
   function placeNotes(isNew = false) {
-    notesLayer.querySelectorAll('.pc-note, .pc-mark').forEach(n => n.remove());
+    notesLayer.querySelectorAll('.pc-note, .pc-mark, .pc-scrub').forEach(n => n.remove());
     leads.replaceChildren(); key.replaceChildren();
     notesLayer.classList.toggle('fresh', isNew === true && !still.matches);
     if (!notes.length || flipped || !dialog.open) return;
@@ -342,6 +371,7 @@ function vietnamPostcard(sheet, asset) {
         notesLayer.append(m);
         const li = document.createElement('li'); li.textContent = n.text; key.append(li);
       });
+      const tip = document.createElement('li'); tip.className = 'pc-scrub'; tip.textContent = VN_CARD.hint; key.append(tip);   // how to scrub, under the notes
       return;
     }
     const gap = Math.max(10, S.width * .012), width = Math.min(250, Math.max(150, S.width * .2));
@@ -379,6 +409,13 @@ function vietnamPostcard(sheet, asset) {
         boxes.push({ i, side, x, y, w, h });
       }
     }
+    // how to scrub: under the card, below any notes there
+    const tip = document.createElement('p');
+    tip.className = 'pc-scrub'; tip.textContent = VN_CARD.hint;
+    notesLayer.append(tip);
+    const under = boxes.filter(b => b.side === 'bottom').reduce((m, b) => Math.max(m, b.y + b.h), card.b);
+    tip.style.width = Math.min(card.r - card.l, 520) + 'px';
+    Object.assign(tip.style, { left: ((card.l + card.r) / 2 - tip.offsetWidth / 2) + 'px', top: Math.min(S.height - tip.offsetHeight, under + gap * 2.6) + 'px' });
     const ns = 'http://www.w3.org/2000/svg';
     for (const { i, side, x, y, w, h } of boxes) {
       const [tx, ty] = targets[i];
