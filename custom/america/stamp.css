@@ -42,33 +42,11 @@
  background:none;
 }
 .banned-stamp-tool.is-lifted {cursor:grabbing;filter:drop-shadow(4px 10px 7px #36221555)}
-.banned-stamp-tool>* {position:absolute;display:block;pointer-events:none}
-.banned-stamp-tool .wood {
- inset:0;
- border-radius:2% / 7%;
- background:var(--grain),linear-gradient(105deg,#97623d,#bd8959 42%,#95613c);
- box-shadow:inset 0 -3px #66291f,inset 0 -5px #873c2e;
-}
-.banned-stamp-tool .wood::before {
- content:"";position:absolute;inset:0 0 18%;
- border-radius:2% / 7%;
- background:var(--grain),repeating-linear-gradient(3deg,#7240260c 0 1px,transparent 1px 4px),#d5aa78;
- box-shadow:inset 1px 1px 2px #ffedc6ab,0 1px 2px #633a2266;
-}
-.banned-stamp-tool .relief {
- inset:7% 2.6% 26%;
- background:var(--grain) #7c3526;
- color:#e28a4f;
- border-radius:1.5% / 6%;
- outline:1px solid #b86a43;outline-offset:-4px;
- box-shadow:inset 1px 2px 3px #42170f,inset -1px -1px 2px #d98e5e66,0 2px #582319,1px 4px 3px #54271a77;
-}
 .banned-stamp-tool svg {
  display:block;
  width:100%;
- height:100%;
- /* Carved-in debossed orange look: dark recessed upper shadow + soft warm lower highlight */
- filter:drop-shadow(0 -1px 0 #3f150e) drop-shadow(0 1px 0 #f2b483aa);
+ height:auto;
+ pointer-events:none;
 }
 .america-desk-hint {
  position:absolute;

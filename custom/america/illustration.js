@@ -177,15 +177,69 @@ const americaObjects=(()=>{
    </g></svg>`
  }
 
- // Old engraved scales-of-justice wooden stamp icon for the lower artwork studio tool
+ // Handcrafted print-style wooden scales stamp matching all other desk objects (-ink, -tooth, -soft + crisp ink outline!)
  function bannedStampReplica(){
-  return `<span class="banned-stamp-replica" aria-hidden="true"><span class="wood"></span><span class="relief">
-   <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
-    <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2"/>
-    <path d="M32 13v33M16 23h32M16 23l-7 15h14l-7-15m32 0-7 15h14l-7-15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M9 38h14a7 6 0 0 1-14 0Zm32 0h14a7 6 0 0 1-14 0ZM32 44l-10 7h20Z"/>
-   </svg>
-  </span></span>`
+  const id='am-stmp'
+  return `<svg viewBox="0 0 340 112" aria-hidden="true">${defs(id,1.7,.95)}
+   <defs>
+    <linearGradient id="${id}-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A5635"/><stop offset=".45" stop-color="#B78355"/><stop offset="1" stop-color="#7B4B2E"/></linearGradient>
+    <linearGradient id="${id}-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DEC094"/><stop offset=".5" stop-color="#CE9F6E"/><stop offset="1" stop-color="#B58352"/></linearGradient>
+   </defs>
+   <g filter="url(#${id}-tooth)">
+    <g filter="url(#${id}-ink)" stroke="#3A231C" stroke-linejoin="round" stroke-linecap="round">
+     <rect x="10" y="88" width="320" height="16" rx="5" fill="#6E281F" stroke-width="1.8"/>
+     <rect x="8" y="68" width="324" height="28" rx="6" fill="url(#${id}-side)" stroke-width="1.8"/>
+     <rect x="8" y="10" width="324" height="72" rx="6" fill="url(#${id}-top)" stroke-width="2"/>
+     <path d="M16 18 H324 M16 74 H324" stroke="#6E4429" stroke-width=".9" opacity=".42"/>
+     <rect x="20" y="19" width="300" height="54" rx="4" fill="#843E30" stroke="#472118" stroke-width="1.8"/>
+     <rect x="26" y="24" width="288" height="44" rx="2" fill="none" stroke="#C57B5A" stroke-width="1.3" opacity=".82"/>
+     <!-- Engraved scales-of-justice emblem -->
+     <g transform="translate(142 18) scale(.88)" stroke="#DF9873" fill="#DF9873">
+      <circle cx="32" cy="32" r="26" fill="none" stroke-width="2.2"/>
+      <path d="M32 14v31M17 23h30M17 23l-6.5 14h13l-6.5-14m30 0-6.5 14h13l-6.5-14" fill="none" stroke-width="2"/>
+      <path d="M10.5 37h13a6.5 6.5 0 0 1-13 0Zm30 0h13a6.5 6.5 0 0 1-13 0ZM32 43l-9.5 6.5h19Z" stroke="none"/>
+     </g>
+    </g>
+    <g opacity=".45" filter="url(#${id}-soft)">
+     <path d="M16 14 H324" stroke="#FFF8EA" stroke-width="2.4" fill="none"/>
+     <path d="M16 94 H324" stroke="#1A0D0B" stroke-width="2.6" fill="none"/>
+    </g>
+    <g fill="none" stroke="#823730" stroke-width="1.1" opacity=".26" transform="translate(2 1.4)" filter="url(#${id}-ink)">
+     <rect x="8" y="10" width="324" height="72" rx="6"/>
+    </g>
+   </g></svg>`
+ }
+
+ // Single handcrafted Texas bluebonnet petal in the site's printmaking SVG style (-ink, -tooth, -soft + ink outline)
+ function bluebonnetPetalArt(){
+  const id='am-pet'
+  return `<svg viewBox="0 0 150 118" aria-hidden="true">${defs(id,1.8,.92)}
+   <defs>
+    <linearGradient id="${id}-petal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#687B98"/><stop offset=".48" stop-color="#4A5A82"/><stop offset="1" stop-color="#354063"/></linearGradient>
+    <linearGradient id="${id}-lip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#59688C"/><stop offset="1" stop-color="#414D70"/></linearGradient>
+   </defs>
+   <g filter="url(#${id}-tooth)">
+    <g filter="url(#${id}-ink)" stroke="#2F2320" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+     <!-- Small moss calyx stem base -->
+     <path d="M14 78 C20 71 28 69 36 72 C32 82 23 86 14 78 Z" fill="#505B3F"/>
+     <!-- Upper bluebonnet banner petal -->
+     <path d="M28 68 C34 34 62 12 96 14 C122 16 136 32 134 52 C131 70 108 78 78 76 C56 75 40 72 28 68 Z" fill="url(#${id}-petal)"/>
+     <!-- Lower wing petal -->
+     <path d="M32 70 C54 62 96 64 128 74 C118 96 92 104 66 98 C46 93 36 82 32 70 Z" fill="url(#${id}-lip)"/>
+     <!-- Signature cream-white bluebonnet banner heart + golden pollen fleck -->
+     <path d="M62 48 C72 30 92 26 105 34 C112 40 108 52 94 56 C80 60 68 56 62 48 Z" fill="#EFE6D8" stroke="#414D70" stroke-width="1"/>
+     <path d="M74 44 C82 37 92 36 97 41" fill="none" stroke="#C3AD5D" stroke-width="3.2"/>
+     <!-- Delicate petal veins -->
+     <path d="M40 62 Q72 44 120 38 M44 74 Q78 76 116 80" fill="none" stroke="#D8D4D8" stroke-width="1.1" opacity=".55"/>
+    </g>
+    <g opacity=".42" filter="url(#${id}-soft)">
+     <path d="M52 24 Q86 16 118 26" stroke="#FFF8EA" stroke-width="2.6" fill="none"/>
+     <path d="M48 92 Q86 98 114 88" stroke="#1A0D0B" stroke-width="2.4" fill="none"/>
+    </g>
+    <g fill="none" stroke="#823730" stroke-width="1" opacity=".24" transform="translate(1.8 1.2)" filter="url(#${id}-ink)">
+     <path d="M28 68 C34 34 62 12 96 14 C122 16 136 32 134 52 C131 70 108 78 78 76"/>
+    </g>
+   </g></svg>`
  }
 
  // Coloured-pencil perforated Texas bluebonnet postage stamp (same filter pipeline as Afghanistan's afghanStamp!)
@@ -287,7 +341,7 @@ const americaObjects=(()=>{
   <ellipse cx="88" cy="48" rx="14" ry="8" fill="#F1D3AE" opacity=".35"/>
  </svg>`
 
- return {croppedTypewriterArt,inkBottleArt,markerArt,drawNoteArt,bannedStampReplica,texasPostageStamp,texasPostmarkSvg,STAMPER}
+ return {croppedTypewriterArt,inkBottleArt,markerArt,drawNoteArt,bannedStampReplica,bluebonnetPetalArt,texasPostageStamp,texasPostmarkSvg,STAMPER}
 })()
 
 function notebookIllustration(page,studio){
@@ -307,6 +361,7 @@ function notebookIllustration(page,studio){
    <div class="studio-arrows" aria-hidden="true">
     <canvas></canvas>
     <p class="hint-draw">press to draw.</p>
+    <p class="hint-petal">press for bluebonnet only.</p>
     <p class="hint-stamp">press to stamp.</p>
     <p class="hint-ink">press for ink.</p>
     <p class="hint-redact">press to redact.</p>
@@ -314,6 +369,7 @@ function notebookIllustration(page,studio){
    </div>
    <div class="studio-left-tools">
     <button class="desk-tool tool-mix" type="button" data-tool="mix" aria-label="Draw a new painting">${americaObjects.drawNoteArt()}</button>
+    <button class="desk-tool tool-petal" type="button" data-tool="bluebonnet" aria-label="Generate Texas bluebonnets only">${americaObjects.bluebonnetPetalArt()}</button>
     <button class="desk-tool tool-stamp" type="button" data-tool="stamp" aria-label="Stamp with BANNED block">${americaObjects.bannedStampReplica()}</button>
    </div>
    <div class="field-paper-shadow">
@@ -338,6 +394,7 @@ function notebookIllustration(page,studio){
  const arrowsHost=figure.querySelector('.studio-arrows')
  const arrowsCanvas=arrowsHost.querySelector('canvas')
  const hintDraw=arrowsHost.querySelector('.hint-draw')
+ const hintPetal=arrowsHost.querySelector('.hint-petal')
  const hintStamp=arrowsHost.querySelector('.hint-stamp')
  const hintInk=arrowsHost.querySelector('.hint-ink')
  const hintRedact=arrowsHost.querySelector('.hint-redact')
@@ -378,6 +435,7 @@ function notebookIllustration(page,studio){
   const ar=arena.getBoundingClientRect()
   const rel=el=>{const r=el.getBoundingClientRect();return {l:r.left-ar.left,t:r.top-ar.top,r:r.right-ar.left,b:r.bottom-ar.top,w:r.width,h:r.height}}
   const mix=rel(figure.querySelector('.tool-mix'))
+  const petal=rel(figure.querySelector('.tool-petal'))
   const stamp=rel(figure.querySelector('.tool-stamp'))
   const ink=rel(figure.querySelector('.tool-ink'))
   const redact=rel(figure.querySelector('.tool-redact'))
@@ -388,44 +446,51 @@ function notebookIllustration(page,studio){
   if(mobile){
    hintDraw.style.left=Math.max(8,mix.l+2)+'px'
    hintDraw.style.top=Math.max(4,mix.t-30)+'px'
+   hintPetal.hidden=true
    hintStamp.hidden=true
    hintInk.hidden=true
    hintRedact.hidden=true
    arrows.push({from:[mix.l+42,mix.t-8],to:[mix.l+mix.w*.5,mix.t+4],bow:.08})
   }else{
+   hintPetal.hidden=false
    hintStamp.hidden=false
    hintInk.hidden=false
    hintRedact.hidden=false
    const lw=el=>el.offsetWidth||110
 
    // 1. "press to draw." above the Draw/retry sticky note
-   const dlx=Math.max(10,mix.l+mix.w*.5-lw(hintDraw)*.5),dly=Math.max(2,mix.t-46)
+   const dlx=Math.max(10,mix.l+mix.w*.5-lw(hintDraw)*.5),dly=Math.max(2,mix.t-44)
    hintDraw.style.left=dlx+'px';hintDraw.style.top=dly+'px'
    arrows.push({from:[dlx+lw(hintDraw)*.5,dly+26],to:[mix.l+mix.w*.48,mix.t+4],bow:-.1})
 
-   // 2. "press to stamp." neatly below the bigger wooden scales stamp
-   const slx=Math.max(12,stamp.l+stamp.w*.46-lw(hintStamp)*.5),sly=Math.min(tw.t-38,stamp.b+24)
+   // 2. "press for bluebonnet only." cleanly above the single bluebonnet petal
+   const plx=Math.max(8,petal.l+petal.w*.46-lw(hintPetal)*.5),ply=Math.max(mix.b+6,petal.t-36)
+   hintPetal.style.left=plx+'px';hintPetal.style.top=ply+'px'
+   arrows.push({from:[plx+lw(hintPetal)*.5,ply+26],to:[petal.l+petal.w*.52,petal.t+10],bow:.08})
+
+   // 3. "press to stamp." neatly below the bigger wooden scales stamp
+   const slx=Math.max(12,stamp.l+stamp.w*.46-lw(hintStamp)*.5),sly=Math.min(tw.t-36,stamp.b+20)
    hintStamp.style.left=slx+'px';hintStamp.style.top=sly+'px'
    arrows.push({from:[slx+lw(hintStamp)*.5,sly-4],to:[stamp.l+stamp.w*.5,stamp.b-4],bow:.1})
 
-   // 3. "press for ink." cleanly above the INK bottle
+   // 4. "press for ink." cleanly above the bigger INK bottle
    const ilx=Math.min(Wbox-lw(hintInk)-8,Math.max(ink.l+ink.w*.5-lw(hintInk)*.5,ink.l-16)),ily=Math.max(2,ink.t-44)
    hintInk.style.left=ilx+'px';hintInk.style.top=ily+'px'
    arrows.push({from:[ilx+lw(hintInk)*.5,ily+26],to:[ink.l+ink.w*.46,ink.t+6],bow:.1})
 
-   // 4. "press to redact." cleanly above the redacting marker pointing DOWN to the marker body/tip
+   // 5. "press to redact." cleanly above the redacting marker pointing DOWN to the marker body/tip
    const redTipY=redact.t+redact.h*.54
    const rlx=Math.min(Wbox-lw(hintRedact)-10,Math.max(ink.l-12,redact.l+10)),rly=Math.min(redTipY-64,Math.max(ink.b+18,(ink.b+redTipY)*.5-28))
    hintRedact.style.left=rlx+'px';hintRedact.style.top=rly+'px'
    arrows.push({from:[rlx+lw(hintRedact)*.45,rly+28],to:[redact.l+redact.w*.24,redTipY-6],bow:-.08})
   }
 
-  // Subtle postcard cue cleanly aligned inside the painting's top-right edge (never touching "press for ink.")
+  // Subtle postcard cue cleanly aligned over the left-center top of the painting (miles away from "press for ink.")
   const drawn=figure.dataset.drawn==='true'
   hintCard.hidden=!drawn||mobile
   if(drawn&&!mobile){
-   const pr=rel(paperEl),cw=hintCard.offsetWidth||210
-   const clx=Math.max(pr.l+8,pr.r-cw-16),cly=Math.max(2,pr.t-34)
+   const pr=rel(paperEl)
+   const clx=Math.max(pr.l+10,pr.l+pr.w*.06),cly=Math.max(2,pr.t-34)
    hintCard.style.left=clx+'px';hintCard.style.top=cly+'px'
   }
   pencilArrows(arrowsCanvas,arrows,Wbox,Hbox)
@@ -575,6 +640,22 @@ function notebookIllustration(page,studio){
     place(specimens,p,p.image,p.depth);specimens.restore()
     // Soft paper/botanical placement sound right as pressed specimens land on the sheet
     if(sfx&&!calm&&now-lastFlowerSfx>240){lastFlowerSfx=now;sfx.play?.('soft')}
+   }
+   if(job.pureBluebonnet){
+    // Pure Texas bluebonnet-only artwork: keep the blooming watercolor specimens on the painting with ZERO censorship!
+    ctx.drawImage(specimens.canvas,0,0)
+    for(let i=built;i<Math.min(n,count);i++){
+     const p=flowers[i],a=clamp((n-i)/2)
+     place(ctx,p,p.image,p.depth*a,-22*(1-a),.08*(1-a))
+    }
+    if(t<1){frame=requestAnimationFrame(draw);return}
+    stopStudioAudio()
+    figure.dataset.phase='afterimage'
+    current={meta:{scenic:!!job.scenic,surface:'bluebonnet-only',family:'Texas Bluebonnets Only'},seed:job.seed,url:canvas.toDataURL('image/png')}
+    setBusy(false);dispose();dispose=null
+    for(const c of [specimens,ink,ground,scratch,resist])c.canvas.width=0
+    if(onReadyCallback){const fn=onReadyCallback;onReadyCallback=null;fn(current)}
+    return
    }
    for(const m of marks)if(m.image&&time>=m.start+m.span)apply(m.kind==='ink'?scratch:ink,m,1)
    if(!merged&&settle>=0){

@@ -20,12 +20,41 @@ function americaStamp(page, desk) {
   tool.type = 'button';
   tool.className = 'banned-stamp-tool';
   tool.setAttribute('aria-label', 'Banned stamp. Drag and release to stamp');
-  tool.innerHTML = `<span class="wood"></span><span class="relief">
-    <svg viewBox="0 0 260 66" aria-hidden="true">
-      <rect x="6" y="6" width="248" height="54" rx="2" fill="none" stroke="currentColor" stroke-width="3.2" opacity=".88"/>
-      <rect x="13" y="12" width="234" height="42" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".72"/>
-      <text x="130" y="45" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="34" letter-spacing="7" fill="currentColor">BANNED</text>
-    </svg></span>`;
+  // Handcrafted print-style wooden BANNED stamp matching all other desk objects (-ink, -tooth, -soft + crisp ink outline!)
+  tool.innerHTML = `<svg class="stamp-craft-svg" viewBox="0 0 340 112" aria-hidden="true">
+    <defs>
+      <filter id="am-bst-ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.7"/></filter>
+      <filter id="am-bst-tooth" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" values="0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 .04  0 0 0 -1.4 .9" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gr"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gr"/></feMerge></filter>
+      <filter id="am-bst-soft" x="-15%" y="-20%" width="130%" height="140%"><feGaussianBlur stdDeviation="1.3"/></filter>
+      <linearGradient id="am-bst-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A5635"/><stop offset=".45" stop-color="#B78355"/><stop offset="1" stop-color="#7B4B2E"/></linearGradient>
+      <linearGradient id="am-bst-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DEC094"/><stop offset=".5" stop-color="#CE9F6E"/><stop offset="1" stop-color="#B58352"/></linearGradient>
+    </defs>
+    <g filter="url(#am-bst-tooth)">
+      <g filter="url(#am-bst-ink)" stroke="#3A231C" stroke-linejoin="round" stroke-linecap="round">
+        <!-- Rubber ink sole peeking under base -->
+        <rect x="10" y="88" width="320" height="16" rx="5" fill="#6E281F" stroke-width="1.8"/>
+        <!-- Wooden side wall -->
+        <rect x="8" y="68" width="324" height="28" rx="6" fill="url(#am-bst-side)" stroke-width="1.8"/>
+        <!-- Top bevelled wood face -->
+        <rect x="8" y="10" width="324" height="72" rx="6" fill="url(#am-bst-top)" stroke-width="2"/>
+        <!-- Subtle wood grain lines -->
+        <path d="M16 18 H324 M16 74 H324" stroke="#6E4429" stroke-width=".9" opacity=".42"/>
+        <!-- Recessed terracotta rubber relief plate -->
+        <rect x="20" y="19" width="300" height="54" rx="4" fill="#7D3426" stroke="#472118" stroke-width="1.8"/>
+        <rect x="27" y="25" width="286" height="42" rx="2" fill="none" stroke="#E28B50" stroke-width="2.4" opacity=".9"/>
+        <rect x="33" y="30" width="274" height="32" rx="1" fill="none" stroke="#E28B50" stroke-width="1.1" opacity=".72"/>
+        <!-- Carved-in orange BANNED lettering -->
+        <text x="170" y="55" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="31" letter-spacing="8" fill="#E69358" stroke="#42160F" stroke-width=".9" paint-order="stroke">BANNED</text>
+      </g>
+      <g opacity=".45" filter="url(#am-bst-soft)">
+        <path d="M16 14 H324" stroke="#FFF8EA" stroke-width="2.4" fill="none"/>
+        <path d="M16 94 H324" stroke="#1A0D0B" stroke-width="2.6" fill="none"/>
+      </g>
+      <g fill="none" stroke="#823730" stroke-width="1.1" opacity=".26" transform="translate(2 1.4)" filter="url(#am-bst-ink)">
+        <rect x="8" y="10" width="324" height="72" rx="6"/>
+      </g>
+    </g>
+  </svg>`;
   desk.append(tool);
 
   // Hand-drawn pencil arrow + "use this" note pointing to the wooden stamp (Image 4 style)

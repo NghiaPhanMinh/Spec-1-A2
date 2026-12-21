@@ -79,8 +79,8 @@ const bluebonnetUrls={}
 function pressedBluebonnetDataUrl(horizontal=false){
  const key=horizontal?'h':'v'
  if(bluebonnetUrls[key])return bluebonnetUrls[key]
- // Renders the exact original watercolor Texas bluebonnet specimen from permission.js at high resolution
- const W=horizontal?1380:560,H=horizontal?520:1120
+ // Both bluebonnets rendered at IDENTICAL physical scale (1040px long stem & same bloom size)
+ const W=horizontal?1040:560,H=horizontal?460:1040
  const c=document.createElement('canvas');c.width=W;c.height=H
  const ctx=c.getContext('2d')
  let s=horizontal?1702099:1702025
@@ -118,11 +118,9 @@ function pressedBluebonnetDataUrl(horizontal=false){
  }
  ctx.save()
  if(horizontal){
-  // Horizontal specimen centered cleanly across the wide canvas with bigger lush flower spire
-  ctx.translate(W*.66,H*.50);ctx.rotate(pi/2-0.02);ctx.scale(1.24,1.24)
+  ctx.translate(W*.73,H*.50);ctx.rotate(pi/2-0.02);ctx.scale(1.10,1.10)
  }else{
-  // Tall vertical specimen with bigger fuller bloom along the left edge
-  ctx.translate(W*.52,H*.24);ctx.scale(1.12,1.12)
+  ctx.translate(W*.52,H*.26);ctx.scale(1.10,1.10)
  }
  ctx.lineCap='round'
  const bend=horizontal?34:-28,sway=horizontal?-18:22

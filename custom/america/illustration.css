@@ -67,9 +67,9 @@ body[data-page=america] .loose i:nth-child(4){
  flex-direction:column;
  justify-content:space-between;
  align-items:center;
- padding:clamp(18px, 2.6vw, 44px) clamp(4px, .6vw, 12px) clamp(42px, 5vw, 84px);
+ padding:clamp(14px, 2vw, 32px) clamp(4px, .6vw, 12px) clamp(38px, 4.4vw, 72px);
  box-sizing:border-box;
- gap:clamp(26px, 4vw, 64px);
+ gap:clamp(18px, 2.8vw, 44px);
 }
 .studio-left-tools{grid-column:1;grid-row:1;align-items:flex-end}
 .studio-right-tools{grid-column:3;grid-row:1;align-items:flex-start}
@@ -145,57 +145,31 @@ body[data-page=america] .loose i:nth-child(4){
 
 /* Upper-left: bigger torn sticky note ("Draw" initially -> retry circle once drawn), outside painting */
 .desk-tool.tool-mix{
- width:min(78%, clamp(100px, 10.6vw, 170px));
+ width:min(76%, clamp(96px, 10.2vw, 162px));
  margin-right:clamp(4px, 1vw, 16px);
  rotate:-7deg;
 }
 .field-illustration[data-drawn="false"] .note-state-retry{display:none}
 .field-illustration[data-drawn="true"] .note-state-draw{display:none}
 
-/* Lower-left: BIGGER wooden scales stamp, cleanly outside left edge of painting */
+/* Middle-left: single Texas bluebonnet petal ("press for bluebonnet only.") */
+.desk-tool.tool-petal{
+ width:min(74%, clamp(92px, 10.4vw, 168px));
+ margin-right:clamp(6px, 1.2vw, 20px);
+ rotate:-12deg;
+}
+
+/* Lower-left: BIGGER handcrafted outlined wooden scales stamp, cleanly outside left edge of painting */
 .desk-tool.tool-stamp{
- width:min(106%, clamp(175px, 21vw, 336px));
+ width:min(108%, clamp(178px, 21.5vw, 344px));
  margin-right:clamp(2px, .6vw, 10px);
  margin-left:clamp(-28px, -1.8vw, -8px);
  rotate:-8deg;
 }
-.banned-stamp-replica{
- position:relative;
- display:block;
- width:100%;
- aspect-ratio:3.3;
-}
-.banned-stamp-replica>*{position:absolute;display:block;pointer-events:none}
-.banned-stamp-replica .wood{
- inset:0;
- border-radius:2% / 7%;
- background:var(--grain),linear-gradient(105deg,#97623d,#bd8959 42%,#95613c);
- box-shadow:inset 0 -3px #66291f,inset 0 -5px #873c2e;
-}
-.banned-stamp-replica .wood::before{
- content:"";position:absolute;inset:0 0 18%;
- border-radius:2% / 7%;
- background:var(--grain),repeating-linear-gradient(3deg,#7240260c 0 1px,transparent 1px 4px),#d5aa78;
- box-shadow:inset 1px 1px 2px #ffedc6ab,0 1px 2px #633a2266;
-}
-.banned-stamp-replica .relief{
- inset:7% 2.6% 26%;
- background:var(--grain) #843e30;
- color:#ae5940;
- border-radius:1.5% / 6%;
- outline:1px solid #bb7353;outline-offset:-4px;
- box-shadow:inset 1px 1px 1px #d28a66,0 2px #60291e,1px 4px 3px #54271a77;
-}
-.banned-stamp-replica svg{
- display:block;
- width:100%;
- height:100%;
- filter:drop-shadow(0 1px 1px #491c17) drop-shadow(0 -1px #d7916d);
-}
 
-/* Upper-right: bigger apothecary inkwell + spill, cleanly outside right edge of painting */
+/* Upper-right: BIGGER apothecary inkwell + spill, cleanly outside right edge of painting */
 .desk-tool.tool-ink{
- width:min(86%, clamp(116px, 13.4vw, 218px));
+ width:min(96%, clamp(134px, 15.8vw, 255px));
  margin-left:clamp(4px, 1vw, 16px);
  rotate:8deg;
 }
@@ -250,9 +224,9 @@ body[data-page=america] .loose i:nth-child(4){
 
 @media(max-width:760px){
  .field-studio-arena{
-  grid-template-columns:repeat(4, minmax(0, 1fr));
+  grid-template-columns:repeat(5, minmax(0, 1fr));
   grid-template-rows:auto auto auto;
-  column-gap:6px;
+  column-gap:4px;
   row-gap:12px;
   padding-top:24px;
  }
@@ -274,13 +248,14 @@ body[data-page=america] .loose i:nth-child(4){
   rotate:none;
   margin:0;
  }
- .desk-tool.tool-mix{grid-column:1;grid-row:2;width:clamp(66px, 19vw, 86px)}
- .desk-tool.tool-stamp{grid-column:2;grid-row:2;width:clamp(86px, 24vw, 114px)}
- .desk-tool.tool-ink{grid-column:3;grid-row:2;width:clamp(72px, 20vw, 94px)}
+ .desk-tool.tool-mix{grid-column:1;grid-row:2;width:clamp(54px, 16vw, 76px)}
+ .desk-tool.tool-petal{grid-column:2;grid-row:2;width:clamp(52px, 15vw, 74px)}
+ .desk-tool.tool-stamp{grid-column:3;grid-row:2;width:clamp(74px, 21vw, 102px)}
+ .desk-tool.tool-ink{grid-column:4;grid-row:2;width:clamp(64px, 18vw, 88px)}
  .desk-tool.tool-redact{
-  grid-column:4;
+  grid-column:5;
   grid-row:2;
-  width:clamp(112px, 34vw, 152px);
+  width:clamp(104px, 31vw, 144px);
   justify-self:start;
   margin-right:-42px;
  }

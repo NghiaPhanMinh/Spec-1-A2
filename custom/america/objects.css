@@ -266,13 +266,13 @@ output{display:block;margin:10px 0;color:#ebd098}
 }
 .america-bluebonnet.moving{cursor:grabbing}
 .america-bluebonnet img{display:block;width:100%;height:auto;pointer-events:none}
-/* 1. Tall vertical bluebonnet anchored to the first leaf — sits ABOVE the paper (z-index: 3)
-   right over the blank top-left paper margin, fluidly responsive and NEVER covering the text! */
+/* 1 & 2. Both Texas bluebonnets matched to the EXACT SAME physical size (tall height = wide width = 46vw!)
+   and fluidly responsive across all viewports. */
 .america-bluebonnet-tall{
  position:absolute;
- left:clamp(-215px, -11.8%, -50px);
- top:clamp(-220px, -48%, -82px);
- width:clamp(145px, 21.5%, 355px);
+ left:clamp(-276px, -15.8vw, -64px);
+ top:clamp(-278px, -64%, -90px);
+ width:clamp(164px, 24.8vw, 392px);
  rotate:16deg;
  z-index:3;
 }
@@ -282,30 +282,29 @@ output{display:block;margin:10px 0;color:#ebd098}
  --tape-turn:-18deg;
  top:64%;
 }
-/* 2. Centered horizontal bluebonnet with bigger bloom and tape crossing cleanly over the stem (Image 2) */
 .america-bluebonnet-wide{
  position:relative;
- width:min(92%, 1260px);
- margin:clamp(-74px, -5.5vw, -26px) auto clamp(-62px, -4.6vw, -22px);
+ width:clamp(305px, 46vw, 728px);
+ margin:clamp(-52px, -3.8vw, -18px) auto clamp(-44px, -3.2vw, -14px);
  rotate:-1.5deg;
  z-index:2;
 }
 .america-bluebonnet-wide .tape{
- --w:clamp(68px, 7.6vw, 124px);
+ --w:clamp(62px, 6.8vw, 110px);
  --tape-x:36%;
  --tape-turn:76deg;
  top:52%;
 }
 @media(max-width:1100px){
  .america-bluebonnet-tall{
-  left:clamp(-105px, -11.5%, -38px);
-  top:clamp(-125px, -34%, -60px);
-  width:clamp(118px, 21%, 235px);
+  left:clamp(-132px, -14.2%, -42px);
+  top:clamp(-160px, -42%, -68px);
+  width:clamp(132px, 25.5vw, 260px);
   rotate:14deg;
  }
  .america-bluebonnet-wide{
-  width:min(95%, 860px);
-  margin:clamp(-52px, -5.5vw, -20px) auto clamp(-42px, -4.5vw, -16px);
+  width:clamp(245px, 47.4vw, 484px);
+  margin:clamp(-36px, -3.6vw, -14px) auto clamp(-32px, -3vw, -12px);
  }
 }
 @media(max-width:760px){
@@ -315,14 +314,14 @@ output{display:block;margin:10px 0;color:#ebd098}
  }
  [data-page=america] .desk{aspect-ratio:1/1.12}
  .america-bluebonnet-tall{
-  left:-28px;
-  top:-96px;
-  width:clamp(84px, 24vw, 118px);
+  left:-32px;
+  top:-112px;
+  width:clamp(98px, 29vw, 134px);
   rotate:12deg;
  }
  .america-bluebonnet-wide{
-  width:96%;
-  margin:-26px auto -20px;
+  width:clamp(182px, 54vw, 250px);
+  margin:-18px auto -14px;
  }
 }
 

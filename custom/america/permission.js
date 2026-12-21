@@ -115,7 +115,9 @@ function permissionStudio(){
  // ---------------------------------------------------------------------------
  function planComposition(surfaceIdx,archIdx,groundBit,force,tool){
   let surface=SURFACES[surfaceIdx]
-  if(tool==='redact')surface=pick(['redaction','redaction','diagonal','clusters'])
+  const pureBluebonnet=tool==='bluebonnet'
+  if(pureBluebonnet)surface='meadow'
+  else if(tool==='redact')surface=pick(['redaction','redaction','diagonal','clusters'])
   else if(tool==='type')surface=pick(['typewall','typewall','cloud','diagonal','clusters'])
   else if(tool==='ink')surface=pick(['wash','wash','veiled','meadow'])
   else if(tool==='stamp')surface=pick(['stampwall','stampwall','clusters','diagonal'])
@@ -129,7 +131,9 @@ function permissionStudio(){
   // - Full-coverage surfaces freely pair with any bold botanical architecture & either ground!
   // - Localized negative-space surfaces align their botanical architecture so ink/stamps & flowers share one skeleton.
   let arch=ARCHS[archIdx]
-  if(fullCoverage){
+  if(pureBluebonnet){
+   arch=pick(['rising','diagonal','enclosure','monumental','clusters','drift'])
+  }else if(fullCoverage){
    // Clusters/drift have small delicate stems that get lost in high-frequency stamp/type walls;
    // remap only when contrast would break, preserving wide creative variety!
    if(arch==='clusters'||arch==='drift'){
@@ -144,7 +148,8 @@ function permissionStudio(){
 
   // Decide Ground (paper vs Texas bluebonnet landscape)
   let scenic=groundBit===1
-  if(surface==='meadow')scenic=true
+  if(pureBluebonnet)scenic=groundBit===1||r()<.65
+  else if(surface==='meadow')scenic=true
   else if(surface==='diagonal'||surface==='clusters')scenic=false
   else if(surface==='cloud')scenic=groundBit===1&&r()<.28 // mostly crisp cream paper, occasional dramatic landscape cloud
   else if(surface==='veiled')scenic=groundBit===1||r()<.55 // often reveals landscape windows, also works on paper
@@ -152,7 +157,9 @@ function permissionStudio(){
 
   // Choose unified Art-Directed Pigment Palette & Sub-Mode
   let palette=PALETTES.dark,mode='standard',kind='ink',warmStock=false,story='resistance'
-  if(surface==='redaction'){
+  if(pureBluebonnet){
+   palette=PALETTES.indigo;kind='bluebonnet';mode='bluebonnet-only';warmStock=!scenic;story='bloom'
+  }else if(surface==='redaction'){
    palette=PALETTES.carbon;kind='marker';mode=scenic?'landscape-bars':'paper-bars'
    story=arch==='corridor'?'displacement':'administration'
   }else if(surface==='wash'){
@@ -1030,15 +1037,16 @@ function permissionStudio(){
   const groundBit=floor(seed/72)%2
   const force=floor(seed/144)%4
   const plan=planComposition(surfaceIdx,archIdx,groundBit,force,tool)
+  const pureBluebonnet=tool==='bluebonnet'
   const base=stock(plan.warmStock)
-  const flowers=plan.flowers.map((p,i)=>specimen(p,plan.scenic&&i<plan.flowers.length-1&&r()<.12))
+  const flowers=plan.flowers.map((p,i)=>specimen(p,!pureBluebonnet&&plan.scenic&&i<plan.flowers.length-1&&r()<.12))
   const {scenic,sky,field}=countryside(plan)
   for(const p of flowers)press(p.mask,p.h)
-  const {marks}=buildCensorship(plan,flowers,phrases)
+  const {marks}=pureBluebonnet?{marks:[]}:buildCensorship(plan,flowers,phrases)
   const pace=r(.84,1.22),lift=pick(['across','reverse','scatter','together'])
   const order=flowers.map((p,i)=>({i,key:lift==='across'?p.x:lift==='reverse'?-i:r()})).sort((a,b)=>a.key-b.key).map(o=>o.i)
   self.postMessage(
-   {base,sky,field,scenic,story:plan.story,flowers,marks,force,kind:plan.kind,
+   {base,sky,field,scenic,pureBluebonnet,story:plan.story,flowers,marks,force,kind:plan.kind,
     f:plan.archIdx,surface:plan.surface,mode:plan.mode,palette:plan.palette.name,pace,lift,order},
    [base,sky,field,...flowers.flatMap(p=>[p.image,p.mask]),...marks.map(m=>m.image)].map(img=>img.data.buffer)
   )
