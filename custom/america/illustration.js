@@ -307,16 +307,20 @@ function notebookIllustration(page,studio){
     <p class="hint-type">use this</p>
     <p class="hint-card" hidden>click painting for postcard</p>
    </div>
+   <div class="studio-left-tools">
+    <button class="desk-tool tool-mix" type="button" data-tool="mix" aria-label="Draw a new painting">${americaObjects.drawNoteArt()}</button>
+    <button class="desk-tool tool-stamp" type="button" data-tool="stamp" aria-label="Stamp with BANNED block">${americaObjects.bannedStampReplica()}</button>
+   </div>
    <div class="field-paper-shadow">
     <i class="tape field-tape" data-hue="0" aria-hidden="true"></i>
     <div class="field-paper" role="button" tabindex="0" aria-label="Press Draw to begin painting, or press the finished painting to open the postcard">
      <canvas class="field-canvas" width="${W}" height="${H}" role="img" aria-label="${title}"></canvas>
     </div>
    </div>
-   <button class="desk-tool tool-mix" type="button" data-tool="mix" aria-label="Draw a new painting">${americaObjects.drawNoteArt()}</button>
-   <button class="desk-tool tool-stamp" type="button" data-tool="stamp" aria-label="Stamp with BANNED block">${americaObjects.bannedStampReplica()}</button>
-   <button class="desk-tool tool-ink" type="button" data-tool="ink" aria-label="Spill dark ink wash">${americaObjects.inkBottleArt()}</button>
-   <button class="desk-tool tool-redact" type="button" data-tool="redact" aria-label="Redact across the sheet">${americaObjects.markerArt()}</button>
+   <div class="studio-right-tools">
+    <button class="desk-tool tool-ink" type="button" data-tool="ink" aria-label="Spill dark ink wash">${americaObjects.inkBottleArt()}</button>
+    <button class="desk-tool tool-redact" type="button" data-tool="redact" aria-label="Redact across the sheet">${americaObjects.markerArt()}</button>
+   </div>
    <button class="desk-tool tool-typewriter" type="button" data-tool="type" aria-label="Type legal statute onto the sheet">${americaObjects.croppedTypewriterArt()}</button>
   </div>`
  page.append(figure)
@@ -369,22 +373,22 @@ function notebookIllustration(page,studio){
   }else{
    hintTools.hidden=false
    hintType.hidden=false
-   // "use this" above the Draw/retry sticky note
-   const dlx=Math.max(8,mix.l+mix.w*.18),dly=Math.max(4,mix.t-34)
+   // "use this" cleanly above the Draw/retry sticky note in the left column
+   const dlx=Math.max(8,mix.l+mix.w*.14),dly=Math.max(2,mix.t-34)
    hintDraw.style.left=dlx+'px';hintDraw.style.top=dly+'px'
-   arrows.push({from:[dlx+34,dly+24],to:[mix.l+mix.w*.45,mix.t+6],bow:-.12})
+   arrows.push({from:[dlx+32,dly+24],to:[mix.l+mix.w*.48,mix.t+4],bow:-.12})
 
-   // "use them" on the right margin between inkwell & redaction pen, arrows to both
-   const rlx=Math.min(Wbox-92,ink.l-14),rly=ink.b+Math.max(12,(redact.t-ink.b)*.28)
+   // "use them" tucked neatly in the right margin between inkwell & redaction pen
+   const rlx=Math.max(ink.l-8,Wbox-195),rly=ink.b+Math.max(10,(redact.t-ink.b)*.28)
    hintTools.style.left=rlx+'px';hintTools.style.top=rly+'px'
-   arrows.push({from:[rlx+38,rly-4],to:[ink.l+ink.w*.42,ink.b-6],bow:.1})
-   arrows.push({from:[rlx+42,rly+26],to:[redact.l+redact.w*.34,redact.t+10],bow:-.1})
+   arrows.push({from:[rlx+38,rly-4],to:[ink.l+ink.w*.45,ink.b-4],bow:.1})
+   arrows.push({from:[rlx+40,rly+24],to:[redact.l+redact.w*.28,redact.t+8],bow:-.1})
 
-   // Small arrow under the wooden BANNED stamp pointing up to it
-   const slx=Math.max(10,stamp.l+stamp.w*.2),sly=Math.min(tw.t-32,stamp.b+26)
+   // "use this" under the wooden scales stamp pointing up to it and down toward the typewriter
+   const slx=Math.max(12,stamp.l+stamp.w*.22),sly=Math.min(tw.t-34,stamp.b+24)
    hintType.style.left=slx+'px';hintType.style.top=sly+'px'
-   arrows.push({from:[slx+34,sly-4],to:[stamp.l+stamp.w*.45,stamp.b-4],bow:.08})
-   arrows.push({from:[slx+46,sly+22],to:[Math.min(Wbox-80,slx+90),tw.t+10],bow:-.12})
+   arrows.push({from:[slx+34,sly-4],to:[stamp.l+stamp.w*.46,stamp.b-4],bow:.08})
+   arrows.push({from:[slx+46,sly+22],to:[Math.min(Wbox-80,slx+78),tw.t+8],bow:-.12})
   }
 
   // Subtle postcard cue near the top-right corner of the paper once drawn
@@ -692,11 +696,11 @@ function notebookIllustration(page,studio){
    </div>
   </div>
   <div class="caption">
-   <h2>What the Ink Cannot Erase</h2>
+   <h2>Where the Blue Endures</h2>
    <p class="which" aria-live="polite"></p>
    <div class="pc-story">
-    <p class="pc-theme">What remains<i>beneath the ink</i></p>
-    <p class="pc-tale">Spring blue never needed much room along a roadside shoulder to come back. Pressed specimens shield the ground underneath from every layer of censorship laid over them.</p>
+    <p class="pc-theme">Where the Blue Endures<i>still blooming beneath the ink</i></p>
+    <p class="pc-tale">Texas claims the bluebonnet for its beauty—growth, and the women who carry life. Laying the law over it is literal by design: one hand praises the flower, the other fences off the soil. Yet ink cannot unmake what endures. Even in shadow, the bluebonnet holds its unmistakable spire—echoing women who remain unbent, whole, and entirely their own.</p>
     <button class="pc-turn" type="button" data-stroke>Turn it over and spread your word</button>
    </div>
    <div class="pc-word" hidden>

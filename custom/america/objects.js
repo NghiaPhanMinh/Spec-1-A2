@@ -118,10 +118,10 @@ function pressedBluebonnetDataUrl(horizontal=false){
  }
  ctx.save()
  if(horizontal){
-  // Horizontal specimen facing left-to-right spanning the full width of the page (Image 5)
-  ctx.translate(W*.78,H*.50);ctx.rotate(pi/2-0.06);ctx.scale(1.18,1.18)
+  // Horizontal specimen centered cleanly across the wide canvas
+  ctx.translate(W*.66,H*.50);ctx.rotate(pi/2-0.03);ctx.scale(1.12,1.12)
  }else{
-  // Tall vertical specimen spanning ~2 blocks along the left edge (Image 4)
+  // Tall vertical specimen spanning ~2 blocks along the left edge
   ctx.translate(W*.52,H*.22);ctx.scale(.98,.98)
  }
  ctx.lineCap='round'
@@ -136,17 +136,18 @@ function pressedBluebonnetDataUrl(horizontal=false){
    a=X;b=Y
   }
  }
- for(let y=-140;y<820;y+=13){
+ for(let y=-140;y<720;y+=13){
   const x=axis(y),u=axis(y+13),w=4.9+(y+150)*.005
   line(x,y,u,y+13,w,spruce,.96);line(x-1,y,u-1,y+13,w*.36,sage,.82)
  }
- for(let j=0;j<5;j++){
-  const y=275+j*440/5+jitter(20),side=j%2?1:-1,x=axis(y),u=x+side*r(55,118),v=y-r(46,108)
-  stalk(x,y,u,v,4.5,jitter(16))
-  const n=6,theta=side*r(.68,1.45)
+ // Keep only 2 compact palmate leaf clusters tucked cleanly close to the main stem (no long protruding side branches)
+ for(let j=0;j<2;j++){
+  const y=260+j*175,side=j%2?1:-1,x=axis(y),u=x+side*34,v=y-26
+  stalk(x,y,u,v,3.8,jitter(8))
+  const n=5,theta=side*r(.45,.95)
   for(let i=0;i<n;i++){
-   ctx.save();ctx.translate(u,v);ctx.rotate(theta+(i-(n-1)/2)*.42+jitter(.1))
-   const l=r(82,144)*(1-.33*Math.abs(2*i/(n-1)-1)),w=l*r(.125,.16),k=jitter(w)
+   ctx.save();ctx.translate(u,v);ctx.rotate(theta+(i-(n-1)/2)*.36+jitter(.08))
+   const l=r(58,92)*(1-.3*Math.abs(2*i/(n-1)-1)),w=l*r(.14,.175),k=jitter(w)
    wash([[0,0],[-w,-l*.53],[k-w*.78,-l*.82],[k,-l],[k+w,-l*.77],[w,-l*.45]],pick([moss,spruce,moss]),.52)
    wash([[0,0],[k,-l*.92],[k+w,-l*.69],[w*.68,-l*.41]],sage,.34)
    line(0,0,k,-l*.94,1.35,cream,.62)
@@ -191,11 +192,11 @@ function markings(copy){
  countryName.setAttribute('lengthAdjust','spacingAndGlyphs')
  greetings.prepend(arrival)
  const article=copy.closest('article')
- // 1. Giant vertical pressed Texas bluebonnet (~2 blocks tall, peeking out from the left edge — Image 4)
+ // 1. Tall pressed Texas bluebonnet (~2 blocks tall, moveable like other notebook objects)
  if(article&&!article.querySelector('.america-bluebonnet-tall')){
   const tall=document.createElement('div')
   tall.className='america-bluebonnet america-bluebonnet-tall'
-  tall.setAttribute('aria-hidden','true')
+  tall.setAttribute('aria-label','Pressed Texas bluebonnet stem')
   const img=new Image()
   img.src=pressedBluebonnetDataUrl(false)
   img.alt=''
@@ -204,12 +205,13 @@ function markings(copy){
   strip.dataset.hue='1'
   tall.append(img,strip)
   article.prepend(tall)
+  movable(tall,tall)
  }
- // 2. Giant horizontal pressed Texas bluebonnet spanning screen width, peeking out below paragraph 4 (Image 5)
+ // 2. Horizontal pressed Texas bluebonnet centered in the middle, moveable & fluidly responsive
  if(article&&!article.querySelector('.america-bluebonnet-wide')){
   const wide=document.createElement('div')
   wide.className='america-bluebonnet america-bluebonnet-wide'
-  wide.setAttribute('aria-hidden','true')
+  wide.setAttribute('aria-label','Pressed horizontal Texas bluebonnet stem')
   const img=new Image()
   img.src=pressedBluebonnetDataUrl(true)
   img.alt=''
@@ -218,6 +220,7 @@ function markings(copy){
   strip.dataset.hue='2'
   wide.append(img,strip)
   copy.after(wide)
+  movable(wide,wide)
  }
 }
 function margin(sheet,i){

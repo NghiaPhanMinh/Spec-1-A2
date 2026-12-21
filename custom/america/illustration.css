@@ -1,10 +1,7 @@
-/* America generative desk studio — bigger website-format drawing paper rising out of a
-   bottom-cropped antique typewriter, bigger static physical tools (edge-cropped redaction pen,
-   carved orange BANNED stamp, inkwell, Draw/retry sticky note), sketchy pencil arrows, and
-   native Afghanistan-style .paint-studio postcard modal. */
-/* On America, remove bottom padding of .folder so the cropped typewriter fills flush to the
-   very bottom edge of the screen, and allow oversized real-life tools (pen & typewriter) to bleed
-   past the paper edge and crop at the viewport boundary (body has overflow-x: clip). */
+/* America generative desk studio — fluid 3-column grid so the centered drawing paper
+   (a little larger than Image 3) sits dead-center at 100% zoom with all 4 surrounding desk tools
+   cleanly OUTSIDE the painting (zero overlap!), right redacting marker cropped at the screen edge,
+   and bottom-cropped full-width typewriter flush to the very bottom edge of the screen. */
 body[data-page=america] .folder{
  padding-bottom:0;
 }
@@ -17,22 +14,27 @@ body[data-page=america] .loose i:nth-child(4){
 .field-illustration{
  position:relative;
  width:100%;
- margin:clamp(34px, 4.6vw, 72px) 0 0;
+ margin:clamp(28px, 3.8vw, 60px) 0 0;
  padding:0;
  z-index:4;
  overflow:visible;
 }
+
+/* Fluid 3-column grid: left tools | centered drawing sheet | right tools; typewriter spans full bottom */
 .field-studio-arena{
  position:relative;
  width:100%;
- display:flex;
- flex-direction:column;
+ display:grid;
+ grid-template-columns:minmax(0, 1fr) minmax(0, 3.05fr) minmax(0, 1fr);
+ grid-template-rows:auto auto;
  align-items:center;
- padding:clamp(34px, 4.2vw, 66px) 0 0;
+ justify-items:center;
+ column-gap:clamp(10px, 1.6vw, 26px);
+ padding:clamp(30px, 3.6vw, 56px) 0 0;
  overflow:visible;
 }
 
-/* Sketchy plum pencil arrows + handwritten "use this" / "use them" notes (Image 4 style) */
+/* Sketchy plum pencil arrows + handwritten "use this" / "use them" notes */
 .studio-arrows{
  position:absolute;
  inset:0;
@@ -48,23 +50,44 @@ body[data-page=america] .loose i:nth-child(4){
 .studio-arrows p{
  position:absolute;
  margin:0;
- font:normal clamp(18px, 1.55vw, 26px)/1 var(--note);
+ font:normal clamp(17px, 1.45vw, 24px)/1 var(--note);
  color:var(--plum);
  white-space:nowrap;
 }
 
-/* Bigger drawing sheet using the website's own cold-press paper format (.paper / .sheet) */
-.field-paper-shadow{
+/* Left & right tool columns — sit strictly OUTSIDE the center painting (zero overlap at any zoom!) */
+.studio-left-tools,
+.studio-right-tools{
  position:relative;
- width:min(90%, 1340px);
+ z-index:8;
+ width:100%;
+ height:100%;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ align-items:center;
+ padding:clamp(18px, 2.6vw, 44px) clamp(4px, .6vw, 12px) clamp(42px, 5vw, 84px);
+ box-sizing:border-box;
+ gap:clamp(26px, 4vw, 64px);
+}
+.studio-left-tools{grid-column:1;grid-row:1;align-items:flex-end}
+.studio-right-tools{grid-column:3;grid-row:1;align-items:flex-start}
+
+/* Centered drawing sheet (~60% of page width, a little larger than Image 3) in website paper format */
+.field-paper-shadow{
+ grid-column:2;
+ grid-row:1;
+ position:relative;
+ width:100%;
+ max-width:960px;
  z-index:2;
- margin-bottom:clamp(-34px, -2.5vw, -16px);
+ margin-bottom:clamp(-24px, -1.8vw, -12px);
  filter:drop-shadow(0 1px 0 rgb(26 13 11 / .22)) drop-shadow(3px 8px 16px rgb(26 13 11 / .26));
 }
 .field-paper{
  position:relative;
  width:100%;
- padding:clamp(12px, 1.5vw, 24px) clamp(12px, 1.5vw, 24px) clamp(24px, 2.8vw, 44px);
+ padding:clamp(10px, 1.25vw, 20px) clamp(10px, 1.25vw, 20px) clamp(20px, 2.2vw, 34px);
  background:var(--grain) #F3ECDF;
  box-sizing:border-box;
  cursor:pointer;
@@ -78,7 +101,7 @@ body[data-page=america] .loose i:nth-child(4){
  left:50%;
  top:clamp(-10px, -.8vw, -6px);
  transform:translateX(-50%) rotate(-1.5deg);
- --w:clamp(84px, 8.8vw, 146px);
+ --w:clamp(76px, 7.6vw, 130px);
  z-index:4;
 }
 .field-canvas{
@@ -90,9 +113,9 @@ body[data-page=america] .loose i:nth-child(4){
  box-shadow:inset 0 0 0 1px rgb(71 44 35 / .12);
 }
 
-/* Physical desk tools — NO bouncy hover lift/rotate animations (static objects like Afghanistan) */
+/* Physical desk tools — NO bouncy hover lift/rotate animations (static physical objects) */
 .desk-tool{
- position:absolute;
+ position:relative;
  z-index:8;
  padding:0;
  border:0;
@@ -119,22 +142,20 @@ body[data-page=america] .loose i:nth-child(4){
  height:auto;
 }
 
-/* Upper-left: torn sticky note — initially says "Draw", switches to retry circle once drawn */
+/* Upper-left: torn sticky note ("Draw" initially -> retry circle once drawn), outside painting */
 .desk-tool.tool-mix{
- left:clamp(8px, 1.4vw, 26px);
- top:clamp(38px, 4.8vw, 76px);
- width:clamp(108px, 10.6vw, 170px);
+ width:min(74%, clamp(84px, 8.6vw, 136px));
+ margin-right:clamp(4px, 1vw, 16px);
  rotate:-7deg;
 }
 .field-illustration[data-drawn="false"] .note-state-retry{display:none}
 .field-illustration[data-drawn="true"] .note-state-draw{display:none}
 
-/* Lower-left: BIGGER wooden BANNED stamp with carved-in orange lettering */
+/* Lower-left: wooden scales stamp, outside left edge of painting */
 .desk-tool.tool-stamp{
- left:clamp(-10px, .8vw, 18px);
- top:clamp(220px, 28vw, 445px);
- width:clamp(174px, 20.5vw, 326px);
- rotate:-9deg;
+ width:min(94%, clamp(118px, 14vw, 224px));
+ margin-right:clamp(2px, .6vw, 10px);
+ rotate:-8deg;
 }
 .banned-stamp-replica{
  position:relative;
@@ -170,31 +191,35 @@ body[data-page=america] .loose i:nth-child(4){
  filter:drop-shadow(0 1px 1px #491c17) drop-shadow(0 -1px #d7916d);
 }
 
-/* Upper-right: BIGGER apothecary inkwell + spill */
+/* Upper-right: apothecary inkwell + spill, cleanly outside right edge of painting */
 .desk-tool.tool-ink{
- right:clamp(-6px, 1vw, 20px);
- top:clamp(34px, 5vw, 82px);
- width:clamp(146px, 16vw, 258px);
+ width:min(82%, clamp(96px, 10.8vw, 174px));
+ margin-left:clamp(4px, 1vw, 16px);
  rotate:8deg;
 }
 
-/* Lower-right: BIGGER redacting marker extending PAST the notebook paper edge to crop right at the edge of the screen! */
+/* Lower-right: redacting marker starting outside the painting & bleeding right to crop at the screen edge! */
 .desk-tool.tool-redact{
- right:clamp(-195px, -13.5vw, -92px);
- top:clamp(245px, 30vw, 485px);
- width:clamp(255px, 28vw, 455px);
- rotate:-14deg;
+ width:clamp(190px, 21vw, 355px);
+ margin-left:clamp(6px, 1.1vw, 18px);
+ rotate:-12deg;
 }
 
-/* Bottom FULL-SCREEN-WIDTH Antique Typewriter cropped flush at the very bottom edge of the screen (Image 2) */
+/* Bottom FULL-WIDTH Antique Typewriter cropped flush at the very bottom edge of the screen */
 .desk-tool.tool-typewriter{
+ grid-column:1 / -1;
+ grid-row:2;
  position:relative;
- left:auto;right:auto;top:auto;
- width:calc(100% + 9vw);
- margin:0 -4.5vw 0;
+ width:calc(100% + 6vw);
+ max-width:none;
+ margin:0 -3vw 0;
  z-index:5;
  display:block;
  filter:drop-shadow(0 -2px 8px rgb(26 13 11 / .22));
+}
+.desk-tool.tool-typewriter svg{
+ width:100%;
+ max-height:clamp(145px, 19vw, 275px);
 }
 .desk-tool.tool-typewriter.is-acting .tw-striker{
  transform:translateY(-14px);
@@ -223,38 +248,48 @@ body[data-page=america] .loose i:nth-child(4){
 
 @media(max-width:760px){
  .field-studio-arena{
-  display:grid;
   grid-template-columns:repeat(4, minmax(0, 1fr));
-  align-items:center;
-  justify-items:center;
-  gap:10px 6px;
-  padding-top:26px;
+  grid-template-rows:auto auto auto;
+  column-gap:6px;
+  row-gap:12px;
+  padding-top:24px;
  }
  .field-paper-shadow{
-  grid-column:1/-1;
-  width:96%;
-  margin-bottom:-10px;
+  grid-column:1 / -1;
+  grid-row:1;
+  width:95%;
+  max-width:none;
+  margin-bottom:0;
  }
  .field-paper{
   padding:8px 8px 16px;
  }
- .desk-tool:not(.tool-typewriter){
-  position:static;
-  rotate:none;
+ .studio-left-tools,
+ .studio-right-tools{
+  display:contents;
  }
- .desk-tool.tool-mix{grid-column:1;width:clamp(68px, 20vw, 88px)}
- .desk-tool.tool-stamp{grid-column:2;width:clamp(88px, 25vw, 118px)}
- .desk-tool.tool-ink{grid-column:3;width:clamp(74px, 21vw, 96px)}
+ .desk-tool:not(.tool-typewriter){
+  rotate:none;
+  margin:0;
+ }
+ .desk-tool.tool-mix{grid-column:1;grid-row:2;width:clamp(66px, 19vw, 86px)}
+ .desk-tool.tool-stamp{grid-column:2;grid-row:2;width:clamp(86px, 24vw, 114px)}
+ .desk-tool.tool-ink{grid-column:3;grid-row:2;width:clamp(72px, 20vw, 94px)}
  .desk-tool.tool-redact{
   grid-column:4;
-  width:clamp(118px, 35vw, 162px);
+  grid-row:2;
+  width:clamp(112px, 34vw, 152px);
   justify-self:start;
-  margin-right:-44px;
+  margin-right:-42px;
  }
  .desk-tool.tool-typewriter{
-  grid-column:1/-1;
-  width:calc(100% + 36px);
-  margin:4px -18px -4px;
+  grid-column:1 / -1;
+  grid-row:3;
+  width:calc(100% + 28px);
+  margin:4px -14px 0;
+ }
+ .desk-tool.tool-typewriter svg{
+  max-height:110px;
  }
 }
 @media(prefers-reduced-motion:reduce){
