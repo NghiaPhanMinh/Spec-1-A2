@@ -13,8 +13,10 @@ function generate(id){
  sources=[[0],[1,8],[2,3]][i]
  }else if(id==='post'){
  face=sheet('front',greeting(g),.9)
- open='<div class="reverse">'+face+sheet('verso',back(g),.9)+'</div>'
+ const verso=sheet('verso',back(g),.9)
+ open='<div class="reverse">'+face+verso+'</div>'
  info='<button id="flip">Turn postcard over ↻</button>'
+ files.postVerso=verso
  }else if(id==='pay'){
  let slips=[0,1].map(i=>sheet('slip s'+i,pay(i,g)))
  face=open=slips.join('')
@@ -38,7 +40,7 @@ function generate(id){
  sources=[5]
  }
  let foot=sources.map(n=>`<a href="${evidence.sources[n]}" target="_blank" rel="noopener">${evidence.labels[n]} ↗</a>`).join(' ')
- files[id]={face,kind,open:open||face,info:info+(foot?'<footer>'+foot+'</footer>':''),thumb:id==='map'?face.match(/<svg.*?<\/svg>/s)[0]:null}
+ files[id]={face,kind,verso:id==='post'?files.postVerso:null,open:open||face,info:info+(foot?'<footer>'+foot+'</footer>':''),thumb:id==='map'?face.match(/<svg.*?<\/svg>/s)[0]:null}
 }
 function fold(page,cover){
  return `<div class="hinges"><div class="center">${page}</div><div class="panel first" aria-hidden="true">${page}</div><div class="panel last" aria-hidden="true">${page}</div><div class="lid" aria-hidden="true">${cover}</div></div>`
@@ -61,8 +63,8 @@ function ready(){
    for(const id of Object.keys(plans))generate(id)
  })
 }
-function passages([opening,work,ending]){
- return [...opening.split(/ (?=Doctors there)/),work,ending]
+function passages(list){
+ return list.length>=4?list:[...list[0].split(/ (?=Doctors there)/),...list.slice(1)]
 }
 const beside=[['post'],['map','c'],['a','b'],['law']]
 function flagCard(){   // the flag painted for About (custom/world-map.js)
@@ -96,6 +98,7 @@ function margin(sheet,i){
  sheet.append(box)
 }
 function face(id){
+ if(id==='post')return '<div class="item post inline-post"><div class="reverse frontUp">'+files.post.face+files.post.verso+'</div></div>'
  return '<div class="item '+files[id].kind+'">'+files[id].face+'</div>'
 }
 function bundle(copy){
@@ -168,6 +171,19 @@ function decorate(button,asset){
  button.setAttribute('aria-label',asset.caption)
  button.innerHTML=face(asset.art)
  button.querySelector('.piece.note')?.append(tape())
+ if(asset.art==='post'&&asset.fixed){
+  const turn=document.createElement('button')
+  turn.type='button'
+  turn.className='post-inline-flip'
+  turn.textContent='Turn postcard over ↻'
+  turn.setAttribute('aria-label','Turn Texas postcard over')
+  turn.onclick=e=>{
+   e.stopPropagation()
+   button.querySelector('.reverse')?.classList.toggle('frontUp')
+   typeof paperSounds!=='undefined'&&paperSounds.variant?.('paper-sliding')
+  }
+  asset.fixed.append(turn)
+ }
 }
 function layout(button,asset){
  const plan=plans[asset.art]

@@ -1,31 +1,327 @@
-body[data-page=america] main:has(.field-illustration){padding-bottom:0}
-/* Share the page width. Back stays in its original place in the dry margin. */
-[data-page=america] .back:has(+.field-illustration){position:relative;z-index:2;padding-bottom:0}
-.field-illustration{position:relative;width:100%;aspect-ratio:8/5;margin-top:calc(-1 * clamp(36px,7vw,120px));isolation:isolate}
-.field-illustration canvas{display:block;width:100%;height:auto;pointer-events:none}
-.field-illustration button{position:absolute;right:-10vw;bottom:0;width:clamp(320px,52%,1050px);aspect-ratio:1.45;touch-action:manipulation}
-.field-illustration button i{display:block;position:absolute;left:0;width:100%;aspect-ratio:16;top:50%;rotate:-72deg;transform:translateY(-50%);filter:drop-shadow(0 1px 1px #1a0d0bd9) drop-shadow(2px 4px 3px #1a0d0b91);transition:transform .26s,filter .26s}
-.field-illustration button:is(:hover,:focus-visible):not([aria-disabled]) i{transform:translateY(-77%) rotate(1.5deg);filter:drop-shadow(1px 3px 2px #1a0d0b7a) drop-shadow(3px 9px 5px #1a0d0b82)}
-.field-illustration button[aria-disabled]{cursor:progress}
-.field-illustration i>*{position:absolute;display:block}
-.field-illustration i{--gold:linear-gradient(#614020,#fcdf90 18%,#fff5cd 27%,#c18b40 48%,#e0b869 62%,#59401c 93%,#dbb879);--lacquer:linear-gradient(#130e10,#51232b 13%,#8e5051 24%,#6e3539 32%,#451e26 54%,#280f18 78%,#100c0e 94%,#582d30)}
-.field-illustration b{inset:8% 1% 8% 13%;background:var(--lacquer);border-radius:16% 5% 5% 16% / 45%}
-.field-illustration b:before,.field-illustration b:after,.field-illustration em:after,.field-illustration span:before,.field-illustration span:after{content:"";position:absolute}
-.field-illustration b:before{inset:0 78% 0 0;background:linear-gradient(#161310,#625958 24%,#2c2220 43%,#120e0d 85%);clip-path:polygon(0 11%,38% 18%,100% 0,100% 100%,38% 82%,0 89%)}
-.field-illustration b:after{inset:0 77% 0 22%;background:var(--gold)}
-.field-illustration em{left:0;width:15%;top:21%;height:58%;background:var(--gold);clip-path:polygon(0 50%,59% 0,100% 7%,100% 93%,59% 100%)}
-.field-illustration em:after{left:0;top:45%;width:58%;height:9%;background:#4a311b}
-.field-illustration i span{inset:0 0 0 60%;border-radius:2px 11% 11% 2px / 50%;background:var(--lacquer)}
-.field-illustration i span:before{inset:0 93% 0 2%;background:var(--gold);border-inline:1px solid #674225}
-.field-illustration i span:after{inset:21% 7% 56% 22%;background:var(--gold);border-radius:40% 2px 2px 40%;box-shadow:0 2px 2px #160d0bb3}
-.field-illustration button i[hidden]{display:none}
-.field-illustration button .journal-pencil{aspect-ratio:22;left:auto;right:.7%;top:auto;bottom:0;rotate:none;transform-origin:100% 50%;transform:rotate(49deg);filter:drop-shadow(1px 2px 2px #3d2b224c)}
-.field-illustration button:is(:hover,:focus-visible):not([aria-disabled]) .journal-pencil{transform:rotate(46deg) translateY(-3%);filter:drop-shadow(2px 3px 2px #3d2b2266)}
-.journal-pencil b{inset:0 3% 0 15%;border-radius:0;border-block:1px solid #7f543e;background:var(--grain),linear-gradient(#c89969 0 28%,#ab744a 28% 73%,#98603f 73%)}
-.journal-pencil b::before,.journal-pencil b::after,.journal-pencil em::after,.journal-pencil span::before,.journal-pencil span::after{display:none}
-.field-illustration .journal-pencil em{inset:0 auto 0 0;width:17%;height:auto;background:var(--grain),linear-gradient(90deg,#403631 0 26%,#d8b58c 26%);clip-path:polygon(0 52%,54% 21%,93% 0,100% 24%,94% 50%,100% 72%,93% 100%,54% 84%)}
-.field-illustration .journal-pencil span{inset:0 0 0 96%;border-radius:0 2px 2px 0;background:var(--grain) #694138}
-.field-illustration .draw-note{position:absolute;right:53%;top:28%;width:max-content;color:#694b3b;font:clamp(24px,3vw,45px)/1 var(--note);rotate:-8deg}
-.field-illustration.drawing-started .draw-note{display:none}
-@media(max-width:600px){.field-illustration{margin-top:-20px}.field-illustration button{right:-9vw;width:86%;min-width:0}.field-illustration .draw-note{right:53%;font-size:clamp(15px,4.5vw,25px)}}
-@media(prefers-reduced-motion:reduce){.field-illustration button i{transition:none}}
+/* America lower generative painting section:
+   - Top-edge blends seamlessly into the notebook page ONLY for painted landscapes (data-ground=landscape)
+   - Paper-based prints keep crisp cotton-paper edges
+   - Big tactile desk tools sit on the right side (typewriter, ink bottle, redacting marker, rubber stamp, fresh print)
+   - Top-right postcard capture sits across from the top-left wooden BANNED stamp */
+body[data-page=america] main:has(.field-illustration){padding-bottom:clamp(28px,4vw,64px)}
+[data-page=america] .back:has(+.field-illustration){position:relative;z-index:3;padding-bottom:0}
+
+/* Top-right "Take the picture of the painting" postcard option inside .banned-stamp-socket */
+.america-postcard-cta{
+ position:relative;
+ display:inline-flex;
+ align-items:center;
+ gap:clamp(10px,1.2vw,16px);
+ padding:clamp(8px,1vw,14px) clamp(14px,1.6vw,22px);
+ background:var(--grain) #f3eadc;
+ border:1.5px solid #74503d88;
+ border-radius:3px;
+ color:#472c23;
+ cursor:pointer;
+ rotate:1.5deg;
+ box-shadow:0 2px 3px #412b2533, 3px 7px 14px #412b2526;
+ transition:transform .22s ease, box-shadow .22s ease, color .2s;
+ z-index:12;
+}
+.america-postcard-cta:hover,.america-postcard-cta:focus-visible{
+ transform:translateY(-3px) rotate(-.8deg);
+ box-shadow:0 5px 8px #412b2538, 5px 12px 20px #412b252e;
+ color:#823730;
+}
+.america-postcard-cta .pc-thumb{
+ display:block;
+ width:clamp(54px,5.6vw,84px);
+ flex:none;
+ filter:drop-shadow(1px 2px 2px #472c2344);
+}
+.america-postcard-cta .pc-thumb svg{display:block;width:100%;height:auto}
+.america-postcard-cta .pc-cta-label{
+ font:600 clamp(17px,1.55vw,26px)/1.05 var(--note);
+ text-align:left;
+ max-width:14ch;
+}
+
+/* Generative painting stage + side desk tools */
+.field-illustration{
+ position:relative;
+ width:100%;
+ margin-top:clamp(4px,1vw,18px);
+ isolation:isolate;
+}
+.field-stage{
+ position:relative;
+ width:100%;
+}
+.field-illustration canvas{
+ display:block;
+ width:100%;
+ height:auto;
+ pointer-events:none;
+ transition:box-shadow .35s ease;
+}
+.field-illustration[data-ground=paper] canvas{
+ box-shadow:0 4px 14px #472c232e;
+}
+/* Seamless top-edge paper blend (Image 2) ONLY for prints with a painted landscape image! */
+.field-illustration[data-ground=landscape]{
+ margin-top:calc(-1 * clamp(14px,2.4vw,42px));
+}
+.field-illustration[data-ground=landscape] canvas{
+ box-shadow:none;
+ -webkit-mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.38) 4.5%, #000 13.5%, #000 100%);
+ mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.38) 4.5%, #000 13.5%, #000 100%);
+}
+
+/* Big real-life tactile tools resting along the right edge of the painting */
+.field-tools{
+ position:absolute;
+ right:calc(-1 * clamp(10px,2.8vw,46px));
+ top:50%;
+ transform:translateY(-50%);
+ display:flex;
+ flex-direction:column;
+ align-items:flex-end;
+ gap:clamp(8px,1.1vw,16px);
+ z-index:10;
+ pointer-events:none;
+}
+.desk-tool{
+ pointer-events:auto;
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:2px;
+ padding:0;
+ border:0;
+ background:none;
+ cursor:pointer;
+ touch-action:manipulation;
+ transition:transform .22s cubic-bezier(.22,1,.36,1), filter .22s ease;
+ filter:drop-shadow(2px 5px 5px #1a0d0b5e);
+}
+.desk-tool .tool-art{
+ display:block;
+ height:auto;
+}
+.desk-tool.tool-type .tool-art{width:clamp(108px,11.8vw,186px);rotate:-5deg}
+.desk-tool.tool-ink .tool-art{width:clamp(88px,9.6vw,152px);rotate:6deg}
+.desk-tool.tool-redact .tool-art{width:clamp(112px,12.2vw,192px);rotate:-9deg}
+.desk-tool.tool-stamp .tool-art{width:clamp(102px,11vw,174px);rotate:5deg}
+.desk-tool.tool-mix .tool-art{width:clamp(74px,7.8vw,120px);rotate:-4deg}
+.desk-tool .tool-label{
+ padding:.12em .48em;
+ background:var(--grain) #f3eadc;
+ border:1px solid #74503d66;
+ border-radius:2px;
+ color:#472c23;
+ font:600 clamp(14px,1.2vw,21px)/1.05 var(--note);
+ box-shadow:0 1px 3px #1a0d0b33;
+ margin-top:-6px;
+}
+.desk-tool:is(:hover,:focus-visible):not([aria-disabled]){
+ transform:translateX(-10px) scale(1.06);
+ filter:drop-shadow(5px 10px 9px #1a0d0b66);
+}
+.desk-tool.is-acting{
+ transform:translateX(-16px) scale(.96);
+}
+.desk-tool[aria-disabled]{
+ cursor:progress;
+ opacity:.82;
+}
+
+.field-reflection{
+ position:relative;
+ width:84%;
+ margin:1em auto 0;
+ min-height:2.1em;
+ transform:rotate(-1deg);
+ font:clamp(20px,2.1vw,36px)/1.05 var(--note);
+ color:#472c23;
+ text-align:center;
+}
+
+/* Souvenir Postcard Modal ("Take the picture of the painting") */
+.america-pc-dialog{
+ padding:0;
+ border:0;
+ background:transparent;
+ max-width:min(94vw,860px);
+ width:100%;
+ overflow:visible;
+}
+.america-pc-dialog::backdrop{
+ background:rgba(26,13,11,.74);
+ backdrop-filter:blur(3px);
+}
+.america-pc-wrap{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:18px;
+ padding:12px;
+}
+.america-pc-stage{
+ width:100%;
+ perspective:1600px;
+}
+.america-pc-card{
+ position:relative;
+ width:100%;
+ aspect-ratio:1.5;
+ transform-style:preserve-3d;
+ transition:transform .62s cubic-bezier(.22,1,.36,1);
+ cursor:pointer;
+}
+.america-pc-card:not(.frontUp){
+ transform:rotateY(180deg);
+}
+.america-pc-face{
+ position:absolute;
+ inset:0;
+ backface-visibility:hidden;
+ background:var(--grain) #efe6d8;
+ box-shadow:0 12px 32px rgba(16,10,8,.55);
+ padding:3%;
+ border:1px solid #946c5266;
+}
+.america-pc-front{
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+}
+.america-pc-frame{
+ flex:1;
+ border:2px solid #82373088;
+ padding:1.2%;
+ background:#efe6d8;
+ overflow:hidden;
+}
+.america-pc-frame img{
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.america-pc-cap{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding-top:1.4%;
+ font:700 clamp(10px,1.15vw,15px)/1.1 Georgia,serif;
+ letter-spacing:.12em;
+ color:#472c23;
+}
+.america-pc-back{
+ transform:rotateY(180deg);
+ display:flex;
+ align-items:stretch;
+ gap:3%;
+ padding:4.5%;
+}
+.america-pc-note{
+ flex:1.25;
+ display:flex;
+ align-items:center;
+ padding-right:3%;
+ border-right:1.5px solid #74503d88;
+}
+.america-pc-note p{
+ margin:0;
+ font:clamp(22px,2.7vw,38px)/1.15 var(--note);
+ color:#2b1b14;
+}
+.america-pc-meta{
+ position:relative;
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ font:clamp(11px,1.2vw,16px)/1.3 Georgia,serif;
+ color:#472c23;
+}
+.america-pc-meta .pc-us-stamp{
+ position:absolute;
+ right:0;
+ top:0;
+ background:#823730;
+ color:#efe6d8;
+ font:700 clamp(12px,1.4vw,18px)/1.05 Georgia,serif;
+ padding:8px 10px;
+ text-align:center;
+ border:3px dotted #efe6d8;
+ rotate:3deg;
+}
+.america-pc-meta .pc-us-stamp small{display:block;font:600 9px monospace;margin-top:2px}
+.america-pc-meta .pc-us-cancel{
+ position:absolute;
+ left:4%;
+ top:18%;
+ width:clamp(62px,8vw,96px);
+ height:clamp(62px,8vw,96px);
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ border:2px double #472c23aa;
+ border-radius:50%;
+ font:clamp(9px,.95vw,12px)/1.25 Georgia,serif;
+ rotate:-14deg;
+ opacity:.78;
+}
+.america-pc-meta .pc-us-lines{
+ margin-top:auto;
+ line-height:2.2;
+ letter-spacing:.08em;
+ background:repeating-linear-gradient(transparent 0 calc(2.2em - 1px), #74503d88 calc(2.2em - 1px) 2.2em);
+}
+.america-pc-actions{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:14px;
+}
+.america-pc-actions button{
+ padding:9px 18px;
+ background:#472c23;
+ color:#efe6d8;
+ border:1px solid #cab27766;
+ border-radius:3px;
+ font:500 clamp(14px,1.2vw,18px)/1.2 var(--type);
+ cursor:pointer;
+ transition:background .18s;
+}
+.america-pc-actions button:hover,.america-pc-actions button:focus-visible{
+ background:#823730;
+}
+
+@media(max-width:740px){
+ .field-tools{
+  position:static;
+  transform:none;
+  flex-direction:row;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:flex-end;
+  gap:10px 14px;
+  margin-top:14px;
+ }
+ .desk-tool:is(:hover,:focus-visible):not([aria-disabled]){
+  transform:translateY(-5px) scale(1.04);
+ }
+ .desk-tool.tool-type .tool-art{width:84px}
+ .desk-tool.tool-ink .tool-art{width:70px}
+ .desk-tool.tool-redact .tool-art{width:88px}
+ .desk-tool.tool-stamp .tool-art{width:80px}
+ .desk-tool.tool-mix .tool-art{width:62px}
+}
+@media(max-width:600px){
+ .field-illustration[data-ground=landscape]{margin-top:0}
+ .field-reflection{width:94%;min-height:3.6em}
+ .america-postcard-cta{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .desk-tool,.america-postcard-cta,.america-pc-card{transition:none}
+}

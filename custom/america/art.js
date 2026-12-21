@@ -19,21 +19,41 @@ function back({hand,random}){
  <span class="cancel" style="rotate:${random(-24,-8)}deg">DALLAS, TX<br>DEC 2026<br>✶</span>
  <div>TO: MY NOTEBOOK<br>FIELD RESEARCH<br>UNITED STATES</div></div>`
 }
+function maternalChart(){
+ return `<svg class="fact-chart" viewBox="0 0 420 156" role="img" aria-label="US 22 maternal deaths per 100,000 live births versus peer wealthy countries average of 8">
+ <path d="M108 18 V136 M108 136 H395" fill="none" stroke="#74503d" stroke-width="1.8" stroke-linecap="round"/>
+ <text x="98" y="56" text-anchor="end" font-family="Reenie Beanie" font-size="34" fill="#823730">USA</text>
+ <rect x="112" y="32" width="242" height="32" rx="3" fill="#823730" opacity=".88"/>
+ <text x="364" y="57" font-family="Reenie Beanie" font-size="36" font-weight="bold" fill="#823730">22</text>
+ <text x="98" y="112" text-anchor="end" font-family="Reenie Beanie" font-size="30" fill="#472c23">Peers</text>
+ <rect x="112" y="88" width="88" height="30" rx="3" fill="#946c52" opacity=".78"/>
+ <text x="210" y="112" font-family="Reenie Beanie" font-size="32" fill="#472c23">~8</text>
+ </svg>`
+}
+function preventableChart(){
+ const dots=Array.from({length:10},(_,k)=>{
+  const x=34+(k%5)*78,y=k<5?36:98,filled=k<8
+  return `<circle cx="${x}" cy="${y}" r="22" fill="${filled?'#823730':'none'}" fill-opacity="${filled?.86:0}" stroke="${filled?'#823730':'#74503d'}" stroke-width="3.2"/>`
+ }).join('')
+ return `<svg class="fact-chart" viewBox="0 0 400 134" role="img" aria-label="More than 8 out of 10 pregnancy-related deaths were preventable">${dots}</svg>`
+}
 function chart(random){
- let points=[[34,111],[268,22],[346,38],[424,50]]
+ let points=[[38,118],[198,28],[296,46],[394,58]]
+ let vals=['81k','170k','154k','142k']
  let line=points.map(([x,y],i)=>i?`Q${(x+points[i-1][0])/2} ${(y+points[i-1][1])/2+random(-4,4)} ${x} ${y}`:`M${x} ${y}`).join('')
- return `<svg viewBox="0 0 465 160"><path d="M19 12L18 125L451 126 M20 127L447 125" fill="none" stroke="#74503d" stroke-width="1.6"/>
- <path d="${line}" fill="none" stroke="#472c23" stroke-width="3"/>
- ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" fill="${i%3?'#472c23':'#823730'}"/><text x="${x}" y="153" text-anchor="middle" font-family="Reenie Beanie" font-size="26">${[2020,2023,2024,2025][i]}</text>`).join('')}</svg>`
+ return `<svg class="fact-chart" viewBox="0 0 445 178" role="img" aria-label="People travelling out of state for abortion care: 81,000 in 2020, 170,000 in 2023, 154,000 in 2024, 142,000 in 2025"><path d="M18 16L18 136L430 137" fill="none" stroke="#74503d" stroke-width="1.8"/>
+ <path d="${line}" fill="none" stroke="#472c23" stroke-width="3.2"/>
+ ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6.5" fill="${i%3?'#472c23':'#823730'}"/><text x="${x}" y="${y-12}" text-anchor="middle" font-family="Reenie Beanie" font-size="28" fill="${i===1?'#823730':'#472c23'}">${vals[i]}</text><text x="${x}" y="166" text-anchor="middle" font-family="Reenie Beanie" font-size="28" fill="#472c23">${[2020,2023,2024,2025][i]}</text>`).join('')}</svg>`
 }
 function note(i,{hand,pick,random}){
- let rows=evidence.notes[i].map((s,j)=>{
- let red=i===2&&(j===1||j===4)
- let ring=i===0&&j===1?'22':i===1&&j===1?'80%':''
- return (i===2&&j===7?chart(random):'')+(s?hand(s,j===0?10:i===0&&j===7?6.4:i===2?7:8.1,red,ring):'<i></i>')
- })
- if(i===1)rows.push(hand(pick(evidence.thoughts),6.6,true))
- return rows.join('')
+ const [title,stat,sub]=evidence.notes[i]
+ if(i===0){
+  return [hand(title,10.2),maternalChart(),hand(stat,8.6,true),hand(sub,6.4)].join('')
+ }
+ if(i===1){
+  return [hand(title,10.2),preventableChart(),hand(stat,9.4,true,'80%'),hand(sub,6.8),hand(pick(evidence.thoughts),7.2,true)].join('')
+ }
+ return [hand(title,9.8),hand(stat,7.2),chart(random),hand(sub,7.2,true)].join('')
 }
 function pay(i,{hand}){
  return `<div class="print"><b>EARNINGS STATEMENT</b><hr>EMPLOYEE <strong>${i?'B':'A'}</strong><br>EMPLOYMENT STATUS <strong>FULL-TIME, YEAR-ROUND</strong><br>PAY PERIOD <strong>ANNUAL</strong><br>COMPARISON YEAR <strong>2025</strong><hr>

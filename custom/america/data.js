@@ -12,9 +12,9 @@ sources:[
 ],
 labels:['Commonwealth Fund','CDC','KFF','Guttmacher · national estimates','AAUW','Guttmacher · 2025 travel','Guttmacher · 2024 context','Texas Legislature · full statute','CDC · methods'],
 notes:[
-['maternal health, usa','2022 — 22 maternal deaths','per 100,000 live births.','','more than twice the rate','of most wealthy countries','in the study.','Commonwealth Fund, 2024.'],
-['a closer look.','more than 80% of','pregnancy-related deaths','were considered preventable.','','36 states examined,','2017–2019.'],
-['crossing state lines.','2020 — 81,000 people','2023 — approx. 170,000','2024 — 154,000','2025 — 142,000','travelled to another state','for abortion care.','still far above the figure','before roe was overturned.']],
+['maternal deaths / 100k','>2× peer wealthy nations','Commonwealth Fund, 2024'],
+['preventable deaths','>80% preventable','36 states · 2017–2019'],
+['crossing state lines','out-of-state abortion care','still far above pre-Roe']],
 thoughts:['not every loss had to happen.','how many could have been saved?','so much of this was preventable.'],
 pay:['$1,000.00','$840.00','male earnings benchmark','female earnings comparison','$160 less.'],
 payText:"In 2025, American women employed full-time throughout the year had median annual earnings equal to 84% of men's. These documents are illustrative, normalized comparisons based on national earnings data. They are not actual employee pay records and do not establish a pay difference between two individuals doing identical work.",
