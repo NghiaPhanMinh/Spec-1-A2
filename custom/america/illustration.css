@@ -20,16 +20,16 @@ body[data-page=america] .loose i:nth-child(4){
  overflow:visible;
 }
 
-/* Fluid 3-column grid: left tools | centered drawing sheet | right tools; typewriter spans full bottom */
+/* Fluid 3-column grid: bigger side tools outside | centered drawing sheet | bigger right tools + screen-cropped pen */
 .field-studio-arena{
  position:relative;
  width:100%;
  display:grid;
- grid-template-columns:minmax(0, 1fr) minmax(0, 3.05fr) minmax(0, 1fr);
+ grid-template-columns:minmax(0, 1.18fr) minmax(0, 2.75fr) minmax(0, 1.18fr);
  grid-template-rows:auto auto;
  align-items:center;
  justify-items:center;
- column-gap:clamp(10px, 1.6vw, 26px);
+ column-gap:clamp(10px, 1.5vw, 24px);
  padding:clamp(30px, 3.6vw, 56px) 0 0;
  overflow:visible;
 }
@@ -142,18 +142,18 @@ body[data-page=america] .loose i:nth-child(4){
  height:auto;
 }
 
-/* Upper-left: torn sticky note ("Draw" initially -> retry circle once drawn), outside painting */
+/* Upper-left: bigger torn sticky note ("Draw" initially -> retry circle once drawn), outside painting */
 .desk-tool.tool-mix{
- width:min(74%, clamp(84px, 8.6vw, 136px));
+ width:min(78%, clamp(100px, 10.6vw, 170px));
  margin-right:clamp(4px, 1vw, 16px);
  rotate:-7deg;
 }
 .field-illustration[data-drawn="false"] .note-state-retry{display:none}
 .field-illustration[data-drawn="true"] .note-state-draw{display:none}
 
-/* Lower-left: wooden scales stamp, outside left edge of painting */
+/* Lower-left: bigger wooden scales stamp, outside left edge of painting */
 .desk-tool.tool-stamp{
- width:min(94%, clamp(118px, 14vw, 224px));
+ width:min(96%, clamp(142px, 17.2vw, 276px));
  margin-right:clamp(2px, .6vw, 10px);
  rotate:-8deg;
 }
@@ -191,21 +191,21 @@ body[data-page=america] .loose i:nth-child(4){
  filter:drop-shadow(0 1px 1px #491c17) drop-shadow(0 -1px #d7916d);
 }
 
-/* Upper-right: apothecary inkwell + spill, cleanly outside right edge of painting */
+/* Upper-right: bigger apothecary inkwell + spill, cleanly outside right edge of painting */
 .desk-tool.tool-ink{
- width:min(82%, clamp(96px, 10.8vw, 174px));
+ width:min(86%, clamp(116px, 13.4vw, 218px));
  margin-left:clamp(4px, 1vw, 16px);
  rotate:8deg;
 }
 
-/* Lower-right: redacting marker starting outside the painting & bleeding right to crop at the screen edge! */
+/* Lower-right: BIG long redacting marker extending all the way PAST the notebook & folder to crop right at the edge of the screen (Afghanistan-style!) */
 .desk-tool.tool-redact{
- width:clamp(190px, 21vw, 355px);
- margin-left:clamp(6px, 1.1vw, 18px);
- rotate:-12deg;
+ width:clamp(285px, 34vw, 580px);
+ margin-left:clamp(4px, .9vw, 14px);
+ rotate:-14deg;
 }
 
-/* Bottom FULL-WIDTH Antique Typewriter cropped flush at the very bottom edge of the screen */
+/* Bottom FULL-WIDTH Antique Typewriter — exact aspect ratio so all 1-0 number keys stay 100% visible flush at bottom! */
 .desk-tool.tool-typewriter{
  grid-column:1 / -1;
  grid-row:2;
@@ -219,7 +219,7 @@ body[data-page=america] .loose i:nth-child(4){
 }
 .desk-tool.tool-typewriter svg{
  width:100%;
- max-height:clamp(145px, 19vw, 275px);
+ height:auto;
 }
 .desk-tool.tool-typewriter.is-acting .tw-striker{
  transform:translateY(-14px);

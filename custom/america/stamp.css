@@ -23,11 +23,11 @@
  rotate:4deg;
  background-color:#e5d6b6;
 }
-/* Wooden BANNED stamp nestled in bottom-left of .desk (Image 2), carved-in orange lettering */
+/* Wooden BANNED stamp sitting bottom-left clear of the stepped ticket stack (exact Image 3!) */
 .banned-stamp-tool {
  position:absolute;
- left:6%;
- top:44%;
+ left:4.5%;
+ top:68%;
  rotate:9deg;
  cursor:grab;
  touch-action:none;
@@ -107,5 +107,5 @@
  .remark-metrics {left:2%;top:2%}
  .remark-law {right:2%;top:2%}
  .america-remark.remark-imagine {width:47%;top:-14%;right:0}
- .banned-stamp-tool {left:4%;top:66%;width:clamp(124px,42vw,200px);rotate:6deg}
+ .banned-stamp-tool {left:4%;top:72%;width:clamp(124px,42vw,200px);rotate:6deg}
 }

@@ -54,10 +54,10 @@ const plans={
  c:['Crossing state lines'],a:['Maternal health'],b:['Preventable deaths'],
  map:['Travel from Texas',1.04,[47,18,26,5],[75,9,41,6]],
  law:['Texas Health and Safety Code',2.318,[37,39,42,3],[44,24,77,3]],
- pay:['Annual earnings',1.19,[67,45,30,-3],[67,48,48,-4]],
- NM:['Dallas to Albuquerque',2.65,[32,38,30,-4],[34,37,50,-5]],
- KS:['Dallas to Wichita',2.65,[30,26,30,3],[32,20,50,2]],
- CO:['Dallas to Denver',2.65,[49,15,30,-3],[56,10,50,-3]]
+ pay:['Annual earnings',1.19,[69,43,30,-3],[67,46,48,-4]],
+ CO:['Dallas to Denver',2.65,[47,16,30,-3],[56,10,50,-3]],
+ KS:['Dallas to Wichita',2.65,[36,26,30,3],[32,20,50,2]],
+ NM:['Dallas to Albuquerque',2.65,[38,36,30,-4],[34,34,50,-5]]
 }
 let preparing
 function ready(){
@@ -118,11 +118,11 @@ function pressedBluebonnetDataUrl(horizontal=false){
  }
  ctx.save()
  if(horizontal){
-  // Horizontal specimen centered cleanly across the wide canvas
-  ctx.translate(W*.66,H*.50);ctx.rotate(pi/2-0.03);ctx.scale(1.12,1.12)
+  // Horizontal specimen centered cleanly across the wide canvas with bigger lush flower spire
+  ctx.translate(W*.66,H*.50);ctx.rotate(pi/2-0.02);ctx.scale(1.24,1.24)
  }else{
-  // Tall vertical specimen spanning ~2 blocks along the left edge
-  ctx.translate(W*.52,H*.22);ctx.scale(.98,.98)
+  // Tall vertical specimen with bigger fuller bloom along the left edge
+  ctx.translate(W*.52,H*.24);ctx.scale(1.12,1.12)
  }
  ctx.lineCap='round'
  const bend=horizontal?34:-28,sway=horizontal?-18:22
@@ -170,14 +170,14 @@ function pressedBluebonnetDataUrl(horizontal=false){
   wash([[-5,5],[1,-6],[17,6],[8,14]],moss,.5)
   ctx.restore()
  }
- const tiers=11,length=332
+ const tiers=12,length=375
  for(let j=0;j<tiers;j++){
-  const t=j/(tiers-1),y=length*(.5-t**.79),size=(1.32-.96*t)*r(.92,1.06)
+  const t=j/(tiers-1),y=length*(.5-t**.79),size=(1.54-1.06*t)*r(.93,1.06)
   for(const side of [1,-1]){
-   if(j>0&&r()<.08)continue
-   floret(axis(y),y+jitter(10),side,-side*r(.04,.54),size,t>.81)
+   if(j>0&&r()<.06)continue
+   floret(axis(y),y+jitter(10),side,-side*r(.04,.52),size,t>.82)
   }
-  if(j%2===0)floret(axis(y)-10*size,y+8,1,-.08,size*.68,t>.8)
+  if(j%2===0)floret(axis(y)-10*size,y+8,1,-.08,size*.76,t>.81)
  }
  ctx.restore()
  return bluebonnetUrls[key]=c.toDataURL('image/png')

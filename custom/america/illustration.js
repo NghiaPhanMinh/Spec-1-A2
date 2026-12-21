@@ -62,7 +62,7 @@ const americaObjects=(()=>{
    </g>`
   }).join('')
 
-  return `<svg viewBox="0 0 1200 264" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${defs(id,1.5,.85)}
+  return `<svg viewBox="0 0 1200 272" preserveAspectRatio="xMidYMin meet" aria-hidden="true">${defs(id,1.5,.85)}
    <g filter="url(#${id}-tooth)">
     <g filter="url(#${id}-ink)" stroke-linejoin="round" stroke-linecap="round">
      <rect x="64" y="24" width="1072" height="38" rx="8" fill="#251B18" stroke="#140D0B" stroke-width="1.8"/>
@@ -132,22 +132,22 @@ const americaObjects=(()=>{
    </g></svg>`
  }
 
- // Felt-tip redacting marker (positioned so its rear end crops cleanly off the right frame!)
+ // Long felt-tip redacting marker extending all the way past the right edge of the screen (Afghanistan-style!)
  function markerArt(){
   const id='am-mrk'
-  return `<svg viewBox="0 0 320 76" aria-hidden="true">${defs(id,1.7,.95)}
+  return `<svg viewBox="0 0 460 76" aria-hidden="true">${defs(id,1.7,.95)}
    <g filter="url(#${id}-tooth)">
     <g filter="url(#${id}-ink)" stroke="#241510" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
-     <path d="M12 36 L34 25 L36 51 L12 42 Z" fill="#1A0D0B"/>
-     <path d="M34 24 L68 19 L68 57 L34 52 Z" fill="#472C23"/>
-     <rect x="68" y="18" width="14" height="40" fill="url(#${id}-chrome)"/>
-     <path d="M82 17 L298 19 Q310 21 310 38 Q310 55 298 57 L82 59 Z" fill="#2c1d18"/>
-     <rect x="100" y="25" width="146" height="26" rx="2" fill="#EFE6D8" stroke="#74503D" stroke-width="1"/>
-     <rect x="108" y="34" width="130" height="8" fill="#1A0D0B" stroke="none"/>
+     <path d="M12 36 L36 25 L38 51 L12 42 Z" fill="#1A0D0B"/>
+     <path d="M36 24 L74 19 L74 57 L36 52 Z" fill="#472C23"/>
+     <rect x="74" y="18" width="16" height="40" fill="url(#${id}-chrome)"/>
+     <path d="M90 17 L446 19 Q456 21 456 38 Q456 55 446 57 L90 59 Z" fill="#2c1d18"/>
+     <rect x="112" y="25" width="196" height="26" rx="2" fill="#EFE6D8" stroke="#74503D" stroke-width="1"/>
+     <rect x="122" y="34" width="176" height="8" fill="#1A0D0B" stroke="none"/>
     </g>
     <g opacity=".48" filter="url(#${id}-soft)">
-     <path d="M86 22 L292 23" stroke="#EFE6D8" stroke-width="2.4" stroke-linecap="round"/>
-     <path d="M86 55 L292 53" stroke="#1A0D0B" stroke-width="3" stroke-linecap="round"/>
+     <path d="M94 22 L440 23" stroke="#EFE6D8" stroke-width="2.4" stroke-linecap="round"/>
+     <path d="M94 55 L440 53" stroke="#1A0D0B" stroke-width="3" stroke-linecap="round"/>
     </g>
    </g></svg>`
  }

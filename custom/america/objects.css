@@ -255,7 +255,7 @@ output{display:block;margin:10px 0;color:#ebd098}
 /* Expose the left edge of the statute beneath the closing paper. */
 [data-page=america] .law-layer .text{z-index:1;margin-left:auto}
 .law-layer .set3{position:absolute;left:0;top:12%;width:39%;rotate:2deg}
-[data-page=america] .desk{aspect-ratio:1/.54;z-index:auto;isolation:auto}
+[data-page=america] .desk{aspect-ratio:1/.58;z-index:auto;isolation:auto}
 [data-page=america] .leaf .text{z-index:1}
 /* Pressed Texas bluebonnets — moveable like the other notebook objects & fluidly responsive */
 .america-bluebonnet{
@@ -266,43 +266,44 @@ output{display:block;margin:10px 0;color:#ebd098}
 }
 .america-bluebonnet.moving{cursor:grabbing}
 .america-bluebonnet img{display:block;width:100%;height:auto;pointer-events:none}
-/* 1. Tall vertical bluebonnet (~2 blocks tall along left edge, moveable) */
+/* 1. Tall vertical bluebonnet tilted more to the right with bigger flower head (tucked cleanly behind text paper!) */
 .america-bluebonnet-tall{
  position:absolute;
- left:clamp(-105px, -6.5vw, -28px);
- top:clamp(-18px, -1vw, 12px);
- width:clamp(190px, 25vw, 430px);
- rotate:-9deg;
- z-index:2;
+ left:clamp(-86px, -5.2vw, -22px);
+ top:clamp(-24px, -1.6vw, 4px);
+ width:clamp(225px, 29vw, 495px);
+ rotate:16deg;
+ z-index:0;
 }
 .america-bluebonnet-tall .tape{
- --w:34%;
- --tape-x:54%;
- --tape-turn:24deg;
- top:58%;
+ --w:32%;
+ --tape-x:50%;
+ --tape-turn:-18deg;
+ top:64%;
 }
-/* 2. Centered horizontal bluebonnet in the middle between paragraph 4 & desk, moveable & fluid */
+/* 2. Centered horizontal bluebonnet with bigger bloom and tape crossing cleanly over the stem (Image 2) */
 .america-bluebonnet-wide{
  position:relative;
- width:min(88%, 1180px);
- margin:clamp(-72px, -5.5vw, -26px) auto clamp(-58px, -4.5vw, -20px);
- rotate:-2deg;
+ width:min(92%, 1260px);
+ margin:clamp(-74px, -5.5vw, -26px) auto clamp(-62px, -4.6vw, -22px);
+ rotate:-1.5deg;
  z-index:2;
 }
 .america-bluebonnet-wide .tape{
- --w:clamp(76px, 9.5vw, 145px);
- --tape-x:48%;
- --tape-turn:-16deg;
- top:50%;
+ --w:clamp(68px, 7.6vw, 124px);
+ --tape-x:36%;
+ --tape-turn:76deg;
+ top:52%;
 }
 @media(max-width:1100px){
  .america-bluebonnet-tall{
-  left:clamp(-74px, -6vw, -20px);
+  left:clamp(-52px, -4vw, -12px);
   top:0;
-  width:clamp(155px, 26vw, 290px);
+  width:clamp(175px, 29vw, 330px);
+  rotate:14deg;
  }
  .america-bluebonnet-wide{
-  width:min(94%, 820px);
+  width:min(95%, 860px);
   margin:clamp(-52px, -5.5vw, -20px) auto clamp(-42px, -4.5vw, -16px);
  }
 }
@@ -311,12 +312,12 @@ output{display:block;margin:10px 0;color:#ebd098}
  [data-page=america] .law-layer .set3{
   position:relative;order:-1;align-self:flex-start;top:auto;width:77%;margin:0 0 -20px 3%;
  }
- [data-page=america] .desk{aspect-ratio:1/1.08}
+ [data-page=america] .desk{aspect-ratio:1/1.12}
  .america-bluebonnet-tall{
-  left:-38px;
+  left:-28px;
   top:6px;
-  width:clamp(120px, 34vw, 175px);
-  rotate:-8deg;
+  width:clamp(135px, 38vw, 195px);
+  rotate:12deg;
  }
  .america-bluebonnet-wide{
   width:96%;
