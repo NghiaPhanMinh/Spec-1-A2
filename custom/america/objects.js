@@ -9,7 +9,9 @@ function generate(id){
  let face,open,info='',sources=[],kind=id
  if('abc'.includes(id)){
  let i='abc'.indexOf(id)
- face=sheet('note '+id,note(i,g),i===1?1.4:1)
+ const inside=sheet('note '+id,note(i,g),i===1?1.4:1)
+ face=sheet('note note-fold '+id,noteCover(i,g),i===1?1.2:.9)
+ open=fold(inside,face)
  sources=[[0],[1,8],[2,3]][i]
  }else if(id==='post'){
  face=sheet('front',greeting(g),.9)
@@ -52,10 +54,10 @@ const plans={
  c:['Crossing state lines'],a:['Maternal health'],b:['Preventable deaths'],
  map:['Travel from Texas',1.04,[47,18,26,5],[75,9,41,6]],
  law:['Texas Health and Safety Code',2.318,[37,39,42,3],[44,24,77,3]],
- pay:['Annual earnings',1.19,[68,36,31,-4],[70,38,46,-5]],
- NM:['Dallas to Albuquerque',2.65,[29,39,31,-5],[30,36,50,-5]],
- KS:['Dallas to Wichita',2.65,[31,21,31,3],[32,18,50,2]],
- CO:['Dallas to Denver',2.65,[32,53,31,-3],[32,54,50,-3]]
+ pay:['Annual earnings',1.19,[67,44,30,-3],[67,48,48,-4]],
+ NM:['Dallas to Albuquerque',2.65,[33,47,30,-4],[34,42,50,-5]],
+ KS:['Dallas to Wichita',2.65,[31,23,30,3],[32,19,50,2]],
+ CO:['Dallas to Denver',2.65,[57,11,30,-3],[60,8,50,-3]]
 }
 let preparing
 function ready(){
@@ -73,6 +75,102 @@ function flagCard(){   // the flag painted for About (custom/world-map.js)
  movable(flag,flag)
  return flag
 }
+let bluebonnetUrl=null
+function pressedBluebonnetDataUrl(){
+ if(bluebonnetUrl)return bluebonnetUrl
+ // Uses the exact botanical Texas bluebonnet specimen renderer from custom/america/permission.js
+ const W=420,H=760,c=document.createElement('canvas');c.width=W;c.height=H
+ const ctx=c.getContext('2d')
+ let s=1702025
+ const r=(a=1,b)=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;const v=((t^t>>>14)>>>0)/4294967296;return b===undefined?v*a:a+v*(b-a)}
+ const pick=a=>a[Math.floor(r(a.length))],jitter=n=>(r()+r()-1)*n
+ const {sin,PI:pi}=Math
+ const indigo='#414D70',blue='#59688C',dust='#687B98',violet='#734358',lavender='#9298AD'
+ const moss='#505B3F',spruce='#2F3B2D',sage='#697754',straw='#CAB277',brass='#C3AD5D',paper='#EFE6D8',mist='#D8D4D8',cream='#DFD2C2'
+ const hex=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+ function deform(q,n,v){
+  let p=q
+  for(let k=0;k<n;k++){
+   const out=[]
+   for(let i=0;i<p.length;i++){
+    const a=p[i],b=p[(i+1)%p.length],d=Math.hypot(b[0]-a[0],b[1]-a[1])*v*.18
+    out.push(a,[(a[0]+b[0])/2+jitter(d),(a[1]+b[1])/2+jitter(d)])
+   }
+   p=out
+  }
+  return p
+ }
+ function wash(q,col,a){
+  ctx.fillStyle=hex(col,a*.58)
+  for(let k=0;k<4;k++){
+   const pts=deform(q,2,.42)
+   ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1])
+   for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1])
+   ctx.closePath();ctx.fill()
+  }
+  ctx.strokeStyle=hex(col,a*.36);ctx.lineWidth=.9;ctx.stroke()
+ }
+ function line(x,y,u,v,w,col,a){
+  ctx.strokeStyle=hex(col,a);ctx.lineWidth=w;ctx.lineCap='round'
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
+ }
+ ctx.save();ctx.translate(W*.52,H*.24);ctx.scale(.68,.68);ctx.lineCap='round'
+ const bend=-28,sway=22
+ const axis=y=>bend*sin(y/248)+sway*y/787+1.8*sin(y/26)
+ function stalk(x,y,u,v,width,bow){
+  let a=x,b=y
+  for(let i=1;i<=15;i++){
+   const t=i/15,X=x+(u-x)*t+sin(pi*t)*bow+jitter(.9),Y=y+(v-y)*t
+   line(a,b,X,Y,width*r(.88,1.12),moss,.92)
+   line(a-1,b,X-1,Y,width*.32,straw,.55)
+   a=X;b=Y
+  }
+ }
+ for(let y=-135;y<760;y+=13){
+  const x=axis(y),u=axis(y+13),w=4.8+(y+150)*.005
+  line(x,y,u,y+13,w,spruce,.96);line(x-1,y,u-1,y+13,w*.36,sage,.82)
+ }
+ for(let j=0;j<4;j++){
+  const y=300+j*370/4+jitter(20),side=j%2?1:-1,x=axis(y),u=x+side*r(52,110),v=y-r(44,104)
+  stalk(x,y,u,v,4.4,jitter(16))
+  const n=6,theta=side*r(.68,1.45)
+  for(let i=0;i<n;i++){
+   ctx.save();ctx.translate(u,v);ctx.rotate(theta+(i-(n-1)/2)*.42+jitter(.1))
+   const l=r(78,136)*(1-.33*Math.abs(2*i/(n-1)-1)),w=l*r(.125,.16),k=jitter(w)
+   wash([[0,0],[-w,-l*.53],[k-w*.78,-l*.82],[k,-l],[k+w,-l*.77],[w,-l*.45]],pick([moss,spruce,moss]),.52)
+   wash([[0,0],[k,-l*.92],[k+w,-l*.69],[w*.68,-l*.41]],sage,.34)
+   line(0,0,k,-l*.94,1.35,cream,.62)
+   ctx.restore()
+  }
+ }
+ function floret(x,y,side,angle,size,bud){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(side*size,size*r(.88,1.1))
+  const col=bud?pick([cream,mist,sage]):pick([indigo,blue,blue,dust,violet])
+  const shade=bud?lavender:indigo
+  wash([[0,3],[4,-19],[17,-42],[33,-51],[49,-43],[51,-27],[41,-11],[22,2]],col,.56)
+  wash([[2,2],[16,-29],[31,-43],[28,-28],[32,-12]],bud?paper:pick([lavender,mist]),.28)
+  if(!bud){
+   wash([[13,-14],[20,-31],[32,-35],[38,-28],[33,-18],[23,-13]],paper,.76)
+   line(18,-16,29,-26,2.1,brass,.74)
+  }
+  wash([[0,-5],[21,-16],[49,-12],[62,-5],[53,8],[27,13],[9,9]],shade,.52)
+  wash([[5,3],[25,0],[54,6],[46,19],[31,23],[12,15]],col,.56)
+  line(9,1,47,6,2.1,mist,.72)
+  wash([[-5,5],[1,-6],[17,6],[8,14]],moss,.5)
+  ctx.restore()
+ }
+ const tiers=10,length=316
+ for(let j=0;j<tiers;j++){
+  const t=j/(tiers-1),y=length*(.5-t**.79),size=(1.3-.96*t)*r(.92,1.06)
+  for(const side of [1,-1]){
+   if(j>0&&r()<.08)continue
+   floret(axis(y),y+jitter(10),side,-side*r(.04,.54),size,t>.81)
+  }
+  if(j%2===0)floret(axis(y)-10*size,y+8,1,-.08,size*.68,t>.8)
+ }
+ ctx.restore()
+ return bluebonnetUrl=c.toDataURL('image/png')
+}
 function markings(copy){
  const greetings=copy.querySelector('.set0')
  greetings.append(flagCard())
@@ -82,6 +180,21 @@ function markings(copy){
  countryName.setAttribute('textLength','188')
  countryName.setAttribute('lengthAdjust','spacingAndGlyphs')
  greetings.prepend(arrival)
+ // Pressed Texas bluebonnet (rendered with the original botanical specimen asset) on the upper-left beside "America"
+ const article=copy.closest('article')
+ if(article&&!article.querySelector('.america-bluebonnet')){
+  const stem=document.createElement('div')
+  stem.className='america-bluebonnet'
+  stem.setAttribute('aria-hidden','true')
+  const img=new Image()
+  img.src=pressedBluebonnetDataUrl()
+  img.alt=''
+  img.draggable=false
+  const strip=tape()
+  strip.dataset.hue='1'
+  stem.append(img,strip)
+  article.prepend(stem)
+ }
 }
 function margin(sheet,i){
  sheet.classList.add("wide")

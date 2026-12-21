@@ -1,7 +1,7 @@
-// What the Ink Cannot Erase. Combinatorial generative painting on a ripped-off notebook page
-// emerging from a full-width antique typewriter, surrounded by big handcrafted desk tools
-// (retry note, engraved BANNED stamp, apothecary inkwell, redacting marker), top-left draggable
-// BANNED stamp, and top-right camera opening an authentic .paint-studio souvenir postcard modal.
+// What the Ink Cannot Erase. Combinatorial generative painting on the website's own paper sheet
+// rising out of a bottom-cropped antique typewriter, surrounded by physical desk tools (Draw/retry note,
+// carved orange BANNED stamp, apothecary inkwell, edge-cropped redacting marker) with sketchy pencil
+// arrows, and click-painting to open the native Afghanistan-style 3D postcard + stamper studio.
 const nextAmericaPrint=(()=>{
  const recent=[],bags=[[],[],[],[]]
  const roll=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n
@@ -31,51 +31,17 @@ const americaObjects=(()=>{
   <linearGradient id="${id}-bronze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B08152"/><stop offset=".45" stop-color="#7D5233"/><stop offset=".82" stop-color="#4A2D1E"/><stop offset="1" stop-color="#281710"/></linearGradient>
   <linearGradient id="${id}-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8D196"/><stop offset=".5" stop-color="#C3AD5D"/><stop offset="1" stop-color="#7B5E32"/></linearGradient>
   <linearGradient id="${id}-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7A6B5C"/><stop offset=".48" stop-color="#EFE6D8"/><stop offset="1" stop-color="#58493D"/></linearGradient>
-  <pattern id="${id}-leather" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#3a231c"/><circle cx="2" cy="2" r="1.2" fill="#2a1914"/><circle cx="5" cy="4.6" r="1" fill="#4a2e24"/></pattern>
  </defs>`
 
  const edge=(x0,y0,x1,y1,n)=>Array.from({length:n},(_,i)=>[x0+(x1-x0)*i/n,y0+(y1-y0)*i/n])
  const ragged=(pts,k)=>pts.map(([x,y],i)=>`${(x+Math.sin(i*7.3+k)*1.7).toFixed(1)},${(y+Math.cos(i*5.1+k)*1.7).toFixed(1)}`).join(' ')
 
- // Top-right handcrafted rangefinder camera
- function cameraArt(){
-  const id='am-cam'
-  return `<svg viewBox="0 0 260 172" aria-hidden="true">${defs(id,2.0,.95)}
-   <g filter="url(#${id}-tooth)">
-    <g filter="url(#${id}-ink)" stroke="#472C23" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
-     <rect x="34" y="18" width="34" height="16" rx="3" fill="url(#${id}-chrome)"/>
-     <path d="M40 21v10M47 21v10M54 21v10M61 21v10" stroke="#74503D" stroke-width=".9" opacity=".6"/>
-     <rect x="178" y="15" width="26" height="16" rx="3" fill="url(#${id}-chrome)"/>
-     <circle cx="218" cy="22" r="7" fill="#823730" stroke="#5a221d"/>
-     <path d="M22 52 Q24 30 48 30 H212 Q236 30 238 52 Z" fill="url(#${id}-chrome)"/>
-     <rect x="18" y="52" width="224" height="96" rx="10" fill="url(#${id}-leather)"/>
-     <rect x="18" y="136" width="224" height="12" rx="4" fill="url(#${id}-chrome)"/>
-     <rect x="44" y="36" width="38" height="14" rx="2" fill="#2a1914" stroke="#74503D"/>
-     <rect x="48" y="39" width="12" height="8" rx="1" fill="#9298AD" opacity=".55" stroke="none"/>
-     <circle cx="136" cy="96" r="46" fill="url(#${id}-chrome)" stroke="#5a3a2c" stroke-width="1.6"/>
-     <circle cx="136" cy="96" r="37" fill="#2a1914" stroke="#74503D" stroke-width="1.1"/>
-     <circle cx="136" cy="96" r="29" fill="#3a4563" stroke="#946C52" stroke-width="1"/>
-     <circle cx="136" cy="96" r="20" fill="#1e2538" stroke="none"/>
-     <path d="M120 82 A20 20 0 0 1 148 79" fill="none" stroke="#EFE6D8" stroke-width="3" opacity=".55"/>
-     <circle cx="146" cy="106" r="5" fill="#BE847F" opacity=".35" stroke="none"/>
-    </g>
-    <g opacity=".48" filter="url(#${id}-soft)">
-     <path d="M28 54 H232" stroke="#FFF8EA" stroke-width="2.2" fill="none"/>
-     <path d="M24 146 H236" stroke="#1A0D0B" stroke-width="2.6" fill="none"/>
-    </g>
-    <g fill="none" stroke="#823730" stroke-width="1.1" opacity=".28" transform="translate(2 1.4)" filter="url(#${id}-ink)">
-     <circle cx="136" cy="96" r="46"/><rect x="18" y="52" width="224" height="96" rx="10"/>
-    </g>
-   </g></svg>`
- }
-
- // Full-width Antique Typewriter at the bottom of the page (Image 7):
- // carriage rail & rubber platen, ribbon spools, semi-circular metal typebar fan & central striker,
- // 4 full rows of round cream-and-brass keys with real QWERTY letters + front spacebar.
- function fullTypewriterArt(){
+ // Bottom-cropped full-width Antique Typewriter (Image 1): carriage rail, rubber platen, spools,
+ // ink ribbon, semi-circular fan of 29 metal typebars + central striker, and top 1-0 number key row
+ // cleanly cropped at the bottom edge of the page.
+ function croppedTypewriterArt(){
   const id='am-ftw'
   const cx=600,cy=96
-  // 29 radiating metal typebars converging toward the central ribbon guide & striker
   const bars=Array.from({length:29},(_,i)=>{
    const t=i/28,ang=Math.PI*(.11+.78*t)
    const x1=cx+Math.cos(ang)*52,y1=cy+Math.sin(ang)*36
@@ -84,45 +50,33 @@ const americaObjects=(()=>{
     <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.4" fill="#DFD2C2" stroke="#3a231c" stroke-width="1"/>`
   }).join('')
 
-  // 4 full rows of lettered QWERTY typewriter keys on metal stems
-  const rows=[
-   {y:236,keys:'1234567890',x0:226,step:82},
-   {y:284,keys:'QWERTYUIOP',x0:246,step:78},
-   {y:332,keys:'ASDFGHJKL;',x0:268,step:74},
-   {y:380,keys:'ZXCVBNM,.',x0:312,step:72}
-  ]
-  const keysSvg=rows.map(row=>[...row.keys].map((ch,i)=>{
-   const x=row.x0+i*row.step,y=row.y
+  // Top number row (1-0) visible right above the bottom crop line, matching Image 1
+  const numKeys=[...'1234567890'].map((ch,i)=>{
+   const x=226+i*82,y=238
    return `<g class="tw-key">
-    <line x1="${x}" y1="${y+12}" x2="${x}" y2="${y+30}" stroke="#5a4538" stroke-width="4.2"/>
+    <line x1="${x}" y1="${y+12}" x2="${x}" y2="${y+32}" stroke="#5a4538" stroke-width="4.2"/>
     <ellipse cx="${x}" cy="${y+4}" rx="23" ry="18" fill="#1A0D0B" opacity=".45"/>
     <ellipse cx="${x}" cy="${y}" rx="22" ry="17" fill="url(#${id}-chrome)" stroke="#472C23" stroke-width="1.4"/>
     <ellipse cx="${x}" cy="${y-1}" rx="17" ry="13" fill="#2A1C16" stroke="#74503D" stroke-width="1"/>
     <text x="${x}" y="${y+4.5}" text-anchor="middle" font-family="'Courier New',monospace" font-weight="bold" font-size="16" fill="#EFE6D8">${ch}</text>
    </g>`
-  }).join('')).join('')
+  }).join('')
 
-  return `<svg viewBox="0 0 1200 472" aria-hidden="true">${defs(id,1.5,.85)}
+  return `<svg viewBox="0 0 1200 264" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${defs(id,1.5,.85)}
    <g filter="url(#${id}-tooth)">
     <g filter="url(#${id}-ink)" stroke-linejoin="round" stroke-linecap="round">
-     <!-- Full-width carriage bar, rubber platen roller & paper bail -->
      <rect x="64" y="24" width="1072" height="38" rx="8" fill="#251B18" stroke="#140D0B" stroke-width="1.8"/>
      <rect x="96" y="16" width="1008" height="26" rx="5" fill="#1E1715" stroke="#472C23" stroke-width="1.4"/>
-     <!-- Left return lever & right platen knob -->
      <path d="M64 36 H22 Q14 36 14 48 V126 Q14 136 26 132 L40 122" fill="none" stroke="url(#${id}-chrome)" stroke-width="12"/>
      <path d="M64 36 H22 Q14 36 14 48 V126" fill="none" stroke="#472C23" stroke-width="1.5"/>
      <rect x="1136" y="20" width="44" height="44" rx="7" fill="#2C201C" stroke="#472C23" stroke-width="1.6"/>
      <path d="M1146 24v36M1156 24v36M1166 24v36" stroke="#74503D" stroke-width="1.4" opacity=".7"/>
-     <!-- Paper bail scale bar & rollers -->
      <rect x="116" y="28" width="968" height="9" rx="3" fill="url(#${id}-chrome)" stroke="#472C23" stroke-width="1"/>
      <rect x="272" y="23" width="52" height="19" rx="5" fill="#251B18" stroke="#5a3a2c" stroke-width="1.2"/>
      <rect x="876" y="23" width="52" height="19" rx="5" fill="#251B18" stroke="#5a3a2c" stroke-width="1.2"/>
 
-     <!-- Weathered bronze/espresso chassis body filling the bottom of the page -->
-     <path d="M124 62 H1076 L1148 424 Q1154 456 1116 456 H84 Q46 456 52 424 Z" fill="url(#${id}-bronze)" stroke="#24140E" stroke-width="2.2"/>
-     <!-- Inner dark mechanical well -->
+     <path d="M124 62 H1076 L1148 424 H52 Z" fill="url(#${id}-bronze)" stroke="#24140E" stroke-width="2.2"/>
      <path d="M168 88 H1032 L1086 426 H114 Z" fill="#1D130F" stroke="#472C23" stroke-width="1.6"/>
-     <!-- Left & right vintage ribbon spools -->
      <g>
       <ellipse cx="268" cy="116" rx="74" ry="26" fill="#2A1D18" stroke="url(#${id}-chrome)" stroke-width="2.2"/>
       <ellipse cx="268" cy="114" rx="58" ry="18" fill="#3D2B23" stroke="#74503D" stroke-width="1.2"/>
@@ -131,387 +85,527 @@ const americaObjects=(()=>{
       <ellipse cx="932" cy="114" rx="58" ry="18" fill="#3D2B23" stroke="#74503D" stroke-width="1.2"/>
       <circle cx="932" cy="114" r="9" fill="url(#${id}-brass)"/>
      </g>
-     <!-- Black ink ribbon stretching across the platen -->
      <path d="M294 102 Q445 64 568 74 H632 Q755 64 906 102 L900 116 Q752 80 632 90 H568 Q448 80 300 116 Z" fill="#14100E" stroke="#3a2c26" stroke-width="1"/>
-
-     <!-- Semi-circular metal typebar basket ("the metal thing that strike the thingy") -->
      <path d="M368 112 A242 138 0 0 0 832 112 L790 100 A194 108 0 0 1 410 100 Z" fill="#2E221D" stroke="#74503D" stroke-width="1.4"/>
      <g class="tw-typebars">${bars}</g>
-     <!-- Central forked type guide & striking hammer -->
      <path d="M558 58 L576 118 Q600 128 624 118 L642 58 L620 58 L610 92 H590 L580 58 Z" fill="url(#${id}-chrome)" stroke="#3a231c" stroke-width="1.5"/>
      <path class="tw-striker" d="M594 114 L597 46 H603 L606 114 Z" fill="url(#${id}-chrome)" stroke="#2a1914" stroke-width="1.2"/>
-
-     <!-- Weathered bronze front apron framing the keyboard -->
-     <path d="M126 174 Q360 226 600 226 Q840 226 1074 174 L1106 436 Q1108 446 1094 446 H106 Q92 446 94 436 Z" fill="none" stroke="url(#${id}-bronze)" stroke-width="26"/>
-     <!-- Keyboard tray dark base -->
+     <path d="M126 174 Q360 226 600 226 Q840 226 1074 174 L1106 436 H94 Z" fill="none" stroke="url(#${id}-bronze)" stroke-width="26"/>
      <rect x="168" y="216" width="864" height="214" rx="14" fill="#17100D" stroke="#472C23" stroke-width="1.6"/>
-     ${keysSvg}
-     <!-- Wide weathered wood & brass spacebar -->
-     <rect x="336" y="408" width="528" height="24" rx="10" fill="url(#${id}-wood)" stroke="#2B1B14" stroke-width="1.6"/>
-     <path d="M352 414 H848" stroke="#EFE6D8" stroke-width="2" opacity=".38"/>
+     ${numKeys}
     </g>
     <g opacity=".45" filter="url(#${id}-soft)">
      <path d="M138 66 H1062" stroke="#FFF8EA" stroke-width="2.5" fill="none"/>
-     <path d="M108 450 H1092" stroke="#1A0D0B" stroke-width="4" fill="none"/>
     </g>
     <g fill="none" stroke="#823730" stroke-width="1.2" opacity=".22" transform="translate(2 1.4)" filter="url(#${id}-ink)">
-     <path d="M124 62 H1076 L1148 424 Q1154 456 1116 456 H84 Q46 456 52 424 Z"/>
+     <path d="M124 62 H1076 L1148 424 H52 Z"/>
     </g>
    </g></svg>`
  }
 
- // Apothecary Glass Inkwell + watercolour puddle (right upper side)
+ // Apothecary glass inkwell + irregular watercolour ink spill
  function inkBottleArt(){
   const id='am-ink'
-  const lbl=[...edge(60,94,132,92,6),...edge(132,92,130,136,5),...edge(130,136,58,138,6),...edge(58,138,60,94,5)]
-  return `<svg viewBox="0 0 192 184" aria-hidden="true">${defs(id,1.9,.95)}
+  return `<svg viewBox="0 0 210 218" aria-hidden="true">${defs(id,2.2,.9)}
    <g filter="url(#${id}-tooth)">
-    <g filter="url(#${id}-ink)" stroke-linejoin="round" stroke-linecap="round">
-     <path d="M22 152 C10 138 24 122 44 128 C58 118 76 132 66 150 C58 166 32 168 22 152 Z" fill="#232c45" opacity=".76"/>
-     <circle cx="15" cy="124" r="5" fill="#232c45" opacity=".62"/>
-     <circle cx="30" cy="112" r="2.8" fill="#414D70" opacity=".55"/>
-     <path d="M76 16 Q96 12 116 16 L112 42 H80 Z" fill="url(#${id}-wood)" stroke="#472C23" stroke-width="1.1"/>
-     <rect x="74" y="40" width="44" height="14" rx="4" fill="url(#${id}-chrome)" stroke="#5a3a2c" stroke-width="1.1"/>
-     <path d="M74 54 H118 L146 82 V154 Q146 166 132 166 H60 Q46 166 46 154 V82 Z" fill="#20283E" stroke="#472C23" stroke-width="1.3"/>
-     <path d="M52 84 L78 58 H114 L140 84 V98 H52 Z" fill="#59688C" opacity=".42"/>
-     <polygon points="${ragged(lbl,5)}" fill="#EFE6D8" stroke="#946C52" stroke-width=".9"/>
-     <rect x="65" y="99" width="60" height="31" fill="none" stroke="#823730" stroke-width="1" opacity=".75"/>
-     <text x="96" y="120" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="14" letter-spacing="2" fill="#472C23">INK</text>
-     <path d="M72 126 H120" stroke="#74503D" stroke-width=".9" opacity=".6"/>
+    <g filter="url(#${id}-ink)">
+     <path d="M22 152 C14 134 38 118 58 124 C78 130 82 162 62 178 C40 190 26 172 22 152 Z" fill="#414D70" opacity=".82"/>
+     <circle cx="14" cy="128" r="5" fill="#414D70" opacity=".7"/>
+     <circle cx="32" cy="112" r="3.4" fill="#2c3550" opacity=".68"/>
+     <circle cx="52" cy="192" r="3.8" fill="#414D70" opacity=".55"/>
     </g>
-    <g opacity=".55" filter="url(#${id}-soft)">
-     <path d="M56 84 L78 62" stroke="#FFF8EA" stroke-width="4" stroke-linecap="round" fill="none"/>
-     <path d="M54 94 V150" stroke="#FFF8EA" stroke-width="2.5" stroke-linecap="round" opacity=".55" fill="none"/>
-     <path d="M52 162 H140" stroke="#1A0D0B" stroke-width="3" fill="none"/>
+    <g filter="url(#${id}-ink)" stroke="#3a231c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+     <path d="M84 18 L126 18 L121 48 L89 48 Z" fill="url(#${id}-wood)"/>
+     <path d="M92 22v22M104 20v24M116 22v22" stroke="#5a3a2c" stroke-width=".9" opacity=".55"/>
+     <rect x="78" y="45" width="54" height="14" rx="4" fill="url(#${id}-chrome)"/>
+     <path d="M84 59 L126 59 L158 92 L162 184 Q162 198 148 198 L62 198 Q48 198 48 184 L52 92 Z" fill="#2d3448" stroke="#1e2230" stroke-width="1.7"/>
+     <path d="M56 102 L154 102 L157 182 Q157 192 146 192 L64 192 Q53 192 53 182 Z" fill="#1e2436" stroke="none"/>
+     <path d="M68 106 L142 106 L144 166 L66 166 Z" fill="#EFE6D8" stroke="#74503D" stroke-width="1.1"/>
+     <rect x="74" y="112" width="62" height="48" fill="none" stroke="#946C52" stroke-width=".9"/>
+     <text x="105" y="143" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="21" letter-spacing="3" fill="#472C23" stroke="none">INK</text>
+     <path d="M78 153 H132" stroke="#823730" stroke-width="1.2" opacity=".75"/>
+    </g>
+    <g opacity=".45" filter="url(#${id}-soft)">
+     <path d="M62 96 L84 65" stroke="#EFE6D8" stroke-width="4" stroke-linecap="round"/>
+     <path d="M60 112 V180" stroke="#EFE6D8" stroke-width="2.8" stroke-linecap="round" opacity=".5"/>
     </g>
    </g></svg>`
  }
 
- // Heavy Felt Redaction Marker (right lower side, styled like Afghanistan's paintbrush)
+ // Felt-tip redacting marker (positioned so its rear end crops cleanly off the right frame!)
  function markerArt(){
-  const id='am-mk'
-  return `<svg viewBox="0 -4 284 56" aria-hidden="true">${defs(id,1.5,1.05)}
+  const id='am-mrk'
+  return `<svg viewBox="0 0 320 76" aria-hidden="true">${defs(id,1.7,.95)}
    <g filter="url(#${id}-tooth)">
-    <g filter="url(#${id}-ink)" stroke-linejoin="round" stroke-linecap="round">
-     <path d="M6 25 L34 15 V35 L6 31 Z" fill="#1A0D0B" stroke="#100c0a" stroke-width=".8"/>
-     <path d="M33 13 H52 V37 H33 Z" fill="url(#${id}-chrome)" stroke="#5a3a2c" stroke-width=".9"/>
-     <path d="M52 8 H258 Q272 8 274 25 Q272 42 258 42 H52 Z" fill="#2B211E" stroke="#472C23" stroke-width="1"/>
-     <rect x="78" y="12" width="140" height="26" rx="2" fill="#EFE6D8" stroke="#946C52" stroke-width=".9"/>
-     <path d="M88 22 H208" stroke="#1A0D0B" stroke-width="7.5" stroke-linecap="butt"/>
-     <path d="M88 32 H166" stroke="#823730" stroke-width="1.3" opacity=".75"/>
-     <path d="M242 9 V41" stroke="url(#${id}-brass)" stroke-width="3.2"/>
+    <g filter="url(#${id}-ink)" stroke="#241510" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+     <path d="M12 36 L34 25 L36 51 L12 42 Z" fill="#1A0D0B"/>
+     <path d="M34 24 L68 19 L68 57 L34 52 Z" fill="#472C23"/>
+     <rect x="68" y="18" width="14" height="40" fill="url(#${id}-chrome)"/>
+     <path d="M82 17 L298 19 Q310 21 310 38 Q310 55 298 57 L82 59 Z" fill="#2c1d18"/>
+     <rect x="100" y="25" width="146" height="26" rx="2" fill="#EFE6D8" stroke="#74503D" stroke-width="1"/>
+     <rect x="108" y="34" width="130" height="8" fill="#1A0D0B" stroke="none"/>
     </g>
-    <g opacity=".5" filter="url(#${id}-soft)">
-     <path d="M56 12 H256" stroke="#FFF8EA" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-     <path d="M54 39 H258" stroke="#1A0D0B" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+    <g opacity=".48" filter="url(#${id}-soft)">
+     <path d="M86 22 L292 23" stroke="#EFE6D8" stroke-width="2.4" stroke-linecap="round"/>
+     <path d="M86 55 L292 53" stroke="#1A0D0B" stroke-width="3" stroke-linecap="round"/>
     </g>
    </g></svg>`
  }
 
- // Torn Sticky Note with ONLY a hand-drawn circular retry arrow (no words!) — upper-left of painting
- function retryNoteArt(){
-  const id='am-retry'
-  const notePts=[...edge(14,18,144,14,10),...edge(144,14,148,142,10),...edge(148,142,12,146,10),...edge(12,146,14,18,10)]
-  return `<svg viewBox="0 0 162 162" aria-hidden="true">${defs(id,1.7,1.05)}
+ // Torn paper note: initially says "Draw" (before first drawing), then switches to circular retry arrow
+ function drawNoteArt(){
+  const id='am-mix'
+  const pts=[...edge(14,18,146,18,12),...edge(146,18,146,144,12),...edge(146,144,14,144,12),...edge(14,144,14,18,12)]
+  const poly=ragged(pts,3.1)
+  return `<svg viewBox="0 0 160 160" aria-hidden="true">${defs(id,1.9,.9)}
    <g filter="url(#${id}-tooth)">
-    <g filter="url(#${id}-ink)" stroke-linejoin="round" stroke-linecap="round">
-     <polygon points="${ragged(notePts,4)}" fill="#E7D8B7" stroke="#BEA982" stroke-width=".9"/>
-     <rect x="48" y="6" width="66" height="18" rx="1" fill="#CAB277" opacity=".72" transform="rotate(-3 81 15)"/>
-     <path d="M110 74 A33 33 0 1 1 94 52" fill="none" stroke="#472C23" stroke-width="4.4"/>
-     <path d="M84 40 L99 52 L83 63" fill="none" stroke="#472C23" stroke-width="4.4"/>
+    <g filter="url(#${id}-ink)">
+     <polygon points="${poly}" fill="#E9D8B8" stroke="#946C52" stroke-width="1.2"/>
+     <rect x="46" y="4" width="68" height="20" fill="#CAB277" opacity=".76" transform="rotate(-3 80 14)"/>
+     <g class="note-state-draw">
+      <text x="80" y="96" text-anchor="middle" font-family="'Reenie Beanie', 'Kiya Handwrite', cursive" font-size="56" fill="#321e18">Draw</text>
+     </g>
+     <g class="note-state-retry">
+      <path d="M111 76 A34 34 0 1 1 94 49" fill="none" stroke="#321e18" stroke-width="5.2" stroke-linecap="round"/>
+      <path d="M81 36 L98 48 L83 62" fill="none" stroke="#321e18" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+     </g>
     </g>
    </g></svg>`
  }
 
- // Perforated Texas Bluebonnet Postage Stamp (for the authentic .paint-studio postcard back!)
+ // Carved-in orange "BANNED" wooden stamp replica matching the upper draggable BANNED stamp
+ function bannedStampReplica(){
+  return `<span class="banned-stamp-replica" aria-hidden="true"><span class="wood"></span><span class="relief">
+   <svg viewBox="0 0 260 66" aria-hidden="true">
+    <rect x="6" y="6" width="248" height="54" rx="2" fill="none" stroke="currentColor" stroke-width="3.2" opacity=".88"/>
+    <rect x="13" y="12" width="234" height="42" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".72"/>
+    <text x="130" y="45" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="34" letter-spacing="7" fill="currentColor">BANNED</text>
+   </svg>
+  </span></span>`
+ }
+
+ // Coloured-pencil perforated Texas bluebonnet postage stamp (same filter pipeline as Afghanistan's afghanStamp!)
  function texasPostageStamp(){
   const holes=[]
   for(let k=0;k<=12;k++)holes.push([k*100/12,0],[k*100/12,124])
   for(let k=1;k<15;k++)holes.push([0,k*124/15],[100,k*124/15])
-  return `<svg class="am-post-stamp" viewBox="0 0 100 124" role="img" aria-label="A postage stamp of Texas: bluebonnets along a roadside">
+  const bluebonnet=(x,y,s,turn)=>`<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">
+   <path d="M0 0 C-1 10 -.6 20 0 32" stroke="#505B3F" stroke-width="1.6" fill="none"/>
+   <path d="M0 24 C-7 18 -10 11 -9 5 C-5 10 -2 16 0 24Z" fill="#505B3F"/>
+   <path d="M0 28 C6 22 9 15 9 10 C5 15 2 20 0 28Z" fill="#5F6A48"/>
+   <ellipse cx="0" cy="-6" rx="5.5" ry="12" fill="#414D70"/>
+   <ellipse cx="-2.2" cy="-2" rx="3.4" ry="6.5" fill="#59688C"/>
+   <ellipse cx="2.4" cy="-3" rx="3.2" ry="6.2" fill="#687B98"/>
+   <ellipse cx="0" cy="-16" rx="2.6" ry="3.8" fill="#EFE6D8"/>
+  </g>`
+  return `<svg class="af-stamp tx-stamp" viewBox="0 0 100 124" role="img" aria-label="A postage stamp of Texas: roadside bluebonnets">
    <defs>
-    <mask id="am-st-edge"><rect width="100" height="124" fill="#fff"/>${holes.map(([x,y])=>`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="3.1"/>`).join('')}</mask>
-    <filter id="am-st-print" x="-5%" y="-5%" width="110%" height="110%">
-     <feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" seed="11" result="w"/>
-     <feDisplacementMap in="SourceGraphic" in2="w" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+    <style>.tx-stamp .art :is(path,circle,ellipse,rect):not([stroke]):not([fill^="url"]){stroke:#472C23;stroke-opacity:.52;stroke-width:.5;stroke-linejoin:round;stroke-linecap:round}</style>
+    <mask id="tx-stamp-edge"><rect width="100" height="124" fill="#fff"/>${holes.map(([x,y])=>`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="3.1"/>`).join('')}</mask>
+    <pattern id="tx-stamp-hatch" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 .6 H2.2" stroke="#472C23" stroke-width=".32"/></pattern>
+    <filter id="tx-stamp-print" x="-5%" y="-5%" width="110%" height="110%">
+     <feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" seed="4" result="wobble"/>
+     <feDisplacementMap in="SourceGraphic" in2="wobble" scale="1.4" xChannelSelector="R" yChannelSelector="G" result="drawn"/>
+     <feTurbulence type="fractalNoise" baseFrequency="1.1 .55" numOctaves="2" seed="9" result="grain"/>
+     <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.8 0 0 0 1.9" result="tooth"/>
+     <feComposite in="drawn" in2="tooth" operator="in"/>
     </filter>
+    <filter id="tx-stamp-type" x="-5%" y="-5%" width="110%" height="110%">
+     <feTurbulence type="fractalNoise" baseFrequency=".3" numOctaves="1" seed="2" result="w"/>
+     <feDisplacementMap in="SourceGraphic" in2="w" scale=".8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <linearGradient id="tx-stamp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9EB0C4"/><stop offset="1" stop-color="#EFE6D8"/></linearGradient>
    </defs>
-   <rect width="100" height="124" fill="#EFE6D8" mask="url(#am-st-edge)"/>
-   <g filter="url(#am-st-print)">
-    <rect x="9" y="9" width="82" height="90" fill="#B3BECA"/>
-    <path d="M9 62 Q35 52 58 60 T91 56 V99 H9 Z" fill="#CAB277"/>
-    <path d="M9 76 Q42 70 91 74 V99 H9 Z" fill="#505B3F"/>
-    <g fill="#414D70">
-     <ellipse cx="30" cy="64" rx="5" ry="13" transform="rotate(-8 30 64)"/>
-     <ellipse cx="52" cy="58" rx="6" ry="16"/>
-     <ellipse cx="73" cy="66" rx="5" ry="12" transform="rotate(9 73 66)"/>
+   <g mask="url(#tx-stamp-edge)">
+    <rect width="100" height="124" fill="#F3ECDF"/>
+    <g filter="url(#tx-stamp-print)">
+     <g class="art">
+      <rect x="9" y="9" width="82" height="90" fill="url(#tx-stamp-sky)"/>
+      <path d="M9 68 C28 60 56 64 91 58 V99 H9Z" fill="#B9A777"/>
+      <path d="M9 78 C32 72 64 76 91 72 V99 H9Z" fill="#505B3F"/>
+      ${bluebonnet(28,74,1.15,-8)}${bluebonnet(51,68,1.35,2)}${bluebonnet(72,76,1.1,9)}
+     </g>
+     <rect x="9" y="9" width="82" height="90" fill="url(#tx-stamp-hatch)" opacity=".15"/>
+     <rect x="9" y="99" width="82" height="16" fill="#F3ECDF"/>
+     <rect x="9" y="9" width="82" height="106" fill="none" stroke="#823730" stroke-width=".9"/>
     </g>
-    <g fill="#EFE6D8">
-     <ellipse cx="29" cy="52" rx="2.5" ry="3.5"/><ellipse cx="52" cy="43" rx="3" ry="4"/><ellipse cx="74" cy="55" rx="2.5" ry="3.5"/>
+    <g filter="url(#tx-stamp-type)">
+     <text x="50" y="110.6" text-anchor="middle" font-family="'Darker Grotesque', sans-serif" font-weight="800" font-size="9.4" letter-spacing="1.4" fill="#823730">TEXAS · USA</text>
+     <text x="13" y="21" font-family="'Darker Grotesque', sans-serif" font-weight="800" font-size="10" fill="#472C23">73¢</text>
     </g>
-    <rect x="9" y="99" width="82" height="16" fill="#F3ECDF"/>
-    <rect x="9" y="9" width="82" height="106" fill="none" stroke="#823730" stroke-width="1"/>
    </g>
-   <text x="50" y="111" text-anchor="middle" font-family="'Darker Grotesque',sans-serif" font-weight="800" font-size="11" letter-spacing="3" fill="#823730">TEXAS</text>
   </svg>`
  }
 
- return {cameraArt,fullTypewriterArt,inkBottleArt,markerArt,retryNoteArt,texasPostageStamp}
+ // Postmark struck when "Take the piece" is clicked (direct copy of Afghanistan's postmarkSvg!)
+ function texasPostmarkSvg(strike=1){
+  const day=new Date(),months=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII']
+  const date=`${day.getDate()} ${months[day.getMonth()]} ${String(day.getFullYear()).slice(2)}`
+  const wave=y=>`M150,${y} q11,-10 22,0 t22,0 t22,0 t22,0 t22,0 t22,0`
+  const tilt=(strike*47)%60-30
+  return `<svg class="pm" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <filter id="tx-pm-ink-${strike}" x="-5%" y="-5%" width="110%" height="110%">
+     <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="${strike*13}" result="grain"/>
+     <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.75" result="spots"/>
+     <feComposite in="SourceGraphic" in2="spots" operator="in" result="inked"/>
+     <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="1" seed="${strike*5}" result="wob"/>
+     <feDisplacementMap in="inked" in2="wob" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <linearGradient id="tx-pm-press-${strike}" gradientTransform="rotate(${tilt} .5 .5)"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".82"/></linearGradient>
+    <mask id="tx-pm-mask-${strike}"><rect width="300" height="180" fill="url(#tx-pm-press-${strike})"/></mask>
+    <path id="tx-pm-top-${strike}" d="M38,90a52,52 0 0 1 104,0"/><path id="tx-pm-bot-${strike}" d="M26,90a64,64 0 0 0 128,0"/>
+   </defs>
+   <g mask="url(#tx-pm-mask-${strike})"><g filter="url(#tx-pm-ink-${strike})" fill="none" stroke="#823730" style="font-family:'Darker Grotesque', sans-serif">
+    <circle cx="90" cy="90" r="78" stroke-width="4"/><circle cx="90" cy="90" r="70" stroke-width="1.6"/>
+    ${[42,66,90,114,138].map(y=>`<path d="${wave(y)}" stroke-width="3.4" stroke-linecap="round"/>`).join('')}
+    <text fill="#823730" stroke="none" font-size="17" font-weight="800" letter-spacing="3" text-anchor="middle"><textPath href="#tx-pm-top-${strike}" startOffset="50%">AUSTIN</textPath></text>
+    <text fill="#823730" stroke="none" font-size="15" font-weight="800" letter-spacing="2.4" text-anchor="middle"><textPath href="#tx-pm-bot-${strike}" startOffset="50%">TEXAS · USA</textPath></text>
+    <text x="90" y="86" fill="#823730" stroke="none" font-size="22" font-weight="800" text-anchor="middle">${date}</text>
+    <text x="90" y="108" fill="#823730" stroke="none" font-size="12" font-weight="800" letter-spacing="3.5" text-anchor="middle">TAKEN</text>
+   </g></g>
+  </svg>`
+ }
+
+ // Wooden-knob rubber stamper that strikes the postcard back (identical to Afghanistan's STAMPER!)
+ const STAMPER=`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+   <radialGradient id="tx-knob" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#C08A5A"/><stop offset=".55" stop-color="#8A5A36"/><stop offset="1" stop-color="#5A3620"/></radialGradient>
+   <linearGradient id="tx-block" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9764A"/><stop offset="1" stop-color="#6E4528"/></linearGradient>
+  </defs>
+  <rect x="22" y="40" width="156" height="128" rx="10" fill="#6B2620"/>
+  <rect x="18" y="30" width="164" height="128" rx="12" fill="url(#tx-block)"/>
+  <rect x="18" y="30" width="164" height="128" rx="12" fill="none" stroke="#4A2C18" stroke-width="2" opacity=".5"/>
+  <path d="M30 44 H170" stroke="#E7C49B" stroke-width="2" opacity=".35"/>
+  <ellipse cx="100" cy="104" rx="34" ry="14" fill="#4A2C18" opacity=".45"/>
+  <path d="M76 98 C78 70 122 70 124 98 Z" fill="#7A4C2C"/>
+  <circle cx="100" cy="62" r="40" fill="url(#tx-knob)"/>
+  <ellipse cx="88" cy="48" rx="14" ry="8" fill="#F1D3AE" opacity=".35"/>
+ </svg>`
+
+ return {croppedTypewriterArt,inkBottleArt,markerArt,drawNoteArt,bannedStampReplica,texasPostageStamp,texasPostmarkSvg,STAMPER}
 })()
 
-function notebookIllustration(host,studio){
- const W=1536,H=960,title='What the Ink Cannot Erase'
- const families=['Monumental Specimen','Macro Botanical','Diagonal Flow','Rising Botanical Rhythm',
-  'Botanical Enclosure','Framed Path','Asymmetrical Clusters','Meadow Drift']
+function notebookIllustration(page,studio){
+ const W=1536,H=960
+ const still=matchMedia('(prefers-reduced-motion:reduce)')
+ const title='What the Ink Cannot Erase'
+ const phrases=typeof evidence!=='undefined'
+  ?[evidence.title,evidence.chapter,...evidence.law.flat().map(t=>t.replace(/<[^>]+>/g,''))]
+  :['TEXAS HEALTH AND SAFETY CODE','CHAPTER 170A. PERFORMANCE OF ABORTION','Sec. 170A.002. PROHIBITED ABORTION; EXCEPTIONS.']
 
- // Place the handcrafted camera at top-right inside .banned-stamp-socket, locked right via margin-left:auto
- // so dragging the top-left wooden BANNED stamp never shifts the camera!
- const stampSocket=host.querySelector('.banned-stamp-socket')
- const snapBtn=document.createElement('button')
- snapBtn.type='button'
- snapBtn.className='america-postcard-cta'
- snapBtn.setAttribute('aria-label','Take the picture of the painting')
- snapBtn.innerHTML=`<span class="pc-cam">${americaObjects.cameraArt()}</span><span class="pc-cta-label">Take the picture of the painting</span>`
- if(stampSocket)stampSocket.append(snapBtn)
-
- // Main America lower generative section: ripped-off paper page emerging from a full-width antique typewriter,
- // surrounded by big real-life desk tools (no bottom reflection text — fills cleanly to the bottom edge).
- const section=document.createElement('div')
- section.className='field-illustration'
- section.innerHTML=`
- <div class="field-studio-arena">
-  <div class="field-paper-shadow">
-   <i class="field-tape" aria-hidden="true"></i>
-   <div class="field-paper">
-    <canvas width="1536" height="960" role="img" aria-label="${title}"></canvas>
+ const figure=document.createElement('figure')
+ figure.className='field-illustration'
+ figure.dataset.phase='idle'
+ figure.dataset.drawn='false'
+ figure.innerHTML=`
+  <div class="field-studio-arena">
+   <div class="studio-arrows" aria-hidden="true">
+    <canvas></canvas>
+    <p class="hint-draw">use this</p>
+    <p class="hint-tools">use them</p>
+    <p class="hint-type">use this</p>
+    <p class="hint-card" hidden>click painting for postcard</p>
    </div>
-  </div>
+   <div class="field-paper-shadow">
+    <i class="tape field-tape" data-hue="0" aria-hidden="true"></i>
+    <div class="field-paper" role="button" tabindex="0" aria-label="Press Draw to begin painting, or press the finished painting to open the postcard">
+     <canvas class="field-canvas" width="${W}" height="${H}" role="img" aria-label="${title}"></canvas>
+    </div>
+   </div>
+   <button class="desk-tool tool-mix" type="button" data-tool="mix" aria-label="Draw a new painting">${americaObjects.drawNoteArt()}</button>
+   <button class="desk-tool tool-stamp" type="button" data-tool="stamp" aria-label="Stamp with BANNED block">${americaObjects.bannedStampReplica()}</button>
+   <button class="desk-tool tool-ink" type="button" data-tool="ink" aria-label="Spill dark ink wash">${americaObjects.inkBottleArt()}</button>
+   <button class="desk-tool tool-redact" type="button" data-tool="redact" aria-label="Redact across the sheet">${americaObjects.markerArt()}</button>
+   <button class="desk-tool tool-typewriter" type="button" data-tool="type" aria-label="Type legal statute onto the sheet">${americaObjects.croppedTypewriterArt()}</button>
+  </div>`
+ page.append(figure)
 
-  <!-- Big handcrafted tools surrounding the ripped generative painting -->
-  <button type="button" class="desk-tool tool-mix" data-tool="mix" aria-label="Paint a new generative composition">
-   ${americaObjects.retryNoteArt()}
-  </button>
+ const arena=figure.querySelector('.field-studio-arena')
+ const paperEl=figure.querySelector('.field-paper')
+ const canvas=figure.querySelector('.field-canvas')
+ const ctx=canvas.getContext('2d')
+ const tools=[...figure.querySelectorAll('.desk-tool')]
+ const arrowsHost=figure.querySelector('.studio-arrows')
+ const arrowsCanvas=arrowsHost.querySelector('canvas')
+ const hintDraw=arrowsHost.querySelector('.hint-draw')
+ const hintTools=arrowsHost.querySelector('.hint-tools')
+ const hintType=arrowsHost.querySelector('.hint-type')
+ const hintCard=arrowsHost.querySelector('.hint-card')
 
-  <button type="button" class="desk-tool tool-stamp" data-tool="stamp" aria-label="Apply institutional rubber stamps">
-   <span class="banned-stamp-replica" aria-hidden="true">
-    <span class="wood"></span>
-    <span class="relief">
-     <svg viewBox="0 0 64 64" fill="currentColor">
-      <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2"/>
-      <path d="M32 13v33M16 23h32M16 23l-7 15h14l-7-15m32 0-7 15h14l-7-15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M9 38h14a7 6 0 0 1-14 0Zm32 0h14a7 6 0 0 1-14 0ZM32 44l-10 7h20Z"/>
-     </svg>
-    </span>
-   </span>
-  </button>
+ // Apply the website's own torn paper helper to the drawing sheet
+ const closeTorn=typeof tornEdge==='function'?tornEdge(paperEl,4.2,11):()=>{}
 
-  <button type="button" class="desk-tool tool-ink" data-tool="ink" aria-label="Pour ink spill wash">
-   ${americaObjects.inkBottleArt()}
-  </button>
-
-  <button type="button" class="desk-tool tool-redact" data-tool="redact" aria-label="Apply horizontal redaction bars">
-   ${americaObjects.markerArt()}
-  </button>
-
-  <!-- Full-width antique typewriter at the bottom holding the paper carriage -->
-  <button type="button" class="desk-tool tool-typewriter" data-tool="type" aria-label="Use typewriter to apply legal text">
-   ${americaObjects.fullTypewriterArt()}
-  </button>
- </div>`
- host.append(section)
-
- const paperEl=section.querySelector('.field-paper')
- const untear=typeof tornEdge==='function'?tornEdge(paperEl,4.2,11):()=>{}
- const canvas=section.querySelector('canvas'),view=canvas.getContext('2d',{willReadFrequently:true})
- const tools=[...section.querySelectorAll('.desk-tool')]
- const url=URL.createObjectURL(new Blob(['(',studio.toString(),')()'],{type:'text/javascript'}))
- const phrases=[evidence.title,evidence.chapter,evidence.law[0][0],evidence.law[0][1].split('“')[1].split('”')[0],...evidence.law.slice(1,4).map(line=>line[0])]
-
- let worker,frame,dispose,started=false,lastJob=null
-
- const clamp=t=>Math.max(0,Math.min(1,t))
- function layer(w=W,h=H){
-  const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})
+ // Clean blank website paper sheet until the user presses Draw or any tool
+ function clearToBlankSheet(){
+  ctx.clearRect(0,0,W,H)
+  ctx.fillStyle='#F3ECDF'
+  ctx.fillRect(0,0,W,H)
  }
- function place(c,p,image,alpha=1,dy=0,angle=0){
-  c.save();c.translate(p.x,p.y+dy);c.rotate(p.a+angle);c.globalAlpha=alpha
-  c.drawImage(image,p.dx,p.dy);c.restore()
+ clearToBlankSheet()
+
+ // Sketchy plum pencil arrows pointing to the objects (Image 4 style via site's pencilArrows!)
+ let arrowFrame=0
+ function drawStudioArrows(){
+  if(!arena.isConnected||typeof pencilArrows!=='function')return
+  const Wbox=arena.clientWidth,Hbox=arena.clientHeight
+  if(!Wbox||!Hbox)return
+  const ar=arena.getBoundingClientRect()
+  const rel=el=>{const r=el.getBoundingClientRect();return {l:r.left-ar.left,t:r.top-ar.top,r:r.right-ar.left,b:r.bottom-ar.top,w:r.width,h:r.height}}
+  const mix=rel(figure.querySelector('.tool-mix'))
+  const stamp=rel(figure.querySelector('.tool-stamp'))
+  const ink=rel(figure.querySelector('.tool-ink'))
+  const redact=rel(figure.querySelector('.tool-redact'))
+  const tw=rel(figure.querySelector('.tool-typewriter'))
+  const mobile=matchMedia('(max-width:760px)').matches
+  const arrows=[]
+
+  if(mobile){
+   hintDraw.style.left=Math.max(8,mix.l+2)+'px'
+   hintDraw.style.top=Math.max(4,mix.t-28)+'px'
+   hintTools.hidden=true
+   hintType.hidden=true
+   arrows.push({from:[mix.l+34,mix.t-8],to:[mix.l+mix.w*.5,mix.t+4],bow:.08})
+  }else{
+   hintTools.hidden=false
+   hintType.hidden=false
+   // "use this" above the Draw/retry sticky note
+   const dlx=Math.max(8,mix.l+mix.w*.18),dly=Math.max(4,mix.t-34)
+   hintDraw.style.left=dlx+'px';hintDraw.style.top=dly+'px'
+   arrows.push({from:[dlx+34,dly+24],to:[mix.l+mix.w*.45,mix.t+6],bow:-.12})
+
+   // "use them" on the right margin between inkwell & redaction pen, arrows to both
+   const rlx=Math.min(Wbox-92,ink.l-14),rly=ink.b+Math.max(12,(redact.t-ink.b)*.28)
+   hintTools.style.left=rlx+'px';hintTools.style.top=rly+'px'
+   arrows.push({from:[rlx+38,rly-4],to:[ink.l+ink.w*.42,ink.b-6],bow:.1})
+   arrows.push({from:[rlx+42,rly+26],to:[redact.l+redact.w*.34,redact.t+10],bow:-.1})
+
+   // Small arrow under the wooden BANNED stamp pointing up to it
+   const slx=Math.max(10,stamp.l+stamp.w*.2),sly=Math.min(tw.t-32,stamp.b+26)
+   hintType.style.left=slx+'px';hintType.style.top=sly+'px'
+   arrows.push({from:[slx+34,sly-4],to:[stamp.l+stamp.w*.45,stamp.b-4],bow:.08})
+   arrows.push({from:[slx+46,sly+22],to:[Math.min(Wbox-80,slx+90),tw.t+10],bow:-.12})
+  }
+
+  // Subtle postcard cue near the top-right corner of the paper once drawn
+  const drawn=figure.dataset.drawn==='true'
+  hintCard.hidden=!drawn||mobile
+  if(drawn&&!mobile){
+   const pr=rel(paperEl)
+   const clx=Math.max(12,pr.r-210),cly=Math.max(2,pr.t-28)
+   hintCard.style.left=clx+'px';hintCard.style.top=cly+'px'
+  }
+  pencilArrows(arrowsCanvas,arrows,Wbox,Hbox)
  }
- function mark(c,m,t){
-  const {image,kind}=m,w=image.width,h=image.height
-  c.save();c.translate(m.x,m.y);c.rotate(m.a)
-  if(m.extent)c.scale(m.extent/w,m.extent/h)
-  c.translate(-w/2,-h/2);c.globalAlpha=m.opacity
-  if(t<1){
-   if(kind==='ink'){
-    c.beginPath()
-    for(let i=0;i<96;i++){
-     const a=i*Math.PI/48
-     const radius=w*(.82*Math.pow(t,.68))*(1+.064*Math.sin(a*7+m.x)+.041*Math.sin(a*17+m.y))
-     c.lineTo(w/2+Math.cos(a)*radius,h/2+Math.sin(a)*radius)
+ const scheduleArrows=()=>{cancelAnimationFrame(arrowFrame);arrowFrame=requestAnimationFrame(drawStudioArrows)}
+ const arrowObserver=new ResizeObserver(scheduleArrows)
+ arrowObserver.observe(arena)
+ document.fonts?.ready.then(scheduleArrows)
+ scheduleArrows()
+
+ // -------------------------------------------------------------------------
+ // Offscreen Worker Painting + Smooth Step-by-Step Playback
+ // -------------------------------------------------------------------------
+ const url=URL.createObjectURL(new Blob([`(${studio})()`],{type:'text/javascript'}))
+ const layer=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d')}
+ const offscreen=layer(),censor=layer(),resist=layer(),reveal=layer()
+ let worker=null,frame=0,current=null,hasDrawn=false,onReadyCallback=null
+
+ const imageOf=data=>{
+  const c=document.createElement('canvas');c.width=data.width;c.height=data.height
+  c.getContext('2d').putImageData(data,0,0);return c
+ }
+ const drawMark=(to,m,alpha=1)=>{
+  if(alpha<=0)return
+  to.save();to.globalAlpha=m.opacity*alpha
+  to.translate(m.x,m.y);to.rotate(m.a)
+  to.drawImage(m.image,-m.image.width/2,-m.image.height/2)
+  to.restore()
+ }
+ const drawSpecimen=(to,p,lift=0)=>{
+  const u=lift*lift
+  to.save();to.translate(p.x+u*14,p.y-u*22);to.rotate(p.a-u*.05);to.scale(1+u*.03,1+u*.03)
+  to.globalAlpha=1-u
+  to.shadowColor=`rgba(26,13,11,${.12+.14*lift})`;to.shadowBlur=4+16*lift;to.shadowOffsetY=2+10*lift
+  to.drawImage(p.image,p.dx,p.dy)
+  to.restore()
+ }
+ const drawWipe=(to,m,progress)=>{
+  if(progress<=0)return
+  to.save();to.globalAlpha=m.opacity
+  to.translate(m.x,m.y);to.rotate(m.a)
+  const w=m.image.width*Math.min(1,progress)
+  if(w>0)to.drawImage(m.image,0,0,w,m.image.height,-m.image.width/2,-m.image.height/2,w,m.image.height)
+  to.restore()
+ }
+ const drawType=(to,m,progress)=>{
+  if(progress<=0)return
+  const n=Math.floor(progress*m.cells),w=m.image.width*n/m.cells
+  if(w<=0)return
+  to.save();to.globalAlpha=m.opacity
+  to.translate(m.x,m.y);to.rotate(m.a)
+  to.drawImage(m.image,0,0,w,m.image.height,-m.image.width/2,-m.image.height/2,w,m.image.height)
+  to.restore()
+ }
+ const drawSpill=(to,s,progress)=>{
+  if(progress<=0)return
+  const k=.42+.58*(1-(1-Math.min(1,progress))**3)
+  to.save();to.globalAlpha=s.opacity*Math.min(1,progress*2)
+  to.translate(s.x,s.y);to.rotate(s.a);to.scale(k,k)
+  to.drawImage(s.image,-s.image.width/2,-s.image.height/2)
+  to.restore()
+ }
+ const drawMask=(to,p)=>{
+  to.save();to.translate(p.x,p.y);to.rotate(p.a);to.drawImage(p.mask,p.dx,p.dy);to.restore()
+ }
+ const setBusy=busy=>{
+  for(const btn of tools){
+   if(busy)btn.setAttribute('aria-disabled','true')
+   else btn.removeAttribute('aria-disabled')
+  }
+ }
+
+ const ARCH_NAMES=['Monumental Specimen','Macro Botanical','Diagonal Flow','Asymmetrical Clusters','Rising Botanical Rhythm','Botanical Enclosure','Framed Path','Scattered Field']
+
+ const play=(data,quick)=>{
+  const ground=imageOf(data.base)
+  if(data.scenic){
+   const gctx=ground.getContext('2d')
+   if(data.sky)gctx.drawImage(imageOf(data.sky),0,0)
+   if(data.field)gctx.drawImage(imageOf(data.field),0,0)
+  }
+  const flowers=(data.flowers||[]).map(p=>({...p,image:imageOf(p.image),mask:imageOf(p.mask)}))
+  const allMarks=(data.marks||[]).map(m=>({...m,image:imageOf(m.image)}))
+  const stains=allMarks.filter(m=>m.kind==='ink')
+  const marks=allMarks.filter(m=>m.kind!=='ink')
+  const family=ARCH_NAMES[data.f]||'Texas Bluebonnets'
+  const meta={scenic:!!data.scenic,surface:data.surface||'',family}
+
+  figure.dataset.ground=meta.scenic?'landscape':'paper'
+  figure.dataset.surface=meta.surface
+  figure.dataset.family=meta.family
+  figure.dataset.drawn='true'
+  hasDrawn=true
+  scheduleArrows()
+
+  resist.clearRect(0,0,W,H)
+  for(const p of flowers)drawMask(resist,p)
+
+  censor.clearRect(0,0,W,H)
+  for(const s of stains)drawMark(censor,s)
+  for(const m of marks)drawMark(censor,m)
+  censor.globalCompositeOperation='destination-out'
+  censor.drawImage(resist.canvas,0,0)
+  censor.globalCompositeOperation='source-over'
+
+  const speed=quick?.36:1
+  const markSpan=m=>((m.kind==='type'?200:m.kind==='marker'?155:95)*Math.max(.5,m.beats||1))*speed
+  const markBudget=(data.kind==='stamp'?1900:data.kind==='marker'?2200:2600)*speed
+  const stainBudget=1350*speed
+  const markGap=Math.max(6,Math.min(52,markBudget/Math.max(1,marks.length)))
+  const stainGap=Math.max(14,Math.min(115,stainBudget/Math.max(1,stains.length)))
+  const markStart=stains.length?Math.max(110*speed,stainGap*stains.length*.42):0
+  let end=0
+  const stainTimes=stains.map((s,i)=>{const at=i*stainGap,span=360*speed;end=Math.max(end,at+span);return {s,at,span}})
+  const markTimes=marks.map((m,i)=>{const at=markStart+i*markGap,span=markSpan(m);end=Math.max(end,at+span);return {m,at,span}})
+
+  const showCensorship=t=>{
+   censor.clearRect(0,0,W,H)
+   for(const {s,at,span} of stainTimes){
+    if(t<=at)break
+    drawSpill(censor,s,(t-at)/span)
+   }
+   for(const {m,at,span} of markTimes){
+    if(t<=at)break
+    const p=Math.min(1,(t-at)/span)
+    if(m.kind==='type')drawType(censor,m,p)
+    else if(m.kind==='marker')drawWipe(censor,m,p)
+    else drawMark(censor,m,Math.min(1,p*3))
+   }
+   censor.globalCompositeOperation='destination-out'
+   censor.drawImage(resist.canvas,0,0)
+   censor.globalCompositeOperation='source-over'
+  }
+
+  const paintFinal=()=>{
+   offscreen.clearRect(0,0,W,H)
+   offscreen.drawImage(ground,0,0)
+   offscreen.drawImage(censor.canvas,0,0)
+   ctx.clearRect(0,0,W,H)
+   ctx.drawImage(offscreen.canvas,0,0)
+   figure.dataset.phase='afterimage'
+   current={meta,seed:data.seed,url:canvas.toDataURL('image/png')}
+   setBusy(false)
+   if(onReadyCallback){const fn=onReadyCallback;onReadyCallback=null;fn(current)}
+  }
+
+  if(still.matches){paintFinal();return}
+
+  const T={
+   place:(quick?240:640),
+   censor:Math.max(quick?380:880,end+140*speed),
+   hold:(quick?120:280),
+   lift:(quick?340:760)
+  }
+  const start=performance.now()
+  let lastPhase=''
+
+  const step=now=>{
+   let t=now-start
+   let phase='afterimage'
+   offscreen.clearRect(0,0,W,H)
+   offscreen.drawImage(ground,0,0)
+
+   if(t<T.place){
+    phase='placing'
+    const p=t/T.place
+    const n=Math.max(1,Math.ceil(p*flowers.length))
+    for(let i=0;i<n;i++){
+     const fp=Math.min(1,(p*flowers.length-i)*1.35)
+     drawSpecimen(offscreen,flowers[i],Math.max(0,1-fp))
     }
-    c.closePath();c.clip();c.globalAlpha*=Math.min(1,t*1.55)
-   }else if(kind==='stamp'){
-    c.globalAlpha*=Math.min(1,t*5)
+   }else if((t-=T.place)<T.censor){
+    phase='censoring'
+    showCensorship(t)
+    offscreen.drawImage(censor.canvas,0,0)
+    for(const f of flowers)drawSpecimen(offscreen,f,0)
+   }else if((t-=T.censor)<T.hold){
+    phase='holding'
+    showCensorship(end+999)
+    offscreen.drawImage(censor.canvas,0,0)
+    for(const f of flowers)drawSpecimen(offscreen,f,0)
+   }else if((t-=T.hold)<T.lift){
+    phase='lifting'
+    showCensorship(end+999)
+    offscreen.drawImage(censor.canvas,0,0)
+    const p=t/T.lift
+    for(let i=0;i<flowers.length;i++){
+     const fp=Math.max(0,Math.min(1,(p*1.45-i/Math.max(1,flowers.length)*.45)))
+     drawSpecimen(offscreen,flowers[i],fp)
+    }
    }else{
-    const width=kind==='type'?Math.floor(t*w/m.advance)*m.advance:t*w
-    c.beginPath();c.rect(0,0,width,h);c.clip()
+    showCensorship(end+999)
+    paintFinal()
+    return
    }
+
+   if(phase!==lastPhase){lastPhase=phase;figure.dataset.phase=phase}
+   ctx.clearRect(0,0,W,H)
+   ctx.drawImage(offscreen.canvas,0,0)
+   frame=requestAnimationFrame(step)
   }
-  c.drawImage(image,0,0);c.restore()
+  frame=requestAnimationFrame(step)
  }
 
- function setBusy(busy){
-  for(const b of tools){
-   if(busy)b.setAttribute('aria-disabled','true')
-   else b.removeAttribute('aria-disabled')
-  }
- }
-
- function play(job,quick){
-  function plate(data){
-   const c=layer(data.width,data.height)
-   c.putImageData(data,0,0)
-   return c.canvas
-  }
-  for(const k of ['base','sky','field'])job[k]=plate(job[k])
-  for(const p of job.flowers){p.image=plate(p.image);p.mask=plate(p.mask)}
-  const {flowers,marks,base,sky,field,f,kind,pace,order,lift}=job
-  const lines=marks.filter(m=>m.kind!=='ink'),drops=marks.filter(m=>m.kind==='ink')
-  const total=lines.reduce((v,m)=>v+m.beats,0)||1
-  const speed=quick?.46:1
-  const duration=Math.min(quick?2100:4600,Math.max(quick?1250:2900,lines.length*(kind==='stamp'?54:kind==='marker'?40:36)))*speed
-  const run=duration*(.75+.25*pace)
-  let cursor=0
-  for(const m of lines){
-   m.start=cursor;m.span=run*m.beats/total;cursor+=m.span
-  }
-  drops.forEach((m,i)=>{
-   m.start=run*(.74*i/Math.max(1,drops.length)+(lines.length?.08:0))
-   m.span=Math.min(run-m.start,run*.31)
-  })
-  function apply(target,m,t){
-   if(m.image instanceof ImageData)m.image=plate(m.image)
-   mark(target,m,t)
-   if(t===1){m.image.width=0;m.image=null}
-  }
-  dispose=()=>[base,sky,field,...flowers.flatMap(p=>[p.image,p.mask]),...marks.map(m=>m.image).filter(i=>i instanceof HTMLCanvasElement)].forEach(i=>i.width=0)
-
-  lastJob={f,surface:job.surface,scenic:job.scenic,kind,palette:job.palette}
-  Object.assign(section.dataset,{
-   family:families[f],surface:job.surface,ground:job.scenic?'landscape':'paper',
-   palette:job.palette,treatment:kind,intensity:job.force,lift,story:job.story
-  })
-  canvas.setAttribute('aria-label',title+'. '+families[f]+'. Pressed Texas wildflowers protect the painting beneath '+kind+' marks.')
-
-  const specimens=layer(),ink=layer(),ground=base.getContext('2d'),scratch=layer(),resist=layer()
-  const count=flowers.length
-  const opening=(job.scenic?(quick?520:1180):(quick?240:460))
-  const preserve=opening+(quick?580+count*26:1280+count*52)*(.65+.35*pace)
-  const pause=quick?180:400
-  const reveal=(lift==='together'?(quick?680:1320):(quick?920:1880))*(.65+.35*pace)
-
-  section.dataset.phase='preservation'
-  const start=performance.now(),calm=matchMedia('(prefers-reduced-motion: reduce)').matches
-  let merged=false,landscapeReady=false,built=0,lifted=0,last=-100
-
-  function draw(now){
-   if(now-last<15){frame=requestAnimationFrame(draw);return}
-   last=now
-   const elapsed=calm?Infinity:now-start
-   const t=clamp((elapsed-opening)/Math.max(1,preserve-opening))
-   const time=elapsed-preserve-pause
-   const settle=time-run
-   const v=clamp((settle-pause)/Math.max(1,reveal))
-
-   if(elapsed>=opening&&!landscapeReady){
-    ground.drawImage(sky,0,0);ground.drawImage(field,0,0);landscapeReady=true
-   }
-   view.clearRect(0,0,W,H)
-   if(elapsed<opening){
-    view.globalAlpha=clamp(elapsed/(opening*.28));view.drawImage(ground.canvas,0,0)
-    const skyP=clamp(elapsed/(opening*.62))
-    if(skyP>0){
-     view.save();view.globalAlpha=skyP
-     view.beginPath();view.rect(0,0,W*clamp(skyP*1.25),H);view.clip()
-     view.drawImage(sky,0,0);view.restore()
-    }
-    const fieldP=clamp((elapsed/opening-.32)/.68)
-    if(fieldP>0){
-     view.save();view.globalAlpha=fieldP
-     view.beginPath();view.rect(0,H*(1-fieldP),W,H*fieldP);view.clip()
-     view.drawImage(field,0,0);view.restore()
-    }
-    view.globalAlpha=1
-    frame=requestAnimationFrame(draw);return
-   }
-   view.drawImage(ground.canvas,0,0)
-
-   const n=t*(count+1)
-   while(built<count&&built+2<=n){
-    const p=flowers[built++]
-    specimens.save();specimens.shadowColor='#472c2344';specimens.shadowBlur=3;specimens.shadowOffsetY=2
-    place(specimens,p,p.image,p.depth);specimens.restore()
-   }
-   for(const m of marks)if(m.image&&time>=m.start+m.span)apply(m.kind==='ink'?scratch:ink,m,1)
-   if(!merged&&settle>=0){
-    ink.globalCompositeOperation='destination-over';ink.drawImage(scratch.canvas,0,0)
-    ink.globalCompositeOperation='source-over';merged=true
-   }
-   if(!v){
-    section.dataset.phase=time>=0?'interference':'preservation'
-    view.drawImage(specimens.canvas,0,0)
-    for(let i=built;i<Math.min(n,count);i++){
-     const p=flowers[i],a=clamp((n-i)/2)
-     place(view,p,p.image,p.depth*a,-22*(1-a),.08*(1-a))
-    }
-    if(!merged){
-     view.drawImage(scratch.canvas,0,0)
-     for(const m of drops)if(m.image&&time>m.start)apply(view,m,clamp((time-m.start)/m.span))
-    }
-    view.drawImage(ink.canvas,0,0)
-    for(const m of lines)if(m.image&&time>m.start)apply(view,m,clamp((time-m.start)/m.span))
-   }else{
-    section.dataset.phase='revelation'
-    const span=lift==='together'?.74:Math.min(.42,.14+1/count)
-    const at=i=>clamp((v-(1-span)*i/Math.max(1,count-1))/span)
-    while(lifted<count&&at(lifted)>=.9999){
-     const p=flowers[order[lifted++]]
-     place(resist,p,p.mask)
-    }
-    scratch.clearRect(0,0,W,H)
-    for(let i=lifted;i<count;i++){
-     const p=flowers[order[i]],a=at(i)
-     if(a===0)place(view,p,p.image,p.depth)
-    }
-    scratch.drawImage(ink.canvas,0,0)
-    scratch.globalCompositeOperation='destination-out';scratch.drawImage(resist.canvas,0,0)
-    for(let i=lifted;i<count&&at(i)>0;i++){
-     const p=flowers[order[i]]
-     place(scratch,p,p.mask,clamp(at(i)*5))
-    }
-    scratch.globalCompositeOperation='source-over';view.drawImage(scratch.canvas,0,0)
-    for(let i=lifted;i<count&&at(i)>0;i++){
-     const p=flowers[order[i]],a=at(i)
-     place(view,p,p.image,p.depth*(1-a),-a*a*143,a*.17)
-    }
-   }
-   if(v<1){frame=requestAnimationFrame(draw);return}
-   section.dataset.phase='afterimage'
-   setBusy(false);dispose();dispose=null
-   for(const c of [specimens,ink,ground,scratch,resist])c.canvas.width=0
-   if(dialog.open)refreshPostcard()
-  }
-  frame=requestAnimationFrame(draw)
- }
-
- function runPrint(tool='mix',quick=false){
-  if(worker){worker.terminate();worker=null}
-  cancelAnimationFrame(frame);dispose?.();dispose=null
-  started=true
+ const runPrint=(tool=null,quick=false,cb=null)=>{
+  cancelAnimationFrame(frame)
+  worker?.terminate();worker=null
+  onReadyCallback=cb
   const seed=nextAmericaPrint()
-  section.dataset.seed=seed;section.dataset.phase='preparing'
-  section.classList.add('drawing-started')
+  figure.dataset.phase='preparing'
+  figure.dataset.drawn='true'
+  hasDrawn=true
+  scheduleArrows()
   setBusy(true)
   worker=new Worker(url)
   worker.onmessage=({data})=>{worker.terminate();worker=null;play(data,quick)}
@@ -528,20 +622,23 @@ function notebookIllustration(host,studio){
     const soundMap={stamp:'stamp-big',type:'stamp-small',redact:'paper-sliding',ink:'stamp-small',mix:'paper-sliding'}
     paperSounds.variant?.(soundMap[btn.dataset.tool]||'stamp-small')
    }
-   runPrint(btn.dataset.tool,true)
+   // First draw plays full step-by-step animation; subsequent tool clicks play briskly
+   runPrint(btn.dataset.tool,hasDrawn)
   }
  }
 
  // -------------------------------------------------------------------------
- // Authentic website .paint-studio / .postcard modal (matches Afghanistan, Vietnam & Iceland!)
+ // Authentic Afghanistan-style .viewer.studio.paint-studio Postcard Modal
+ // (exact fonts, 3D flip, initial "Texas Bluebonnets" note, stamper animation, 2400px PNG export!)
  // -------------------------------------------------------------------------
+ const bandFor=w=>Math.round(Math.max(18,Math.min(44,w*.042)))
+ // Paint ONLY the decorative border band (leaving the interior transparent, just like Afghanistan's Kilim.paint!)
  function paintTexasBorder(c,bw,bh,band){
-  c.fillStyle='#F2EADC';c.fillRect(0,0,bw,bh)
+  c.save()
   c.strokeStyle='#472C23';c.lineWidth=Math.max(1.2,band*.08)
   c.strokeRect(band*.22,band*.22,bw-band*.44,bh-band*.44)
   c.strokeStyle='#823730';c.lineWidth=Math.max(1,band*.06)
   c.strokeRect(band*.48,band*.48,bw-band*.96,bh-band*.96)
-  // Subtle indigo & brick diamond stitch motif along the border band
   const step=Math.max(14,band*.95)
   for(let x=band*1.1;x<bw-band;x+=step){
    for(const y of [band*.35,bh-band*.35]){
@@ -555,11 +652,29 @@ function notebookIllustration(host,studio){
     c.beginPath();c.moveTo(x,y-band*.13);c.lineTo(x+band*.13,y);c.lineTo(x,y+band*.13);c.lineTo(x-band*.13,y);c.closePath();c.fill()
    }
   }
+  c.restore()
  }
 
+ let stampFontPromise=null
+ function stampFontFace(){
+  stampFontPromise??=fetch('fonts/DarkerGrotesque.ttf').then(r=>r.blob()).then(b=>new Promise(done=>{
+   const rd=new FileReader();rd.onload=()=>done(`@font-face{font-family:'Darker Grotesque';src:url(${rd.result}) format('truetype');font-weight:300 900}`);rd.readAsDataURL(b)
+  })).catch(()=>'')
+  return stampFontPromise
+ }
+ function svgImage(svg,w,h,css=''){
+  const text=svg.replace(/<svg([^>]*)>/,(m,a)=>`<svg${a.includes('xmlns=')?a:a+' xmlns="http://www.w3.org/2000/svg"'} width="${w}" height="${h}">${css?`<style>${css}</style>`:''}`)
+  return new Promise((done,fail)=>{
+   const img=new Image();img.onload=()=>done(img);img.onerror=fail
+   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(text)
+  })
+ }
+
+ const SPREAD_WORD='Wildflowers pressed onto the page protect what lies underneath—even after legal code, stamps, and redaction sweep across the sheet. Write a line on the back to someone you care about and take this print with you.'
+
  const dialog=document.createElement('dialog')
- dialog.className='viewer paint-studio america-studio'
- dialog.setAttribute('aria-label','A postcard from Texas: What the Ink Cannot Erase')
+ dialog.className='viewer studio paint-studio america-studio'
+ dialog.setAttribute('aria-label','Texas Bluebonnets')
  dialog.innerHTML=`
   <div class="stage">
    <div class="postcard">
@@ -571,7 +686,7 @@ function notebookIllustration(host,studio){
      <div class="face back" inert>
       <canvas class="pc-border" aria-hidden="true"></canvas>
       <p class="pc-head" aria-hidden="true">Post card</p>
-      <textarea class="pc-message" aria-label="Your note" maxlength="600" placeholder="Spring blue never needed much room along a roadside shoulder to come back."></textarea>
+      <textarea class="pc-message" aria-label="Your note" maxlength="600" placeholder="Write a few lines from this place…">Texas Bluebonnets</textarea>
       <p class="pc-place" aria-hidden="true">Texas · What the Ink Cannot Erase</p>
       <div class="pc-address">
        <div class="pc-stamp">${americaObjects.texasPostageStamp()}</div>
@@ -585,16 +700,15 @@ function notebookIllustration(host,studio){
   </div>
   <div class="caption">
    <h2>What the Ink Cannot Erase</h2>
-   <p class="which" aria-live="polite">Pressed Texas bluebonnets beneath institutional marks</p>
+   <p class="which" aria-live="polite"></p>
    <div class="pc-story">
     <p class="pc-theme">What remains<i>beneath the ink</i></p>
-    <p class="pc-tale">Wildflowers pressed onto the page protect what lies underneath—whether quiet paper or a spring bluebonnet field—even after legal code, stamps, and redaction sweep across the sheet.</p>
+    <p class="pc-tale">Spring blue never needed much room along a roadside shoulder to come back. Pressed specimens shield the ground underneath from every layer of censorship laid over them.</p>
     <button class="pc-turn" type="button" data-stroke>Turn it over and spread your word</button>
    </div>
    <div class="pc-word" hidden>
     <p class="pc-theme">Spread your word</p>
-    <p class="pc-tale">Write a line on the back of this print, address it to someone you care about, and take the card with you.</p>
-    <button class="pc-turn-front" type="button" data-stroke>Turn back to the painting</button>
+    <p class="pc-tale">${SPREAD_WORD}</p>
    </div>
    <div class="tools">
     <button class="new" type="button" data-stroke>Take new one</button>
@@ -604,84 +718,299 @@ function notebookIllustration(host,studio){
   </div>`
  document.body.append(dialog)
 
- const postcard=dialog.querySelector('.postcard')
- const front=dialog.querySelector('.front')
- const back=dialog.querySelector('.back')
- const pcImg=dialog.querySelector('.canvas img')
- const pcStory=dialog.querySelector('.pc-story')
- const pcWord=dialog.querySelector('.pc-word')
- const pcWhich=dialog.querySelector('.which')
- let flipped=false
+ const find=s=>dialog.querySelector(s)
+ const postcard=find('.postcard'),front=find('.front'),back=find('.back'),holder=find('.canvas'),pcImg=find('.canvas img')
+ const pcStory=find('.pc-story'),pcWord=find('.pc-word'),pcWhich=find('.which'),printed=find('.pc-place')
+ const make=find('.new'),take=find('.take')
+ let flipped=false,stamping=false,busy=false,strikes=0
+ const wait=ms=>new Promise(done=>setTimeout(done,ms))
+
+ function fade(el,from,to,duration,pseudoElement){
+  if(still.matches)return Promise.resolve()
+  const run=el.animate([{opacity:from},{opacity:to}],{duration,easing:'ease-in-out',fill:'forwards',pseudoElement})
+  return Promise.race([run.finished.catch(()=>{}),new Promise(done=>setTimeout(done,duration+80))])
+ }
+ const both=(from,to,duration)=>Promise.all([fade(dialog,from,to,duration),fade(dialog,from,to,duration,'::backdrop')])
+
+ function strikePlace(){
+  const s=find('.pc-stamp'),w=s.offsetWidth*1.02*300/156
+  return {left:s.offsetLeft-w*.3,top:s.offsetTop+s.offsetHeight*.62-w*.3,width:w}
+ }
 
  function drawBorders(){
-  const w=front.offsetWidth||720,band=Math.round(Math.max(16,Math.min(34,w*.036)))
+  const w=front.offsetWidth||720,band=bandFor(w),dpr=Math.min(2,devicePixelRatio||1)
   postcard.style.setProperty('--band',band+'px')
   for(const bc of dialog.querySelectorAll('.pc-border')){
    const face=bc.parentElement,fw=face.offsetWidth,fh=face.offsetHeight
    if(!fw||!fh)continue
-   const dpr=Math.min(2,devicePixelRatio||1)
    bc.width=Math.round(fw*dpr);bc.height=Math.round(fh*dpr)
-   const ctx=bc.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0)
-   paintTexasBorder(ctx,fw,fh,band)
+   const bx=bc.getContext('2d');bx.setTransform(dpr,0,0,dpr,0,0);bx.clearRect(0,0,fw,fh)
+   paintTexasBorder(bx,fw,fh,band)
   }
+  const mark=back.querySelector('.pc-postmark')
+  if(mark&&!stamping){const at=strikePlace();Object.assign(mark.style,{left:at.left+'px',top:at.top+'px',width:at.width+'px'})}
  }
- new ResizeObserver(drawBorders).observe(front)
+ let woven=0
+ const borderObserver=new ResizeObserver(()=>{cancelAnimationFrame(woven);woven=requestAnimationFrame(drawBorders)})
+ borderObserver.observe(front)
 
- function refreshPostcard(){
-  pcImg.src=canvas.toDataURL('image/png')
-  if(lastJob)pcWhich.textContent=families[lastJob.f]+' · '+(lastJob.scenic?'Texas bluebonnet field':'cotton paper')
-  requestAnimationFrame(drawBorders)
- }
-
- function flipCard(over=!flipped){
+ function flip(over=!flipped){
+  if(over===flipped||stamping)return
   flipped=over
   postcard.classList.toggle('flipped',over)
   back.inert=!over;front.inert=over
   pcWord.hidden=!over;pcStory.hidden=over
   dialog.classList.toggle('writing',over)
-  typeof paperSounds!=='undefined'&&paperSounds.variant?.('paper-sliding')
+  if(typeof paperSounds!=='undefined')paperSounds.variant?.('paper-sliding')
+  if(!still.matches)postcard.animate([{transform:'none'},{transform:'translateY(-1.2%) scale(1.035)',offset:.45},{transform:'none'}],{duration:900,easing:'ease-in-out'})
  }
 
- snapBtn.onclick=()=>{
-  if(!started)runPrint('mix',true)
-  flipCard(false)
-  refreshPostcard()
-  typeof paperSounds!=='undefined'&&paperSounds.variant?.('paper-sliding')
+ // Exact Afghanistan stamper impact animation on the back of the postcard
+ async function strike(){
+  back.querySelectorAll('.pc-postmark').forEach(m=>m.remove())
+  const at=strikePlace(),turn=-8-Math.random()*10
+  const mark=document.createElement('div')
+  mark.className='pc-postmark';mark.innerHTML=americaObjects.texasPostmarkSvg(++strikes)
+  Object.assign(mark.style,{left:at.left+'px',top:at.top+'px',width:at.width+'px',rotate:turn+'deg'})
+  back.append(mark)
+  if(still.matches)return
+  const tool=document.createElement('div'),size=at.width*156/300*1.24
+  const cx=at.left+at.width*.3,cy=at.top+at.width*.3
+  tool.className='pc-stamper';tool.innerHTML=americaObjects.STAMPER
+  Object.assign(tool.style,{left:cx-size/2+'px',top:cy-size*.47+'px',width:size+'px'})
+  back.append(tool)
+  setTimeout(()=>{typeof paperSounds!=='undefined'&&paperSounds.variant?.('stamp-big')},520)
+  const T=1250,ease='cubic-bezier(.5,0,.75,0)'
+  const fall=tool.animate([
+   {transform:`translate(18%,-150%) scale(1.45) rotate(${turn-16}deg)`,opacity:0,easing:ease},
+   {transform:`translate(8%,-70%) scale(1.25) rotate(${turn-9}deg)`,opacity:1,offset:.22,easing:'cubic-bezier(.55,0,1,.45)'},
+   {transform:`translate(0,0) scale(1) rotate(${turn-4}deg)`,opacity:1,offset:.42},
+   {transform:`translate(0,1%) scale(1.04,.9) rotate(${turn-4}deg)`,opacity:1,offset:.48},
+   {transform:`translate(0,0) scale(.98) rotate(${turn-4}deg)`,opacity:1,offset:.6,easing:'cubic-bezier(.2,.6,.3,1)'},
+   {transform:`translate(-10%,-140%) scale(1.4) rotate(${turn+4}deg)`,opacity:0}
+  ],{duration:T,fill:'forwards'})
+  const ink=mark.animate([
+   {opacity:0,transform:'scale(1.06)',filter:'blur(1.2px)'},
+   {opacity:0,transform:'scale(1.06)',filter:'blur(1.2px)',offset:.45},
+   {opacity:.95,transform:'scale(1.01)',filter:'blur(.5px)',offset:.5},
+   {opacity:.9,transform:'scale(1)',filter:'blur(0)',offset:.7},
+   {opacity:.9,transform:'scale(1)',filter:'blur(0)'}
+  ],{duration:T,fill:'forwards'})
+  const bump=postcard.animate([{translate:'0 0'},{translate:'0 0',offset:.42},{translate:'0 .35%',offset:.48},{translate:'0 0',offset:.62},{translate:'0 0'}],{duration:T})
+  await Promise.all([fall.finished,ink.finished,bump.finished].map(a=>a.catch(()=>{})))
+  tool.remove()
+  ink.commitStyles?.();ink.cancel()
+ }
+
+ async function cardPaper(x,bw,bh){
+  x.fillStyle='#F2EADC';x.fillRect(0,0,bw,bh)
+  const grain=getComputedStyle(document.documentElement).getPropertyValue('--grain').trim().match(/url\("?(.*?)"?\)$/s)?.[1]
+  if(grain){
+   const g=await new Promise(done=>{const i=new Image();i.onload=()=>done(i);i.onerror=()=>done(null);i.src=grain.replace(/\\"/g,'"')})
+   if(g){x.fillStyle=x.createPattern(g,'repeat');x.fillRect(0,0,bw,bh)}
+  }
+  paintTexasBorder(x,bw,bh,bandFor(front.offsetWidth))
+ }
+
+ async function frontPicture(){
+  const bw=front.offsetWidth,bh=front.offsetHeight,S=2400/bw
+  const out=document.createElement('canvas');out.width=Math.round(bw*S);out.height=Math.round(bh*S)
+  const x=out.getContext('2d');x.scale(S,S)
+  await cardPaper(x,bw,bh)
+  let l=0,t=0,e=holder;while(e&&e!==front){l+=e.offsetLeft;t+=e.offsetTop;e=e.offsetParent}
+  const w=holder.offsetWidth,h=holder.offsetHeight,k=Math.max(w/canvas.width,h/canvas.height)
+  x.save();x.beginPath();x.rect(l,t,w,h);x.clip()
+  x.fillStyle='#E8DCC8';x.fillRect(l,t,w,h)
+  x.drawImage(canvas,l+(w-canvas.width*k)/2,t+(h-canvas.height*k)/2,canvas.width*k,canvas.height*k)
+  x.restore()
+  return out
+ }
+
+ async function backPicture(){
+  await document.fonts.ready
+  const bw=back.offsetWidth,bh=back.offsetHeight,S=2400/bw
+  const out=document.createElement('canvas');out.width=Math.round(bw*S);out.height=Math.round(bh*S)
+  const x=out.getContext('2d');x.scale(S,S)
+  await cardPaper(x,bw,bh)
+  const box=el=>{let l=0,t=0,e=el;while(e&&e!==back){l+=e.offsetLeft;t+=e.offsetTop;e=e.offsetParent}return {l,t,w:el.offsetWidth,h:el.offsetHeight}}
+  const px=v=>parseFloat(v)||0
+  function lines(el,text,{wrap=true,maxLines=Infinity}={}){
+   const st=getComputedStyle(el),b=box(el)
+   const size=px(st.fontSize),lh=st.lineHeight==='normal'?size*1.2:px(st.lineHeight)
+   x.save();x.font=`${st.fontStyle} ${st.fontWeight} ${size}px ${st.fontFamily}`
+   x.letterSpacing=st.letterSpacing==='normal'?'0px':st.letterSpacing
+   x.fillStyle=st.color;x.globalAlpha*=px(st.opacity)||1
+   if(st.textTransform==='uppercase')text=text.toUpperCase()
+   const left=b.l+px(st.paddingLeft),width=b.w-px(st.paddingLeft)-px(st.paddingRight),rows=[]
+   text.split('\n').forEach(par=>{
+    if(!wrap)return rows.push(par)
+    let line=''
+    par.split(/(\s+)/).forEach(word=>{
+     const next=line+word
+     if(line&&x.measureText(next.trimEnd()).width>width){rows.push(line.trimEnd());line=word.trimStart()}else line=next
+    })
+    rows.push(line.trimEnd())
+   })
+   const m=x.measureText('Hg'),asc=m.fontBoundingBoxAscent??size*.8,desc=m.fontBoundingBoxDescent??size*.2
+   const align=st.textAlign==='end'||st.textAlign==='right'?'right':st.textAlign==='center'?'center':'left'
+   x.textAlign=align;x.textBaseline='alphabetic'
+   const ax=align==='right'?left+width:align==='center'?left+width/2:left
+   rows.slice(0,maxLines).forEach((ln,i)=>x.fillText(ln,ax,b.t+px(st.paddingTop)+i*lh+(lh-asc-desc)/2+asc))
+   x.restore()
+  }
+  lines(find('.pc-head'),'Post card')
+  const note=find('.pc-message'),ns=getComputedStyle(note)
+  lines(note,note.value,{maxLines:Math.floor((note.clientHeight-px(ns.paddingTop))/(px(ns.lineHeight)||30))})
+  const ps=getComputedStyle(printed),pb=box(printed)
+  x.save();x.strokeStyle='rgba(71,44,35,.55)';x.lineWidth=1
+  if(ps.writingMode.startsWith('vertical')){
+   x.beginPath();x.moveTo(pb.l+.5,pb.t);x.lineTo(pb.l+.5,pb.t+pb.h);x.stroke()
+   x.font=`${ps.fontStyle} ${ps.fontWeight} ${ps.fontSize} ${ps.fontFamily}`;x.letterSpacing=ps.letterSpacing
+   x.fillStyle=ps.color;x.globalAlpha=px(ps.opacity)||1;x.textAlign='right';x.textBaseline='middle'
+   x.translate(pb.l+px(ps.paddingLeft)+(pb.w-px(ps.paddingLeft))/2,pb.t);x.rotate(-Math.PI/2)
+   x.fillText(printed.textContent,0,0);x.restore()
+  }else{
+   x.beginPath();x.moveTo(pb.l,pb.t+.5);x.lineTo(pb.l+pb.w,pb.t+.5);x.stroke();x.restore()
+   lines(printed,printed.textContent)
+  }
+  dialog.querySelectorAll('.pc-line').forEach(label=>{
+   const b=box(label)
+   x.save();x.strokeStyle='rgba(71,44,35,.5)';x.lineWidth=1;x.beginPath();x.moveTo(b.l,b.t+b.h-.5);x.lineTo(b.l+b.w,b.t+b.h-.5);x.stroke();x.restore()
+   const span=label.querySelector('span'),input=label.querySelector('input')
+   lines(span,span.textContent,{wrap:false})
+   if(input.value)lines(input,input.value,{wrap:false})
+  })
+  lines(find('.pc-cta'),'Pressed stems,\nkept against the ink.',{wrap:false})
+  const css=await stampFontFace()
+  const drawSvg=async(el,svg,shadow)=>{
+   const b=box(el),st=getComputedStyle(el),turn=px(st.rotate)*Math.PI/180
+   const h=svg.offsetHeight||b.h,img=await svgImage(svg.outerHTML,Math.round(b.w*S),Math.round(h*S),css)
+   x.save();x.translate(b.l+b.w/2,b.t+h/2);x.rotate(turn)
+   if(shadow){x.shadowColor='rgba(26,13,11,.35)';x.shadowBlur=S;x.shadowOffsetY=S}
+   x.globalAlpha=px(st.opacity)||1
+   if(!shadow)x.globalCompositeOperation='multiply'
+   x.drawImage(img,-b.w/2,-h/2,b.w,h);x.restore()
+  }
+  const stEl=find('.pc-stamp')
+  await drawSvg(stEl,stEl.querySelector('svg'),true)
+  const mark=back.querySelector('.pc-postmark')
+  if(mark)await drawSvg(mark,mark.querySelector('svg'),false)
+  return out
+ }
+
+ async function dualPicture(){
+  const [face,rear]=await Promise.all([frontPicture(),backPicture()])
+  const across=rear.height>rear.width,gap=Math.round(rear.width*(across?.06:.04)),pad=gap
+  const c=document.createElement('canvas')
+  c.width=across?face.width+rear.width+gap+pad*2:Math.max(face.width,rear.width)+pad*2
+  c.height=across?Math.max(face.height,rear.height)+pad*2:face.height+rear.height+gap+pad*2
+  const x=c.getContext('2d')
+  x.fillStyle='#E4DACB';x.fillRect(0,0,c.width,c.height)
+  const lay=(img,l,t)=>{x.save();x.shadowColor='rgba(26,13,11,.28)';x.shadowBlur=gap*.35;x.shadowOffsetY=gap*.12;x.drawImage(img,l,t);x.restore()}
+  lay(face,pad,pad)
+  if(across)lay(rear,pad+face.width+gap,pad);else lay(rear,pad,pad+face.height+gap)
+  return new Promise(done=>c.toBlob(done,'image/png'))
+ }
+
+ function syncPostcardImage(){
+  pcImg.src=current?.url||canvas.toDataURL('image/png')
+  const fam=current?.meta?.family||'Texas Bluebonnets'
+  const ground=current?.meta?.scenic?'Texas bluebonnet meadow':'cotton paper'
+  pcWhich.textContent=`${fam} · ${ground}`
+ }
+
+ function setModalBusy(on){busy=on;make.disabled=take.disabled=on}
+
+ async function takePiece(){
+  if(busy||stamping)return
+  setModalBusy(true)
+  const label='Take the piece',say=t=>{take.textContent=t}
+  try{
+   if(!flipped){flip(true);await wait(still.matches?0:950)}
+   stamping=true;postcard.classList.add('stamping')
+   say('Stamping…')
+   await strike()
+   say('Saving…')
+   const blob=await dualPicture()
+   if(!blob)throw new Error('no picture')
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(blob);a.download='Texas-Bluebonnets.png'
+   document.body.append(a);a.click();a.remove()
+   setTimeout(()=>URL.revokeObjectURL(a.href),20000)
+   say('Taken')
+  }catch(e){console.error(e);say('Could not save')}
+  stamping=false;postcard.classList.remove('stamping')
+  setModalBusy(false)
+  setTimeout(()=>{if(!busy)say(label)},2200)
+ }
+
+ async function freshPiece(){
+  if(busy||stamping)return
+  setModalBusy(true)
+  if(flipped){flip(false);await wait(still.matches?0:650)}
+  back.querySelectorAll('.pc-postmark').forEach(m=>m.remove())
+  await fade(holder,1,0,200)
+  runPrint('mix',true,()=>{
+   syncPostcardImage()
+   holder.getAnimations().forEach(a=>a.cancel())
+   fade(holder,0,1,240).then(()=>setModalBusy(false))
+  })
+ }
+
+ async function openPostcard(){
+  if(!hasDrawn){
+   if(typeof paperSounds!=='undefined')paperSounds.variant?.('paper-sliding')
+   runPrint('mix',false)
+   return
+  }
+  syncPostcardImage()
+  flipped=false
+  postcard.classList.remove('flipped','stamping')
+  back.inert=true;front.inert=false
+  pcWord.hidden=true;pcStory.hidden=false
+  dialog.classList.remove('writing')
+  back.querySelectorAll('.pc-postmark').forEach(m=>m.remove())
   dialog.showModal()
   requestAnimationFrame(drawBorders)
+  await both(0,1,280)
  }
- front.onclick=()=>flipCard(true)
- front.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flipCard(true)}}
- back.onclick=e=>{if(!e.target.closest('textarea,input,label'))flipCard(false)}
- dialog.querySelector('.pc-turn').onclick=()=>flipCard(true)
- dialog.querySelector('.pc-turn-front').onclick=()=>flipCard(false)
- dialog.querySelector('.new').onclick=()=>{flipCard(false);runPrint('mix',true)}
- dialog.querySelector('.take').onclick=()=>{
-  const out=document.createElement('canvas')
-  out.width=1680;out.height=1080
-  const ctx=out.getContext('2d')
-  paintTexasBorder(ctx,out.width,out.height,44)
-  ctx.drawImage(canvas,64,56,1552,968)
-  const a=document.createElement('a')
-  a.download='what-the-ink-cannot-erase-postcard.png'
-  a.href=out.toDataURL('image/png')
-  a.click()
-  typeof paperSounds!=='undefined'&&paperSounds.variant?.('stamp-big')
- }
- dialog.querySelector('.close').onclick=()=>dialog.close()
- dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 
- const observer=new IntersectionObserver(entries=>{
-  if(entries.some(e=>e.isIntersecting)&&!started){
-   observer.disconnect()
-   runPrint('mix',false)
-  }
- },{rootMargin:'120px 0px'})
- observer.observe(section)
+ async function closePostcard(){
+  if(stamping)return
+  if(typeof paperSounds!=='undefined')paperSounds.variant?.('back-button')
+  await both(1,0,220)
+  dialog.close()
+  dialog.getAnimations({subtree:true}).forEach(a=>a.cancel())
+  paperEl.focus({preventScroll:true})
+ }
+
+ paperEl.onclick=openPostcard
+ paperEl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPostcard()}}
+ front.onclick=()=>flip(true)
+ front.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip(true)}}
+ back.onclick=e=>{if(!e.target.closest('input,textarea,label'))flip(false)}
+ find('.pc-turn').onclick=()=>flip(true)
+ make.onclick=freshPiece
+ take.onclick=takePiece
+ find('.close').onclick=closePostcard
+ dialog.oncancel=e=>{e.preventDefault();closePostcard()}
+ dialog.onclick=e=>{if(e.target===dialog)closePostcard()}
+ dialog.onkeydown=e=>{
+  if(e.target.matches('input,textarea'))return
+  if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return
+  if(e.key==='n'||e.key==='N')freshPiece()
+  if(e.key==='s'||e.key==='S')takePiece()
+ }
 
  return ()=>{
-  observer.disconnect();untear()
-  worker?.terminate();cancelAnimationFrame(frame);dispose?.();URL.revokeObjectURL(url)
-  snapBtn.remove();dialog.remove();section.remove()
+  cancelAnimationFrame(frame)
+  cancelAnimationFrame(arrowFrame)
+  worker?.terminate()
+  URL.revokeObjectURL(url)
+  closeTorn()
+  arrowObserver.disconnect()
+  borderObserver.disconnect()
+  dialog.remove()
+  figure.remove()
  }
 }

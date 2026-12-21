@@ -55,6 +55,10 @@ function note(i,{hand,pick,random}){
  }
  return [hand(title,9.8),hand(stat,7.2),chart(random),hand(sub,7.2,true)].join('')
 }
+function noteCover(i,{hand}){
+ const label=(evidence.foldCovers&&evidence.foldCovers[i])||evidence.notes[i][0]
+ return `<div class="fold-front">${hand(label,11.6,i===2)}</div>`
+}
 function pay(i,{hand}){
  return `<div class="print"><b>EARNINGS STATEMENT</b><hr>EMPLOYEE <strong>${i?'B':'A'}</strong><br>EMPLOYMENT STATUS <strong>FULL-TIME, YEAR-ROUND</strong><br>PAY PERIOD <strong>ANNUAL</strong><br>COMPARISON YEAR <strong>2025</strong><hr>
  NORMALIZED GROSS EARNINGS <strong class="amount">${evidence.pay[i]}</strong></div>

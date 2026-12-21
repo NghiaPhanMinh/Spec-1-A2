@@ -16,20 +16,46 @@ function americaStamp(page, desk) {
     america.movable(note, note);
   });
 
-  const socket = document.createElement('div');
-  socket.className = 'banned-stamp-socket';
   const tool = document.createElement('button');
   tool.type = 'button';
   tool.className = 'banned-stamp-tool';
   tool.setAttribute('aria-label', 'Banned stamp. Drag and release to stamp');
   tool.innerHTML = `<span class="wood"></span><span class="relief">
-    <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
-      <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2"/>
-      <path d="M32 13v33M16 23h32M16 23l-7 15h14l-7-15m32 0-7 15h14l-7-15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M9 38h14a7 6 0 0 1-14 0Zm32 0h14a7 6 0 0 1-14 0ZM32 44l-10 7h20Z"/>
+    <svg viewBox="0 0 260 66" aria-hidden="true">
+      <rect x="6" y="6" width="248" height="54" rx="2" fill="none" stroke="currentColor" stroke-width="3.2" opacity=".88"/>
+      <rect x="13" y="12" width="234" height="42" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".72"/>
+      <text x="130" y="45" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="34" letter-spacing="7" fill="currentColor">BANNED</text>
     </svg></span>`;
-  socket.append(tool);
-  desk.after(socket);
+  desk.append(tool);
+
+  // Hand-drawn pencil arrow + "use this" note pointing to the wooden stamp (Image 4 style)
+  const hint = document.createElement('div');
+  hint.className = 'america-desk-hint';
+  hint.setAttribute('aria-hidden', 'true');
+  hint.innerHTML = '<canvas></canvas><p>use this</p>';
+  desk.append(hint);
+  let hintFrame = 0;
+  function drawStampHint() {
+    if (!desk.isConnected || tool.parentNode !== desk) return;
+    const W = desk.clientWidth, H = desk.clientHeight;
+    if (!W || !H || typeof pencilArrows !== 'function') return;
+    const dr = desk.getBoundingClientRect(), tr = tool.getBoundingClientRect();
+    const label = hint.querySelector('p');
+    const lx = Math.max(10, tr.left - dr.left + tr.width * .12);
+    const ly = Math.min(H - 28, tr.bottom - dr.top + Math.max(24, H * .07));
+    label.style.left = lx + 'px';
+    label.style.top = ly + 'px';
+    const tx = tr.left - dr.left + tr.width * .36;
+    const ty = tr.bottom - dr.top + 6;
+    const fx = lx + (label.offsetWidth || 64) * .52;
+    const fy = ly - 4;
+    pencilArrows(hint.querySelector('canvas'), [{ from: [fx, fy], to: [tx, ty], bow: -.08 }], W, H);
+  }
+  const scheduleHint = () => { cancelAnimationFrame(hintFrame); hintFrame = requestAnimationFrame(drawStampHint); };
+  const hintObserver = new ResizeObserver(scheduleHint);
+  hintObserver.observe(desk);
+  document.fonts?.ready.then(scheduleHint);
+  scheduleHint();
 
   const notebookInk = document.createElement('div');
   notebookInk.className = 'america-stamp-marks';
@@ -98,7 +124,6 @@ function americaStamp(page, desk) {
   }
 
   const impressionSource=makeImpression(360);
-  const backdropUrl=impressionSource.toDataURL('image/png');
   let stampAngle=-10;
   function inkPrint(width,angle){
     const ink=document.createElement('canvas');
@@ -112,19 +137,6 @@ function americaStamp(page, desk) {
     context.drawImage(impressionSource,-width,-height/2,width*2,height);
     return ink;
   }
-  // A lightly doubled impression peeks out from each seam.
-  const leaves = [...page.querySelectorAll('.copy .leaf')];
-  [[64,97,8],[33,98,-10],[62,97,4]].forEach(([x,y,rotation],index) => {
-    for(const offset of [0,1]){
-      const impression = new Image();
-      impression.src=backdropUrl;
-      impression.alt='';
-      impression.className = 'america-background-stamp';
-      impression.style.cssText = 'left:' + (x+offset*3) + '%;top:' + (y+offset*1.6) + '%;rotate:' + (rotation+offset*3) + 'deg';
-      impression.setAttribute('aria-hidden','true');
-      leaves[index]?.prepend(impression);
-    }
-  });
 
   function stamp(x, y) {
     const width = Math.round(tool.offsetWidth * .95);
@@ -198,7 +210,10 @@ function americaStamp(page, desk) {
     const old = tool.getBoundingClientRect();
     grabOffset = {x:old.x + old.width / 2 - event.clientX, y:old.y + old.height / 2 - event.clientY};
     previousPosition = tool.getAttribute('style');
-    if (tool.parentNode !== page) page.append(tool);
+    if (tool.parentNode !== page) {
+      hint.classList.add('is-used');
+      page.append(tool);
+    }
     tool.style.position = 'absolute';
     tool.style.translate = '-50% -50%';
     tool.style.pointerEvents = 'none';
@@ -227,7 +242,7 @@ function americaStamp(page, desk) {
       lift(tool);
     } else if (previousPosition === null) {
       tool.removeAttribute('style');
-      socket.append(tool);
+      desk.append(tool);
     } else tool.setAttribute('style', previousPosition);
     tool.classList.remove('is-lifted');
   }
@@ -240,5 +255,5 @@ function americaStamp(page, desk) {
     stamp(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
     tool.style.removeProperty('pointer-events');
   };
-  return () => cancelAnimationFrame(scrollFrame);
+  return () => { cancelAnimationFrame(scrollFrame); cancelAnimationFrame(hintFrame); hintObserver.disconnect(); hint.remove(); };
 }
