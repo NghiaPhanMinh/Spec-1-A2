@@ -592,8 +592,8 @@ function notebookIllustration(page,studio){
    }
    ctx.clearRect(0,0,W,H)
    if(elapsed<opening){
-    // Synchronized watercolor brush sound ONLY while the landscape sky & meadow are actively painting (never for bluebonnet flower placement!)
-    if(sfx&&job.scenic&&!job.pureBluebonnet)sfx.hold?.('water-brush',true)
+    // Synchronized watercolor brush sound ONLY while the landscape sky & bluebonnet field are actively painting
+    if(sfx&&job.scenic)sfx.hold?.('water-brush',true)
     ctx.globalAlpha=clamp(elapsed/(opening*.28));ctx.drawImage(ground.canvas,0,0)
     const skyP=clamp(elapsed/(opening*.62))
     if(skyP>0){
@@ -617,20 +617,12 @@ function notebookIllustration(page,studio){
     const p=flowers[built++]
     specimens.save();specimens.shadowColor='#472c2344';specimens.shadowBlur=3;specimens.shadowOffsetY=2
     place(specimens,p,p.image,p.depth);specimens.restore()
-    // Soft paper/botanical placement sound right as pressed specimens land on the sheet
-    if(sfx&&!calm&&now-lastFlowerSfx>240){lastFlowerSfx=now;sfx.play?.('soft')}
    }
    if(job.pureBluebonnet){
-    // Pure Texas bluebonnet-only artwork: keep the blooming watercolor specimens on the painting with ZERO censorship!
-    ctx.drawImage(specimens.canvas,0,0)
-    for(let i=built;i<Math.min(n,count);i++){
-     const p=flowers[i],a=clamp((n-i)/2)
-     place(ctx,p,p.image,p.depth*a,-22*(1-a),.08*(1-a))
-    }
-    if(t<1){frame=requestAnimationFrame(draw);return}
+    // Pure Texas bluebonnet field only — no pressed bonnet specimen placements and zero censorship!
     stopStudioAudio()
     figure.dataset.phase='afterimage'
-    current={meta:{scenic:!!job.scenic,surface:'bluebonnet-only',family:'Texas Bluebonnets Only'},seed:job.seed,url:canvas.toDataURL('image/png')}
+    current={meta:{scenic:true,surface:'bluebonnet-only',family:'Texas Bluebonnet Field'},seed:job.seed,url:canvas.toDataURL('image/png')}
     setBusy(false);dispose();dispose=null
     for(const c of [specimens,ink,ground,scratch,resist])c.canvas.width=0
     if(onReadyCallback){const fn=onReadyCallback;onReadyCallback=null;fn(current)}

@@ -148,7 +148,7 @@ function permissionStudio(){
 
   // Decide Ground (paper vs Texas bluebonnet landscape)
   let scenic=groundBit===1
-  if(pureBluebonnet)scenic=groundBit===1||r()<.65
+  if(pureBluebonnet)scenic=true
   else if(surface==='meadow')scenic=true
   else if(surface==='diagonal'||surface==='clusters')scenic=false
   else if(surface==='cloud')scenic=groundBit===1&&r()<.28 // mostly crisp cream paper, occasional dramatic landscape cloud
@@ -1039,7 +1039,7 @@ function permissionStudio(){
   const plan=planComposition(surfaceIdx,archIdx,groundBit,force,tool)
   const pureBluebonnet=tool==='bluebonnet'
   const base=stock(plan.warmStock)
-  const flowers=plan.flowers.map((p,i)=>specimen(p,!pureBluebonnet&&plan.scenic&&i<plan.flowers.length-1&&r()<.12))
+  const flowers=pureBluebonnet?[]:plan.flowers.map((p,i)=>specimen(p,plan.scenic&&i<plan.flowers.length-1&&r()<.12))
   const {scenic,sky,field}=countryside(plan)
   for(const p of flowers)press(p.mask,p.h)
   const {marks}=pureBluebonnet?{marks:[]}:buildCensorship(plan,flowers,phrases)
