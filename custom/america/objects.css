@@ -246,14 +246,14 @@ output{display:block;margin:10px 0;color:#ebd098}
 /* Expose the left edge of the statute beneath the closing paper. */
 [data-page=america] .law-layer .text{z-index:1;margin-left:auto}
 .law-layer .set3{position:absolute;left:0;top:12%;width:39%;rotate:2deg}
-[data-page=america] .desk{aspect-ratio:1/.53;z-index:auto;isolation:auto}
+[data-page=america] .desk{aspect-ratio:1/.46;z-index:auto;isolation:auto}
 [data-page=america] .leaf .text{z-index:1}
 @media(max-width:760px){
  [data-page=america] .leaf.wide.law-layer{display:flex;flex-direction:column;gap:0}
  [data-page=america] .law-layer .set3{
   position:relative;order:-1;align-self:flex-start;top:auto;width:77%;margin:0 0 -20px 3%;
  }
- [data-page=america] .desk{aspect-ratio:1/1.66}
+ [data-page=america] .desk{aspect-ratio:1/.86}
 }
 
 [data-page=america] .copy{margin-block:clamp(32px,5vw,84px) clamp(24px,3.6vw,64px)}

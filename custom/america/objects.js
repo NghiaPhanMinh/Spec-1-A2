@@ -52,10 +52,10 @@ const plans={
  c:['Crossing state lines'],a:['Maternal health'],b:['Preventable deaths'],
  map:['Travel from Texas',1.04,[47,18,26,5],[75,9,41,6]],
  law:['Texas Health and Safety Code',2.318,[37,39,42,3],[44,24,77,3]],
- pay:['Annual earnings',1.19,[77,39,29,-6],[72,34,46,-6]],
- NM:['Dallas to Albuquerque',2.65,[21,35,29,-6],[30,34,50,-5]],
- KS:['Dallas to Wichita',2.65,[23,28,29,2],[33,28,50,2]],
- CO:['Dallas to Denver',2.65,[23,42,29,-3],[32,40,50,-3]]
+ pay:['Annual earnings',1.19,[68,36,31,-4],[70,38,46,-5]],
+ NM:['Dallas to Albuquerque',2.65,[29,39,31,-5],[30,36,50,-5]],
+ KS:['Dallas to Wichita',2.65,[31,21,31,3],[32,18,50,2]],
+ CO:['Dallas to Denver',2.65,[32,53,31,-3],[32,54,50,-3]]
 }
 let preparing
 function ready(){
@@ -101,18 +101,12 @@ function face(id){
  return '<div class="item '+files[id].kind+'">'+files[id].face+'</div>'
 }
 function bundle(copy){
- const documents=Object.keys(plans).map(art=>{
+ return Object.keys(plans).map(art=>{
    const slot=copy.querySelector('[data-slot="'+art+'"]')
    const asset={art,caption:plans[art][0],width:1,height:1,rest:[0,0,0]}
    if(slot)asset.fixed=slot
    return asset
  })
- return [...documents,{
-   image:'assets/america/permission-background.webp',
-   caption:'The Architecture of Permission',
-   tone:'#EFE6D8', tapeHue:2, width:50/.94, height:50/.94*960/1536,
-   rest:[51,23,-1], phone:[51,20,-1,50/.94], level:3
- }]
 }
 // Keep each note's place in the layout while moving the paper.
 function movable(el,handle){

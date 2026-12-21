@@ -13,8 +13,8 @@
 }
 .america-remark.moving {cursor:grabbing}
 .america-remark .tape {--w:38%;--tape-x:46%}
-.remark-metrics {left:10%;top:2%;rotate:-6deg}
-.remark-law {right:10%;top:2%;rotate:5deg;background-color:#dfc991}
+.remark-metrics {left:5%;top:36%;rotate:-6deg}
+.remark-law {right:6%;top:8%;rotate:4deg;background-color:#dfc991}
 .america-remark.remark-imagine {
  width:48%;
  right:-2%;
@@ -25,14 +25,13 @@
 .banned-stamp-socket {
  position:relative;
  display:flex;
- justify-content:space-between;
+ justify-content:flex-start;
  align-items:center;
  gap:clamp(14px,2.5vw,32px);
- flex-wrap:wrap;
  width:88%;
- min-height:calc(clamp(124px,22vw,375px) / 1.42 + clamp(22px,3vw,48px));
- margin:0 auto;
- padding-bottom:clamp(12px,2vw,28px);
+ min-height:calc(clamp(124px,22vw,375px) / 1.42 + clamp(14px,2vw,28px));
+ margin:clamp(14px,2.2vw,30px) auto 0;
+ padding-bottom:clamp(8px,1.4vw,18px);
  z-index:6;
 }
 .banned-stamp-tool {
