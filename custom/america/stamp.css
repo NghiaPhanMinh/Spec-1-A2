@@ -109,7 +109,7 @@ html:has(body[data-page=america]){overflow-x:clip}
  width:clamp(170px,30vw,500px);
  height:auto;
  translate:-50% -50%;
- opacity:.24;
+ opacity:.11;
  pointer-events:none;
  mix-blend-mode:multiply;
 }

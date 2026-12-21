@@ -28,7 +28,7 @@ function generate(id){
  sources=[7]
  }else if(id==='map'){
  let map=atlas(g)
- face=sheet('cover atlas','<b>UNITED STATES</b><small>INTERSTATE TRAVEL &nbsp; / &nbsp; 2025</small><div>'+map.split('<svg')[1].split('</svg>')[0].replace(/^ /,'<svg ')+'</svg></div>'+hand('where did they go?',8,true),.85)
+ face=sheet('cover atlas','<div>'+map.split('<svg')[1].split('</svg>')[0].replace(/^ /,'<svg ')+'</svg></div>',.85)
  open=fold(sheet('atlasFull',map,.82),face)
  info=`<div class="routes">${destinations.map(k=>`<button data-ticket="${k}">DFW → ${evidence.dest[k][2]}</button>`).join('')}</div><output aria-live="polite">Select a destination on the map.</output>${evidence.analysis} ${evidence.travel}`
  sources=[5,6]
@@ -98,7 +98,6 @@ function margin(sheet,i){
  sheet.append(box)
 }
 function face(id){
- if(id==='post')return '<div class="item post inline-post"><div class="reverse frontUp">'+files.post.face+files.post.verso+'</div></div>'
  return '<div class="item '+files[id].kind+'">'+files[id].face+'</div>'
 }
 function bundle(copy){
@@ -171,19 +170,6 @@ function decorate(button,asset){
  button.setAttribute('aria-label',asset.caption)
  button.innerHTML=face(asset.art)
  button.querySelector('.piece.note')?.append(tape())
- if(asset.art==='post'&&asset.fixed){
-  const turn=document.createElement('button')
-  turn.type='button'
-  turn.className='post-inline-flip'
-  turn.textContent='Turn postcard over ↻'
-  turn.setAttribute('aria-label','Turn Texas postcard over')
-  turn.onclick=e=>{
-   e.stopPropagation()
-   button.querySelector('.reverse')?.classList.toggle('frontUp')
-   typeof paperSounds!=='undefined'&&paperSounds.variant?.('paper-sliding')
-  }
-  asset.fixed.append(turn)
- }
 }
 function layout(button,asset){
  const plan=plans[asset.art]

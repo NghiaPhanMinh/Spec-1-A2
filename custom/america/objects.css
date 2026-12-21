@@ -180,14 +180,9 @@ output{display:block;margin:10px 0;color:#ebd098}
  .usa-view .opened .display.pay .slip{transform:none}
 }
 .us-art .fact-chart {display:block;width:94%;height:auto;margin:2.5cqw auto 2cqw}
-.us-art .inline-post {perspective:1400px}
-.us-art .inline-post .reverse {transition:transform .58s var(--ease);transform-style:preserve-3d;position:relative}
-.us-art .inline-post .reverse>* {backface-visibility:hidden}
-.us-art .inline-post .reverse .verso {position:absolute;inset:0;transform:rotateY(180deg)}
-.us-art .inline-post .reverse:not(.frontUp) {transform:rotateY(180deg)}
-[data-slot=post] {position:relative}
-[data-slot=post] .post-inline-flip {position:absolute;right:2%;bottom:-2.15em;z-index:8;display:inline-block;margin:0;padding:.22em .65em;background:var(--grain) #f3eadc;border:1px solid #74503d66;border-radius:2px;color:#472c23;font:600 clamp(14px,1.05vw,18px)/1.15 var(--note);cursor:pointer;box-shadow:0 1px 3px #472c2328;transition:color .18s,transform .18s}
-[data-slot=post] .post-inline-flip:hover,[data-slot=post] .post-inline-flip:focus-visible {color:#823730;transform:translateY(-1px)}
+.us-art .atlas .stock {display:flex;align-items:center;justify-content:center;padding:4%}
+.us-art .atlas .stock>div {width:100%}
+.us-art .atlas svg {width:100%;display:block}
 @media(prefers-reduced-motion:reduce){.us-art *{transition:none!important}}
 
 [data-page=america] .text>.paper{cursor:grab;touch-action:none}

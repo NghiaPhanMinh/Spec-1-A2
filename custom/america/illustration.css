@@ -1,47 +1,43 @@
-/* America lower generative painting section:
-   - Top-edge blends seamlessly into the notebook page ONLY for painted landscapes (data-ground=landscape)
-   - Paper-based prints keep crisp cotton-paper edges
-   - Big tactile desk tools sit on the right side (typewriter, ink bottle, redacting marker, rubber stamp, fresh print)
-   - Top-right postcard capture sits across from the top-left wooden BANNED stamp */
+/* America lower generative painting section — styled natively to the notebook's physical desk craft
+   (hand-inked objects with paper grain & soft shadow, no boxy UI chrome or label pills). */
 body[data-page=america] main:has(.field-illustration){padding-bottom:clamp(28px,4vw,64px)}
 [data-page=america] .back:has(+.field-illustration){position:relative;z-index:3;padding-bottom:0}
 
-/* Top-right "Take the picture of the painting" postcard option inside .banned-stamp-socket */
+/* Top-right handcrafted rangefinder camera + bare handwritten pencil prompt ("Take the picture of the painting") */
 .america-postcard-cta{
  position:relative;
  display:inline-flex;
  align-items:center;
- gap:clamp(10px,1.2vw,16px);
- padding:clamp(8px,1vw,14px) clamp(14px,1.6vw,22px);
- background:var(--grain) #f3eadc;
- border:1.5px solid #74503d88;
- border-radius:3px;
+ gap:clamp(8px,1vw,14px);
+ padding:0;
+ background:none;
+ border:0;
  color:#472c23;
  cursor:pointer;
- rotate:1.5deg;
- box-shadow:0 2px 3px #412b2533, 3px 7px 14px #412b2526;
- transition:transform .22s ease, box-shadow .22s ease, color .2s;
  z-index:12;
+ transition:transform .24s cubic-bezier(.22,1,.36,1), filter .24s ease;
+ filter:drop-shadow(1px 4px 5px #1a0d0b44);
 }
 .america-postcard-cta:hover,.america-postcard-cta:focus-visible{
- transform:translateY(-3px) rotate(-.8deg);
- box-shadow:0 5px 8px #412b2538, 5px 12px 20px #412b252e;
+ transform:translateY(-4px) rotate(-1.5deg);
+ filter:drop-shadow(3px 8px 9px #1a0d0b52);
  color:#823730;
 }
-.america-postcard-cta .pc-thumb{
+.america-postcard-cta .pc-cam{
  display:block;
- width:clamp(54px,5.6vw,84px);
+ width:clamp(108px,12.5vw,196px);
+ rotate:3deg;
  flex:none;
- filter:drop-shadow(1px 2px 2px #472c2344);
 }
-.america-postcard-cta .pc-thumb svg{display:block;width:100%;height:auto}
+.america-postcard-cta .pc-cam svg{display:block;width:100%;height:auto}
 .america-postcard-cta .pc-cta-label{
- font:600 clamp(17px,1.55vw,26px)/1.05 var(--note);
+ font:clamp(21px,2vw,34px)/1.02 var(--note);
  text-align:left;
- max-width:14ch;
+ max-width:13ch;
+ rotate:-3deg;
 }
 
-/* Generative painting stage + side desk tools */
+/* Generative painting stage + big real-life tactile tools resting on the right edge */
 .field-illustration{
  position:relative;
  width:100%;
@@ -62,7 +58,7 @@ body[data-page=america] main:has(.field-illustration){padding-bottom:clamp(28px,
 .field-illustration[data-ground=paper] canvas{
  box-shadow:0 4px 14px #472c232e;
 }
-/* Seamless top-edge paper blend (Image 2) ONLY for prints with a painted landscape image! */
+/* Top-edge paper blend (Image 2) ONLY for prints with a painted landscape image */
 .field-illustration[data-ground=landscape]{
  margin-top:calc(-1 * clamp(14px,2.4vw,42px));
 }
@@ -72,16 +68,16 @@ body[data-page=america] main:has(.field-illustration){padding-bottom:clamp(28px,
  mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.38) 4.5%, #000 13.5%, #000 100%);
 }
 
-/* Big real-life tactile tools resting along the right edge of the painting */
+/* Big physical desk tools resting organically along the right edge — NO boxed badges */
 .field-tools{
  position:absolute;
- right:calc(-1 * clamp(10px,2.8vw,46px));
+ right:calc(-1 * clamp(16px,4.2vw,68px));
  top:50%;
  transform:translateY(-50%);
  display:flex;
  flex-direction:column;
  align-items:flex-end;
- gap:clamp(8px,1.1vw,16px);
+ gap:clamp(4px,.9vw,14px);
  z-index:10;
  pointer-events:none;
 }
@@ -91,40 +87,49 @@ body[data-page=america] main:has(.field-illustration){padding-bottom:clamp(28px,
  display:flex;
  flex-direction:column;
  align-items:center;
- gap:2px;
  padding:0;
  border:0;
  background:none;
  cursor:pointer;
  touch-action:manipulation;
- transition:transform .22s cubic-bezier(.22,1,.36,1), filter .22s ease;
- filter:drop-shadow(2px 5px 5px #1a0d0b5e);
+ transition:transform .24s cubic-bezier(.22,1,.36,1), filter .24s ease;
+ filter:drop-shadow(2px 6px 6px #1a0d0b52);
 }
-.desk-tool .tool-art{
+.desk-tool svg{
  display:block;
  height:auto;
 }
-.desk-tool.tool-type .tool-art{width:clamp(108px,11.8vw,186px);rotate:-5deg}
-.desk-tool.tool-ink .tool-art{width:clamp(88px,9.6vw,152px);rotate:6deg}
-.desk-tool.tool-redact .tool-art{width:clamp(112px,12.2vw,192px);rotate:-9deg}
-.desk-tool.tool-stamp .tool-art{width:clamp(102px,11vw,174px);rotate:5deg}
-.desk-tool.tool-mix .tool-art{width:clamp(74px,7.8vw,120px);rotate:-4deg}
-.desk-tool .tool-label{
- padding:.12em .48em;
- background:var(--grain) #f3eadc;
- border:1px solid #74503d66;
- border-radius:2px;
+.desk-tool.tool-type svg{width:clamp(132px,14.5vw,236px);rotate:-6deg}
+.desk-tool.tool-ink svg{width:clamp(108px,11.6vw,188px);rotate:7deg}
+.desk-tool.tool-redact svg{width:clamp(146px,15.5vw,248px);rotate:-14deg}
+.desk-tool.tool-stamp svg{width:clamp(124px,13.5vw,216px);rotate:5deg}
+.desk-tool.tool-mix svg{width:clamp(94px,10vw,156px);rotate:-5deg}
+/* Bare handwritten whisper appears gently on hover/focus — never an ugly pill badge */
+.desk-tool .tool-whisper{
+ position:absolute;
+ right:92%;
+ top:50%;
+ transform:translateY(-50%);
+ white-space:nowrap;
+ padding:.06em .35em;
  color:#472c23;
- font:600 clamp(14px,1.2vw,21px)/1.05 var(--note);
- box-shadow:0 1px 3px #1a0d0b33;
- margin-top:-6px;
+ text-shadow:0 0 8px #efe6d8, 0 0 14px #efe6d8;
+ font:clamp(20px,1.9vw,32px)/1 var(--note);
+ rotate:-4deg;
+ opacity:0;
+ pointer-events:none;
+ transition:opacity .2s ease, transform .2s ease;
 }
 .desk-tool:is(:hover,:focus-visible):not([aria-disabled]){
- transform:translateX(-10px) scale(1.06);
- filter:drop-shadow(5px 10px 9px #1a0d0b66);
+ transform:translateX(-12px) scale(1.06);
+ filter:drop-shadow(5px 11px 10px #1a0d0b5e);
+}
+.desk-tool:is(:hover,:focus-visible):not([aria-disabled]) .tool-whisper{
+ opacity:1;
+ transform:translate(-6px,-50%);
 }
 .desk-tool.is-acting{
- transform:translateX(-16px) scale(.96);
+ transform:translateX(-18px) scale(.96);
 }
 .desk-tool[aria-disabled]{
  cursor:progress;
@@ -285,16 +290,17 @@ body[data-page=america] main:has(.field-illustration){padding-bottom:clamp(28px,
 }
 .america-pc-actions button{
  padding:9px 18px;
- background:#472c23;
+ background:none;
  color:#efe6d8;
- border:1px solid #cab27766;
- border-radius:3px;
- font:500 clamp(14px,1.2vw,18px)/1.2 var(--type);
+ border:0;
+ border-bottom:1.5px solid #efe6d899;
+ font:500 clamp(15px,1.3vw,20px)/1.2 var(--type);
  cursor:pointer;
- transition:background .18s;
+ transition:color .18s, border-color .18s;
 }
 .america-pc-actions button:hover,.america-pc-actions button:focus-visible{
- background:#823730;
+ color:#e7ca84;
+ border-color:#e7ca84;
 }
 
 @media(max-width:740px){
@@ -305,22 +311,24 @@ body[data-page=america] main:has(.field-illustration){padding-bottom:clamp(28px,
   flex-wrap:wrap;
   justify-content:center;
   align-items:flex-end;
-  gap:10px 14px;
+  gap:8px 12px;
   margin-top:14px;
  }
  .desk-tool:is(:hover,:focus-visible):not([aria-disabled]){
   transform:translateY(-5px) scale(1.04);
  }
- .desk-tool.tool-type .tool-art{width:84px}
- .desk-tool.tool-ink .tool-art{width:70px}
- .desk-tool.tool-redact .tool-art{width:88px}
- .desk-tool.tool-stamp .tool-art{width:80px}
- .desk-tool.tool-mix .tool-art{width:62px}
+ .desk-tool .tool-whisper{display:none}
+ .desk-tool.tool-type svg{width:96px}
+ .desk-tool.tool-ink svg{width:76px}
+ .desk-tool.tool-redact svg{width:104px}
+ .desk-tool.tool-stamp svg{width:92px}
+ .desk-tool.tool-mix svg{width:72px}
 }
 @media(max-width:600px){
  .field-illustration[data-ground=landscape]{margin-top:0}
  .field-reflection{width:94%;min-height:3.6em}
  .america-postcard-cta{margin-left:auto}
+ .america-postcard-cta .pc-cam{width:96px}
 }
 @media(prefers-reduced-motion:reduce){
  .desk-tool,.america-postcard-cta,.america-pc-card{transition:none}
