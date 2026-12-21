@@ -20,17 +20,17 @@ body[data-page=america] .loose i:nth-child(4){
  overflow:visible;
 }
 
-/* Fluid 3-column grid: bigger side tools outside | centered drawing sheet | bigger right tools + screen-cropped pen */
+/* Fluid 3-column grid: generous side margins for bigger stamp & 4 wider labels | centered drawing sheet | right tools */
 .field-studio-arena{
  position:relative;
  width:100%;
  display:grid;
- grid-template-columns:minmax(0, 1.18fr) minmax(0, 2.75fr) minmax(0, 1.18fr);
+ grid-template-columns:minmax(0, 1.24fr) minmax(0, 2.65fr) minmax(0, 1.24fr);
  grid-template-rows:auto auto;
  align-items:center;
  justify-items:center;
  column-gap:clamp(10px, 1.5vw, 24px);
- padding:clamp(30px, 3.6vw, 56px) 0 0;
+ padding:clamp(42px, 4.4vw, 68px) 0 0;
  overflow:visible;
 }
 
@@ -50,7 +50,8 @@ body[data-page=america] .loose i:nth-child(4){
 .studio-arrows p{
  position:absolute;
  margin:0;
- font:normal clamp(17px, 1.45vw, 24px)/1 var(--note);
+ font:normal clamp(22px, 2.05vw, 34px)/1 var(--note);
+ letter-spacing:.03em;
  color:var(--plum);
  white-space:nowrap;
 }
@@ -151,10 +152,11 @@ body[data-page=america] .loose i:nth-child(4){
 .field-illustration[data-drawn="false"] .note-state-retry{display:none}
 .field-illustration[data-drawn="true"] .note-state-draw{display:none}
 
-/* Lower-left: bigger wooden scales stamp, outside left edge of painting */
+/* Lower-left: BIGGER wooden scales stamp, cleanly outside left edge of painting */
 .desk-tool.tool-stamp{
- width:min(96%, clamp(142px, 17.2vw, 276px));
+ width:min(106%, clamp(175px, 21vw, 336px));
  margin-right:clamp(2px, .6vw, 10px);
+ margin-left:clamp(-28px, -1.8vw, -8px);
  rotate:-8deg;
 }
 .banned-stamp-replica{

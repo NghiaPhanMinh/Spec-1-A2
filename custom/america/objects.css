@@ -266,18 +266,19 @@ output{display:block;margin:10px 0;color:#ebd098}
 }
 .america-bluebonnet.moving{cursor:grabbing}
 .america-bluebonnet img{display:block;width:100%;height:auto;pointer-events:none}
-/* 1. Tall vertical bluebonnet tilted more to the right with bigger flower head (tucked cleanly behind text paper!) */
+/* 1. Tall vertical bluebonnet anchored to the first leaf — sits ABOVE the paper (z-index: 3)
+   right over the blank top-left paper margin, fluidly responsive and NEVER covering the text! */
 .america-bluebonnet-tall{
  position:absolute;
- left:clamp(-86px, -5.2vw, -22px);
- top:clamp(-24px, -1.6vw, 4px);
- width:clamp(225px, 29vw, 495px);
+ left:clamp(-215px, -11.8%, -50px);
+ top:clamp(-220px, -48%, -82px);
+ width:clamp(145px, 21.5%, 355px);
  rotate:16deg;
- z-index:0;
+ z-index:3;
 }
 .america-bluebonnet-tall .tape{
- --w:32%;
- --tape-x:50%;
+ --w:34%;
+ --tape-x:48%;
  --tape-turn:-18deg;
  top:64%;
 }
@@ -297,9 +298,9 @@ output{display:block;margin:10px 0;color:#ebd098}
 }
 @media(max-width:1100px){
  .america-bluebonnet-tall{
-  left:clamp(-52px, -4vw, -12px);
-  top:0;
-  width:clamp(175px, 29vw, 330px);
+  left:clamp(-105px, -11.5%, -38px);
+  top:clamp(-125px, -34%, -60px);
+  width:clamp(118px, 21%, 235px);
   rotate:14deg;
  }
  .america-bluebonnet-wide{
@@ -315,8 +316,8 @@ output{display:block;margin:10px 0;color:#ebd098}
  [data-page=america] .desk{aspect-ratio:1/1.12}
  .america-bluebonnet-tall{
   left:-28px;
-  top:6px;
-  width:clamp(135px, 38vw, 195px);
+  top:-96px;
+  width:clamp(84px, 24vw, 118px);
   rotate:12deg;
  }
  .america-bluebonnet-wide{

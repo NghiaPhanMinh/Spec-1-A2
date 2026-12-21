@@ -302,9 +302,10 @@ function notebookIllustration(page,studio){
   <div class="field-studio-arena">
    <div class="studio-arrows" aria-hidden="true">
     <canvas></canvas>
-    <p class="hint-draw">use this</p>
-    <p class="hint-tools">use them</p>
-    <p class="hint-type">use this</p>
+    <p class="hint-draw">press to draw.</p>
+    <p class="hint-stamp">press to stamp.</p>
+    <p class="hint-ink">press for ink.</p>
+    <p class="hint-redact">press to redact.</p>
     <p class="hint-card" hidden>click painting for postcard</p>
    </div>
    <div class="studio-left-tools">
@@ -333,8 +334,9 @@ function notebookIllustration(page,studio){
  const arrowsHost=figure.querySelector('.studio-arrows')
  const arrowsCanvas=arrowsHost.querySelector('canvas')
  const hintDraw=arrowsHost.querySelector('.hint-draw')
- const hintTools=arrowsHost.querySelector('.hint-tools')
- const hintType=arrowsHost.querySelector('.hint-type')
+ const hintStamp=arrowsHost.querySelector('.hint-stamp')
+ const hintInk=arrowsHost.querySelector('.hint-ink')
+ const hintRedact=arrowsHost.querySelector('.hint-redact')
  const hintCard=arrowsHost.querySelector('.hint-card')
 
  // Apply the website's own torn paper helper to the drawing sheet
@@ -366,29 +368,37 @@ function notebookIllustration(page,studio){
 
   if(mobile){
    hintDraw.style.left=Math.max(8,mix.l+2)+'px'
-   hintDraw.style.top=Math.max(4,mix.t-28)+'px'
-   hintTools.hidden=true
-   hintType.hidden=true
-   arrows.push({from:[mix.l+34,mix.t-8],to:[mix.l+mix.w*.5,mix.t+4],bow:.08})
+   hintDraw.style.top=Math.max(4,mix.t-30)+'px'
+   hintStamp.hidden=true
+   hintInk.hidden=true
+   hintRedact.hidden=true
+   arrows.push({from:[mix.l+42,mix.t-8],to:[mix.l+mix.w*.5,mix.t+4],bow:.08})
   }else{
-   hintTools.hidden=false
-   hintType.hidden=false
-   // "use this" cleanly above the Draw/retry sticky note in the left column
-   const dlx=Math.max(8,mix.l+mix.w*.14),dly=Math.max(2,mix.t-34)
+   hintStamp.hidden=false
+   hintInk.hidden=false
+   hintRedact.hidden=false
+   const lw=el=>el.offsetWidth||110
+
+   // 1. "press to draw." above the Draw/retry sticky note
+   const dlx=Math.max(10,mix.l+mix.w*.5-lw(hintDraw)*.5),dly=Math.max(2,mix.t-46)
    hintDraw.style.left=dlx+'px';hintDraw.style.top=dly+'px'
-   arrows.push({from:[dlx+32,dly+24],to:[mix.l+mix.w*.48,mix.t+4],bow:-.12})
+   arrows.push({from:[dlx+lw(hintDraw)*.5,dly+26],to:[mix.l+mix.w*.48,mix.t+4],bow:-.1})
 
-   // "use them" tucked neatly in the right margin between inkwell & redaction pen
-   const rlx=Math.max(ink.l-8,Wbox-195),rly=ink.b+Math.max(10,(redact.t-ink.b)*.28)
-   hintTools.style.left=rlx+'px';hintTools.style.top=rly+'px'
-   arrows.push({from:[rlx+38,rly-4],to:[ink.l+ink.w*.45,ink.b-4],bow:.1})
-   arrows.push({from:[rlx+40,rly+24],to:[redact.l+redact.w*.28,redact.t+8],bow:-.1})
+   // 2. "press to stamp." neatly below the bigger wooden scales stamp
+   const slx=Math.max(12,stamp.l+stamp.w*.46-lw(hintStamp)*.5),sly=Math.min(tw.t-38,stamp.b+24)
+   hintStamp.style.left=slx+'px';hintStamp.style.top=sly+'px'
+   arrows.push({from:[slx+lw(hintStamp)*.5,sly-4],to:[stamp.l+stamp.w*.5,stamp.b-4],bow:.1})
 
-   // "use this" under the wooden scales stamp pointing up to it and down toward the typewriter
-   const slx=Math.max(12,stamp.l+stamp.w*.22),sly=Math.min(tw.t-34,stamp.b+24)
-   hintType.style.left=slx+'px';hintType.style.top=sly+'px'
-   arrows.push({from:[slx+34,sly-4],to:[stamp.l+stamp.w*.46,stamp.b-4],bow:.08})
-   arrows.push({from:[slx+46,sly+22],to:[Math.min(Wbox-80,slx+78),tw.t+8],bow:-.12})
+   // 3. "press for ink." cleanly above the INK bottle
+   const ilx=Math.min(Wbox-lw(hintInk)-8,Math.max(ink.l+ink.w*.5-lw(hintInk)*.5,ink.l-16)),ily=Math.max(2,ink.t-44)
+   hintInk.style.left=ilx+'px';hintInk.style.top=ily+'px'
+   arrows.push({from:[ilx+lw(hintInk)*.5,ily+26],to:[ink.l+ink.w*.46,ink.t+6],bow:.1})
+
+   // 4. "press to redact." cleanly above the redacting marker pointing DOWN to the marker body/tip
+   const redTipY=redact.t+redact.h*.54
+   const rlx=Math.min(Wbox-lw(hintRedact)-10,Math.max(ink.l-12,redact.l+10)),rly=Math.min(redTipY-64,Math.max(ink.b+18,(ink.b+redTipY)*.5-28))
+   hintRedact.style.left=rlx+'px';hintRedact.style.top=rly+'px'
+   arrows.push({from:[rlx+lw(hintRedact)*.45,rly+28],to:[redact.l+redact.w*.24,redTipY-6],bow:-.08})
   }
 
   // Subtle postcard cue near the top-right corner of the paper once drawn

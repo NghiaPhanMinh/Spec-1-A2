@@ -192,8 +192,10 @@ function markings(copy){
  countryName.setAttribute('lengthAdjust','spacingAndGlyphs')
  greetings.prepend(arrival)
  const article=copy.closest('article')
- // 1. Tall pressed Texas bluebonnet (~2 blocks tall, moveable like other notebook objects)
- if(article&&!article.querySelector('.america-bluebonnet-tall')){
+ const firstLeaf=copy.querySelector('.leaf')
+ // 1. Tall pressed Texas bluebonnet anchored directly to the first paragraph leaf so it stays
+ // fluidly above the top-left paper corner (z-index above paper) without ever covering the words!
+ if(firstLeaf&&!firstLeaf.querySelector('.america-bluebonnet-tall')){
   const tall=document.createElement('div')
   tall.className='america-bluebonnet america-bluebonnet-tall'
   tall.setAttribute('aria-label','Pressed Texas bluebonnet stem')
@@ -204,7 +206,7 @@ function markings(copy){
   const strip=tape()
   strip.dataset.hue='1'
   tall.append(img,strip)
-  article.prepend(tall)
+  firstLeaf.append(tall)
   movable(tall,tall)
  }
  // 2. Horizontal pressed Texas bluebonnet centered in the middle, moveable & fluidly responsive
