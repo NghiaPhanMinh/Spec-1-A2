@@ -36,9 +36,8 @@ const americaObjects=(()=>{
  const edge=(x0,y0,x1,y1,n)=>Array.from({length:n},(_,i)=>[x0+(x1-x0)*i/n,y0+(y1-y0)*i/n])
  const ragged=(pts,k)=>pts.map(([x,y],i)=>`${(x+Math.sin(i*7.3+k)*1.7).toFixed(1)},${(y+Math.cos(i*5.1+k)*1.7).toFixed(1)}`).join(' ')
 
- // Bottom-cropped full-width Antique Typewriter (Image 1): carriage rail, rubber platen, spools,
- // ink ribbon, semi-circular fan of 29 metal typebars + central striker, and top 1-0 number key row
- // cleanly cropped at the bottom edge of the page.
+ // Bottom-cropped full-width Antique Typewriter extended down through the 3rd keyboard row
+ // (1-0, QWERTYUIOP, ASDFGHJKL;), cropped cleanly at the bottom edge of the screen.
  function croppedTypewriterArt(){
   const id='am-ftw'
   const cx=600,cy=96
@@ -50,9 +49,14 @@ const americaObjects=(()=>{
     <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.4" fill="#DFD2C2" stroke="#3a231c" stroke-width="1"/>`
   }).join('')
 
-  // Top number row (1-0) visible right above the bottom crop line, matching Image 1
-  const numKeys=[...'1234567890'].map((ch,i)=>{
-   const x=226+i*82,y=238
+  // 3 full rows of vintage rimmed QWERTY typewriter keys (1-0, Q-P, A-;)
+  const keyRows=[
+   {y:238,keys:'1234567890',x0:226,step:82},
+   {y:288,keys:'QWERTYUIOP',x0:246,step:78},
+   {y:338,keys:'ASDFGHJKL;',x0:268,step:74}
+  ]
+  const keysSvg=keyRows.map(row=>[...row.keys].map((ch,i)=>{
+   const x=row.x0+i*row.step,y=row.y
    return `<g class="tw-key">
     <line x1="${x}" y1="${y+12}" x2="${x}" y2="${y+32}" stroke="#5a4538" stroke-width="4.2"/>
     <ellipse cx="${x}" cy="${y+4}" rx="23" ry="18" fill="#1A0D0B" opacity=".45"/>
@@ -60,9 +64,9 @@ const americaObjects=(()=>{
     <ellipse cx="${x}" cy="${y-1}" rx="17" ry="13" fill="#2A1C16" stroke="#74503D" stroke-width="1"/>
     <text x="${x}" y="${y+4.5}" text-anchor="middle" font-family="'Courier New',monospace" font-weight="bold" font-size="16" fill="#EFE6D8">${ch}</text>
    </g>`
-  }).join('')
+  }).join('')).join('')
 
-  return `<svg viewBox="0 0 1200 272" preserveAspectRatio="xMidYMin meet" aria-hidden="true">${defs(id,1.5,.85)}
+  return `<svg viewBox="0 0 1200 368" preserveAspectRatio="xMidYMin meet" aria-hidden="true">${defs(id,1.5,.85)}
    <g filter="url(#${id}-tooth)">
     <g filter="url(#${id}-ink)" stroke-linejoin="round" stroke-linecap="round">
      <rect x="64" y="24" width="1072" height="38" rx="8" fill="#251B18" stroke="#140D0B" stroke-width="1.8"/>
@@ -92,7 +96,7 @@ const americaObjects=(()=>{
      <path class="tw-striker" d="M594 114 L597 46 H603 L606 114 Z" fill="url(#${id}-chrome)" stroke="#2a1914" stroke-width="1.2"/>
      <path d="M126 174 Q360 226 600 226 Q840 226 1074 174 L1106 436 H94 Z" fill="none" stroke="url(#${id}-bronze)" stroke-width="26"/>
      <rect x="168" y="216" width="864" height="214" rx="14" fill="#17100D" stroke="#472C23" stroke-width="1.6"/>
-     ${numKeys}
+     ${keysSvg}
     </g>
     <g opacity=".45" filter="url(#${id}-soft)">
      <path d="M138 66 H1062" stroke="#FFF8EA" stroke-width="2.5" fill="none"/>
@@ -342,13 +346,28 @@ function notebookIllustration(page,studio){
  // Apply the website's own torn paper helper to the drawing sheet
  const closeTorn=typeof tornEdge==='function'?tornEdge(paperEl,4.2,11):()=>{}
 
- // Clean blank website paper sheet until the user presses Draw or any tool
- function clearToBlankSheet(){
+ // Clean blank white/ivory website paper sheet — replaced fresh on every Draw / tool press!
+ function clearToBlankSheet(animateFeed=false){
   ctx.clearRect(0,0,W,H)
-  ctx.fillStyle='#F3ECDF'
+  ctx.fillStyle='#FAF6EE'
   ctx.fillRect(0,0,W,H)
+  if(animateFeed&&!still.matches){
+   paperEl.animate([
+    {transform:'translateY(14px)',opacity:.72},
+    {transform:'translateY(0)',opacity:1}
+   ],{duration:260,easing:'cubic-bezier(.22,.72,.24,1)'})
+  }
  }
- clearToBlankSheet()
+ clearToBlankSheet(false)
+
+ // Synchronized studio foley controller (plays each sound ONLY when that exact visual phase/element is active!)
+ const strikerEl=figure.querySelector('.tw-striker')
+ function stopStudioAudio(){
+  if(typeof paperSounds==='undefined')return
+  paperSounds.hold?.('water-brush',false)
+  paperSounds.hold?.('highlighter',false)
+  paperSounds.hold?.('pencil-short',false)
+ }
 
  // Sketchy plum pencil arrows pointing to the objects (Image 4 style via site's pencilArrows!)
  let arrowFrame=0
@@ -401,12 +420,12 @@ function notebookIllustration(page,studio){
    arrows.push({from:[rlx+lw(hintRedact)*.45,rly+28],to:[redact.l+redact.w*.24,redTipY-6],bow:-.08})
   }
 
-  // Subtle postcard cue near the top-right corner of the paper once drawn
+  // Subtle postcard cue cleanly aligned inside the painting's top-right edge (never touching "press for ink.")
   const drawn=figure.dataset.drawn==='true'
   hintCard.hidden=!drawn||mobile
   if(drawn&&!mobile){
-   const pr=rel(paperEl)
-   const clx=Math.max(12,pr.r-210),cly=Math.max(2,pr.t-28)
+   const pr=rel(paperEl),cw=hintCard.offsetWidth||210
+   const clx=Math.max(pr.l+8,pr.r-cw-16),cly=Math.max(2,pr.t-34)
    hintCard.style.left=clx+'px';hintCard.style.top=cly+'px'
   }
   pencilArrows(arrowsCanvas,arrows,Wbox,Hbox)
@@ -511,6 +530,9 @@ function notebookIllustration(page,studio){
   figure.dataset.phase='preservation'
   const start=performance.now(),calm=still.matches
   let merged=false,landscapeReady=false,built=0,lifted=0,last=-100
+  // Per-channel foley throttle timers so sounds fire IN EXACT SYNC with on-screen marks
+  let lastStampSfx=0,lastTypeSfx=0,lastFlowerSfx=0,lastLiftSfx=0,strikerKick=0
+  const sfx=typeof paperSounds!=='undefined'?paperSounds:null
 
   function draw(now){
    if(now-last<15){frame=requestAnimationFrame(draw);return}
@@ -526,6 +548,8 @@ function notebookIllustration(page,studio){
    }
    ctx.clearRect(0,0,W,H)
    if(elapsed<opening){
+    // Synchronized watercolor brush sound ONLY while the landscape sky & meadow are actively painting!
+    if(sfx&&job.scenic)sfx.hold?.('water-brush',true)
     ctx.globalAlpha=clamp(elapsed/(opening*.28));ctx.drawImage(ground.canvas,0,0)
     const skyP=clamp(elapsed/(opening*.62))
     if(skyP>0){
@@ -549,6 +573,8 @@ function notebookIllustration(page,studio){
     const p=flowers[built++]
     specimens.save();specimens.shadowColor='#472c2344';specimens.shadowBlur=3;specimens.shadowOffsetY=2
     place(specimens,p,p.image,p.depth);specimens.restore()
+    // Soft paper/botanical placement sound right as pressed specimens land on the sheet
+    if(sfx&&!calm&&now-lastFlowerSfx>240){lastFlowerSfx=now;sfx.play?.('soft')}
    }
    for(const m of marks)if(m.image&&time>=m.start+m.span)apply(m.kind==='ink'?scratch:ink,m,1)
    if(!merged&&settle>=0){
@@ -562,19 +588,56 @@ function notebookIllustration(page,studio){
      const p=flowers[i],a=clamp((n-i)/2)
      place(ctx,p,p.image,p.depth*a,-22*(1-a),.08*(1-a))
     }
+    let activeInk=false,activeMarker=false
     if(!merged){
      ctx.drawImage(scratch.canvas,0,0)
-     for(const m of drops)if(m.image&&time>m.start)apply(ctx,m,clamp((time-m.start)/m.span))
+     for(const m of drops)if(m.image&&time>m.start){
+      activeInk=true
+      apply(ctx,m,clamp((time-m.start)/m.span))
+     }
     }
     ctx.drawImage(ink.canvas,0,0)
-    for(const m of lines)if(m.image&&time>m.start)apply(ctx,m,clamp((time-m.start)/m.span))
+    for(const m of lines)if(m.image&&time>m.start){
+     if(m.kind==='marker'){
+      activeMarker=true
+     }else if(m.kind==='stamp'&&!m.sfxDone){
+      m.sfxDone=true
+      if(sfx&&!calm&&now-lastStampSfx>150){
+       lastStampSfx=now
+       sfx.variant?.(lines.length>18?'stamp-small':'stamp-big',{passive:true})
+      }
+     }else if(m.kind==='type'){
+      if(sfx&&!calm&&now-lastTypeSfx>88){
+       lastTypeSfx=now
+       sfx.play?.('click')
+       if(strikerEl&&now-strikerKick>95){
+        strikerKick=now
+        strikerEl.style.transform='translateY(-11px)'
+        setTimeout(()=>{if(strikerEl)strikerEl.style.transform=''},62)
+       }
+      }
+     }
+     apply(ctx,m,clamp((time-m.start)/m.span))
+    }
+    if(sfx&&!calm){
+     sfx.hold?.('water-brush',activeInk)
+     sfx.hold?.('highlighter',activeMarker)
+    }
    }else{
+    if(sfx&&!calm){
+     sfx.hold?.('water-brush',false)
+     sfx.hold?.('highlighter',false)
+    }
     figure.dataset.phase='revelation'
     const span=lift==='together'?.74:Math.min(.42,.14+1/count)
     const at=i=>clamp((v-(1-span)*i/Math.max(1,count-1))/span)
     while(lifted<count&&at(lifted)>=.9999){
      const p=flowers[order[lifted++]]
      place(resist,p,p.mask)
+     if(sfx&&!calm&&now-lastLiftSfx>210){
+      lastLiftSfx=now
+      sfx.variant?.('peel-sticky-note',{passive:true})
+     }
     }
     scratch.clearRect(0,0,W,H)
     for(let i=lifted;i<count;i++){
@@ -594,6 +657,7 @@ function notebookIllustration(page,studio){
     }
    }
    if(v<1){frame=requestAnimationFrame(draw);return}
+   stopStudioAudio()
    figure.dataset.phase='afterimage'
    current={meta,seed:job.seed,url:canvas.toDataURL('image/png')}
    setBusy(false);dispose();dispose=null
@@ -605,9 +669,16 @@ function notebookIllustration(page,studio){
 
  const runPrint=(tool=null,quick=false,cb=null)=>{
   cancelAnimationFrame(frame)
+  stopStudioAudio()
   dispose?.();dispose=null
   worker?.terminate();worker=null
   onReadyCallback=cb
+  // Always swap to a brand-new clean blank white paper sheet + play paper replacement sound right on swap!
+  clearToBlankSheet(true)
+  if(typeof paperSounds!=='undefined'){
+   paperSounds.play?.('open')
+   paperSounds.variant?.('paper-sliding')
+  }
   const seed=nextAmericaPrint()
   figure.dataset.phase='preparing'
   figure.dataset.drawn='true'
@@ -616,7 +687,7 @@ function notebookIllustration(page,studio){
   setBusy(true)
   worker=new Worker(url)
   worker.onmessage=({data})=>{worker.terminate();worker=null;play(data,quick)}
-  worker.onerror=e=>{console.error(e.message,e.lineno);setBusy(false);worker.terminate();worker.terminate?.();worker=null}
+  worker.onerror=e=>{console.error(e.message,e.lineno);stopStudioAudio();setBusy(false);worker.terminate();worker=null}
   worker.postMessage({seed,phrases,tool:tool==='mix'?null:tool})
  }
 
@@ -625,11 +696,7 @@ function notebookIllustration(page,studio){
    if(btn.hasAttribute('aria-disabled'))return
    btn.classList.add('is-acting')
    setTimeout(()=>btn.classList.remove('is-acting'),320)
-   if(typeof paperSounds!=='undefined'){
-    const soundMap={stamp:'stamp-big',type:'stamp-small',redact:'paper-sliding',ink:'stamp-small',mix:'paper-sliding'}
-    paperSounds.variant?.(soundMap[btn.dataset.tool]||'stamp-small')
-   }
-   // First draw plays full step-by-step animation; subsequent tool clicks play briskly
+   // Paper-swap sound plays immediately in runPrint(); each visual element's own sound plays in sync inside play()!
    runPrint(btn.dataset.tool,hasDrawn)
   }
  }
@@ -1012,6 +1079,7 @@ function notebookIllustration(page,studio){
  return ()=>{
   cancelAnimationFrame(frame)
   cancelAnimationFrame(arrowFrame)
+  stopStudioAudio()
   dispose?.()
   worker?.terminate()
   URL.revokeObjectURL(url)

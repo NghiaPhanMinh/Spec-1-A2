@@ -110,7 +110,7 @@ body[data-page=america] .loose i:nth-child(4){
  width:100%;
  height:auto;
  aspect-ratio:16/10;
- background:var(--grain) #F3ECDF;
+ background:var(--grain) #FAF6EE;
  box-shadow:inset 0 0 0 1px rgb(71 44 35 / .12);
 }
 
@@ -291,7 +291,7 @@ body[data-page=america] .loose i:nth-child(4){
   margin:4px -14px 0;
  }
  .desk-tool.tool-typewriter svg{
-  max-height:110px;
+  max-height:150px;
  }
 }
 @media(prefers-reduced-motion:reduce){
