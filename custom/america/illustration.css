@@ -214,6 +214,9 @@ body[data-page=america] .loose i:nth-child(4){
 }
 
 /* Authentic Afghanistan .paint-studio postcard overrides for America */
+.america-studio .postcard{
+ --pc-ink:var(--indigo);
+}
 .america-studio .postcard .back > :not(.pc-border):not(.pc-postmark):not(.pc-stamper){
  position:relative;
  z-index:1;
