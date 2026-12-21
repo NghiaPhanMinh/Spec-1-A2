@@ -210,36 +210,10 @@ const americaObjects=(()=>{
    </g></svg>`
  }
 
- // Single handcrafted Texas bluebonnet petal in the site's printmaking SVG style (-ink, -tooth, -soft + ink outline)
+ // Single Texas bluebonnet petal rendered directly from the original watercolor bluebonnet asset (objects.js)!
  function bluebonnetPetalArt(){
-  const id='am-pet'
-  return `<svg viewBox="0 0 150 118" aria-hidden="true">${defs(id,1.8,.92)}
-   <defs>
-    <linearGradient id="${id}-petal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#687B98"/><stop offset=".48" stop-color="#4A5A82"/><stop offset="1" stop-color="#354063"/></linearGradient>
-    <linearGradient id="${id}-lip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#59688C"/><stop offset="1" stop-color="#414D70"/></linearGradient>
-   </defs>
-   <g filter="url(#${id}-tooth)">
-    <g filter="url(#${id}-ink)" stroke="#2F2320" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
-     <!-- Small moss calyx stem base -->
-     <path d="M14 78 C20 71 28 69 36 72 C32 82 23 86 14 78 Z" fill="#505B3F"/>
-     <!-- Upper bluebonnet banner petal -->
-     <path d="M28 68 C34 34 62 12 96 14 C122 16 136 32 134 52 C131 70 108 78 78 76 C56 75 40 72 28 68 Z" fill="url(#${id}-petal)"/>
-     <!-- Lower wing petal -->
-     <path d="M32 70 C54 62 96 64 128 74 C118 96 92 104 66 98 C46 93 36 82 32 70 Z" fill="url(#${id}-lip)"/>
-     <!-- Signature cream-white bluebonnet banner heart + golden pollen fleck -->
-     <path d="M62 48 C72 30 92 26 105 34 C112 40 108 52 94 56 C80 60 68 56 62 48 Z" fill="#EFE6D8" stroke="#414D70" stroke-width="1"/>
-     <path d="M74 44 C82 37 92 36 97 41" fill="none" stroke="#C3AD5D" stroke-width="3.2"/>
-     <!-- Delicate petal veins -->
-     <path d="M40 62 Q72 44 120 38 M44 74 Q78 76 116 80" fill="none" stroke="#D8D4D8" stroke-width="1.1" opacity=".55"/>
-    </g>
-    <g opacity=".42" filter="url(#${id}-soft)">
-     <path d="M52 24 Q86 16 118 26" stroke="#FFF8EA" stroke-width="2.6" fill="none"/>
-     <path d="M48 92 Q86 98 114 88" stroke="#1A0D0B" stroke-width="2.4" fill="none"/>
-    </g>
-    <g fill="none" stroke="#823730" stroke-width="1" opacity=".24" transform="translate(1.8 1.2)" filter="url(#${id}-ink)">
-     <path d="M28 68 C34 34 62 12 96 14 C122 16 136 32 134 52 C131 70 108 78 78 76"/>
-    </g>
-   </g></svg>`
+  const src=(typeof america!=='undefined'&&america.petalUrl)?america.petalUrl():''
+  return `<img class="petal-asset-img" src="${src}" alt="" draggable="false">`
  }
 
  // Coloured-pencil perforated Texas bluebonnet postage stamp (same filter pipeline as Afghanistan's afghanStamp!)
@@ -361,7 +335,7 @@ function notebookIllustration(page,studio){
    <div class="studio-arrows" aria-hidden="true">
     <canvas></canvas>
     <p class="hint-draw">press to draw.</p>
-    <p class="hint-petal">press for bluebonnet only.</p>
+    <p class="hint-petal">press for<br>bluebonnet only.</p>
     <p class="hint-stamp">press to stamp.</p>
     <p class="hint-ink">press for ink.</p>
     <p class="hint-redact">press to redact.</p>
@@ -463,10 +437,13 @@ function notebookIllustration(page,studio){
    hintDraw.style.left=dlx+'px';hintDraw.style.top=dly+'px'
    arrows.push({from:[dlx+lw(hintDraw)*.5,dly+26],to:[mix.l+mix.w*.48,mix.t+4],bow:-.1})
 
-   // 2. "press for bluebonnet only." cleanly above the single bluebonnet petal
-   const plx=Math.max(8,petal.l+petal.w*.46-lw(hintPetal)*.5),ply=Math.max(mix.b+6,petal.t-36)
+   // 2. "press for / bluebonnet only." cleanly wrapped inside the left column between Draw note and petal (never hits binder hole or painting!)
+   const prBox=rel(paperEl)
+   const petalLblW=lw(hintPetal),petalLblH=hintPetal.offsetHeight||44
+   const plx=Math.max(46,Math.min(prBox.l-petalLblW-12,petal.l+petal.w*.5-petalLblW*.5))
+   const ply=Math.max(mix.b+6,petal.t-petalLblH-16)
    hintPetal.style.left=plx+'px';hintPetal.style.top=ply+'px'
-   arrows.push({from:[plx+lw(hintPetal)*.5,ply+26],to:[petal.l+petal.w*.52,petal.t+10],bow:.08})
+   arrows.push({from:[plx+petalLblW*.5,ply+petalLblH+2],to:[petal.l+petal.w*.52,petal.t+6],bow:.08})
 
    // 3. "press to stamp." neatly below the bigger wooden scales stamp
    const slx=Math.max(12,stamp.l+stamp.w*.46-lw(hintStamp)*.5),sly=Math.min(tw.t-36,stamp.b+20)
@@ -610,11 +587,13 @@ function notebookIllustration(page,studio){
 
    if(elapsed>=opening&&!landscapeReady){
     ground.drawImage(sky,0,0);ground.drawImage(field,0,0);landscapeReady=true
+    // Stop watercolor brush sound the exact moment background painting finishes (never play brush/pen sound during flower placement!)
+    if(sfx)sfx.hold?.('water-brush',false)
    }
    ctx.clearRect(0,0,W,H)
    if(elapsed<opening){
-    // Synchronized watercolor brush sound ONLY while the landscape sky & meadow are actively painting!
-    if(sfx&&job.scenic)sfx.hold?.('water-brush',true)
+    // Synchronized watercolor brush sound ONLY while the landscape sky & meadow are actively painting (never for bluebonnet flower placement!)
+    if(sfx&&job.scenic&&!job.pureBluebonnet)sfx.hold?.('water-brush',true)
     ctx.globalAlpha=clamp(elapsed/(opening*.28));ctx.drawImage(ground.canvas,0,0)
     const skyP=clamp(elapsed/(opening*.62))
     if(skyP>0){
@@ -758,7 +737,6 @@ function notebookIllustration(page,studio){
   clearToBlankSheet(true)
   if(typeof paperSounds!=='undefined'){
    paperSounds.play?.('open')
-   paperSounds.variant?.('paper-sliding')
   }
   const seed=nextAmericaPrint()
   figure.dataset.phase='preparing'
@@ -916,7 +894,7 @@ function notebookIllustration(page,studio){
   back.inert=!over;front.inert=over
   pcWord.hidden=!over;pcStory.hidden=over
   dialog.classList.toggle('writing',over)
-  if(typeof paperSounds!=='undefined')paperSounds.variant?.('paper-sliding')
+  if(typeof paperSounds!=='undefined')paperSounds.play?.('soft')
   if(!still.matches)postcard.animate([{transform:'none'},{transform:'translateY(-1.2%) scale(1.035)',offset:.45},{transform:'none'}],{duration:900,easing:'ease-in-out'})
  }
 
@@ -1114,7 +1092,6 @@ function notebookIllustration(page,studio){
 
  async function openPostcard(){
   if(!hasDrawn){
-   if(typeof paperSounds!=='undefined')paperSounds.variant?.('paper-sliding')
    runPrint('mix',false)
    return
   }

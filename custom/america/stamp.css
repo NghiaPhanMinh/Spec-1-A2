@@ -13,29 +13,31 @@
 }
 .america-remark.moving {cursor:grabbing}
 .america-remark .tape {--w:38%;--tape-x:46%}
-/* Image 2 desk composition: left note high-left, right yellow note high-right */
-.remark-metrics {left:3.5%;top:5%;rotate:-5deg}
-.remark-law {right:4.5%;top:8%;rotate:5deg;background-color:#dfc991}
+/* Image 1 desk composition: left note upper-left, right yellow note upper-right */
+.remark-metrics {left:9%;top:10%;rotate:-5deg}
+.remark-law {right:5%;top:6%;rotate:4deg;background-color:#dfc991}
+/* Image 4 composition: sits cleanly top-right of set2, zero overlap on paragraph 2 or 3 */
 .america-remark.remark-imagine {
- width:48%;
- right:-2%;
- top:-38%;
- rotate:4deg;
+ width:56%;
+ right:2%;
+ top:-4%;
+ rotate:3deg;
  background-color:#e5d6b6;
+ z-index:3;
 }
-/* Wooden BANNED stamp sitting bottom-left clear of the stepped ticket stack (exact Image 3!) */
+/* Wooden BANNED stamp sitting bottom-left clear of the stepped ticket stack (exact Image 1!) */
 .banned-stamp-tool {
  position:absolute;
  left:4.5%;
- top:68%;
- rotate:9deg;
+ top:72%;
+ rotate:11deg;
  cursor:grab;
  touch-action:none;
  z-index:12;
  user-select:none;
  filter:drop-shadow(1px 4px 4px #36221562);
  transition:filter .16s;
- width:clamp(138px,21.5vw,340px);
+ width:clamp(148px,21.8vw,340px);
  aspect-ratio:3.3;
  border:0;
  padding:0;

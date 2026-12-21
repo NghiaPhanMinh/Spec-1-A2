@@ -70,15 +70,18 @@ function americaStamp(page, desk) {
     if (!W || !H || typeof pencilArrows !== 'function') return;
     const dr = desk.getBoundingClientRect(), tr = tool.getBoundingClientRect();
     const label = hint.querySelector('p');
-    const lx = Math.max(10, tr.left - dr.left + tr.width * .12);
-    const ly = Math.min(H - 28, tr.bottom - dr.top + Math.max(24, H * .07));
+    const lx = Math.max(10, tr.left - dr.left + tr.width * .18);
+    const above = tr.bottom - dr.top > H * .82;
+    const ly = above
+      ? Math.max(12, tr.top - dr.top - Math.max(36, H * .09))
+      : Math.min(H - 28, tr.bottom - dr.top + Math.max(24, H * .07));
     label.style.left = lx + 'px';
     label.style.top = ly + 'px';
     const tx = tr.left - dr.left + tr.width * .36;
-    const ty = tr.bottom - dr.top + 6;
+    const ty = above ? tr.top - dr.top - 4 : tr.bottom - dr.top + 6;
     const fx = lx + (label.offsetWidth || 64) * .52;
-    const fy = ly - 4;
-    pencilArrows(hint.querySelector('canvas'), [{ from: [fx, fy], to: [tx, ty], bow: -.08 }], W, H);
+    const fy = above ? ly + (label.offsetHeight || 22) + 4 : ly - 4;
+    pencilArrows(hint.querySelector('canvas'), [{ from: [fx, fy], to: [tx, ty], bow: above ? .1 : -.08 }], W, H);
   }
   const scheduleHint = () => { cancelAnimationFrame(hintFrame); hintFrame = requestAnimationFrame(drawStampHint); };
   const hintObserver = new ResizeObserver(scheduleHint);

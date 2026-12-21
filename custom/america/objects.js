@@ -54,10 +54,10 @@ const plans={
  c:['Crossing state lines'],a:['Maternal health'],b:['Preventable deaths'],
  map:['Travel from Texas',1.04,[47,18,26,5],[75,9,41,6]],
  law:['Texas Health and Safety Code',2.318,[37,39,42,3],[44,24,77,3]],
- pay:['Annual earnings',1.19,[69,43,30,-3],[67,46,48,-4]],
- CO:['Dallas to Denver',2.65,[47,16,30,-3],[56,10,50,-3]],
- KS:['Dallas to Wichita',2.65,[36,26,30,3],[32,20,50,2]],
- NM:['Dallas to Albuquerque',2.65,[38,36,30,-4],[34,34,50,-5]]
+ pay:['Annual earnings',1.19,[66,35.5,29,-2.5],[67,46,48,-4]],
+ CO:['Dallas to Denver',2.65,[45,17,29,-2],[56,10,50,-3]],
+ KS:['Dallas to Wichita',2.65,[35,28,29,2.5],[32,20,50,2]],
+ NM:['Dallas to Albuquerque',2.65,[37,39,29,-4],[34,34,50,-5]]
 }
 let preparing
 function ready(){
@@ -179,6 +179,57 @@ function pressedBluebonnetDataUrl(horizontal=false){
  }
  ctx.restore()
  return bluebonnetUrls[key]=c.toDataURL('image/png')
+}
+// Single pressed Texas bluebonnet petal/floret rendered directly from the original watercolor floret asset!
+function pressedBluebonnetPetalDataUrl(){
+ if(bluebonnetUrls.petal)return bluebonnetUrls.petal
+ const W=250,H=190
+ const c=document.createElement('canvas');c.width=W;c.height=H
+ const ctx=c.getContext('2d')
+ let s=1702077
+ const r=(a=1,b)=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;const v=((t^t>>>14)>>>0)/4294967296;return b===undefined?v*a:a+v*(b-a)}
+ const jitter=n=>(r()+r()-1)*n
+ const indigo='#414D70',blue='#59688C',dust='#687B98',lavender='#9298AD'
+ const moss='#505B3F',brass='#C3AD5D',paper='#EFE6D8',mist='#D8D4D8'
+ const hex=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+ function deform(q,n,v){
+  let p=q
+  for(let k=0;k<n;k++){
+   const out=[]
+   for(let i=0;i<p.length;i++){
+    const a=p[i],b=p[(i+1)%p.length],d=Math.hypot(b[0]-a[0],b[1]-a[1])*v*.18
+    out.push(a,[(a[0]+b[0])/2+jitter(d),(a[1]+b[1])/2+jitter(d)])
+   }
+   p=out
+  }
+  return p
+ }
+ function wash(q,col,a){
+  ctx.fillStyle=hex(col,a*.58)
+  for(let k=0;k<4;k++){
+   const pts=deform(q,2,.42)
+   ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1])
+   for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1])
+   ctx.closePath();ctx.fill()
+  }
+  ctx.strokeStyle=hex(col,a*.36);ctx.lineWidth=.9;ctx.stroke()
+ }
+ function line(x,y,u,v,w,col,a){
+  ctx.strokeStyle=hex(col,a);ctx.lineWidth=w;ctx.lineCap='round'
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
+ }
+ ctx.save()
+ ctx.translate(54,124);ctx.rotate(-0.14);ctx.scale(2.55,2.55)
+ wash([[0,3],[4,-19],[17,-42],[33,-51],[49,-43],[51,-27],[41,-11],[22,2]],blue,.62)
+ wash([[2,2],[16,-29],[31,-43],[28,-28],[32,-12]],lavender,.34)
+ wash([[13,-14],[20,-31],[32,-35],[38,-28],[33,-18],[23,-13]],paper,.82)
+ line(18,-16,29,-26,2.1,brass,.78)
+ wash([[0,-5],[21,-16],[49,-12],[62,-5],[53,8],[27,13],[9,9]],indigo,.58)
+ wash([[5,3],[25,0],[54,6],[46,19],[31,23],[12,15]],dust,.60)
+ line(9,1,47,6,2.1,mist,.76)
+ wash([[-5,5],[1,-6],[17,6],[8,14]],moss,.56)
+ ctx.restore()
+ return bluebonnetUrls.petal=c.toDataURL('image/png')
 }
 function markings(copy){
  const greetings=copy.querySelector('.set0')
@@ -361,5 +412,5 @@ function show(dialog,asset,go){
    exhibit.classList.add('opened')
  })
 }
-return {ready,passages,margin,markings,bundle,decorate,layout,show,movable}
+return {ready,passages,margin,markings,bundle,decorate,layout,show,movable,petalUrl:pressedBluebonnetPetalDataUrl}
 })()
