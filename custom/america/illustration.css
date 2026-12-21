@@ -2,13 +2,25 @@
    bottom-cropped antique typewriter, bigger static physical tools (edge-cropped redaction pen,
    carved orange BANNED stamp, inkwell, Draw/retry sticky note), sketchy pencil arrows, and
    native Afghanistan-style .paint-studio postcard modal. */
+/* On America, remove bottom padding of .folder so the cropped typewriter fills flush to the
+   very bottom edge of the screen, and allow oversized real-life tools (pen & typewriter) to bleed
+   past the paper edge and crop at the viewport boundary (body has overflow-x: clip). */
+body[data-page=america] .folder{
+ padding-bottom:0;
+}
+body[data-page=america] main{
+ padding-bottom:0;
+}
+body[data-page=america] .loose i:nth-child(4){
+ display:none;
+}
 .field-illustration{
  position:relative;
  width:100%;
  margin:clamp(34px, 4.6vw, 72px) 0 0;
  padding:0;
  z-index:4;
- overflow:clip;
+ overflow:visible;
 }
 .field-studio-arena{
  position:relative;
@@ -17,7 +29,7 @@
  flex-direction:column;
  align-items:center;
  padding:clamp(34px, 4.2vw, 66px) 0 0;
- overflow:clip;
+ overflow:visible;
 }
 
 /* Sketchy plum pencil arrows + handwritten "use this" / "use them" notes (Image 4 style) */
@@ -98,7 +110,7 @@
  outline-offset:4px;
 }
 .desk-tool[aria-disabled]{
- opacity:.62;
+ opacity:.92;
  cursor:progress;
 }
 .desk-tool svg{
@@ -145,17 +157,17 @@
 }
 .banned-stamp-replica .relief{
  inset:7% 2.6% 26%;
- background:var(--grain) #7c3526;
- color:#e28a4f;
+ background:var(--grain) #843e30;
+ color:#ae5940;
  border-radius:1.5% / 6%;
- outline:1px solid #b86a43;outline-offset:-4px;
- box-shadow:inset 1px 2px 3px #42170f,inset -1px -1px 2px #d98e5e66,0 2px #582319,1px 4px 3px #54271a77;
+ outline:1px solid #bb7353;outline-offset:-4px;
+ box-shadow:inset 1px 1px 1px #d28a66,0 2px #60291e,1px 4px 3px #54271a77;
 }
 .banned-stamp-replica svg{
  display:block;
  width:100%;
  height:100%;
- filter:drop-shadow(0 -1px 0 #3f150e) drop-shadow(0 1px 0 #f2b483aa);
+ filter:drop-shadow(0 1px 1px #491c17) drop-shadow(0 -1px #d7916d);
 }
 
 /* Upper-right: BIGGER apothecary inkwell + spill */
@@ -166,21 +178,22 @@
  rotate:8deg;
 }
 
-/* Lower-right: BIGGER redacting marker, cropped out of the right edge of the frame */
+/* Lower-right: BIGGER redacting marker extending PAST the notebook paper edge to crop right at the edge of the screen! */
 .desk-tool.tool-redact{
- right:clamp(-112px, -7.2vw, -44px);
- top:clamp(250px, 31vw, 495px);
- width:clamp(224px, 25vw, 410px);
+ right:clamp(-195px, -13.5vw, -92px);
+ top:clamp(245px, 30vw, 485px);
+ width:clamp(255px, 28vw, 455px);
  rotate:-14deg;
 }
 
-/* Bottom FULL-WIDTH Antique Typewriter cropped cleanly below the 1-0 key row (Image 1) */
+/* Bottom FULL-SCREEN-WIDTH Antique Typewriter cropped flush at the very bottom edge of the screen (Image 2) */
 .desk-tool.tool-typewriter{
  position:relative;
  left:auto;right:auto;top:auto;
- width:100%;
+ width:calc(100% + 9vw);
+ margin:0 -4.5vw 0;
  z-index:5;
- margin-top:0;
+ display:block;
  filter:drop-shadow(0 -2px 8px rgb(26 13 11 / .22));
 }
 .desk-tool.tool-typewriter.is-acting .tw-striker{
@@ -234,14 +247,14 @@
  .desk-tool.tool-ink{grid-column:3;width:clamp(74px, 21vw, 96px)}
  .desk-tool.tool-redact{
   grid-column:4;
-  width:clamp(108px, 31vw, 146px);
+  width:clamp(118px, 35vw, 162px);
   justify-self:start;
-  margin-right:-28px;
+  margin-right:-44px;
  }
  .desk-tool.tool-typewriter{
   grid-column:1/-1;
-  width:100%;
-  margin-top:4px;
+  width:calc(100% + 36px);
+  margin:4px -18px -4px;
  }
 }
 @media(prefers-reduced-motion:reduce){

@@ -173,13 +173,13 @@ const americaObjects=(()=>{
    </g></svg>`
  }
 
- // Carved-in orange "BANNED" wooden stamp replica matching the upper draggable BANNED stamp
+ // Old engraved scales-of-justice wooden stamp icon for the lower artwork studio tool
  function bannedStampReplica(){
   return `<span class="banned-stamp-replica" aria-hidden="true"><span class="wood"></span><span class="relief">
-   <svg viewBox="0 0 260 66" aria-hidden="true">
-    <rect x="6" y="6" width="248" height="54" rx="2" fill="none" stroke="currentColor" stroke-width="3.2" opacity=".88"/>
-    <rect x="13" y="12" width="234" height="42" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".72"/>
-    <text x="130" y="45" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="34" letter-spacing="7" fill="currentColor">BANNED</text>
+   <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+    <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M32 13v33M16 23h32M16 23l-7 15h14l-7-15m32 0-7 15h14l-7-15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M9 38h14a7 6 0 0 1-14 0Zm32 0h14a7 6 0 0 1-14 0ZM32 44l-10 7h20Z"/>
    </svg>
   </span></span>`
  }
@@ -291,7 +291,7 @@ function notebookIllustration(page,studio){
  const still=matchMedia('(prefers-reduced-motion:reduce)')
  const title='What the Ink Cannot Erase'
  const phrases=typeof evidence!=='undefined'
-  ?[evidence.title,evidence.chapter,...evidence.law.flat().map(t=>t.replace(/<[^>]+>/g,''))]
+  ?[evidence.title,evidence.chapter,evidence.law[0][0],evidence.law[0][1].split('“')[1].split('”')[0],...evidence.law.slice(1,4).map(line=>line[0])]
   :['TEXAS HEALTH AND SAFETY CODE','CHAPTER 170A. PERFORMANCE OF ABORTION','Sec. 170A.002. PROHIBITED ABORTION; EXCEPTIONS.']
 
  const figure=document.createElement('figure')
@@ -404,59 +404,42 @@ function notebookIllustration(page,studio){
  scheduleArrows()
 
  // -------------------------------------------------------------------------
- // Offscreen Worker Painting + Smooth Step-by-Step Playback
+ // EXACT Original Offscreen Worker Painting + Step-by-Step Playback (restored verbatim!)
  // -------------------------------------------------------------------------
- const url=URL.createObjectURL(new Blob([`(${studio})()`],{type:'text/javascript'}))
- const layer=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d')}
- const offscreen=layer(),censor=layer(),resist=layer(),reveal=layer()
- let worker=null,frame=0,current=null,hasDrawn=false,onReadyCallback=null
+ const url=URL.createObjectURL(new Blob(['(',studio.toString(),')()'],{type:'text/javascript'}))
+ const ARCH_NAMES=['Monumental Specimen','Macro Botanical','Diagonal Flow','Asymmetrical Clusters','Rising Botanical Rhythm','Botanical Enclosure','Framed Path','Scattered Field']
+ let worker=null,frame=0,dispose=null,current=null,hasDrawn=false,onReadyCallback=null
 
- const imageOf=data=>{
-  const c=document.createElement('canvas');c.width=data.width;c.height=data.height
-  c.getContext('2d').putImageData(data,0,0);return c
+ const clamp=t=>Math.max(0,Math.min(1,t))
+ function layer(w=W,h=H){
+  const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})
  }
- const drawMark=(to,m,alpha=1)=>{
-  if(alpha<=0)return
-  to.save();to.globalAlpha=m.opacity*alpha
-  to.translate(m.x,m.y);to.rotate(m.a)
-  to.drawImage(m.image,-m.image.width/2,-m.image.height/2)
-  to.restore()
+ function place(c,p,image,alpha=1,dy=0,angle=0){
+  c.save();c.translate(p.x,p.y+dy);c.rotate(p.a+angle);c.globalAlpha=alpha
+  c.drawImage(image,p.dx,p.dy);c.restore()
  }
- const drawSpecimen=(to,p,lift=0)=>{
-  const u=lift*lift
-  to.save();to.translate(p.x+u*14,p.y-u*22);to.rotate(p.a-u*.05);to.scale(1+u*.03,1+u*.03)
-  to.globalAlpha=1-u
-  to.shadowColor=`rgba(26,13,11,${.12+.14*lift})`;to.shadowBlur=4+16*lift;to.shadowOffsetY=2+10*lift
-  to.drawImage(p.image,p.dx,p.dy)
-  to.restore()
- }
- const drawWipe=(to,m,progress)=>{
-  if(progress<=0)return
-  to.save();to.globalAlpha=m.opacity
-  to.translate(m.x,m.y);to.rotate(m.a)
-  const w=m.image.width*Math.min(1,progress)
-  if(w>0)to.drawImage(m.image,0,0,w,m.image.height,-m.image.width/2,-m.image.height/2,w,m.image.height)
-  to.restore()
- }
- const drawType=(to,m,progress)=>{
-  if(progress<=0)return
-  const n=Math.floor(progress*m.cells),w=m.image.width*n/m.cells
-  if(w<=0)return
-  to.save();to.globalAlpha=m.opacity
-  to.translate(m.x,m.y);to.rotate(m.a)
-  to.drawImage(m.image,0,0,w,m.image.height,-m.image.width/2,-m.image.height/2,w,m.image.height)
-  to.restore()
- }
- const drawSpill=(to,s,progress)=>{
-  if(progress<=0)return
-  const k=.42+.58*(1-(1-Math.min(1,progress))**3)
-  to.save();to.globalAlpha=s.opacity*Math.min(1,progress*2)
-  to.translate(s.x,s.y);to.rotate(s.a);to.scale(k,k)
-  to.drawImage(s.image,-s.image.width/2,-s.image.height/2)
-  to.restore()
- }
- const drawMask=(to,p)=>{
-  to.save();to.translate(p.x,p.y);to.rotate(p.a);to.drawImage(p.mask,p.dx,p.dy);to.restore()
+ function mark(c,m,t){
+  const {image,kind}=m,w=image.width,h=image.height
+  c.save();c.translate(m.x,m.y);c.rotate(m.a)
+  if(m.extent)c.scale(m.extent/w,m.extent/h)
+  c.translate(-w/2,-h/2);c.globalAlpha=m.opacity
+  if(t<1){
+   if(kind==='ink'){
+    c.beginPath()
+    for(let i=0;i<96;i++){
+     const a=i*Math.PI/48
+     const radius=w*(.82*Math.pow(t,.68))*(1+.064*Math.sin(a*7+m.x)+.041*Math.sin(a*17+m.y))
+     c.lineTo(w/2+Math.cos(a)*radius,h/2+Math.sin(a)*radius)
+    }
+    c.closePath();c.clip();c.globalAlpha*=Math.min(1,t*1.55)
+   }else if(kind==='stamp'){
+    c.globalAlpha*=Math.min(1,t*5)
+   }else{
+    const width=kind==='type'?Math.floor(t*w/m.advance)*m.advance:t*w
+    c.beginPath();c.rect(0,0,width,h);c.clip()
+   }
+  }
+  c.drawImage(image,0,0);c.restore()
  }
  const setBusy=busy=>{
   for(const btn of tools){
@@ -465,140 +448,150 @@ function notebookIllustration(page,studio){
   }
  }
 
- const ARCH_NAMES=['Monumental Specimen','Macro Botanical','Diagonal Flow','Asymmetrical Clusters','Rising Botanical Rhythm','Botanical Enclosure','Framed Path','Scattered Field']
-
- const play=(data,quick)=>{
-  const ground=imageOf(data.base)
-  if(data.scenic){
-   const gctx=ground.getContext('2d')
-   if(data.sky)gctx.drawImage(imageOf(data.sky),0,0)
-   if(data.field)gctx.drawImage(imageOf(data.field),0,0)
+ const play=(job,quick)=>{
+  function plate(data){
+   const c=layer(data.width,data.height)
+   c.putImageData(data,0,0)
+   return c.canvas
   }
-  const flowers=(data.flowers||[]).map(p=>({...p,image:imageOf(p.image),mask:imageOf(p.mask)}))
-  const allMarks=(data.marks||[]).map(m=>({...m,image:imageOf(m.image)}))
-  const stains=allMarks.filter(m=>m.kind==='ink')
-  const marks=allMarks.filter(m=>m.kind!=='ink')
-  const family=ARCH_NAMES[data.f]||'Texas Bluebonnets'
-  const meta={scenic:!!data.scenic,surface:data.surface||'',family}
+  for(const k of ['base','sky','field'])job[k]=plate(job[k])
+  for(const p of job.flowers){p.image=plate(p.image);p.mask=plate(p.mask)}
+  const {flowers,marks,base,sky,field,f,kind,pace,order,lift}=job
+  const lines=marks.filter(m=>m.kind!=='ink'),drops=marks.filter(m=>m.kind==='ink')
+  const total=lines.reduce((v,m)=>v+m.beats,0)||1
+  const speed=quick?.46:1
+  const duration=Math.min(quick?2100:4600,Math.max(quick?1250:2900,lines.length*(kind==='stamp'?54:kind==='marker'?40:36)))*speed
+  const run=duration*(.75+.25*pace)
+  let cursor=0
+  for(const m of lines){
+   m.start=cursor;m.span=run*m.beats/total;cursor+=m.span
+  }
+  drops.forEach((m,i)=>{
+   m.start=run*(.74*i/Math.max(1,drops.length)+(lines.length?.08:0))
+   m.span=Math.min(run-m.start,run*.31)
+  })
+  function apply(target,m,t){
+   if(m.image instanceof ImageData)m.image=plate(m.image)
+   mark(target,m,t)
+   if(t===1){m.image.width=0;m.image=null}
+  }
+  dispose=()=>[base,sky,field,...flowers.flatMap(p=>[p.image,p.mask]),...marks.map(m=>m.image).filter(i=>i instanceof HTMLCanvasElement)].forEach(i=>i.width=0)
 
-  figure.dataset.ground=meta.scenic?'landscape':'paper'
-  figure.dataset.surface=meta.surface
-  figure.dataset.family=meta.family
-  figure.dataset.drawn='true'
+  const family=ARCH_NAMES[f]||'Texas Bluebonnets'
+  const meta={scenic:!!job.scenic,surface:job.surface||'',family}
+  Object.assign(figure.dataset,{
+   family,surface:job.surface||'',ground:job.scenic?'landscape':'paper',
+   palette:job.palette||'',treatment:kind||'',intensity:job.force,lift,story:job.story||'',drawn:'true'
+  })
+  canvas.setAttribute('aria-label',`${title}. ${family}. Pressed Texas wildflowers protect the painting beneath ${kind} marks.`)
   hasDrawn=true
   scheduleArrows()
 
-  resist.clearRect(0,0,W,H)
-  for(const p of flowers)drawMask(resist,p)
+  const specimens=layer(),ink=layer(),ground=base.getContext('2d'),scratch=layer(),resist=layer()
+  const count=flowers.length
+  const opening=(job.scenic?(quick?520:1180):(quick?240:460))
+  const preserve=opening+(quick?580+count*26:1280+count*52)*(.65+.35*pace)
+  const pause=quick?180:400
+  const reveal=(lift==='together'?(quick?680:1320):(quick?920:1880))*(.65+.35*pace)
 
-  censor.clearRect(0,0,W,H)
-  for(const s of stains)drawMark(censor,s)
-  for(const m of marks)drawMark(censor,m)
-  censor.globalCompositeOperation='destination-out'
-  censor.drawImage(resist.canvas,0,0)
-  censor.globalCompositeOperation='source-over'
+  figure.dataset.phase='preservation'
+  const start=performance.now(),calm=still.matches
+  let merged=false,landscapeReady=false,built=0,lifted=0,last=-100
 
-  const speed=quick?.36:1
-  const markSpan=m=>((m.kind==='type'?200:m.kind==='marker'?155:95)*Math.max(.5,m.beats||1))*speed
-  const markBudget=(data.kind==='stamp'?1900:data.kind==='marker'?2200:2600)*speed
-  const stainBudget=1350*speed
-  const markGap=Math.max(6,Math.min(52,markBudget/Math.max(1,marks.length)))
-  const stainGap=Math.max(14,Math.min(115,stainBudget/Math.max(1,stains.length)))
-  const markStart=stains.length?Math.max(110*speed,stainGap*stains.length*.42):0
-  let end=0
-  const stainTimes=stains.map((s,i)=>{const at=i*stainGap,span=360*speed;end=Math.max(end,at+span);return {s,at,span}})
-  const markTimes=marks.map((m,i)=>{const at=markStart+i*markGap,span=markSpan(m);end=Math.max(end,at+span);return {m,at,span}})
+  function draw(now){
+   if(now-last<15){frame=requestAnimationFrame(draw);return}
+   last=now
+   const elapsed=calm?Infinity:now-start
+   const t=clamp((elapsed-opening)/Math.max(1,preserve-opening))
+   const time=elapsed-preserve-pause
+   const settle=time-run
+   const v=clamp((settle-pause)/Math.max(1,reveal))
 
-  const showCensorship=t=>{
-   censor.clearRect(0,0,W,H)
-   for(const {s,at,span} of stainTimes){
-    if(t<=at)break
-    drawSpill(censor,s,(t-at)/span)
+   if(elapsed>=opening&&!landscapeReady){
+    ground.drawImage(sky,0,0);ground.drawImage(field,0,0);landscapeReady=true
    }
-   for(const {m,at,span} of markTimes){
-    if(t<=at)break
-    const p=Math.min(1,(t-at)/span)
-    if(m.kind==='type')drawType(censor,m,p)
-    else if(m.kind==='marker')drawWipe(censor,m,p)
-    else drawMark(censor,m,Math.min(1,p*3))
-   }
-   censor.globalCompositeOperation='destination-out'
-   censor.drawImage(resist.canvas,0,0)
-   censor.globalCompositeOperation='source-over'
-  }
-
-  const paintFinal=()=>{
-   offscreen.clearRect(0,0,W,H)
-   offscreen.drawImage(ground,0,0)
-   offscreen.drawImage(censor.canvas,0,0)
    ctx.clearRect(0,0,W,H)
-   ctx.drawImage(offscreen.canvas,0,0)
+   if(elapsed<opening){
+    ctx.globalAlpha=clamp(elapsed/(opening*.28));ctx.drawImage(ground.canvas,0,0)
+    const skyP=clamp(elapsed/(opening*.62))
+    if(skyP>0){
+     ctx.save();ctx.globalAlpha=skyP
+     ctx.beginPath();ctx.rect(0,0,W*clamp(skyP*1.25),H);ctx.clip()
+     ctx.drawImage(sky,0,0);ctx.restore()
+    }
+    const fieldP=clamp((elapsed/opening-.32)/.68)
+    if(fieldP>0){
+     ctx.save();ctx.globalAlpha=fieldP
+     ctx.beginPath();ctx.rect(0,H*(1-fieldP),W,H*fieldP);ctx.clip()
+     ctx.drawImage(field,0,0);ctx.restore()
+    }
+    ctx.globalAlpha=1
+    frame=requestAnimationFrame(draw);return
+   }
+   ctx.drawImage(ground.canvas,0,0)
+
+   const n=t*(count+1)
+   while(built<count&&built+2<=n){
+    const p=flowers[built++]
+    specimens.save();specimens.shadowColor='#472c2344';specimens.shadowBlur=3;specimens.shadowOffsetY=2
+    place(specimens,p,p.image,p.depth);specimens.restore()
+   }
+   for(const m of marks)if(m.image&&time>=m.start+m.span)apply(m.kind==='ink'?scratch:ink,m,1)
+   if(!merged&&settle>=0){
+    ink.globalCompositeOperation='destination-over';ink.drawImage(scratch.canvas,0,0)
+    ink.globalCompositeOperation='source-over';merged=true
+   }
+   if(!v){
+    figure.dataset.phase=time>=0?'interference':'preservation'
+    ctx.drawImage(specimens.canvas,0,0)
+    for(let i=built;i<Math.min(n,count);i++){
+     const p=flowers[i],a=clamp((n-i)/2)
+     place(ctx,p,p.image,p.depth*a,-22*(1-a),.08*(1-a))
+    }
+    if(!merged){
+     ctx.drawImage(scratch.canvas,0,0)
+     for(const m of drops)if(m.image&&time>m.start)apply(ctx,m,clamp((time-m.start)/m.span))
+    }
+    ctx.drawImage(ink.canvas,0,0)
+    for(const m of lines)if(m.image&&time>m.start)apply(ctx,m,clamp((time-m.start)/m.span))
+   }else{
+    figure.dataset.phase='revelation'
+    const span=lift==='together'?.74:Math.min(.42,.14+1/count)
+    const at=i=>clamp((v-(1-span)*i/Math.max(1,count-1))/span)
+    while(lifted<count&&at(lifted)>=.9999){
+     const p=flowers[order[lifted++]]
+     place(resist,p,p.mask)
+    }
+    scratch.clearRect(0,0,W,H)
+    for(let i=lifted;i<count;i++){
+     const p=flowers[order[i]],a=at(i)
+     if(a===0)place(ctx,p,p.image,p.depth)
+    }
+    scratch.drawImage(ink.canvas,0,0)
+    scratch.globalCompositeOperation='destination-out';scratch.drawImage(resist.canvas,0,0)
+    for(let i=lifted;i<count&&at(i)>0;i++){
+     const p=flowers[order[i]]
+     place(scratch,p,p.mask,clamp(at(i)*5))
+    }
+    scratch.globalCompositeOperation='source-over';ctx.drawImage(scratch.canvas,0,0)
+    for(let i=lifted;i<count&&at(i)>0;i++){
+     const p=flowers[order[i]],a=at(i)
+     place(ctx,p,p.image,p.depth*(1-a),-a*a*143,a*.17)
+    }
+   }
+   if(v<1){frame=requestAnimationFrame(draw);return}
    figure.dataset.phase='afterimage'
-   current={meta,seed:data.seed,url:canvas.toDataURL('image/png')}
-   setBusy(false)
+   current={meta,seed:job.seed,url:canvas.toDataURL('image/png')}
+   setBusy(false);dispose();dispose=null
+   for(const c of [specimens,ink,ground,scratch,resist])c.canvas.width=0
    if(onReadyCallback){const fn=onReadyCallback;onReadyCallback=null;fn(current)}
   }
-
-  if(still.matches){paintFinal();return}
-
-  const T={
-   place:(quick?240:640),
-   censor:Math.max(quick?380:880,end+140*speed),
-   hold:(quick?120:280),
-   lift:(quick?340:760)
-  }
-  const start=performance.now()
-  let lastPhase=''
-
-  const step=now=>{
-   let t=now-start
-   let phase='afterimage'
-   offscreen.clearRect(0,0,W,H)
-   offscreen.drawImage(ground,0,0)
-
-   if(t<T.place){
-    phase='placing'
-    const p=t/T.place
-    const n=Math.max(1,Math.ceil(p*flowers.length))
-    for(let i=0;i<n;i++){
-     const fp=Math.min(1,(p*flowers.length-i)*1.35)
-     drawSpecimen(offscreen,flowers[i],Math.max(0,1-fp))
-    }
-   }else if((t-=T.place)<T.censor){
-    phase='censoring'
-    showCensorship(t)
-    offscreen.drawImage(censor.canvas,0,0)
-    for(const f of flowers)drawSpecimen(offscreen,f,0)
-   }else if((t-=T.censor)<T.hold){
-    phase='holding'
-    showCensorship(end+999)
-    offscreen.drawImage(censor.canvas,0,0)
-    for(const f of flowers)drawSpecimen(offscreen,f,0)
-   }else if((t-=T.hold)<T.lift){
-    phase='lifting'
-    showCensorship(end+999)
-    offscreen.drawImage(censor.canvas,0,0)
-    const p=t/T.lift
-    for(let i=0;i<flowers.length;i++){
-     const fp=Math.max(0,Math.min(1,(p*1.45-i/Math.max(1,flowers.length)*.45)))
-     drawSpecimen(offscreen,flowers[i],fp)
-    }
-   }else{
-    showCensorship(end+999)
-    paintFinal()
-    return
-   }
-
-   if(phase!==lastPhase){lastPhase=phase;figure.dataset.phase=phase}
-   ctx.clearRect(0,0,W,H)
-   ctx.drawImage(offscreen.canvas,0,0)
-   frame=requestAnimationFrame(step)
-  }
-  frame=requestAnimationFrame(step)
+  frame=requestAnimationFrame(draw)
  }
 
  const runPrint=(tool=null,quick=false,cb=null)=>{
   cancelAnimationFrame(frame)
+  dispose?.();dispose=null
   worker?.terminate();worker=null
   onReadyCallback=cb
   const seed=nextAmericaPrint()
@@ -609,7 +602,7 @@ function notebookIllustration(page,studio){
   setBusy(true)
   worker=new Worker(url)
   worker.onmessage=({data})=>{worker.terminate();worker=null;play(data,quick)}
-  worker.onerror=e=>{console.error(e.message,e.lineno);setBusy(false);worker.terminate();worker=null}
+  worker.onerror=e=>{console.error(e.message,e.lineno);setBusy(false);worker.terminate();worker.terminate?.();worker=null}
   worker.postMessage({seed,phrases,tool:tool==='mix'?null:tool})
  }
 
@@ -1005,6 +998,7 @@ function notebookIllustration(page,studio){
  return ()=>{
   cancelAnimationFrame(frame)
   cancelAnimationFrame(arrowFrame)
+  dispose?.()
   worker?.terminate()
   URL.revokeObjectURL(url)
   closeTorn()

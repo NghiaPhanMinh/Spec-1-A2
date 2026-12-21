@@ -54,10 +54,10 @@ const plans={
  c:['Crossing state lines'],a:['Maternal health'],b:['Preventable deaths'],
  map:['Travel from Texas',1.04,[47,18,26,5],[75,9,41,6]],
  law:['Texas Health and Safety Code',2.318,[37,39,42,3],[44,24,77,3]],
- pay:['Annual earnings',1.19,[67,44,30,-3],[67,48,48,-4]],
- NM:['Dallas to Albuquerque',2.65,[33,47,30,-4],[34,42,50,-5]],
- KS:['Dallas to Wichita',2.65,[31,23,30,3],[32,19,50,2]],
- CO:['Dallas to Denver',2.65,[57,11,30,-3],[60,8,50,-3]]
+ pay:['Annual earnings',1.19,[67,45,30,-3],[67,48,48,-4]],
+ NM:['Dallas to Albuquerque',2.65,[32,38,30,-4],[34,37,50,-5]],
+ KS:['Dallas to Wichita',2.65,[30,26,30,3],[32,20,50,2]],
+ CO:['Dallas to Denver',2.65,[49,15,30,-3],[56,10,50,-3]]
 }
 let preparing
 function ready(){
@@ -75,13 +75,15 @@ function flagCard(){   // the flag painted for About (custom/world-map.js)
  movable(flag,flag)
  return flag
 }
-let bluebonnetUrl=null
-function pressedBluebonnetDataUrl(){
- if(bluebonnetUrl)return bluebonnetUrl
- // Uses the exact botanical Texas bluebonnet specimen renderer from custom/america/permission.js
- const W=420,H=760,c=document.createElement('canvas');c.width=W;c.height=H
+const bluebonnetUrls={}
+function pressedBluebonnetDataUrl(horizontal=false){
+ const key=horizontal?'h':'v'
+ if(bluebonnetUrls[key])return bluebonnetUrls[key]
+ // Renders the exact original watercolor Texas bluebonnet specimen from permission.js at high resolution
+ const W=horizontal?1380:560,H=horizontal?520:1120
+ const c=document.createElement('canvas');c.width=W;c.height=H
  const ctx=c.getContext('2d')
- let s=1702025
+ let s=horizontal?1702099:1702025
  const r=(a=1,b)=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;const v=((t^t>>>14)>>>0)/4294967296;return b===undefined?v*a:a+v*(b-a)}
  const pick=a=>a[Math.floor(r(a.length))],jitter=n=>(r()+r()-1)*n
  const {sin,PI:pi}=Math
@@ -114,8 +116,16 @@ function pressedBluebonnetDataUrl(){
   ctx.strokeStyle=hex(col,a);ctx.lineWidth=w;ctx.lineCap='round'
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
  }
- ctx.save();ctx.translate(W*.52,H*.24);ctx.scale(.68,.68);ctx.lineCap='round'
- const bend=-28,sway=22
+ ctx.save()
+ if(horizontal){
+  // Horizontal specimen facing left-to-right spanning the full width of the page (Image 5)
+  ctx.translate(W*.78,H*.50);ctx.rotate(pi/2-0.06);ctx.scale(1.18,1.18)
+ }else{
+  // Tall vertical specimen spanning ~2 blocks along the left edge (Image 4)
+  ctx.translate(W*.52,H*.22);ctx.scale(.98,.98)
+ }
+ ctx.lineCap='round'
+ const bend=horizontal?34:-28,sway=horizontal?-18:22
  const axis=y=>bend*sin(y/248)+sway*y/787+1.8*sin(y/26)
  function stalk(x,y,u,v,width,bow){
   let a=x,b=y
@@ -126,17 +136,17 @@ function pressedBluebonnetDataUrl(){
    a=X;b=Y
   }
  }
- for(let y=-135;y<760;y+=13){
-  const x=axis(y),u=axis(y+13),w=4.8+(y+150)*.005
+ for(let y=-140;y<820;y+=13){
+  const x=axis(y),u=axis(y+13),w=4.9+(y+150)*.005
   line(x,y,u,y+13,w,spruce,.96);line(x-1,y,u-1,y+13,w*.36,sage,.82)
  }
- for(let j=0;j<4;j++){
-  const y=300+j*370/4+jitter(20),side=j%2?1:-1,x=axis(y),u=x+side*r(52,110),v=y-r(44,104)
-  stalk(x,y,u,v,4.4,jitter(16))
+ for(let j=0;j<5;j++){
+  const y=275+j*440/5+jitter(20),side=j%2?1:-1,x=axis(y),u=x+side*r(55,118),v=y-r(46,108)
+  stalk(x,y,u,v,4.5,jitter(16))
   const n=6,theta=side*r(.68,1.45)
   for(let i=0;i<n;i++){
    ctx.save();ctx.translate(u,v);ctx.rotate(theta+(i-(n-1)/2)*.42+jitter(.1))
-   const l=r(78,136)*(1-.33*Math.abs(2*i/(n-1)-1)),w=l*r(.125,.16),k=jitter(w)
+   const l=r(82,144)*(1-.33*Math.abs(2*i/(n-1)-1)),w=l*r(.125,.16),k=jitter(w)
    wash([[0,0],[-w,-l*.53],[k-w*.78,-l*.82],[k,-l],[k+w,-l*.77],[w,-l*.45]],pick([moss,spruce,moss]),.52)
    wash([[0,0],[k,-l*.92],[k+w,-l*.69],[w*.68,-l*.41]],sage,.34)
    line(0,0,k,-l*.94,1.35,cream,.62)
@@ -159,9 +169,9 @@ function pressedBluebonnetDataUrl(){
   wash([[-5,5],[1,-6],[17,6],[8,14]],moss,.5)
   ctx.restore()
  }
- const tiers=10,length=316
+ const tiers=11,length=332
  for(let j=0;j<tiers;j++){
-  const t=j/(tiers-1),y=length*(.5-t**.79),size=(1.3-.96*t)*r(.92,1.06)
+  const t=j/(tiers-1),y=length*(.5-t**.79),size=(1.32-.96*t)*r(.92,1.06)
   for(const side of [1,-1]){
    if(j>0&&r()<.08)continue
    floret(axis(y),y+jitter(10),side,-side*r(.04,.54),size,t>.81)
@@ -169,7 +179,7 @@ function pressedBluebonnetDataUrl(){
   if(j%2===0)floret(axis(y)-10*size,y+8,1,-.08,size*.68,t>.8)
  }
  ctx.restore()
- return bluebonnetUrl=c.toDataURL('image/png')
+ return bluebonnetUrls[key]=c.toDataURL('image/png')
 }
 function markings(copy){
  const greetings=copy.querySelector('.set0')
@@ -180,20 +190,34 @@ function markings(copy){
  countryName.setAttribute('textLength','188')
  countryName.setAttribute('lengthAdjust','spacingAndGlyphs')
  greetings.prepend(arrival)
- // Pressed Texas bluebonnet (rendered with the original botanical specimen asset) on the upper-left beside "America"
  const article=copy.closest('article')
- if(article&&!article.querySelector('.america-bluebonnet')){
-  const stem=document.createElement('div')
-  stem.className='america-bluebonnet'
-  stem.setAttribute('aria-hidden','true')
+ // 1. Giant vertical pressed Texas bluebonnet (~2 blocks tall, peeking out from the left edge — Image 4)
+ if(article&&!article.querySelector('.america-bluebonnet-tall')){
+  const tall=document.createElement('div')
+  tall.className='america-bluebonnet america-bluebonnet-tall'
+  tall.setAttribute('aria-hidden','true')
   const img=new Image()
-  img.src=pressedBluebonnetDataUrl()
+  img.src=pressedBluebonnetDataUrl(false)
   img.alt=''
   img.draggable=false
   const strip=tape()
   strip.dataset.hue='1'
-  stem.append(img,strip)
-  article.prepend(stem)
+  tall.append(img,strip)
+  article.prepend(tall)
+ }
+ // 2. Giant horizontal pressed Texas bluebonnet spanning screen width, peeking out below paragraph 4 (Image 5)
+ if(article&&!article.querySelector('.america-bluebonnet-wide')){
+  const wide=document.createElement('div')
+  wide.className='america-bluebonnet america-bluebonnet-wide'
+  wide.setAttribute('aria-hidden','true')
+  const img=new Image()
+  img.src=pressedBluebonnetDataUrl(true)
+  img.alt=''
+  img.draggable=false
+  const strip=tape()
+  strip.dataset.hue='2'
+  wide.append(img,strip)
+  copy.after(wide)
  }
 }
 function margin(sheet,i){
