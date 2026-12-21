@@ -328,3 +328,14 @@ output{display:block;margin:10px 0;color:#ebd098}
 
 [data-page=america] .copy{margin-block:clamp(32px,5vw,84px) clamp(24px,3.6vw,64px)}
 [data-page=america] .copy .leaf:not(:first-child){margin-top:clamp(14px,2vw,32px)}
+
+/* America highlighter palette: layered bluebonnet shades (spring sky, periwinkle, dusty indigo,
+   cerulean, blue-teal, slate blue) + warm golden pollen accent, echoing the website palette. */
+[data-page=america] .copy .leaf:nth-child(1) mark.blue{--ink:rgb(112 182 235 / .52)}
+[data-page=america] .copy .leaf:nth-child(2) mark.plum{--ink:rgb(142 136 204 / .44)}
+[data-page=america] .copy .leaf:nth-child(2) mark.blue{--ink:rgb(92 138 196 / .46)}
+[data-page=america] .copy .leaf:nth-child(3) mark.blue{--ink:rgb(96 178 228 / .58)}
+[data-page=america] .copy .leaf:nth-child(3) mark.moss{--ink:rgb(102 172 182 / .58)}
+[data-page=america] .copy .leaf:nth-child(3) mark.plum{--ink:rgb(110 138 196 / .52)}
+[data-page=america] .copy .leaf:nth-child(4) mark.yellow{--ink:rgb(234 194 78 / .58)}
+[data-page=america] .copy .leaf:nth-child(4) mark.blue{--ink:rgb(104 176 232 / .50)}
