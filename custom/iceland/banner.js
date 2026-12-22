@@ -72,21 +72,22 @@ function icelandBanner(sheet) {
   const watch = new ResizeObserver(() => requestAnimationFrame(place));
   watch.observe(sheet); watch.observe(sign_); addEventListener('resize', place);
   const dialog = document.createElement('dialog');
-  dialog.className = 'ib-studio'; dialog.dataset.tab = 'words'; dialog.setAttribute('aria-label', 'make your banner');
+  // same frame as every other opened sheet (.viewer in style.css): the piece on the left, caption and Back on the right
+  dialog.className = 'viewer ib-studio'; dialog.dataset.tab = 'words'; dialog.setAttribute('aria-label', 'make your banner');
   dialog.innerHTML = `
-  <button id="ib-close" type="button" aria-label="close">×</button>
-  <div id="ib-left">
-    <section data-panel="paint"><h2>pick a paint</h2><div id="ib-paint"></div></section>
-    <section data-panel="paper"><h2>pick a paper</h2><div id="ib-paper"></div></section>
-  </div>
-  <div id="ib-mid"><div id="ib-easel"></div><section id="ib-drawbox" data-panel="drawing"><h2>add a drawing</h2><div id="ib-draw"></div></section></div>
-  <div id="ib-tabs"><button type="button" data-tab="words" aria-pressed="true">words</button><button type="button" data-tab="paint">paint</button><button type="button" data-tab="paper">paper</button><button type="button" data-tab="drawing">drawing</button></div>
-  <div id="ib-right">
-    <div class="ib-sheet" data-panel="words"><h2>pick words</h2><div id="ib-words"></div><input id="ib-own" maxlength="40" placeholder="write your own" aria-label="write your own words"></div>
+  <div class="stage"><div id="ib-easel"></div></div>
+  <div class="caption">
+    <h2>Iceland</h2>
+    <p class="which">Make your banner</p>
+    <div id="ib-tabs">${['words','paint','paper','drawing'].map((t,i) => `<button type="button" data-tab="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
+    <div data-panel="words"><div id="ib-words"></div><input id="ib-own" maxlength="40" placeholder="write your own" aria-label="write your own words"></div>
+    <div data-panel="paint"><div id="ib-paint"></div></div>
+    <div data-panel="paper"><div id="ib-paper"></div></div>
+    <div data-panel="drawing"><div id="ib-draw"></div></div>
+    <p class="ib-hint">Press “raise it” to hold it up on the page.</p>
     <button id="ib-raise" type="button">raise it</button>
-  </div>
-  <p class="ib-hint">pick paint, paper, drawing and words, then press “raise it”.</p>
-`;
+    <button id="ib-close" class="close" type="button" data-stroke>Back</button>
+  </div>`;
   document.body.append(dialog);
   let dead = false, running = null;
   const fonts = ["20px 'IM Fell English'", "italic 20px 'IM Fell English'", "20px 'Reenie Beanie'"].map(f => document.fonts.load(f).catch(() => {}));   // a font that fails must not stop the sign
@@ -208,13 +209,13 @@ const sketch = new P5(p => {
     return g;
   }
   function stick(g, x, y, w, h) {
-    g.noStroke(); g.fill('#74503D'); g.rect(x-w/2,y,w,h,w/3); g.stroke(71,44,35,130); g.strokeWeight(2); p.randomSeed(9);
+    g.stroke('#3A231C'); g.strokeWeight(4); g.fill('#74503D'); g.rect(x-w/2,y,w,h,w/3); g.stroke(71,44,35,130); g.strokeWeight(2); p.randomSeed(9);
     for (let i=0;i<5;i++) { const sx = x+p.random(-w*.35,w*.35); g.line(sx, y+p.random(h*.2), sx+p.random(-3,3), y+h-p.random(8,h*.3)); }
     g.noStroke();
   }
   // whole sign: pole, paper, painted words, tape
   function sign(g, sheet, words, pole) {
-    const c = g.drawingContext; stick(g, 360, 20+H-12, 34, pole);
+    const c = g.drawingContext; stick(g, 360, 20+H-60, 34, pole+48);
     c.shadowColor = 'rgba(71,35,30,.38)'; c.shadowBlur = 26*D; c.shadowOffsetX = 8*D; c.shadowOffsetY = 14*D;
     g.image(sheet,60,20,W,H); c.shadowColor = 'transparent';
     if (words) g.image(words,60,20,W,H);
