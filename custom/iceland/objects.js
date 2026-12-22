@@ -154,9 +154,17 @@ const iceland = (() => {
     c.putImageData(img, 0, 0);
     return marchShot = cv.toDataURL('image/jpeg', .86);
   }
+  // the page is slit at the four corners and the photo's corners are slipped under (no tape, no black corners)
+  const slits = () => `<svg class="slits" viewBox="0 0 668 870" aria-hidden="true">` +
+    [[76,0,0,76,1,1],[592,0,668,76,-1,1],[0,794,76,870,1,-1],[668,794,592,870,-1,-1]].map(([ax,ay,bx,by,nx,ny]) => {
+      const ux = Math.sign(bx - ax), uy = Math.sign(by - ay), e = 15, k = .707, mx = (ax + bx) / 2, my = (ay + by) / 2;
+      const p = [ax - ux * e, ay - uy * e], q = [bx + ux * e, by + uy * e];
+      const lens = (a, b) => `M${p} Q${mx + nx * k * a},${my + ny * k * a} ${q} Q${mx + nx * k * b},${my + ny * k * b} ${p}Z`;
+      return `<path d="${lens(30, 6)}" fill="#1a0d0b" opacity=".2"/><path d="${lens(10, -2)}" fill="#472C23" opacity=".85"/>` +
+        `<path d="M${p} Q${mx - nx * k * 8},${my - ny * k * 8} ${q}" fill="none" stroke="#FFFDF6" stroke-width="3.5" opacity=".9"/>`;
+    }).join('') + '</svg>';
   const marchPrint = () => `<figure class="ice-print">
-      <img class="frame" src="assets/kit/photo.webp" alt="" draggable="false">
-      <img class="shot" src="${march()}" alt="Boot prints in wet ground, all going the same way" draggable="false"></figure>`;
+      <div class="mount"><img class="shot" src="${march()}" alt="Boot prints in wet ground, all going the same way" draggable="false"></div>${slits()}</figure>`;
 
   // ---------- the clipping ----------
   // An uneven cut edge, as a clip-path in percentages so it holds at any size.
@@ -274,7 +282,7 @@ const iceland = (() => {
     if (id === 'ranking') { button.innerHTML = ranking.top; button.append(tape()); }
     if (id === 'route') { button.innerHTML = '<div class="map-paper">' + map() + '</div>'; route(button); button.append(tape()); }
     if (id === 'flyer') { button.innerHTML = flyer.front; button.append(tape()); }
-    if (id === 'march') { button.innerHTML = marchPrint(); button.append(tape()); }
+    if (id === 'march') { button.innerHTML = marchPrint(); }
   }
 
   // ---------- opened ----------
