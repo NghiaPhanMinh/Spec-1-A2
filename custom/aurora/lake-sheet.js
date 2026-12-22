@@ -82,9 +82,7 @@ function instantCamera() {
      <!-- the print, half out of the slot (it slides further when the shot is taken) -->
      <g class="print" filter="url(#cam-ink)">
       <rect x="112" y="214" width="196" height="104" rx="2" fill="#EFE6D8"/>
-      <rect x="124" y="226" width="172" height="72" fill="#2a1914"/>
-      <path d="M140 270 Q175 238 210 250 T284 240" fill="none" stroke="#9FAE84" stroke-width="7" stroke-linecap="round" opacity=".8"/>
-      <path d="M146 260 Q178 232 212 242 T280 230" fill="none" stroke="#734358" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+      <rect x="124" y="226" width="172" height="72" fill="#FBF8F1" stroke="#C9BDAB" stroke-width="1.5"/>
      </g>
      <g filter="url(#cam-ink)" stroke-linejoin="round" stroke-linecap="round">
       <!-- the viewfinder hump and the body -->
@@ -151,7 +149,7 @@ function lakeSheet(sheet, { onShot } = {}) {
     window.icelandSound?.open();
     if (!frame) {
       frame = document.createElement('iframe');
-      frame.src = 'custom/aurora/index.html?embed&v=10';
+      frame.src = 'custom/aurora/index.html?embed&v=11';
       frame.title = 'The aurora reflected in a lake at night';
       frame.style.cssText = 'border:0;width:100%;height:100%;display:block';
       holder.append(frame);
