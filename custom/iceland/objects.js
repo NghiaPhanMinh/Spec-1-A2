@@ -23,6 +23,7 @@ const iceland = (() => {
     statice:['Statistics Iceland · pay gap 2024','https://statice.is/publications/news-archive/social-affairs/unadjusted-gender-pay-gap-2024'],
     ap:['AP · “It isn’t.”','https://www.courthousenews.com/iceland-closes-gender-gap-but-violence-against-women-remains/']
   };
+  sources.speech = ['Kvennaár · the speech on Arnarhóll','https://kvennaar.is/raedur/marta-olof-jonsdottir-raeda-a-arnarholi/'];
   const foot = keys => '<footer>' + keys.map(k => `<a href="${sources[k][1]}" target="_blank" rel="noopener">${sources[k][0]} ↗</a>`).join(' ') + '</footer>';
 
   // A seeded random, so a print looks the same on the desk and when opened.
@@ -402,6 +403,26 @@ const iceland = (() => {
       exhibit.onclick = () => exhibit.classList.toggle('turned');
     }
   }
+  // The red quote paper turns over, like the flyer: behind it, the sentence as she said it.
+  function turn(dialog, copy) {
+    const exhibit = dialog.querySelector('.exhibit'), paper = getComputedStyle(copy);
+    dialog.classList.add('ice-view');
+    dialog.dataset.ice = 'quote';
+    const card = document.createElement('div'), back = document.createElement('div');
+    card.className = 'quote-turn';
+    back.className = 'quote-back';
+    back.innerHTML = `<div><p class="said" lang="is">„mætum þar til við þurfum ekki að mæta lengur“</p>
+      <p>said in Icelandic on Arnarhóll, 24 october 2025.</p>
+      <p>fifty years on, she asked why they still had to be there.</p></div>`;
+    for (const key of ['backgroundColor', 'backgroundImage', 'color', 'clipPath', 'borderRadius']) back.style[key] = paper[key];
+    card.append(copy, back);
+    exhibit.replaceChildren(card);
+    exhibit.onclick = () => exhibit.classList.toggle('turned');
+    const more = document.createElement('div');
+    more.className = 'more';
+    more.innerHTML = '<p>Press the paper to turn it over.</p>' + foot(['speech']);
+    dialog.querySelector('.caption .close').before(more);
+  }
   // Back to a plain picture: take off what show() put on.
   function reset(dialog) {
     if (!dialog.classList.contains('ice-view')) return;
@@ -423,5 +444,5 @@ const iceland = (() => {
     frame.tabIndex = -1;
     return frame;
   }
-  return { decorate, show, reset, lakeside };
+  return { decorate, show, turn, reset, lakeside };
 })();
