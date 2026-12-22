@@ -692,6 +692,7 @@ function collection(desk,country) {
   }
   const arrange=()=>{sheets.forEach((button,i)=>place(button,assets[i])); if(writing) write()};
   arrange();
+  desk.addEventListener('resettle',arrange);   // a sheet put back by hand (custom/iceland/objects.js)
   const observer=new ResizeObserver(arrange);
   observer.observe(desk);
   assets.forEach(a=>a.spot && observer.observe(a.spot));
