@@ -6,15 +6,18 @@ const TEAR = 'polygon(0.00% 5.82%,1.12% 4.65%,2.25% 3.28%,3.37% 2.45%,4.49% 2.22
 function icelandLake(main, country) {
   const figure = document.createElement('figure');
   figure.className = 'ice-lake';
+  // the camera is placed against the lake alone (.ice-scene), so it does not move as prints are added below (.ice-prints)
   figure.innerHTML = `
-    <button class="ice-window" type="button" aria-label="Open the lake at night: touch the aurora to move the light">
+    <div class="ice-scene"><button class="ice-window" type="button" aria-label="Open the lake at night: touch the aurora to move the light">
       <span class="ice-water"><iframe src="custom/aurora/index.html?embed&still&v=11" loading="lazy" tabindex="-1" aria-hidden="true"
         title="The aurora reflected in a lake at night"></iframe><span class="ice-blank"></span></span>
       <img class="ice-rim" src="assets/iceland/torn-window.webp" alt="">
     </button>
-    <button class="ice-camera" type="button" aria-label="Open the lake at night to take a shot of it">${camera('instant')}<span class="ice-cam-note">click to take a shot</span></button>`;
+    <button class="ice-camera" type="button" aria-label="Open the lake at night to take a shot of it">${camera('instant')}<span class="ice-cam-note">click to take a shot</span></button></div>
+    <div class="ice-prints"></div>`;
   figure.querySelector('.ice-water').style.clipPath = TEAR;
   main.insertBefore(figure, main.querySelector('.desk'));
+  const prints = figure.querySelector('.ice-prints');
   // the prints' frames: white or a soft pastel, picked at random; two in a row never alike
   const TINTS = ['#FBF8F1', '#F0D9D6', '#DCE2CD', '#E2D5E0', '#F3E7C4'];
   let tint = '';
@@ -26,19 +29,17 @@ function icelandLake(main, country) {
   // two blank prints wait under the tear; the first shot takes them away
   [0, 1].forEach(n => {
     const blank = document.createElement('figure');
-    blank.className = 'ice-shot blank slot-' + n;
+    blank.className = 'ice-shot blank';
     blank.setAttribute('aria-hidden', 'true');
     blank.innerHTML = '<span></span><figcaption>your shot</figcaption>';
     blank.style.setProperty('--r', [-4, 3][n] + 'deg');
     blank.style.setProperty('--frame', nextTint());
     blank.style.setProperty('--ink', nextInk());
-    figure.append(blank);
+    prints.append(blank);
   });
   const button = figure.querySelector('.ice-window'), cam = figure.querySelector('.ice-camera');
   // the shots taken in the opened lake: instant prints under the lake, the newest four
   const shots = [], viewer = shotViewer(), MAX = 4;
-  // rows of prints under the lake: on a wide page the first two shots share the row of the saved lakes
-  const rows = () => main.style.setProperty('--ice-rows', Math.max(1, Math.ceil(shots.length / 2)));
   function addShot(picture, seed) {
     const print = document.createElement('figure'), day = dayTaken();
     print.className = 'ice-shot new';
@@ -58,8 +59,7 @@ function icelandLake(main, country) {
     figure.querySelectorAll('.ice-shot.blank').forEach(el => el.remove());
     shots.push(print);
     if (shots.length > MAX) shots.shift().remove();
-    shots.forEach((el, i) => { el.classList.remove('slot-0', 'slot-1', 'slot-2', 'slot-3'); el.classList.add('slot-' + i); });
-    figure.append(print); rows();
+    prints.append(print);
   }
   const lake = lakeSheet(button, { onShot: addShot });
   // open the same lake that shows through the tear (custom/aurora/main.js: lakeApi.seed, begin)
@@ -84,11 +84,15 @@ function icelandLake(main, country) {
     pencilArrows(lead, [{ from: [x0 - l, y0 - t], to: [x1 - l, y1 - t], bow: .34 }], w, h);
   }));
   leadWatch.observe(cam); leadWatch.observe(note);
-  rows();
+  // the desk's papers lie on spots in the words above, and the desk itself comes after the lake: whenever either changes
+  // height (a font, the banner, a new print), lay the papers again
+  const desk = main.querySelector('.desk');
+  const settle = new ResizeObserver(() => requestAnimationFrame(() => desk?.dispatchEvent(new Event('resettle'))));
+  [main.querySelector('.copy'), figure].forEach(el => el && settle.observe(el));
   const sheet2025 = main.querySelector('.copy .spot.for-2')?.closest('.leaf');   // custom/iceland/banner.js
   const closeBanner = sheet2025 && typeof icelandBanner === 'function' ? icelandBanner(sheet2025) : null;
   const closeCard = typeof icelandPostcard === 'function' ? icelandPostcard(main, figure) : null;
-  return () => { closeCard?.(); closeBanner?.(); lake.remove(); viewer.remove(); figure.remove(); main.style.removeProperty('--ice-rows'); };
+  return () => { settle.disconnect(); closeCard?.(); closeBanner?.(); lake.remove(); viewer.remove(); figure.remove(); };
 }
 
 // A shot opened large, in the same viewer as the other papers: the print, its number, Back.

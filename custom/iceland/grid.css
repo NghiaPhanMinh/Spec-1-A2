@@ -1,0 +1,94 @@
+/* Iceland: one grid for the whole page. 12 columns on a computer, 8 on a tablet, 4 on a phone, in one frame at most 1120px
+   wide, centred. Every piece sits in real columns and takes real height, so nothing is placed by guesswork: the desk's papers
+   (publication.js: settle) are laid on the .spot boxes, which now hold their room in the flow. */
+[data-page=iceland] {--cols:12; --gap:24px; --frame:1120px; --rhythm:clamp(48px,7vw,96px)}
+[data-page=iceland] :is(.flag-heading, .copy) {box-sizing:border-box; width:100%; max-width:var(--frame); margin-inline:auto}
+[data-page=iceland] .flag-heading {column-gap:var(--gap)}
+[data-page=iceland] .flag-heading h1 {margin:0}
+[data-page=iceland] .copy {margin-block:clamp(32px,5vw,72px) 0}
+[data-page=iceland] .copy > .leaf {display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); gap:clamp(16px,2vw,28px) var(--gap);
+  align-items:center; width:100%; margin:0; min-height:0; --shift:0px}
+[data-page=iceland] .copy > .leaf + .leaf {margin-top:var(--rhythm)}
+[data-page=iceland] .copy > .leaf > .text {width:auto; margin:0; min-width:0}
+/* the places the desk's papers lie on: as wide as their columns, as tall as the paper itself */
+[data-page=iceland] .copy > .leaf > .spot {display:block; position:relative; inset:auto; width:100%; margin:0; align-self:center; justify-self:center}
+[data-page=iceland] .copy .spot.for-4 {aspect-ratio:.733; max-width:270px}   /* the 1975 flyer */
+[data-page=iceland] .copy .spot.for-6 {aspect-ratio:.768; max-width:270px}   /* the footprints */
+[data-page=iceland] .copy .spot.for-2 {aspect-ratio:1.252; max-width:500px}  /* the newspaper */
+[data-page=iceland] .copy .spot.for-3 {aspect-ratio:1.429; max-width:500px}  /* the route map */
+[data-page=iceland] .copy .spot.for-5 {aspect-ratio:2.725; margin-top:6%}    /* the red quote; the lace stands above it */
+/* the desk itself takes no room: its papers are all on their spots */
+[data-page=iceland] .desk {aspect-ratio:auto; height:0; margin:0 auto}
+
+/* the opening, and the stamp at the head */
+[data-page=iceland] .copy > .leaf:nth-child(1) > .text {grid-area:1/1/2/9}
+[data-page=iceland] .copy > .leaf > .ice-head-stamp {grid-area:1/10/2/13; width:100%; max-width:240px; margin:0; justify-self:center}
+/* 1975: flyer, footprints, words */
+[data-page=iceland] .copy .spot.for-4 {grid-area:1/1/2/4}
+[data-page=iceland] .copy .spot.for-6 {grid-area:1/4/2/7}
+[data-page=iceland] .copy > .leaf:nth-child(2) > .text {grid-area:1/7/2/13}
+/* 2025: words and banner on the left; its newspaper and map on the right */
+[data-page=iceland] .copy > .leaf:nth-child(3) > .text {grid-area:1/1/2/7}
+[data-page=iceland] .copy .spot.for-2 {grid-area:1/7/2/13}
+[data-page=iceland] .copy > .leaf > .ice-banner {grid-area:2/1/3/7}
+[data-page=iceland] .copy .spot.for-3 {grid-area:2/7/3/13}
+/* the quote, then the words by the lake */
+[data-page=iceland] .copy .spot.for-5 {grid-area:1/3/2/11}
+[data-page=iceland] .copy > .leaf:nth-child(4) > .text {grid-area:2/3/3/11; margin-top:var(--gap)}
+
+/* the sign and everything round it are one group, sized to stay inside their columns (the deco reaches .46 of the sign's
+   width to the left and 1.65 to the right) */
+[data-page=iceland] .copy .ice-banner {position:relative; width:min(44%,250px); margin:8px 0 28px !important; justify-self:center; translate:-13% 0; top:auto !important; left:auto !important}   /* banner.js places it by hand on a wide page: the grid does that now */
+[data-page=iceland] .ice-banner .ib-d-note {left:96%; top:0; width:54%; scale:1.22}
+[data-page=iceland] .ice-banner .ib-d-note path {display:inline}
+[data-page=iceland] .ice-banner .ib-d-flat {top:86%}
+
+/* the lake, its prints and the postcard: the same frame and the same side margins as the words above (article, style.css) */
+[data-page=iceland] .ice-lake {box-sizing:border-box; width:100%; max-width:calc(var(--frame) + 13vw); margin:var(--rhythm) auto 0; padding:0 5vw 0 8vw}
+[data-page=iceland] .ice-scene {width:83.333%; margin-inline:auto}
+[data-page=iceland] .ice-prints {width:83.333%; max-width:none}
+[data-page=iceland] .ice-postcard {width:min(70%,720px); margin:var(--rhythm) auto 40px}
+[data-page=iceland] .ice-pc-cap {text-wrap:balance}
+[data-page=iceland] .sheet.lined-note[aria-label*="e will show up"] p::after {font-size:max(13px,3.9cqi)}
+[data-page=iceland] .ice-camera {right:1%}
+[data-page=iceland] .ice-cam-note {right:4%}
+
+@media (max-width:1100px) {
+  [data-page=iceland] {--cols:8; --gap:20px}
+  [data-page=iceland] .copy > .leaf:nth-child(1) > .text {grid-area:1/1/2/7}
+  [data-page=iceland] .copy > .leaf > .ice-head-stamp {grid-area:1/7/2/9}
+  [data-page=iceland] .copy > .leaf:nth-child(2) > .text {grid-area:1/1/2/9}
+  [data-page=iceland] .copy .spot.for-4 {grid-area:2/1/3/5}
+  [data-page=iceland] .copy .spot.for-6 {grid-area:2/5/3/9}
+  [data-page=iceland] .copy > .leaf:nth-child(3) > .text {grid-area:1/1/2/9}
+  [data-page=iceland] .copy .spot.for-2 {grid-area:2/1/3/5}
+  [data-page=iceland] .copy .spot.for-3 {grid-area:2/5/3/9}
+  [data-page=iceland] .copy > .leaf > .ice-banner {grid-area:3/2/4/8}
+  [data-page=iceland] .copy .spot.for-5 {grid-area:1/2/2/8}
+  [data-page=iceland] .copy > .leaf:nth-child(4) > .text {grid-area:2/1/3/9}
+  [data-page=iceland] .ice-scene {width:100%}
+  [data-page=iceland] .ice-prints {width:100%; max-width:600px}
+}
+/* phone: the article's own side margins are 30px and 16px (style.css) */
+@media (max-width:760px) {
+  [data-page=iceland] .ice-lake {padding:0 16px 0 30px}
+}
+@media (max-width:600px) {
+  [data-page=iceland] {--cols:4; --gap:12px}
+  [data-page=iceland] .copy > .leaf > .text {grid-column:1/-1}
+  [data-page=iceland] .copy > .leaf:nth-child(1) > .text {grid-area:1/1/2/5}
+  [data-page=iceland] .copy > .leaf > .ice-head-stamp {grid-area:2/2/3/4}
+  [data-page=iceland] .copy > .leaf:nth-child(2) > .text {grid-area:1/1/2/5}
+  [data-page=iceland] .copy .spot.for-4 {grid-area:2/1/3/3}
+  [data-page=iceland] .copy .spot.for-6 {grid-area:2/3/3/5}
+  [data-page=iceland] .copy > .leaf:nth-child(3) > .text {grid-area:1/1/2/5}
+  [data-page=iceland] .copy .spot.for-2 {grid-area:2/1/3/5}
+  [data-page=iceland] .copy .spot.for-3 {grid-area:3/1/4/5}
+  [data-page=iceland] .copy > .leaf > .ice-banner {grid-area:4/1/5/5}
+  [data-page=iceland] .copy .spot.for-5 {grid-area:1/1/2/5}
+  [data-page=iceland] .copy > .leaf:nth-child(4) > .text {grid-area:2/1/3/5}
+  [data-page=iceland] .ice-lake {margin-top:calc(var(--rhythm) + 24px)}
+  [data-page=iceland] .ice-camera {top:74%; right:2%; width:90px}   /* mostly under the lake, not over it */
+  [data-page=iceland] .ice-prints {margin-top:48px}
+  [data-page=iceland] .ice-postcard {width:auto; min-width:0; margin-inline:30px 16px}
+}

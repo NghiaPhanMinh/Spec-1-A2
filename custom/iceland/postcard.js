@@ -142,16 +142,16 @@ function icelandPostcard(main, lakeFigure) {
     const headScene = other(5, -1); pick.dataset.scene = headScene;
     pick.innerHTML = stamp(headScene, other(SKIES.length, -1)).replaceAll('ice-st-', 'ice-hd-');   // its own ids: the card's stamp is hidden until opened
     head.replaceWith(pick);
-    // the postmark strikes the stamp's lower corner, high enough that the next sheet never lies over it
+    // the postmark strikes the stamp's top right corner: the year is top left and the name is at the foot, so it covers neither
     const mark = main.querySelector('.leaf .postmark'), leaf = pick.closest('.leaf');
     const strike = () => {
       if (!mark || !leaf?.isConnected) return;
-      mark.style.width = Math.min(pick.offsetWidth * 1.25, 300) + 'px';
-      const w = mark.offsetWidth, h = mark.offsetHeight, next = leaf.nextElementSibling;
-      const room = next ? next.offsetTop - leaf.offsetTop - 28 - w * .07 - h : Infinity;   // w*.07: the mark leans
-      mark.style.right = 'auto';
-      mark.style.left = Math.min(pick.offsetLeft + pick.offsetWidth - w * .4, leaf.offsetWidth - w + 8) + 'px';
-      mark.style.top = Math.min(pick.offsetTop + pick.offsetHeight - h * .6, room) + 'px';
+      const sw = pick.offsetWidth;
+      mark.style.width = Math.min(sw * .9, 220) + 'px';
+      const w = mark.offsetWidth, h = mark.offsetHeight;
+      mark.style.right = mark.style.bottom = 'auto';
+      mark.style.left = Math.min(pick.offsetLeft + sw - w * .55, leaf.offsetWidth - w + sw * .25) + 'px';
+      mark.style.top = pick.offsetTop - h * .42 + 'px';
     };
     const watch = new ResizeObserver(strike);
     [pick, leaf, mark].forEach(e => e && watch.observe(e));

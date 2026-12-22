@@ -91,16 +91,18 @@ function icelandScrapbook(main) {
       const r = t.getBoundingClientRect(), w = Math.max(70, p.w * m.width);
       p.el.style.width = w + 'px';
       const wide = p.el.offsetWidth || w;                        // a phone's rules may draw it wider than asked
-      p.el.style.left = Math.min(r.left - m.left + r.width * p.x - w / 2, Math.min(m.width, document.documentElement.clientWidth - m.left - 8) - wide) + 'px';   // never off the page
+      const floor = p.by === 'lake' ? (main.querySelector('.copy')?.getBoundingClientRect().left ?? m.left) - m.left - 6 : -Infinity;
+      p.el.style.left = Math.max(floor, Math.min(r.left - m.left + r.width * p.x - w / 2, Math.min(m.width, document.documentElement.clientWidth - m.left - 8) - wide)) + 'px';   // never off the page
       // washi straddles the paper's own top edge (the sheet leans, so its box is not its edge): half on the sheet, half off
       const tape = p.src.startsWith('washi'), lean = tape ? parseFloat(getComputedStyle(t).rotate) || 0 : 0;
       const edge = tape ? (r.height - t.offsetHeight * Math.cos(lean * Math.PI / 180)) / 2 + (p.x - .5) * t.offsetWidth * Math.sin(lean * Math.PI / 180) + 3 : 0;
-      p.el.style.top = (r.top - m.top + r.height * p.y + edge) + 'px';
+      const y = p.by === 'lake' && p.note && m.width <= 640 ? -.24 : p.y;
+      p.el.style.top = (r.top - m.top + r.height * y + edge) + 'px';
       p.el.style.rotate = p.turn + 'deg';
-      // a flower or a sprig never lies on words or on the camera: at a width where it would, it is left out
+      // a flower or a sprig never lies on words, on the camera or on a print: at a width where it would, it is left out
       if (/avens|cottongrass|sprig/.test(p.src)) {
         const b = p.el.getBoundingClientRect(), pad = 8;
-        const hit = [...main.querySelectorAll('.copy > .leaf .text, .desk > .sheet, .ice-camera, .ice-cam-note')].some(o => {
+        const hit = [...main.querySelectorAll('.copy > .leaf .text, .desk > .sheet, .ice-camera, .ice-cam-note, .ice-lake figure.ice-shot')].some(o => {
           const a = o.getBoundingClientRect();
           return a.width && b.left + pad < a.right && b.right - pad > a.left && b.top + pad < a.bottom && b.bottom - pad > a.top;
         });
@@ -112,5 +114,8 @@ function icelandScrapbook(main) {
   later(); document.fonts?.ready.then(later); addEventListener('resize', later);
   for (const t of [600, 1800, 4000]) setTimeout(later, t);   // the desk's papers settle after the words
   const watch = new ResizeObserver(later); watch.observe(main);
-  return () => { main.querySelector('.ice-lace')?.remove(); watch.disconnect(); removeEventListener('resize', later); layer.remove(); };
+  // a new shot lands where a sprig may be lying: look again when a print arrives or leaves
+  const prints = new MutationObserver(later), lakeFigure = main.querySelector('.ice-lake');
+  if (lakeFigure) prints.observe(lakeFigure, { childList: true, subtree: true });
+  return () => { main.querySelector('.ice-lace')?.remove(); watch.disconnect(); prints.disconnect(); removeEventListener('resize', later); layer.remove(); };
 }
