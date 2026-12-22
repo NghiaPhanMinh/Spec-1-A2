@@ -14,9 +14,9 @@ const cameraDefs = `
     <defs>
       <filter id="cam-ink" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
       <filter id="cam-tooth" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 .04  0 0 0 -1.4 .9" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gr"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gr"/></feMerge></filter>
-      <linearGradient id="cam-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFE6D8"/><stop offset=".45" stop-color="#DFD2C2"/><stop offset=".55" stop-color="#B49E7E"/><stop offset="1" stop-color="#E4D6BD"/></linearGradient>
-      <linearGradient id="cam-chrome2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFE6D8"/><stop offset=".5" stop-color="#A88E6E"/><stop offset="1" stop-color="#DFD2C2"/></linearGradient>
-      <pattern id="cam-leather" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#3a231c"/><circle cx="2" cy="2" r="1.5" fill="#2a1914"/><circle cx="5.5" cy="5" r="1.2" fill="#4a2e24"/></pattern>
+      <linearGradient id="cam-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFE6D8"/><stop offset=".45" stop-color="#DFD2C2"/><stop offset=".55" stop-color="#AE8F88"/><stop offset="1" stop-color="#E4D6BD"/></linearGradient>
+      <linearGradient id="cam-chrome2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFE6D8"/><stop offset=".5" stop-color="#AE8F88"/><stop offset="1" stop-color="#DFD2C2"/></linearGradient>
+      <pattern id="cam-leather" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#662A28"/><circle cx="2" cy="2" r="1.5" fill="#4f1f1e"/><circle cx="5.5" cy="5" r="1.2" fill="#4f1f1e"/></pattern>
       <filter id="cam-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
       <filter id="cam-soft2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
       <clipPath id="cam-lens"><circle cx="210" cy="158" r="55"/></clipPath>
