@@ -18,7 +18,7 @@ const icelandDeco = (() => {
     <path d="M52 32 C84 48 112 58 156 62" stroke="#FFF8EA" stroke-width="4" fill="none" opacity=".7"/>`);
   // the pin: aged paper under the rim, the fist in the woman sign from the placards, painted by hand
   const pin = svg('pin', '0 0 110 110', 2.6, `
-    <circle cx="55" cy="55" r="50" fill="#CAB277" stroke-width="1.6"/><circle cx="55" cy="55" r="45" fill="#EFE6D8" stroke="#946C52" stroke-width="1"/>
+    <circle cx="55" cy="55" r="50" fill="#9FAE84" stroke-width="1.6"/><circle cx="55" cy="55" r="45" fill="#EFE6D8" stroke="#946C52" stroke-width="1"/>
     <path d="M16 62 C20 90 50 104 76 92 C60 96 30 90 16 62 Z" fill="#CAB277" stroke="none" opacity=".55"/>
     <g fill="#823730" stroke="none">
       <path d="M55 13 C72 12 84 26 83 41 C84 57 71 69 55 68 C39 69 26 57 27 41 C26 25 39 13 55 13 Z M55 22 C44 22 35 30 36 41 C35 52 45 60 55 59 C66 60 75 51 74 40 C75 30 66 21 55 22 Z" fill-rule="evenodd"/>
@@ -40,7 +40,7 @@ const icelandDeco = (() => {
     <path d="M58 49 Q80 42 108 47" fill="none" stroke="#BE847F" stroke-width="3"/>
     <text x="80" y="119" text-anchor="middle" font-size="27" fill="#472C23" stroke="none" style="font-family:'Reenie Beanie',cursive">málning</text>`);
   const flat = svg('flat', '0 0 300 80', 1.5, `
-    <path d="M108 28 C150 28 170 34 200 33 L278 27 C298 26 298 54 278 53 L200 47 C170 46 150 52 108 52 Z" fill="#946C52"/>
+    <path d="M108 28 C150 28 170 34 200 33 L278 27 C298 26 298 54 278 53 L200 47 C170 46 150 52 108 52 Z" fill="#5F6A48"/>
     <circle cx="275" cy="40" r="6" fill="#EFE6D8"/>
     <rect x="72" y="14" width="40" height="52" rx="4" fill="url(#ib-flat-metal)"/><path d="M84 15V65M100 15V65" stroke-width="1" opacity=".6"/><circle cx="92" cy="24" r="2.4" fill="#472C23"/><circle cx="92" cy="56" r="2.4" fill="#472C23"/>
     <path d="M74 14 C52 12 30 15 8 13 L13 24 L6 32 L12 41 L5 50 L13 57 L8 67 C30 65 52 68 74 66 Z" fill="#CAB277"/>

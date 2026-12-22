@@ -61,20 +61,20 @@ function icelandScrapbook(main) {
   const pieces = [
     { src: 'pressed-avens', by: 0, x: .86, y: 1.3, w: .085, turn: 62 },           // Looking up: a pressed national flower laid across, under the text
     { src: 'washi-1', by: 1, x: .5, y: 0, w: .2, turn: -3 },                    // The gap: taped on, not clipped
-    { src: 'birch-leaf', by: 1, x: 1.0, y: .14, w: .08, turn: 18 },          // top corner, out of the ranking's way
+    { src: 'birch-leaf', file: 'birch-leaf-moss', by: 1, x: 1.0, y: .14, w: .08, turn: 18 },          // top corner, out of the ranking's way
     { src: 'washi-2', by: 2, x: .2, y: 0, w: .17, turn: 4 },                    // The lake
     { src: 'washi-1', by: 3, x: .6, y: 0, w: .18, turn: -2 },                  // The lake
     { src: 'stamp', by: 3, x: .99, y: .9, w: .085, turn: 7 },                 // on the lake sheet's corner, clear of the pieces beside it
     { src: 'ink-sprig', by: 'lake', x: .015, y: .5, w: .11, turn: -4 },         // climbing up beside the tear, as in the reference
     { src: 'ink-cottongrass', by: 'lake', x: .99, y: .66, w: .09, turn: 8 },
-    { src: 'kraft-doily', by: 'lake', x: .06, y: -.07, w: .15, turn: -6, note: 'touch the aurora.' },
-    { src: 'kraft-doily', by: 'head', x: .86, y: .55, w: .13, turn: 6, note: 'Reykjavík, October.', gap: true },
+    { src: 'kraft-doily', by: 'lake', x: .06, y: -.07, w: .15, turn: -6, note: 'touch the aurora.', file: 'kraft-doily-plum' },
+    { src: 'kraft-doily', by: 'head', x: .86, y: .55, w: .13, turn: 6, note: 'Reykjavík, October.', file: 'kraft-doily-rose', gap: true },
     { src: 'pressed-avens', by: 'head', x: .76, y: .2, w: .06, turn: -24, gap: true },
     { src: 'ink-sprig', by: 'lake', x: .78, y: 1.16, w: .08, turn: 62, gap: true },     // beside the saved prints, above the postcard
     { src: 'pressed-avens', by: 'lake', x: .9, y: 1.24, w: .07, turn: -18, gap: true }
   ].map(p => {
     const el = document.createElement('div'); el.className = 'piece piece-' + p.src + (p.gap ? ' piece-gap' : '');
-    el.innerHTML = `<img src="assets/iceland/kit/${p.src}.webp?v=2" alt="">` + (p.note ? `<span>${p.note}</span>` : '') + (p.src === 'stamp' ? icelandStamp : '');
+    el.innerHTML = `<img src="assets/iceland/kit/${p.file || p.src}.webp?v=2" alt="">` + (p.note ? `<span>${p.note}</span>` : '') + (p.src === 'stamp' ? icelandStamp : '');
     layer.append(el); return { ...p, el };
   });
   main.append(layer);

@@ -192,3 +192,7 @@
 
 /* the lace lies under the flowers, along the top edge of the quote paper, and leans with it */
 .ice-lace {position:absolute; left:0; bottom:calc(100% - 2px); width:100%; height:auto; rotate:180deg; pointer-events:none; filter:drop-shadow(0 -2px 2px rgb(26 13 11 / .28))}
+
+/* the sheets peeking out at the two sides: plum on this page, instead of tan and straw */
+[data-page=iceland] .loose i:nth-child(2) {--tone:#7E566A}
+[data-page=iceland] .loose i:nth-child(3) {--tone:#AE919E}
