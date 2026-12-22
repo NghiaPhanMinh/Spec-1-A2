@@ -4,13 +4,26 @@
    lake on this page; the border is cross-stitched with the eight-petalled rose (áttablaðarós). */
 function icelandPostcard(main, lakeFigure) {
   const ROSE = ['...#....#...','...##..##...','...######...','###.####.###','.###.##.###.','..###..###..','..###..###..','.###.##.###.','###.####.###','...######...','...##..##...','...#....#...'];
-  const C = { ground: '#505B3F', edge: '#2B1B14', cream: '#EFE6D8', gold: '#C3AD5D', rose: '#BE847F' };
+  const WAYS = [['#505B3F', '#C3AD5D', '#BE847F'], ['#734358', '#C3AD5D', '#9FAE84'], ['#4E5B76', '#DFD2C2', '#C3AD5D'], ['#472C23', '#CAB277', '#9FAE84'], ['#823730', '#C3AD5D', '#DFD2C2']];
+  // 12 by 12 motifs: the eight-petalled rose, a diamond star, a snow crystal, the mountain avens
+  const MOTIFS = [ROSE,
+    ['.....##.....','....####....','...##..##...','..##.##.##..','.##.####.##.','##.##..##.##','##.##..##.##','.##.####.##.','..##.##.##..','...##..##...','....####....','.....##.....'],
+    ['.....##.....','..#..##..#..','.###.##.###.','..########..','....####....','############','############','....####....','..########..','.###.##.###.','..#..##..#..','.....##.....'],
+    ['....####....','....####....','..#.####.#..','.###.##.###.','####....####','#####..#####','#####..#####','####....####','.###.##.###.','..#.####.#..','....####....','....####....']];
+  const C = { edge: '#2B1B14', cream: '#EFE6D8' };
+  let motif = MOTIFS[0], way = -1, shape = -1;
+  const other = (n, last) => { const i = Math.random() * (last < 0 ? n : n - 1) | 0; return last >= 0 && i >= last ? i + 1 : i; };   // any of n, but never the last one
+  function compose() {
+    way = other(WAYS.length, way); shape = other(MOTIFS.length, shape);
+    [C.ground, C.gold, C.rose] = WAYS[way]; motif = MOTIFS[shape];
+  }
+  compose();
   const ROWS = 18, P = 18;
   function knot(u, v) {                                 // the colour at u along a side, v rows in from the edge
     if (v === 0 || v === 17) return C.edge;
     if (v === 1 || v === 16) return u % 2 ? C.cream : C.ground;
     const x = u % P, y = v - 3;
-    if (x < 12 && y >= 0 && y < 12) return ROSE[y][x] === '#' ? (Math.abs(x - 5.5) < 2.6 && Math.abs(y - 5.5) < 2.6 ? C.gold : C.cream) : C.ground;
+    if (x < 12 && y >= 0 && y < 12) return motif[y][x] === '#' ? (Math.abs(x - 5.5) < 2.6 && Math.abs(y - 5.5) < 2.6 ? C.gold : C.cream) : C.ground;
     if (Math.abs(x - 14.5) + Math.abs(y - 5.5) <= 2) return C.rose;
     return C.ground;
   }
@@ -33,16 +46,33 @@ function icelandPostcard(main, lakeFigure) {
     [[0, 0], [W - band, 0], [W - band, H - band], [0, H - band]].forEach(([x, y]) => {
       for (let i = 0; i < ROWS; i++) for (let j = 0; j < ROWS; j++) {
         const edge = i === 0 || j === 0 || i === 17 || j === 17, a = i - 3, b = j - 3;
-        stitch(x + i * row, y + j * row, row, row, edge ? C.edge : a >= 0 && a < 12 && b >= 0 && b < 12 && ROSE[b][a] === '#' ? C.gold : C.ground);
+        stitch(x + i * row, y + j * row, row, row, edge ? C.edge : a >= 0 && a < 12 && b >= 0 && b < 12 && motif[b][a] === '#' ? C.gold : C.ground);
       }
     });
   }
   const bandFor = w => Math.round(Math.max(18, Math.min(44, w * .042)));
 
   // the stamps: the same perforated, hand-printed make as Afghanistan's, three skies over the same lake
-  const SKIES = [['#1A0D0B', '#734358', '#9FAE84'], ['#2B1B14', '#823730', '#C3AD5D'], ['#1A0D0B', '#505B3F', '#DFD2C2']];
-  function stamp(i = 0) {
-    const [top, low, light] = SKIES[i], holes = [];
+  const SKIES = [['#1A0D0B', '#734358', '#9FAE84'], ['#2B1B14', '#823730', '#C3AD5D'], ['#1A0D0B', '#505B3F', '#DFD2C2'], ['#1A0D0B', '#4E5B76', '#9FAE84'], ['#2B1B14', '#472C23', '#BE847F']];
+  // what is printed under the sky: the lake, the sea stacks, the mountain avens, the harbour, the march
+  function picture(scene, low, light, steps) {
+    if (scene === 0) return `<path d="M9 68 L25 52 L34 60 L48 45 L63 62 L73 55 L91 69 V74 H9Z" fill="#472C23"/>
+        <path d="M25 52 l5 4.4 -3.4 -.6 -1.8 2.2 -2 -2 -2.6 .8Z M48 45 l7 7.6 -4 -1.2 -2.4 3 -2.6 -3.2 -3.8 1.4Z M73 55 l6 4.6 -3.6 -.4 -2 2 -2.2 -2.4 -2.8 1Z" fill="#DFD2C2"/>
+        <rect x="9" y="73" width="82" height="11" fill="${low}"/>
+        <path d="M14 76 h20 M42 79 h27 M58 75 h24 M22 81 h16" stroke="${light}" stroke-width="1" stroke-opacity=".75" fill="none"/>
+        <path d="M9 85 C28 80 50 87 91 79 V99 H9Z" fill="#946C52"/>
+        ${steps}`;
+    const sea = `<rect x="9" y="72" width="82" height="27" fill="${low}"/><path d="M14 78 h22 M44 83 h30 M20 89 h18 M60 93 h20" stroke="${light}" stroke-width="1" stroke-opacity=".75" fill="none"/>`;
+    if (scene === 1) return sea + '<path d="M24 80 L28 46 L34 40 L39 52 L40 80Z M46 80 L49 58 L55 54 L58 80Z M68 80 L70 34 L76 30 L82 44 L83 80Z" fill="#2B1B14"/>';
+    if (scene === 2) return '<path d="M9 76 C30 66 62 84 91 70 V99 H9Z" fill="#505B3F"/><path d="M50 62 C48 76 54 86 50 99" stroke="#2B1B14" stroke-width="1.6" fill="none"/>' +
+      Array.from({ length: 8 }, (_, k) => `<ellipse cx="50" cy="47" rx="6" ry="13" transform="rotate(${k * 45} 50 60)" fill="#EFE6D8" stroke="#946C52" stroke-width=".7"/>`).join('') + '<circle cx="50" cy="60" r="6.5" fill="#C3AD5D"/>';
+    if (scene === 3) return sea + [[12, 58, '#823730'], [28, 52, '#DFD2C2'], [44, 60, '#CAB277'], [60, 50, '#734358'], [76, 57, '#946C52']].map(([x, y, col]) =>
+      `<path d="M${x} 74 V${y} L${x + 7} ${y - 9} L${x + 14} ${y} V74Z" fill="${col}"/><rect x="${x + 4}" y="${y + 4}" width="3" height="4" fill="#2B1B14"/><rect x="${x + 8}" y="${y + 4}" width="3" height="4" fill="#2B1B14"/>`).join('');
+    return '<path d="M9 62 C30 52 70 58 91 48 V99 H9Z" fill="#946C52"/>' + [[24, 90], [34, 82], [30, 70], [46, 88], [56, 78], [52, 66], [66, 86], [76, 74], [72, 62], [42, 72], [64, 68], [80, 90]].map(([x, y]) =>
+      `<g transform="translate(${x} ${y}) rotate(-62)" fill="#EFE6D8"><ellipse cx="1.5" rx="3.6" ry="2"/><circle cx="-3.8" r="1.5"/></g>`).join('');
+  }
+  function stamp(scene = 0, sky = 0) {
+    const i = scene + '-' + sky, [top, low, light] = SKIES[sky], holes = [];
     for (let k = 0; k <= 12; k++) holes.push([k * 100 / 12, 0], [k * 100 / 12, 124]);
     for (let k = 1; k < 15; k++) holes.push([0, k * 124 / 15], [100, k * 124 / 15]);
     const rays = Array.from({ length: 26 }, (_, k) => { const x = 11 + k * 3.1, y = 36 + Math.sin(k * .42) * 11; return `<path d="M${x} ${y} q1.4 ${-9 - (k * 7) % 11} .4 ${-15 - (k * 5) % 9}" stroke="${light}" stroke-width="1.7" stroke-opacity="${.28 + (k % 4) * .1}" fill="none"/>`; }).join('');
@@ -67,18 +97,13 @@ function icelandPostcard(main, lakeFigure) {
         <path d="M9 38 C24 24 38 50 55 34 S80 30 91 22" stroke="${light}" stroke-width="5" stroke-opacity=".55" fill="none"/>
         ${rays}
         ${[[16,18],[30,13],[47,21],[68,14],[84,40],[22,52],[58,50]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r=".6" fill="#EFE6D8"/>`).join('')}
-        <path d="M9 68 L25 52 L34 60 L48 45 L63 62 L73 55 L91 69 V74 H9Z" fill="#472C23"/>
-        <path d="M25 52 l5 4.4 -3.4 -.6 -1.8 2.2 -2 -2 -2.6 .8Z M48 45 l7 7.6 -4 -1.2 -2.4 3 -2.6 -3.2 -3.8 1.4Z M73 55 l6 4.6 -3.6 -.4 -2 2 -2.2 -2.4 -2.8 1Z" fill="#DFD2C2"/>
-        <rect x="9" y="73" width="82" height="11" fill="${low}"/>
-        <path d="M14 76 h20 M42 79 h27 M58 75 h24 M22 81 h16" stroke="${light}" stroke-width="1" stroke-opacity=".75" fill="none"/>
-        <path d="M9 85 C28 80 50 87 91 79 V99 H9Z" fill="#946C52"/>
-        ${steps}
+        ${picture(scene, low, light, steps)}
         <rect x="9" y="9" width="82" height="90" fill="url(#ice-st-hatch)" opacity=".18"/>
         <rect x="9" y="99" width="82" height="16" fill="#F3ECDF"/>
         <rect x="9" y="9" width="82" height="106" fill="none" stroke="#505B3F" stroke-width=".9"/>
       </g>
       <text x="50" y="111" text-anchor="middle" font-family="'Darker Grotesque', sans-serif" font-weight="800" font-size="11" letter-spacing="3" fill="#505B3F">ÍSLAND</text>
-      <text x="13" y="21" font-family="'Darker Grotesque', sans-serif" font-weight="800" font-size="10" fill="#EFE6D8">1975</text>
+      <text x="13" y="21" font-family="'Darker Grotesque', sans-serif" font-weight="800" font-size="10" fill="#EFE6D8">${['1975', '2025', '1975', '2025', '1975'][scene]}</text>
     </g></svg>`;
   }
   const postmark = n => postmarkSvg(n).replace('>KABUL<', '>REYKJAVÍK<').replace('>AFGHANISTAN<', '>ÍSLAND<');
@@ -95,6 +120,7 @@ function icelandPostcard(main, lakeFigure) {
     <p class="ice-pc-cap">A postcard from the lake. Press it to write on the back.</p>`;
   main.append(card);
 
+  const firstScene = other(5, -1), firstSky = other(SKIES.length, -1);   // the first card draws its stamp too
   const dialog = document.createElement('dialog');
   dialog.className = 'viewer studio paint-studio ice-studio';
   dialog.setAttribute('aria-label', 'A postcard from the lake');
@@ -109,7 +135,7 @@ function icelandPostcard(main, lakeFigure) {
             <textarea class="pc-message" aria-label="Your note" maxlength="600" placeholder="${NOTE}"></textarea>
             <p class="pc-place" aria-hidden="true">Lake in Iceland, at night · under the aurora</p>
             <div class="pc-address">
-              <div class="pc-stamp">${stamp()}</div>
+              <div class="pc-stamp">${stamp(firstScene, firstSky)}</div>
               <label class="pc-line pc-to"><span>To</span><input type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="someone far away"></label>
               <label class="pc-line pc-from"><span>From</span><input type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="your name"></label>
               <p class="pc-cta">${CTA.replace('\n', '<br>')}</p>
@@ -142,7 +168,7 @@ function icelandPostcard(main, lakeFigure) {
   const story = find('.pc-story'), word = find('.pc-word'), take = find('.take'), which = find('.which'), printed = find('.pc-place');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const wait = ms => new Promise(done => setTimeout(done, ms));
-  let flipped = false, busy = false, stamping = false, stampNow = 0, strikes = 0, tries = 0, timer = 0;
+  let flipped = false, busy = false, stamping = false, sceneNow = firstScene, skyNow = firstSky, strikes = 0, tries = 0, timer = 0;
 
   function frame(canvas) {
     const face = canvas.parentElement, W = face.offsetWidth, H = face.offsetHeight, dpr = Math.min(2, devicePixelRatio || 1);
@@ -294,7 +320,8 @@ function icelandPostcard(main, lakeFigure) {
   card.querySelector('button').onclick = () => { flip(false); dialog.showModal(); weave(); requestAnimationFrame(() => placeNotes(true)); if (!img.src) { tries = 0; which.textContent = 'The lake is being painted…'; fetchPicture(); } };
   find('.close').onclick = () => dialog.close();
   find('.new').onclick = () => {                 // another night on the lake, and another stamp
-    stampNow = (stampNow + 1) % SKIES.length; find('.pc-stamp').innerHTML = stamp(stampNow);
+    sceneNow = other(5, sceneNow); skyNow = other(SKIES.length, skyNow); find('.pc-stamp').innerHTML = stamp(sceneNow, skyNow);
+    compose(); weave();                              // and another border
     back.querySelectorAll('.pc-postmark').forEach(m => m.remove());
     flip(false);
     const api = lake()?.lakeApi;
