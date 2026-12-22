@@ -41,8 +41,8 @@ const articles = {
     "Fifty years later, ==~about 50,000 people== came back. I traced their history walk along the water, past the city lake, over a stream that now runs under the street, up to a hill by the sea. It is a short walk. Half a century on, they are still making it.",
     "==moss:Women are still paid less==, and ==moss:the ranking does not count violence against women==. A professor of gender studies was asked how Iceland became a paradise for women. Her answer stayed with me the whole way back: ==~“It isn’t.”==",
     "**The lake: your turn**",
-    "By night I was back at the water. The march had gone home. There were only footprints along the bank, and gaps in the light on the lake.",
-    "I could not touch the sky, but I could touch its reflection. Where my hand moved, the gaps closed, but only while I held them.",
-    "Equality feels like that to me now. It is within our power, and ==moss:someone has to keep holding it==."
+    "By night I was back at the water. The march had gone home. There were only footprints along the bank, and the aurora lying on the lake.",
+    "I could not touch the sky, but I could touch its reflection. Where my hand moved, the light moved with it.",
+    "Equality feels like that to me now. We cannot change everything, but some of it is within reach, and ==moss:we can still move it==."
   ]
 };

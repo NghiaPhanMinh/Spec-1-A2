@@ -79,8 +79,8 @@ const documents = {
   ],
   America:[],
   Iceland:[                                           // two lakes from custom/aurora/, saved as pictures (the living one is on the page, and the shots people take join them: custom/iceland/layout.js)
-    {image:'assets/iceland/1-aurora-4321.jpg', caption:'Lake no. 4321, saved from the lake below. The footprints on the bank are the march of 1975. The light stays on the water because someone walked.', width:24, height:13.9, rest:[27,40,-3], tapeHue:0},
-    {image:'assets/iceland/4-aurora-8080.jpg', caption:'Lake no. 8080. The same walk again in 2025. Open the lake below and touch the light: the gaps close while you hold them.', width:24, height:13.9, rest:[70,41,2], tapeHue:2},
+    {image:'assets/iceland/1-aurora-4321.jpg', caption:'Lake no. 4321, saved from the lake below. The footprints on the bank are the march of 1975. The light stays on the water because someone walked.', width:24, height:13.9, rest:[27,40,-3], tapeHue:0, gone:true},
+    {image:'assets/iceland/4-aurora-8080.jpg', caption:'Lake no. 8080. The same walk again in 2025. Open the lake below and touch the light: the gaps close while you hold them.', width:24, height:13.9, rest:[70,41,2], tapeHue:2, gone:true},
     // keepsakes made in code from the group's kit: custom/iceland/objects.js
     {ice:'ranking', width:15, height:12, rest:[27,25,-2]},
     {ice:'route', width:21, height:14.7, rest:[70,10,3]},
@@ -492,6 +492,7 @@ function collection(desk,country) {
       button.classList.add('has-image');
       button.append(canvas);
     } else if(asset.image) {
+      button.hidden=!!asset.gone;             // kept in the list, so the others keep their numbers
       const img=new Image();
       img.src=asset.image;
       img.alt='';
@@ -973,7 +974,7 @@ function countryPage(country) {
     if(picture==='spots') sheet.append(spotColumn(country,i));
     if(usa) america.margin(sheet,i);
     else if(!picture) sheet.classList.add('wide');            // no decoration: one long sheet across the page
-    else if(i===0) sheet.classList.add('bare');          // the opening text sits on the page itself
+    else if(i===0 && country.name!=='Iceland') sheet.classList.add('bare');   // the opening text sits on the page itself (Iceland's is on paper, like its other sheets)
     const pin=pinned[country.name]?.[i];
     if(picture==='kitchen' || picture==='spots' && i===0) sheet.classList.add('picture-left');   // the photo first, the text beside it
     if(picture && picture!=='spots') sheet.append(scrap(picture));
