@@ -113,7 +113,8 @@ function icelandPostcard(main, lakeFigure) {
   if (head) {
     const pick = document.createElement('span');
     pick.className = 'scrap stamp ice-head-stamp';
-    pick.innerHTML = stamp(other(5, -1), other(SKIES.length, -1)).replaceAll('ice-st-', 'ice-hd-');   // its own ids: the card's stamp is hidden until opened
+    const headScene = other(5, -1); pick.dataset.scene = headScene;
+    pick.innerHTML = stamp(headScene, other(SKIES.length, -1)).replaceAll('ice-st-', 'ice-hd-');   // its own ids: the card's stamp is hidden until opened
     head.replaceWith(pick);
     // the postmark strikes the stamp's lower corner, high enough that the next sheet never lies over it
     const mark = main.querySelector('.leaf .postmark'), leaf = pick.closest('.leaf');
@@ -142,6 +143,7 @@ function icelandPostcard(main, lakeFigure) {
     <p class="ice-pc-cap">A postcard from the lake. Press it to write on the back.</p>`;
   main.append(card);
 
+  window.icelandStamp = not => { const scene = other(5, not); return { scene, svg: stamp(scene, other(SKIES.length, -1)) }; };   // the page's stamps: custom/iceland/scrapbook.js
   const firstScene = other(5, -1), firstSky = other(SKIES.length, -1);   // the first card draws its stamp too
   const dialog = document.createElement('dialog');
   dialog.className = 'viewer studio paint-studio ice-studio';
