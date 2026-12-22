@@ -20,6 +20,7 @@ function setup() {
 function begin(seed) {
   if (lake) Aurora.remove(lake);
   seedNow = seed; lake = null; job = Aurora.paint(seed, $('layout').value);
+  if (rests) loop();   // a resting lake has stopped its draw loop: wake it to paint the new one
   $('seed').value = seed; history.replaceState(null, '', '#' + seed);
   $('status').textContent = 'painting…';
 }
