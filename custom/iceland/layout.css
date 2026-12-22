@@ -176,3 +176,15 @@
 @media (max-width:600px) {[data-page=iceland] .leaf.wide:has(.spot.for-5) {margin-top:calc(132% + 34% + 190px)}}
 
 @media (max-width:1100px) {.ice-scrap .piece-gap {display:none}}   /* those corners are only empty on a wide screen */
+
+/* 22/12: the page's colours (set C, the photo from B, the lake sheet from A). The clipping stays white. */
+[data-page=iceland] .leaf.wide:nth-child(3) {--tone:#D9BBA6}
+[data-page=iceland] .leaf.wide:nth-child(4) {--tone:#E0C3BA}
+[data-page=iceland] .copy mark:is(.blue,.moss) {--ink:rgb(80 91 63 / .32)}
+[data-page=iceland] .flyer-face.recto {background-color:#505B3F; color:#EFE6D8}
+[data-page=iceland] .flyer-face.recto :is(h3,.small,.pencil) {color:#EFE6D8}
+[data-page=iceland] .flyer-face.recto .mark {stroke:#EFE6D8}
+[data-page=iceland] .map-paper {background-color:#E3CBC4}
+[data-page=iceland] .ice-march .ice-print .shot {filter:sepia(1) hue-rotate(-40deg) saturate(.45) brightness(.9)}
+.sheet.lined-note[aria-label*="e will show up"] {background-color:#823730}
+.sheet.lined-note[aria-label*="e will show up"] p, .sheet.lined-note[aria-label*="e will show up"] p::after {color:#EFE6D8}
