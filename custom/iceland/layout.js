@@ -8,11 +8,11 @@ function icelandLake(main, country) {
   figure.className = 'ice-lake';
   figure.innerHTML = `
     <button class="ice-window" type="button" aria-label="Open the lake at night: touch the aurora to move and mend the light">
-      <span class="ice-water"><iframe src="custom/aurora/index.html?embed&still&v=8" loading="lazy" tabindex="-1" aria-hidden="true"
+      <span class="ice-water"><iframe src="custom/aurora/index.html?embed&still&v=9" loading="lazy" tabindex="-1" aria-hidden="true"
         title="The aurora reflected in a lake at night"></iframe></span>
       <img class="ice-rim" src="assets/iceland/torn-window.webp" alt="">
     </button>
-    <button class="ice-camera" type="button" aria-label="Open the lake at night to take a shot of it">${camera('instant')}</button>`;
+    <button class="ice-camera" type="button" aria-label="Open the lake at night to take a shot of it">${camera('instant')}<span class="ice-cam-note">click to take a shot</span></button>`;
   figure.querySelector('.ice-water').style.clipPath = TEAR;
   main.insertBefore(figure, main.querySelector('.desk'));
   // the two lakes saved before lie under the tear, as shots already taken (publication.js settles them there)
