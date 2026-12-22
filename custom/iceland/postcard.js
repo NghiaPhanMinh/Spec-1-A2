@@ -108,6 +108,28 @@ function icelandPostcard(main, lakeFigure) {
   }
   const postmark = n => postmarkSvg(n).replace('>KABUL<', '>REYKJAVÍK<').replace('>AFGHANISTAN<', '>ÍSLAND<');
 
+  // the stamp at the head of the page is one of the same set, a different pick on each visit
+  const head = main.querySelector('img.scrap.stamp');
+  if (head) {
+    const pick = document.createElement('span');
+    pick.className = 'scrap stamp ice-head-stamp';
+    pick.innerHTML = stamp(other(5, -1), other(SKIES.length, -1)).replaceAll('ice-st-', 'ice-hd-');   // its own ids: the card's stamp is hidden until opened
+    head.replaceWith(pick);
+    // the postmark strikes the stamp's lower corner, high enough that the next sheet never lies over it
+    const mark = main.querySelector('.leaf .postmark'), leaf = pick.closest('.leaf');
+    const strike = () => {
+      if (!mark || !leaf?.isConnected) return;
+      mark.style.width = Math.min(pick.offsetWidth * 1.25, 300) + 'px';
+      const w = mark.offsetWidth, h = mark.offsetHeight, next = leaf.nextElementSibling;
+      const room = next ? next.offsetTop - leaf.offsetTop - 28 - w * .07 - h : Infinity;   // w*.07: the mark leans
+      mark.style.right = 'auto';
+      mark.style.left = Math.min(pick.offsetLeft + pick.offsetWidth - w * .4, leaf.offsetWidth - w + 8) + 'px';
+      mark.style.top = Math.min(pick.offsetTop + pick.offsetHeight - h * .6, room) + 'px';
+    };
+    const watch = new ResizeObserver(strike);
+    [pick, leaf, mark].forEach(e => e && watch.observe(e));
+  }
+
   const NOTE = 'Write a few lines from this shore, for someone who should not have to walk alone…';
   const SPREAD = 'The lake stays lit only while someone is holding the light. Take a piece of this night and write on it to ' +
     'someone you care about: what you believe, what you have seen, what should not go unsaid. In 1975 the women of ' +
