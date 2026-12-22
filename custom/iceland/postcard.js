@@ -55,7 +55,7 @@ function icelandPostcard(main, lakeFigure) {
   // the stamps: the same perforated, hand-printed make as Afghanistan's, three skies over the same lake
   const SKIES = [['#1A0D0B', '#734358', '#9FAE84'], ['#2B1B14', '#823730', '#C3AD5D'], ['#1A0D0B', '#505B3F', '#DFD2C2'], ['#1A0D0B', '#4E5B76', '#9FAE84'], ['#2B1B14', '#472C23', '#BE847F']];
   // what is printed under the sky: the lake, the sea stacks, the mountain avens, the harbour, the march
-  function picture(scene, low, light, steps) {
+  function stampScene(scene, low, light, steps) {
     if (scene === 0) return `<path d="M9 68 L25 52 L34 60 L48 45 L63 62 L73 55 L91 69 V74 H9Z" fill="#472C23"/>
         <path d="M25 52 l5 4.4 -3.4 -.6 -1.8 2.2 -2 -2 -2.6 .8Z M48 45 l7 7.6 -4 -1.2 -2.4 3 -2.6 -3.2 -3.8 1.4Z M73 55 l6 4.6 -3.6 -.4 -2 2 -2.2 -2.4 -2.8 1Z" fill="#DFD2C2"/>
         <rect x="9" y="73" width="82" height="11" fill="${low}"/>
@@ -97,7 +97,7 @@ function icelandPostcard(main, lakeFigure) {
         <path d="M9 38 C24 24 38 50 55 34 S80 30 91 22" stroke="${light}" stroke-width="5" stroke-opacity=".55" fill="none"/>
         ${rays}
         ${[[16,18],[30,13],[47,21],[68,14],[84,40],[22,52],[58,50]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r=".6" fill="#EFE6D8"/>`).join('')}
-        ${picture(scene, low, light, steps)}
+        ${stampScene(scene, low, light, steps)}
         <rect x="9" y="9" width="82" height="90" fill="url(#ice-st-hatch)" opacity=".18"/>
         <rect x="9" y="99" width="82" height="16" fill="#F3ECDF"/>
         <rect x="9" y="9" width="82" height="106" fill="none" stroke="#505B3F" stroke-width=".9"/>
@@ -375,7 +375,7 @@ function icelandPostcard(main, lakeFigure) {
 
   // The back of the card, drawn again into a picture: the paper, its border, the writing, the stamp and
   // the postmark, where they lie on the card, at 2400 pixels across. Nothing but the card is in it.
-  async function picture() {
+  async function backPicture() {
     await document.fonts.ready;
     const W = back.offsetWidth, H = back.offsetHeight, S = 2400 / W, band = bandFor(front.offsetWidth);
     const canvas = document.createElement('canvas');
@@ -463,7 +463,42 @@ function icelandPostcard(main, lakeFigure) {
     await draw(stamp, stamp.querySelector('svg'), true);
     const mark = back.querySelector('.pc-postmark');
     if (mark) await draw(mark, mark.querySelector('svg'), false);
-    return new Promise(done => canvas.toBlob(done, 'image/png'));
+    return canvas;
+  }
+
+  // the picture side, as it lies on the card: the lake inside the same border
+  async function frontPicture() {
+    const W = back.offsetWidth, H = back.offsetHeight, S = 2400 / W;   // the same size as the writing side
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(W * S); canvas.height = Math.round(H * S);
+    const x = canvas.getContext('2d');
+    x.scale(S, S);
+    x.fillStyle = '#F2EADC'; x.fillRect(0, 0, W, H);
+    paint(x, W, H, bandFor(W));
+    const holder = find('.canvas');
+    let l = 0, t = 0, e = holder;
+    while (e && e !== front) { l += e.offsetLeft; t += e.offsetTop; e = e.offsetParent; }
+    const w = W - 2 * l, h = H - 2 * t;
+    if (!img.complete) await new Promise(done => img.addEventListener('load', done, { once: true }));
+    if (!img.naturalWidth) throw new Error('the lake is not painted yet');
+    const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    x.drawImage(img, (img.naturalWidth - w / k) / 2, (img.naturalHeight - h / k) / 2, w / k, h / k, l, t, w, h);
+    return canvas;
+  }
+
+  // both sides in one picture, the lake above the writing (side by side when the card stands upright)
+  async function picture() {
+    const rear = await backPicture(), face = await frontPicture();
+    const across = rear.height > rear.width, gap = Math.round(rear.width * (across ? .06 : .04)), pad = gap;
+    const c = document.createElement('canvas');
+    c.width = across ? face.width + rear.width + gap + pad * 2 : Math.max(face.width, rear.width) + pad * 2;
+    c.height = across ? Math.max(face.height, rear.height) + pad * 2 : face.height + rear.height + gap + pad * 2;
+    const x = c.getContext('2d');
+    x.fillStyle = '#E4DACB'; x.fillRect(0, 0, c.width, c.height);
+    const put = (side, l, t) => { x.save(); x.shadowColor = 'rgba(26,13,11,.28)'; x.shadowBlur = gap * .35; x.shadowOffsetY = gap * .12; x.drawImage(side, l, t); x.restore(); };
+    put(face, pad, pad);
+    if (across) put(rear, pad + face.width + gap, pad); else put(rear, pad, pad + face.height + gap);
+    return new Promise(done => c.toBlob(done, 'image/png'));
   }
 
   async function takePiece() {
@@ -471,7 +506,7 @@ function icelandPostcard(main, lakeFigure) {
     setBusy(true);
     const label = 'Take the piece', say = t => { take.textContent = t; };
     try {
-      if (!flipped) { flip(true); await wait(still.matches ? 0 : 950); }   // the back is what is struck and saved
+      if (!flipped) { flip(true); await wait(still.matches ? 0 : 950); }   // the back is what is struck; both sides are saved
       stamping = true; postcard.classList.add('stamping');
       say('Stamping…');
       await strike();
