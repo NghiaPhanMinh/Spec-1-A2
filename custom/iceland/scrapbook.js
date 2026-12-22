@@ -14,9 +14,15 @@ function icelandScrapbook(main) {
     { src: 'stamp', by: 3, x: .99, y: .9, w: .085, turn: 7 },                 // on the lake sheet's corner, clear of the pieces beside it
     { src: 'ink-sprig', by: 'lake', x: .015, y: .5, w: .11, turn: -4 },         // climbing up beside the tear, as in the reference
     { src: 'ink-cottongrass', by: 'lake', x: .99, y: .66, w: .09, turn: 8 },
-    { src: 'kraft-doily', by: 'lake', x: .06, y: -.07, w: .15, turn: -6, note: 'touch the aurora.' }
+    { src: 'kraft-doily', by: 'lake', x: .06, y: -.07, w: .15, turn: -6, note: 'touch the aurora.' },
+    { src: 'kraft-doily', by: 'head', x: .86, y: .55, w: .13, turn: 6, note: 'Reykjavík, October.', gap: true },
+    { src: 'pressed-avens', by: 'head', x: .76, y: .2, w: .06, turn: -24, gap: true },
+    { src: 'ink-cottongrass', by: 2, x: .42, y: 1.22, w: .1, turn: -10, gap: true },   // the empty corner left of the map
+    { src: 'pressed-avens', by: 2, x: .66, y: 1.42, w: .085, turn: 34, gap: true },
+    { src: 'ink-sprig', by: 'lake', x: .78, y: 1.16, w: .08, turn: 62, gap: true },     // beside the saved prints, above the postcard
+    { src: 'pressed-avens', by: 'lake', x: .9, y: 1.24, w: .07, turn: -18, gap: true }
   ].map(p => {
-    const el = document.createElement('div'); el.className = 'piece piece-' + p.src;
+    const el = document.createElement('div'); el.className = 'piece piece-' + p.src + (p.gap ? ' piece-gap' : '');
     el.innerHTML = `<img src="assets/iceland/kit/${p.src}.webp?v=2" alt="">` + (p.note ? `<span>${p.note}</span>` : '');
     layer.append(el); return { ...p, el };
   });
@@ -24,10 +30,11 @@ function icelandScrapbook(main) {
   function place() {
     const m = main.getBoundingClientRect(), leaves = [...main.querySelectorAll('.copy > .leaf .text')], lake = main.querySelector('.ice-window');
     for (const p of pieces) {
-      const t = p.by === 'lake' ? lake : leaves[p.by]; if (!t) continue;
+      const t = p.by === 'lake' ? lake : p.by === 'head' ? main.querySelector('.flag-heading') : leaves[p.by]; if (!t) continue;
       const r = t.getBoundingClientRect(), w = Math.max(70, p.w * m.width);
       p.el.style.width = w + 'px';
-      p.el.style.left = (r.left - m.left + r.width * p.x - w / 2) + 'px';
+      const wide = p.el.offsetWidth || w;                        // a phone's rules may draw it wider than asked
+      p.el.style.left = Math.min(r.left - m.left + r.width * p.x - w / 2, Math.min(m.width, document.documentElement.clientWidth - m.left - 8) - wide) + 'px';   // never off the page
       p.el.style.top = (r.top - m.top + r.height * p.y) + 'px';
       p.el.style.rotate = p.turn + 'deg';
     }
