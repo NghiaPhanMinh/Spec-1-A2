@@ -12,7 +12,7 @@ function icelandLake(main, country) {
         title="The aurora reflected in a lake at night"></iframe></span>
       <img class="ice-rim" src="assets/iceland/torn-window.webp" alt="">
     </button>
-    <button class="ice-camera" type="button" aria-label="Open the lake at night to take a shot of it">${camera('instant')}<span class="ice-cam-note">click to take a shot</span></button>`;
+    <button class="ice-camera" type="button" aria-label="Open the lake at night to take a shot of it">${camera('instant')}<span class="ice-cam-note">click to take a shot<svg class="ice-cam-arrow" viewBox="0 0 60 70" aria-hidden="true"><path d="M56 12C30 6 10 16 11 32s14 27 38 29M38 52l12 9-14 6"/></svg></span></button>`;
   figure.querySelector('.ice-water').style.clipPath = TEAR;
   main.insertBefore(figure, main.querySelector('.desk'));
   // the two lakes saved before lie under the tear, as shots already taken (publication.js settles them there)
