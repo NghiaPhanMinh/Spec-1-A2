@@ -9,3 +9,5 @@
 @media (max-width:600px) {.ice-studio .pc-stamp {width:86px}}
 .ice-studio .pc-cta {font-size:clamp(12px,.92vw,17px)}
 @media (max-width:600px) {.ice-studio .pc-cta {font-size:14px}}
+.ice-studio .pc-stamp {position:relative; left:12px; top:-16px}
+@media (max-width:600px) {.ice-studio .pc-stamp {left:6px; top:-4px}}
