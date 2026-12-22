@@ -1146,7 +1146,7 @@ const Aurora = (() => {
     at(9);
     c.globalAlpha = .9 * calm; c.drawImage(o.aur[0].elt, 0, 0);
     if (o.live) {
-      c.imageSmoothingQuality = 'high'; c.globalAlpha = .85; c.drawImage(o.small, 0, 0, W, H);      // the glow around the light
+      c.imageSmoothingQuality = 'low'; c.globalAlpha = .85; c.drawImage(o.small, 0, 0, W, H);      // the glow around the light
       c.globalAlpha = 1;
       for (let y = 0; y < H; y += STRIP) c.drawImage(o.live, 0, y, W, STRIP, bend(y, 1), y, W, STRIP);
     }
