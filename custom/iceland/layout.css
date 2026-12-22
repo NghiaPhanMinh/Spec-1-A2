@@ -199,3 +199,6 @@
 
 /* the postcard sits nearer the lake's saved prints */
 @media (min-width:1101px) {[data-page=iceland] .ice-postcard {margin-top:-60px}}
+
+/* no small titles on this page, as on the others; they stay in the text because a heading starts the next sheet */
+[data-page=iceland] .copy h2 {display:none}
