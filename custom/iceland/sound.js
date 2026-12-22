@@ -67,5 +67,42 @@ window.icelandSound = (() => {
     if (now - rippled < 550) return;
     rippled = now; play('ripple');
   }
-  return { open, close: stop, ripple, shutter: () => play('shutter') };
+  // wind and leaves are made here from filtered noise, so there is nothing to download
+  let noiseBuf = null, air = null, rustled = 0;
+  function hiss() {
+    if (noiseBuf) return noiseBuf;
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); let low = 0;
+    for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; low = .96 * low + .04 * w; d[i] = low * 3 + w * .12; }
+    return noiseBuf;
+  }
+  function wind(level, side = 0) {
+    if (!ctx || !loop) return;                                   // only while the lake is open
+    if (!air || air.mine !== loop) {
+      air?.s.stop();
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+      s.buffer = hiss(); s.loop = true; f.type = 'bandpass'; f.Q.value = .5; g.gain.value = 0;
+      s.connect(f).connect(g).connect(p).connect(ctx.destination); s.start(); air = { s, f, g, p, mine: loop };
+    }
+    const now = ctx.currentTime;
+    air.g.gain.setTargetAtTime(.012 + .2 * level * level, now, .25);
+    air.f.frequency.setTargetAtTime(320 + 520 * level, now, .3);
+    air.p.pan?.setTargetAtTime(-.6 * side, now, .3);
+  }
+  // dry leaves: a handful of tiny bright grains, never the same twice
+  function rustle() {
+    const now = performance.now();
+    if (now - rustled < 260 || !wake()) return;
+    rustled = now;
+    let at = ctx.currentTime;
+    for (let i = 0, n = 7 + Math.random() * 8; i < n; i++) {
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), len = .012 + Math.random() * .045;
+      s.buffer = hiss(); f.type = 'highpass'; f.frequency.value = 1800 + Math.random() * 3200;
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.12 + Math.random() * .3, at + .004); g.gain.exponentialRampToValueAtTime(.001, at + len);
+      s.connect(f).connect(g).connect(ctx.destination); s.start(at, Math.random() * 2.5, len + .02);
+      at += .008 + Math.random() * .035;
+    }
+  }
+  function close() { stop(); air?.s.stop(); air = null; }
+  return { open, close, ripple, rustle, wind, shutter: () => play('shutter') };
 })();
