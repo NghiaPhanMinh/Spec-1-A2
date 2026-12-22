@@ -57,8 +57,10 @@ function icelandLake(main, country) {
   };
   button.onclick = open; cam.onclick = open;
   rows();
+  const sheet2025 = main.querySelector('.copy .spot.for-2')?.closest('.leaf');   // custom/iceland/banner.js
+  const closeBanner = sheet2025 && typeof icelandBanner === 'function' ? icelandBanner(sheet2025) : null;
   const closeCard = typeof icelandPostcard === 'function' ? icelandPostcard(main, figure) : null;
-  return () => { closeCard?.(); lake.remove(); viewer.remove(); figure.remove(); main.style.removeProperty('--ice-rows'); main.style.removeProperty('--ice-rows-wide'); };
+  return () => { closeCard?.(); closeBanner?.(); lake.remove(); viewer.remove(); figure.remove(); main.style.removeProperty('--ice-rows'); main.style.removeProperty('--ice-rows-wide'); };
 }
 
 // A shot opened large, in the same viewer as the other papers: the print, its number, Back.

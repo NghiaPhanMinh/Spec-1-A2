@@ -27,8 +27,6 @@ function icelandScrapbook(main) {
     { src: 'kraft-doily', by: 'lake', x: .06, y: -.07, w: .15, turn: -6, note: 'touch the aurora.' },
     { src: 'kraft-doily', by: 'head', x: .86, y: .55, w: .13, turn: 6, note: 'Reykjavík, October.', gap: true },
     { src: 'pressed-avens', by: 'head', x: .76, y: .2, w: .06, turn: -24, gap: true },
-    { src: 'ink-cottongrass', by: 2, x: .42, y: 1.22, w: .1, turn: -10, gap: true },   // the empty corner left of the map
-    { src: 'pressed-avens', by: 2, x: .66, y: 1.42, w: .085, turn: 34, gap: true },
     { src: 'ink-sprig', by: 'lake', x: .78, y: 1.16, w: .08, turn: 62, gap: true },     // beside the saved prints, above the postcard
     { src: 'pressed-avens', by: 'lake', x: .9, y: 1.24, w: .07, turn: -18, gap: true }
   ].map(p => {
