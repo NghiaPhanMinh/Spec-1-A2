@@ -1,7 +1,15 @@
 /* "make your banner": custom/iceland/banner.js. On the page the sign lies still (nothing reacts until it is opened). */
-.ice-banner{display:block;position:relative;z-index:4;flex:0 0 auto;width:min(70%,280px);margin:14px auto 0;padding:0;border:0;background:none;cursor:zoom-in;rotate:2.5deg}
-.ice-banner img{display:block;width:100%}
-.ice-banner img:not([src]){aspect-ratio:720/640;visibility:hidden}
+.ice-banner{display:block;position:relative;z-index:4;flex:0 0 auto;width:min(54%,280px);margin:18px auto 34px;padding:0;border:0;background:none;cursor:zoom-in}
+.ice-banner .ib-sign{display:block;position:relative;width:100%;rotate:2.5deg}
+.ice-banner .ib-sign:not([src]){aspect-ratio:720/640;visibility:hidden}
+/* the desk things: placed by the sign's own box, so they shrink with it; they are decoration only */
+.ib-deco{position:absolute;inset:0;pointer-events:none}
+.ice-banner .ib-d{position:absolute;display:block;height:auto;overflow:visible;filter:drop-shadow(2px 5px 6px rgb(26 13 11 / .26))}
+.ice-banner .ib-d-horn{left:-46%;top:30%;width:52%;rotate:-10deg}
+.ice-banner .ib-d-pin{left:-10%;top:72%;width:23%;rotate:-12deg;z-index:1}
+.ice-banner .ib-d-tin{left:91%;top:46%;width:39%;rotate:3deg}
+.ice-banner .ib-d-flat{left:55%;top:86%;width:72%;rotate:-7deg;z-index:1}
+.ice-banner .ib-d-note{left:96%;top:0;width:54%;filter:none}
 .ice-banner.up{animation:ice-up .7s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes ice-up{from{translate:0 60px;rotate:-6deg;opacity:0}}
 @media (prefers-reduced-motion:reduce){.ice-banner.up{animation:none}}
@@ -58,5 +66,6 @@
 .ice-studio #ib-raise{order:3;margin:6px auto 0}
 .ice-studio .ib-hint{font-style:italic;order:4;font-size:16px}
 }
+@media (max-width:1100px){.ice-banner .ib-d-note{left:66%;top:-10%;width:56%}.ice-banner .ib-d-note path{display:none}}
 @media (min-width:1101px){.ice-banner{position:absolute;margin:0;width:min(21%,280px)}}
 @media (max-width:1100px){[data-page=iceland] .leaf.wide:has(>.ice-banner){flex-wrap:wrap}}

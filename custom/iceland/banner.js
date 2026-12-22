@@ -1,9 +1,62 @@
+// Things for making and carrying a banner, drawn for this page: a megaphone, a pin, a tin of paint and a flat brush.
+// Inked and toned like the desk things on the other country pages (wobbling edge, paper tooth, soft shade).
+const icelandDeco = (() => {
+  const svg = (cls, box, wobble, body) => { const id = 'ib-' + cls; return `<svg class="ib-d ib-d-${cls}" viewBox="${box}"><defs>
+    <filter id="${id}-ink" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="${wobble}"/></filter>
+    <filter id="${id}-tooth" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" values="0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 .04  0 0 0 -1.4 .9" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gr"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gr"/></feMerge></filter>
+    <linearGradient id="${id}-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#946C52"/><stop offset=".25" stop-color="#EFE6D8"/><stop offset=".6" stop-color="#CBBBA0"/><stop offset="1" stop-color="#74503D"/></linearGradient>
+    <linearGradient id="${id}-cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6EFE2"/><stop offset=".55" stop-color="#DFD2C2"/><stop offset="1" stop-color="#A98F6E"/></linearGradient>
+    </defs><g filter="url(#${id}-tooth)"><g filter="url(#${id}-ink)" stroke="#3a231c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${body}</g></g></svg>`; };
+
+  const horn = svg('horn', '0 0 220 160', 1.8, `
+    <path d="M128 88 L142 140 Q144 148 154 146 L164 144 Q171 142 169 134 L156 84 Z" fill="#472C23"/>
+    <path d="M147 100 Q128 112 141 126" fill="none" stroke-width="4"/>
+    <path d="M36 14 C70 36 120 54 164 56 L164 92 C120 94 70 112 36 140 Z" fill="url(#ib-horn-cream)"/>
+    <path d="M122 50 C132 52 142 54 150 55 L150 93 C142 93 132 95 122 97 Z" fill="#823730"/>
+    <ellipse cx="36" cy="77" rx="17" ry="64" fill="#823730"/><ellipse cx="37" cy="77" rx="10" ry="52" fill="#472C23"/><ellipse cx="40" cy="77" rx="4" ry="16" fill="#CAB277"/>
+    <rect x="163" y="52" width="22" height="44" rx="6" fill="url(#ib-horn-metal)"/><rect x="185" y="62" width="16" height="24" rx="5" fill="#472C23"/>
+    <path d="M52 32 C84 48 112 58 156 62" stroke="#FFF8EA" stroke-width="4" fill="none" opacity=".7"/>`);
+  // the pin: aged paper under the rim, the fist in the woman sign from the placards, painted by hand
+  const pin = svg('pin', '0 0 110 110', 2.6, `
+    <circle cx="55" cy="55" r="50" fill="#CAB277" stroke-width="1.6"/><circle cx="55" cy="55" r="45" fill="#EFE6D8" stroke="#946C52" stroke-width="1"/>
+    <path d="M16 62 C20 90 50 104 76 92 C60 96 30 90 16 62 Z" fill="#CAB277" stroke="none" opacity=".55"/>
+    <g fill="#823730" stroke="none">
+      <path d="M55 13 C72 12 84 26 83 41 C84 57 71 69 55 68 C39 69 26 57 27 41 C26 25 39 13 55 13 Z M55 22 C44 22 35 30 36 41 C35 52 45 60 55 59 C66 60 75 51 74 40 C75 30 66 21 55 22 Z" fill-rule="evenodd"/>
+      <path d="M50 64 L60 65 L59 96 L51 95 Z M39 76 L72 77 L71 86 L40 85 Z"/>
+      <path d="M43 30 q4 -5 8 0 l0 9 -8 0 Z M51 27 q4 -5 8 0 l0 12 -8 0 Z M59 28 q4 -5 8 0 l0 11 -8 0 Z M66 33 q4 -3 6 1 l-1 10 -5 0 Z"/>
+      <path d="M43 40 L71 40 Q73 48 65 52 L64 61 L47 61 L47 51 Q41 47 43 40 Z"/>
+    </g>
+    <path d="M42 45 Q52 42 62 45" fill="none" stroke="#EFE6D8" stroke-width="2.6"/>
+    <path d="M51 31 V39 M59 31 V39" fill="none" stroke="#EFE6D8" stroke-width="1.4"/>
+    <path d="M18 40 Q27 17 50 11" fill="none" stroke="#FFF8EA" stroke-width="4" opacity=".6"/>`);
+  const tin = svg('tin', '0 0 170 170', 1.8, `
+    <path d="M10 152 C6 138 30 134 50 142 C66 148 62 164 40 164 C22 164 13 161 10 152 Z" fill="#823730" stroke="none"/><circle cx="72" cy="160" r="3.5" fill="#823730" stroke="none"/>
+    <path d="M36 52 C18 -4 142 -4 134 52" fill="none" stroke="#74503D" stroke-width="3"/>
+    <path d="M34 52 L34 142 C34 162 136 162 136 142 L136 52 Z" fill="url(#ib-tin-metal)"/>
+    <path d="M34 66 C54 82 116 82 136 66 M34 134 C54 150 116 150 136 134" fill="none" stroke-width="1.2" opacity=".6"/>
+    <path d="M36 85 C60 98 110 98 134 85 L134 122 C110 135 60 135 36 122 Z" fill="#EFE6D8" stroke-width="1.2"/>
+    <ellipse cx="85" cy="52" rx="51" ry="17" fill="url(#ib-tin-metal)"/><ellipse cx="85" cy="52" rx="44" ry="12" fill="#823730"/>
+    <path d="M94 63 C106 65 118 61 126 58 L126 96 C126 108 114 108 113 97 L111 78 C110 72 106 72 105 78 L104 84 C103 92 95 92 95 84 Z" fill="#823730" stroke="none"/>
+    <path d="M58 49 Q80 42 108 47" fill="none" stroke="#BE847F" stroke-width="3"/>
+    <text x="80" y="119" text-anchor="middle" font-size="27" fill="#472C23" stroke="none" style="font-family:'Reenie Beanie',cursive">málning</text>`);
+  const flat = svg('flat', '0 0 300 80', 1.5, `
+    <path d="M108 28 C150 28 170 34 200 33 L278 27 C298 26 298 54 278 53 L200 47 C170 46 150 52 108 52 Z" fill="#946C52"/>
+    <circle cx="275" cy="40" r="6" fill="#EFE6D8"/>
+    <rect x="72" y="14" width="40" height="52" rx="4" fill="url(#ib-flat-metal)"/><path d="M84 15V65M100 15V65" stroke-width="1" opacity=".6"/><circle cx="92" cy="24" r="2.4" fill="#472C23"/><circle cx="92" cy="56" r="2.4" fill="#472C23"/>
+    <path d="M74 14 C52 12 30 15 8 13 L13 24 L6 32 L12 41 L5 50 L13 57 L8 67 C30 65 52 68 74 66 Z" fill="#CAB277"/>
+    <path d="M36 14 C40 30 30 44 38 66 C24 65 16 66 8 67 L13 57 L5 50 L12 41 L6 32 L13 24 L8 13 C18 15 28 13 36 14 Z" fill="#823730" stroke="none"/>
+    <path d="M70 24 H40 M70 34 H34 M70 46 H38 M70 57 H42" fill="none" stroke="#74503D" stroke-width="1" opacity=".7"/>
+    <path d="M118 33 C150 34 172 39 270 32" fill="none" stroke="#FFF8EA" stroke-width="2.4" opacity=".55"/>`);
+  const note = `<svg class="ib-d ib-d-note" viewBox="0 0 170 92"><text x="62" y="28" font-size="29" fill="#734358" style="font-family:'Reenie Beanie',cursive">press to paint it.</text>
+    <path d="M70 40 C62 62 42 72 10 70 M24 60 L9 70 L23 80" fill="none" stroke="#734358" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return horn + pin + tin + flat + note;
+})();
 // Iceland: "make your banner", under "2025: still walking". A blank sign lies on the page; pressed, it opens to be painted.
 // Words and drawings come from the 1975 placards (kvennasogusafn.is and a photo of Lækjartorg). layout.js calls icelandBanner().
 function icelandBanner(sheet) {
   const SERIF = 'IM Fell English', NOTE = 'Reenie Beanie';
   const sign_ = document.createElement('button');
-  sign_.type = 'button'; sign_.className = 'ice-banner'; sign_.setAttribute('aria-label', 'make your banner'); sign_.innerHTML = '<img alt="">';
+  sign_.type = 'button'; sign_.className = 'ice-banner'; sign_.setAttribute('aria-label', 'make your banner'); sign_.innerHTML = '<img class="ib-sign" alt=""><span class="ib-deco" aria-hidden="true">' + icelandDeco + '</span>';
   sheet.append(sign_);
   // wide page: in the empty corner under the sheet, left of the map; narrower: in flow under it, before the ranking and map
   const wide = matchMedia('(min-width: 1101px)');
@@ -202,7 +255,7 @@ const sketch = new P5(p => {
       const blank = paperSheet('#F6EFE2','torn'); sign(g, blank, null, CH-20-H);
       g.textFont(NOTE); g.textAlign(p.CENTER,p.CENTER); g.textSize(78); g.fill('#472C23'); g.text('make your banner.', 360, 248); kill(blank);
     }
-    sign_.querySelector('img').src = g.elt.toDataURL(); kill(g);
+    sign_.querySelector('.ib-sign').src = g.elt.toDataURL(); kill(g);
     sign_.setAttribute('aria-label', S.raised ? 'your banner – press to change it' : 'make your banner');
   }
   function open() { dialog.showModal(); p.redraw(); sync(); }
