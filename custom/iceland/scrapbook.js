@@ -12,7 +12,50 @@ const icelandStamp = `<svg viewBox="0 0 340 400" style="position:absolute;inset:
     <path d="M160 196C158 224 162 254 160 284M123 242C146 239 174 243 198 240"/></g>
   <text x="160" y="368" text-anchor="middle" font-size="34" letter-spacing="2" fill="#823730" style="font-family:var(--title)">24 · 10 · 1975</text>
   <g fill="none" stroke="#472C23" stroke-width="3" opacity=".6"><circle cx="276" cy="300" r="56"/><circle cx="276" cy="300" r="45"/><path d="M96 296q20-9 40 0t40 0t40 0M96 312q20-9 40 0t40 0t40 0"/></g></svg>`;
+// A knitted-lace edge in natural-wool cream with plum stripes, laid along the top of the red quote paper.
+function icelandLace() {
+  const U = 72, H = 66, n = 10, S = 2, W = n * U;
+  const c = document.createElement('canvas'); c.className = 'ice-lace'; c.width = W * S; c.height = H * S; c.setAttribute('aria-hidden', 'true');
+  const g = c.getContext('2d'); g.scale(S, S);
+  const wave = (x, a) => a * Math.cos(2 * Math.PI * (x / U - .5));
+  const strip = (y0, y1, a0, a1, fill) => {
+    g.beginPath();
+    for (let x = 0; x <= W; x += 2) g.lineTo(x, y0 + wave(x, a0));
+    for (let x = W; x >= 0; x -= 2) g.lineTo(x, y1 + wave(x, a1));
+    g.fillStyle = fill; g.fill();
+  };
+  const oval = (x, y, rx, ry, turn = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, turn, 0, 7); g.fill(); };
+  strip(0, 55, 0, 7, '#D0C2BC');
+  for (let i = 0; i < n * 8; i++) { const x = (i + .5) * U / 8; oval(x, 55 + wave(x, 7), 4.6, 3.5); }
+  g.globalCompositeOperation = 'source-atop';
+  strip(0, 8, 0, 0, '#734358'); strip(19, 26, 1, 2, '#AD928E'); strip(46, 53, 5, 6, '#734358');
+  g.strokeStyle = 'rgb(246 238 226 / .5)'; g.lineWidth = .6;
+  for (let x = 0; x < W; x += 4.5) for (let j = -3; j < 22; j++) {
+    const y = j * 3.6 + wave(x, 7 * Math.max(0, j * 3.6) / 55);
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2.2, y + 3); g.lineTo(x + 4.4, y); g.stroke();
+  }
+  g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000';
+  for (let i = 0; i < n * 12; i++) { const x = (i + .5) * U / 12; oval(x, 13.5 + wave(x, .5), 1.9, 2.3); oval(x, 42 + wave(x, 4.4), 2, 2.5); }
+  for (let i = 0; i < n; i++) {
+    const x = (i + .5) * U;
+    for (let k = -3; k < 4; k++) oval(x + k * 8, 33 + wave(x + k * 8, 3), 1.8, 5.4 - Math.abs(k) * .5, -k * .2);
+    for (const k of [-1, 1]) oval(x + k * (U / 2 - 1), 33 + wave(x + k * U / 2, 3), 2.3, 2.3);
+  }
+  return c;
+}
+// Highlighter strokes as on the Vietnam page, drawn afresh on each visit, in pink, blue, green and lilac.
+function icelandInks(main) {
+  if (typeof genInk !== 'function') return;
+  const inks = ['236%20150%20160', '128%20186%20222', '160%20196%20120', '196%20160%20210'];
+  let last = -1;
+  for (const mark of main.querySelectorAll('.copy mark')) {
+    let i = Math.floor(Math.random() * inks.length); if (i === last) i = (i + 1) % inks.length; last = i;
+    let stroke; do stroke = genInk(); while (!stroke.includes(inks[i]));
+    mark.className = 'gen'; mark.style.backgroundImage = stroke;
+  }
+}
 function icelandScrapbook(main) {
+  icelandInks(main);
   const layer = document.createElement('div');
   layer.className = 'ice-scrap'; layer.setAttribute('aria-hidden', 'true');
   const pieces = [
@@ -35,7 +78,12 @@ function icelandScrapbook(main) {
     layer.append(el); return { ...p, el };
   });
   main.append(layer);
+  // the small stamp is another of the postcard's stamps on each visit, never the picture the head stamp shows
+  const small = layer.querySelector('.piece-stamp');
+  if (small && window.icelandStamp) small.innerHTML = window.icelandStamp(Number(main.querySelector('.ice-head-stamp')?.dataset.scene ?? -1)).svg.replaceAll('ice-st-', 'ice-sm-');
   function place() {
+    const quote = main.querySelector('.desk > .sheet.lined-note');
+    if (quote && !quote.querySelector('.ice-lace')) quote.prepend(icelandLace());
     const m = main.getBoundingClientRect(), leaves = [...main.querySelectorAll('.copy > .leaf .text')], lake = main.querySelector('.ice-window');
     for (const p of pieces) {
       const t = p.by === 'lake' ? lake : p.by === 'head' ? main.querySelector('.flag-heading') : leaves[p.by]; if (!t) continue;
@@ -63,5 +111,5 @@ function icelandScrapbook(main) {
   later(); document.fonts?.ready.then(later); addEventListener('resize', later);
   for (const t of [600, 1800, 4000]) setTimeout(later, t);   // the desk's papers settle after the words
   const watch = new ResizeObserver(later); watch.observe(main);
-  return () => { watch.disconnect(); removeEventListener('resize', later); layer.remove(); };
+  return () => { main.querySelector('.ice-lace')?.remove(); watch.disconnect(); removeEventListener('resize', later); layer.remove(); };
 }
