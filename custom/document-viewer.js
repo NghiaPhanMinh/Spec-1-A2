@@ -119,6 +119,7 @@ function documentViewer(country, assets, sheets) {
       fit = () => { if (exhibit.clientWidth) copy.style.zoom = exhibit.clientWidth / w; };   // the copy keeps its own layout, only larger
       fit();
       find('.words').textContent = caption;
+      if (assets[current].turn) iceland.turn(dialog, copy);   // the quote has a back: custom/iceland/objects.js
       if (assets[current].look) {            // a piece to be held up to the eye: the grille (custom/afghanistan/tools.js)
         const hint = document.createElement('span');
         hint.className = 'look-hint';
