@@ -94,8 +94,8 @@
 .flyer-face .mark {width:30%; margin:2cqi auto 1cqi; display:block; fill:none; stroke:var(--red); stroke-width:7; stroke-linecap:round}
 .flyer-face .pencil {margin:1cqi 0 0; font:normal 10cqi/1 var(--note); color:var(--brick); rotate:-3deg}
 .flyer-face .small-note {font-size:7cqi; line-height:1.05; margin-top:4cqi}
-.flyer-face.verso {rotate:y 180deg; background:var(--grain) #E4D6BD; text-align:left; padding:10cqi 9cqi; font:normal 8cqi/1.1 var(--note)}
-.flyer-face.verso p {margin:0 0 5cqi}
+.flyer-face.verso {rotate:y 180deg; background:var(--grain) #E4D6BD; text-align:left; padding:8cqi; font:500 6.2cqi/1.22 var(--type)}
+.flyer-face.verso p {margin:0 0 3.4cqi}
 .flyer-face.verso .red {color:var(--red)}
 .exhibit.ice-flyer {width:min(40%,48svh); aspect-ratio:11/15; cursor:pointer; rotate:-2deg}
 .ice-flyer .turnover {position:absolute; inset:0; transform-style:preserve-3d; transition:rotate 1s var(--ease)}
@@ -130,10 +130,11 @@
 /* ---------- the photo of the march's footprints ---------- */
 .sheet.ice-march .ice-print {width:100%}
 .exhibit.ice-march {width:min(52%,52svh); cursor:pointer}
-.ice-march .turnover {position:relative}
-.ice-march .march-back {position:absolute; inset:0; display:none; box-sizing:border-box; padding:12% 10%; background:var(--grain) #EFE6D8; color:var(--brick); font:normal 9cqi/1.25 var(--note)}
-.exhibit.ice-march.turned .ice-print {visibility:hidden}
-.exhibit.ice-march.turned .march-back {display:block}
+.ice-march .turnover {position:relative; transform-style:preserve-3d; transition:rotate 1s var(--ease)}
+.ice-march.turned .turnover {rotate:y 180deg}
+.ice-march .turnover > .ice-print {backface-visibility:hidden}
+.ice-march .march-back {position:absolute; inset:0; rotate:y 180deg; backface-visibility:hidden; box-sizing:border-box; padding:12% 10%; background:var(--grain) #EFE6D8; color:var(--brick); font:normal 9cqi/1.25 var(--note)}
+@media (prefers-reduced-motion:reduce) {.ice-march .turnover {transition:none}}
 /* the water the 2025 walk followed: lake, buried stream, sea */
 .ice-map .stream {fill:none; stroke:#505B3F; stroke-width:5; stroke-dasharray:2 9; stroke-linecap:round}
 .ice-map text.water {fill:#505B3F; font-style:italic}
