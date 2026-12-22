@@ -113,47 +113,60 @@ const iceland = (() => {
       ${words ? `<figcaption>${words}</figcaption>` : ''}</figure>`;
 
   // ---------- the march's footprints, as a photo ----------
-  // Drawn for this page: boot prints pressed into wet ground, many women going the same way.
+  // Drawn for this page: a path of thin snow that many women have walked, all the same way. The ground is a height map,
+  // every sole pressed into it, then lit from one low side as a camera would see it: far prints small, near ones large.
   let marchShot;
-  function march() {
+  function march() {                                        // painted like the lake path, not a photograph
     if (marchShot) return marchShot;
-    const W = 560, H = 740, cv = document.createElement('canvas'), c = cv.getContext('2d'), R = rng(1975);
-    cv.width = W; cv.height = H;
-    c.fillStyle = '#D8C8AC'; c.fillRect(0, 0, W, H);
-    for (let i = 0; i < 2600; i++) {                     // uneven wet ground
-      const x = R() * W, y = R() * H, r = 2 + R() * R() * 26;
-      c.fillStyle = R() < .5 ? `rgba(71,44,35,${.03 + R() * .07})` : `rgba(239,230,216,${.03 + R() * .08})`;
-      c.beginPath(); c.ellipse(x, y, r, r * .6, R() * 3, 0, 7); c.fill();
+    const W = 560, H = 740, R = rng(1975), c = Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d');
+    const rgb = (v, al = 1) => `rgba(${v[0]},${v[1]},${v[2]},${al})`;
+    const ground = [214, 193, 170];
+    c.fillStyle = rgb(ground); c.fillRect(0, 0, W, H);
+    const washes = [[239, 230, 216], [202, 178, 119], [190, 132, 127], [148, 108, 82], [115, 67, 88], [239, 230, 216]];
+    for (let i = 0; i < 300; i++) {                         // soft washes of earth, running up the path
+      const v = washes[i % washes.length], x = R() * W, y = R() * H, rx = 18 + R() * 70;
+      for (let j = 0; j < 3; j++) { c.beginPath(); c.ellipse(x + (R() - .5) * 12, y + (R() - .5) * 12, rx * (1 - j * .2), rx * (.22 + R() * .25), -1.4 + (R() - .5) * .5, 0, 7); c.fillStyle = rgb(v, .045 + R() * .04); c.fill(); }
     }
-    const sole = () => { c.beginPath(); c.moveTo(-13, -6); c.bezierCurveTo(-18, -34, -8, -48, 3, -47); c.bezierCurveTo(17, -44, 18, -20, 11, -4); c.closePath();
-      c.moveTo(-11, 8); c.bezierCurveTo(-4, 3, 6, 3, 11, 8); c.bezierCurveTo(13, 27, 7, 34, -1, 34); c.bezierCurveTo(-10, 33, -14, 24, -11, 8); };
-    function print(x, y, a, s, deep) {
-      c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
-      c.save(); c.translate(2.6, 3); sole(); c.fillStyle = `rgba(245,236,220,${.55 * deep})`; c.fill(); c.restore();   // the lit rim
-      sole(); c.fillStyle = `rgba(92,68,50,${.6 * deep})`; c.fill();
-      c.save(); sole(); c.clip();
-      c.strokeStyle = `rgba(190,160,130,${.45 * deep})`; c.lineWidth = 3.2;                       // the tread
-      for (let t = -40; t < 34; t += 9) { if (t > -6 && t < 9) continue; c.beginPath(); c.moveTo(-16, t); c.lineTo(0, t + 4); c.lineTo(16, t); c.stroke(); }
-      c.strokeStyle = `rgba(26,13,11,${.6 * deep})`; c.lineWidth = 5; c.translate(-2, -3); sole(); c.stroke();           // shadow inside the near edge
-      c.restore(); c.restore();
+    // the heath on both sides, closing in toward the far end, so the steps have a road to go along
+    const edge = (y, s) => { const t = y / H; return W * (.44 + .06 * (t - 1)) + s * W * (.13 + .42 * t * t) + Math.sin(y / 47 + s) * 9 * t; };
+    const heath = [[115, 67, 88], [80, 91, 59], [148, 108, 82], [190, 132, 127], [130, 55, 48], [202, 178, 119], [71, 44, 35]];
+    for (let i = 0; i < 2600; i++) {
+      const y = R() * H, s = R() < .5 ? -1 : 1, t = y / H, far = Math.pow(R(), 1.6) * W * .6, x = edge(y, s) + s * far + (R() - .5) * 14;
+      const v = heath[R() * heath.length | 0], r = (3 + R() * 15) * (.35 + t);
+      c.beginPath(); c.ellipse(x, y, r, r * (.35 + R() * .4), (R() - .5) * 1.4, 0, 7); c.fillStyle = rgb(v, .14 + R() * .22); c.fill();
     }
-    for (let w = 0; w < 11; w++) {                        // each woman's line of steps
-      let x = -40 + w * 62 + R() * 30, y = H + 40 + R() * 120; const a = .2 + R() * .22, s = .72 + R() * .3, deep = .55 + R() * .45;
-      for (let i = 0; i < 14; i++) { const side = i % 2 ? 1 : -1;
-        print(x + Math.cos(a) * 17 * side + (R() - .5) * 6, y + Math.sin(a) * 17 * side, a + side * .09, s, deep);
-        x += Math.sin(a) * 68 * s; y -= Math.cos(a) * 68 * s; }
+    c.lineCap = 'round';
+    for (let i = 0; i < 520; i++) {                          // dry grass leaning over the edge of the path
+      const y = R() * H, s = R() < .5 ? -1 : 1, t = y / H, x = edge(y, s) + s * R() * 30, len = (5 + R() * 18) * (.3 + t);
+      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - s * len * .15, y - len * .7, x + (R() - .7 * s) * len * .6, y - len);
+      c.strokeStyle = rgb(R() < .5 ? [116, 80, 61] : R() < .5 ? [195, 173, 93] : [80, 91, 59], .35 + R() * .35); c.lineWidth = .7 + t * 1.3; c.stroke();
     }
-    let g = c.createRadialGradient(W * .42, H * .4, W * .2, W / 2, H / 2, W * .95);
-    g.addColorStop(0, 'rgba(74,54,38,0)'); g.addColorStop(1, 'rgba(74,54,38,.5)');
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
-    c.fillStyle = 'rgba(70,52,38,.09)';                    // the halftone of an old print
-    for (let y = 0; y < H; y += 7) for (let x = y % 14 ? 3.5 : 0; x < W; x += 7) { c.beginPath(); c.arc(x, y, 1.5, 0, 7); c.fill(); }
-    c.strokeStyle = 'rgba(245,238,222,.55)'; c.lineWidth = 1;   // scratches
-    for (let i = 0; i < 16; i++) { const x = R() * W, y = R() * H; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (R() - .5) * 90, y + (R() - .5) * 160); c.stroke(); }
-    const img = c.getImageData(0, 0, W, H), d = img.data;
-    for (let i = 0; i < d.length; i += 4) { const n = (R() - .5) * 30; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    const types = Object.keys(SOLES.SHAPES), lanes = [.12, .72, .42, .9, .28, .58];
+    lanes.forEach((lane, w) => {                            // one woman (or child) a line, older ones first and fainter
+      const type = types[w % types.length], age = .5 + .5 * w / (lanes.length - 1), stride = type === 'child' ? .72 : .9 + R() * .2;
+      let d = R() * .09, side = R() < .5 ? 1 : -1;          // d: 0 near the viewer, 1 far away
+      while (d < 1) {
+        const near = 1 - d, k = (.85 + near * near * 2.5 + near * .5) * SOLES.SIZE[type];
+        const y = H * (1.0 - (1.5 * d) / (1 + .55 * d)), x = W * (.57 - d * .13) + (lane - .5) * W * (.16 + near * near * .7 + near * .14) + Math.sin(d * 5 + w) * 8 * k;
+        const ang = -Math.PI / 2 + (.5 - lane) * .34 * near + side * .11 + (R() - .5) * .12, ca = Math.cos(ang), sa = Math.sin(ang);
+        const px = x + side * 11 * k, py = y + (R() - .5) * 8;
+        const poly = SOLES.SHAPES[type].F.map(([a, b]) => { const X = a * k * (.95 + R() * .1), Y = b * side * k * (.9 + R() * .12); return [px + X * ca - Y * sa, py + X * sa + Y * ca]; });
+        const colour = w % 2 ? [108, 70, 66] : [112, 78, 60];
+        SOLES.paintPrint(c, { type, x: px, y: py, ang, k, side, wob: w * 9 + d * 40 }, [poly], colour, [58, 32, 32], ground, age * (.82 + R() * .18));
+        side = -side;
+        d += (.105 + R() * .025) * (1 - d * .5) * stride;
+      }
+    });
+    const far = c.createRadialGradient(W * .44, 0, 10, W * .44, 0, H * .45);      // warm light where they are going
+    far.addColorStop(0, 'rgba(248,232,196,.8)'); far.addColorStop(1, 'rgba(248,232,196,0)');
+    c.fillStyle = far; c.fillRect(0, 0, W, H);
+    const lit = c.createRadialGradient(W * .4, H * .5, 60, W * .5, H * .55, H * .72);
+    lit.addColorStop(0, 'rgba(255,233,190,.14)'); lit.addColorStop(.55, 'rgba(115,67,88,0)'); lit.addColorStop(1, 'rgba(71,44,35,.45)');
+    c.fillStyle = lit; c.fillRect(0, 0, W, H);
+    const img = c.getImageData(0, 0, W, H), d = img.data;    // grain of the print
+    for (let i = 0; i < d.length; i += 4) { const g = (R() - .5) * 22; d[i] += g; d[i + 1] += g; d[i + 2] += g; }
     c.putImageData(img, 0, 0);
-    return marchShot = cv.toDataURL('image/jpeg', .86);
+    return marchShot = c.canvas.toDataURL('image/jpeg', .9);
   }
   // the page is slit at the four corners and the photo's corners are slipped under (no tape, no black corners)
   const slits = () => `<svg class="slits" viewBox="0 0 668 870" aria-hidden="true">` +
@@ -165,7 +178,7 @@ const iceland = (() => {
         `<path d="M${p} Q${mx - nx * k * 8},${my - ny * k * 8} ${q}" fill="none" stroke="#FFFDF6" stroke-width="3.5" opacity=".9"/>`;
     }).join('') + '</svg>';
   const marchPrint = () => `<figure class="ice-print">
-      <div class="mount"><img class="shot" src="${march()}" alt="Boot prints in wet ground, all going the same way" draggable="false"></div>${slits()}</figure>`;
+      <div class="mount"><img class="shot" src="${march()}" alt="Painted prints of many different shoes, all going the same way" draggable="false"></div>${slits()}</figure>`;
 
   // ---------- the clipping ----------
   // An uneven cut edge, as a clip-path in percentages so it holds at any size.
@@ -329,6 +342,17 @@ const iceland = (() => {
             Object.assign(slot.style, { translate: '', left: spot.left - d.left + 'px', top: spot.top - d.top + 'px', width: spot.width + 'px', transform: `rotate(${asset.lean ?? 3}deg)` });
         }
       };
+      // Let go near its slits, the photo slips back under them.
+      button.addEventListener('pointerup', () => {
+        if (!asset.moved) return;
+        const a = button.getBoundingClientRect(), b = slot.getBoundingClientRect();
+        if (Math.hypot(a.left + a.width / 2 - b.left - b.width / 2, a.top + a.height / 2 - b.top - b.height / 2) > b.width * .45) return;
+        asset.moved = false;
+        button.style.translate = '';
+        button.style.transition = 'transform .28s ease-out';
+        desk.dispatchEvent(new Event('resettle'));          // publication.js lays it back in its place
+        setTimeout(() => { button.style.transition = ''; sync(); }, 300);
+      });
       const watch = new MutationObserver(() => sync()), size = new ResizeObserver(() => sync(true));
       watch.observe(button, { attributes: true, attributeFilter: ['style', 'class'] });
       watch.observe(desk, { childList: true });
