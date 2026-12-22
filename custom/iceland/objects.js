@@ -179,14 +179,21 @@ const iceland = (() => {
   const columns = (rows, seed) => { const R = rng(seed);
     return '<div class="cols">' + [0, 1].map(() => '<div>' + Array.from({ length: rows }, () => `<i style="width:${(70 + R() * 30).toFixed(0)}%"></i>`).join('') + '</div>').join('') + '</div>'; };
   const ranking = {
-    top: `<div class="news" style="${cut(7)}">
-        <p class="mast"><span>Global Gender Gap</span><span>2026</span></p>
-        <h3>Iceland tops the world again</h3>
-        <p class="deck">First for the 17th year running, with 93% of its gender gap closed.</p>
-        ${columns(7, 3)}</div>`,
-    bottom: `<div class="news under" style="${cut(11)}">
-        ${columns(4, 9)}
-        <div class="pencil">
+    top: `<div class="news" style="${cut(7, .6)}">
+          <p class="mast">Global Gender Gap</p>
+          <p class="dateline"><span>Reykjavík</span><span>2026</span></p>
+          <h3>Iceland tops the world again</h3>
+          <p class="deck">First for the 17th year running, with 93% of its gender gap closed.</p>
+          <div class="story">
+            <p>Iceland is first once more in the World Economic Forum’s ranking.</p>
+            <p>The index scores four things: work, education, health and politics.</p>
+          </div></div>`,
+    bottom: `<div class="news under" style="${cut(11, .6)}">
+          <div class="story">
+            <p>Women walked off work again on 24 October 2025, fifty years after the first strike.</p>
+            <p>“We will show up until we no longer must show up,” a union leader told the crowd.</p>
+          </div>
+          <div class="pencil">
           <p>what the ranking leaves out:</p>
           <p>pay gap 10.4% in 2024 (9.3% in 2023)</p>
           <p>jobs still split by gender</p>
@@ -195,7 +202,7 @@ const iceland = (() => {
           <p class="who">gyða margrét pétursdóttir, gender studies professor</p>
           <p>what it can't count: who is still walking.</p>
         </div></div>`
-  };
+    };
 
   // ---------- the sketch map ----------
   // Not to scale: the harbour at the top, the pond (Tjörnin) below, Lækjargata between them.
@@ -216,11 +223,11 @@ const iceland = (() => {
       <text x="48" y="40">the sea · harbour</text>
       <text x="168" y="306">tjörnin</text><text class="water" x="190" y="332">lake</text>
       <text class="water" x="262" y="92" text-anchor="end">stream, under the street</text>
-      <text x="324" y="214" transform="rotate(-72 324 214)">lækjargata</text>
-      <text class="place" x="214" y="146">lækjartorg</text>
-      <text class="place" x="414" y="96">arnarhóll</text>
-      <text class="place" x="300" y="394">sóleyjargata</text>
-      <g class="y1975"><g class="crowd"></g><path class="ring" d="M276 132C276 104 336 100 338 130S300 166 280 152"/><text x="210" y="178">1975 · about 25,000</text></g>
+      <text x="320" y="264" transform="rotate(-72 320 264)">lækjargata</text>
+      <text class="place" x="240" y="142" text-anchor="end">lækjartorg</text>
+      <text class="place" x="432" y="96">arnarhóll</text>
+      <text class="place" x="312" y="400" text-anchor="end">sóleyjargata</text>
+      <g class="y1975"><g class="crowd"></g><path class="ring" d="M276 132C276 104 336 100 338 130S300 166 280 152"/><text x="46" y="172">1975 · about 25,000</text></g>
       <g class="y2025"><path class="walk" d="M330 392C300 350 262 330 262 300S268 250 280 220 300 160 318 136 350 118 372 112"/><g class="trail"></g><g class="crowd"></g>
         <path class="ring" d="M330 90C352 74 410 80 414 110S370 144 340 132"/><text x="430" y="150">2025</text></g>
       <text class="key" x="430" y="400">sketch, not to scale</text>
@@ -282,7 +289,51 @@ const iceland = (() => {
     if (id === 'ranking') { button.innerHTML = ranking.top; button.append(tape()); }
     if (id === 'route') { button.innerHTML = '<div class="map-paper">' + map() + '</div>'; route(button); button.append(tape()); }
     if (id === 'flyer') { button.innerHTML = flyer.front; button.append(tape()); }
-    if (id === 'march') { button.innerHTML = marchPrint(); }
+    if (id === 'march') { button.innerHTML = marchPrint(); slitPage(button, asset); }
+  }
+
+  // The four slits are cut in the page, not in the photo: they are lifted out of the sheet into a layer of their own that
+  // stays where the photo was slipped in. Dragged away, the photo shows all four of its corners.
+  function slitPage(button, asset) {
+    requestAnimationFrame(() => {
+      const desk = button.parentElement, cuts = button.querySelector('.slits');
+      if (!desk || !cuts) return;
+      const slot = document.createElement('div');
+      slot.className = 'ice-slot';
+      slot.setAttribute('aria-hidden', 'true');
+      slot.append(cuts);
+      slot.style.zIndex = button.style.zIndex;
+      button.after(slot);
+      // At rest the slits lie exactly where the sheet does. Once it is pulled out they stay put, and move only when the page is resized.
+      // Neither the photo nor its slits may hang off the edge of the page: whatever would, is pushed back in.
+      const keepIn = () => {
+        const page = button.closest('main')?.getBoundingClientRect(), r = button.getBoundingClientRect(), m = 10;
+        if (!page || !r.width) return;
+        const [x = 0, y = 0] = button.style.translate.split(' ').map(v => parseFloat(v) || 0);
+        const nx = Math.round(Math.max(page.left + m - (r.left - x), 0) + Math.min(page.right - m - (r.right - x), 0));
+        const ny = Math.round(Math.max(page.top + m - (r.top - y), 0) + Math.min(page.bottom - m - (r.bottom - y), 0));
+        if (nx !== x || ny !== y) button.style.translate = nx || ny ? `${nx}px ${ny}px` : '';
+      };
+      const sync = resized => {
+        if (!button.isConnected) { watch.disconnect(); size.disconnect(); slot.remove(); return; }
+        button.classList.toggle('out', !!asset.moved);
+        keepIn();
+        const st = button.style;
+        if (!asset.moved)
+          Object.assign(slot.style, { translate: st.translate, left: '50%', top: '50%', width: st.width,
+            transform: `translate(-50%,-50%) translate(${st.getPropertyValue('--x')},${st.getPropertyValue('--y')}) rotate(${st.getPropertyValue('--r')})` });
+        else if (resized === true) {                     // beside the text: follow the place publication.js keeps for this sheet
+          const spot = asset.spot?.getBoundingClientRect(), d = desk.getBoundingClientRect();
+          if (spot && spot.width >= (asset.room ?? 150))
+            Object.assign(slot.style, { translate: '', left: spot.left - d.left + 'px', top: spot.top - d.top + 'px', width: spot.width + 'px', transform: `rotate(${asset.lean ?? 3}deg)` });
+        }
+      };
+      const watch = new MutationObserver(() => sync()), size = new ResizeObserver(() => sync(true));
+      watch.observe(button, { attributes: true, attributeFilter: ['style', 'class'] });
+      watch.observe(desk, { childList: true });
+      size.observe(desk); size.observe(document.querySelector('main') || desk);
+      sync();
+    });
   }
 
   // ---------- opened ----------

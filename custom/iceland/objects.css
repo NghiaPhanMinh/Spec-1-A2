@@ -24,26 +24,42 @@
 .ice-prints .pair .developed .shot {filter:none; opacity:1}
 
 /* ---------- the clipping ---------- */
-.news {position:relative; background:var(--grain) #E9DFCD; color:var(--black); padding:7cqi 7cqi 6cqi; box-sizing:border-box; height:100%}
-.news .mast {display:flex; justify-content:space-between; margin:0 0 3cqi; padding-bottom:1.6cqi; border-bottom:.5cqi double var(--brick); font:600 4.2cqi/1 var(--type); letter-spacing:.12em; text-transform:uppercase; color:var(--brick)}
-.news h3 {margin:0; font:normal 11cqi/1 var(--title); color:var(--red)}
-.news .deck {margin:2.4cqi 0 3.4cqi; font:italic 5.2cqi/1.2 var(--title); color:var(--brick)}
-.news .cols {display:grid; grid-template-columns:1fr 1fr; gap:5cqi}
-.news .cols i {display:block; height:1.7cqi; margin-bottom:2.3cqi; background:rgb(71 44 35 / .3); border-radius:1px}
+.news {position:relative; background:var(--grain) #E9DFCD; color:var(--black); padding:6cqi 6cqi 5cqi; box-sizing:border-box; height:100%; text-align:left}
+.news .mast {margin:0; text-align:center; font:normal 9.6cqi/1 var(--title); color:var(--black); white-space:nowrap}
+.news .dateline {display:flex; justify-content:space-between; margin:1.8cqi 0 3cqi; padding:1.1cqi 0; border-block:.5cqi double var(--brick); font:600 3.2cqi/1 var(--type); letter-spacing:.14em; text-transform:uppercase; color:var(--brick)}
+.news h3 {margin:0; text-align:center; font:normal 9.4cqi/1 var(--title); color:var(--red); text-wrap:balance}
+.news .deck {margin:2cqi 0 3cqi; padding-bottom:2.6cqi; border-bottom:1px solid rgb(71 44 35 / .45); text-align:center; font:italic 4.6cqi/1.2 var(--title); color:var(--brick); text-wrap:balance}
+.news .story {columns:2; column-gap:5cqi; column-rule:1px solid rgb(71 44 35 / .35); font:normal 4.3cqi/1.24 var(--title); hyphens:auto}
+.news .story p {margin:0 0 1.6cqi; break-inside:avoid}
+.news .story b {font-weight:normal; text-transform:uppercase; letter-spacing:.08em; font-size:.86em; color:var(--red)}
+/* the upper half is also the folded clipping on the page (15:12), so it is set tighter */
+.news:not(.under) {padding:4.5cqi 6cqi 3cqi}
+.news:not(.under) .dateline {margin:1.2cqi 0 2cqi; padding:.9cqi 0}
+.news:not(.under) h3 {font-size:8.4cqi}
+.news:not(.under) .deck {margin:1.4cqi 0 2cqi; padding-bottom:1.8cqi; font-size:4.3cqi}
+.news:not(.under) .story {font-size:4cqi; line-height:1.18}
+.news:not(.under) .story p {margin:0}
+.news.under {height:auto}
+/* the handwritten note is the reader's own: same words, hand, place, size and colour as it always was.
+   Only the paper grows to hold it (inset:34% of the old lower half = 30.5cqi down, 8 in, 6 from the right) */
 .news .pencil {position:absolute; inset:34% 6% 4% 8%; rotate:-3deg; font:normal 7.6cqi/1.15 var(--note); color:var(--red); text-shadow:0 0 6px #E9DFCD, 0 0 3px #E9DFCD}
 .news .pencil p {margin:0 0 1.5cqi}
 .news .pencil p:first-child {color:var(--brick)}
 .news .pencil .who {font-size:5cqi; color:var(--brick); margin-top:1cqi}
 .news .pencil .it {display:inline-block; margin-top:2cqi; padding:1cqi 4cqi; font-size:10cqi; border:.5cqi solid var(--red); border-radius:50%; rotate:-4deg}
+.news .pencil {font-size:6.2cqi}
+.news .pencil {position:static; margin:0 -1cqi 0 1cqi; transform-origin:50% 27.8cqi}
+.news.under {padding:7cqi 7cqi 5cqi}
+.news.under .story {height:23.5cqi; font-size:4cqi; line-height:1.18}
 .sheet.ice-ranking > .tape, .exhibit.ice-ranking > .tape {--tape-x:70%; --tape-turn:4deg}
 .exhibit.ice-ranking {width:min(46%,36svh); rotate:-1.5deg; cursor:pointer}
-.ice-ranking .fold {position:relative; aspect-ratio:15/12}
-.ice-ranking .flap {position:absolute; z-index:-1; left:0; right:0; top:96%; height:112%; transform-origin:top; scale:1 0; opacity:0; transition:scale 1s var(--ease), opacity .3s}
-.ice-ranking .flap .side {position:absolute; inset:0}
+.ice-ranking .fold {position:relative}
+.ice-ranking .fold > .news {aspect-ratio:15/12; height:auto}
+/* the lower half lies in the flow, so the paper is as tall as what is printed on it */
+.ice-ranking .flap {transform-origin:top; margin-top:-1px; scale:1 0; opacity:0; transition:scale 1s var(--ease), opacity .3s}
 .ice-ranking .flap .outside {display:none}
+.ice-ranking .flap .news {border-top:1px dashed rgb(71 44 35 / .3)}
 .ice-ranking.opened .flap {scale:1 1; opacity:1}
-.exhibit.ice-ranking {transition:translate 1s var(--ease)}
-.exhibit.ice-ranking.opened {translate:-50% -100%}
 .news .pencil {font-size:6.2cqi}
 
 /* ---------- the sketch map ---------- */
@@ -60,6 +76,7 @@
 .ice-map text {font:normal 22px var(--note); fill:var(--brick)}
 .ice-map .place {font-size:20px; fill:var(--wood)}
 .ice-map .key {font-size:16px; opacity:.7}
+.ice-map text {paint-order:stroke; stroke:#E2C9BE; stroke-width:5px; stroke-linejoin:round}
 .ice-map .ring {fill:none; stroke:var(--red); stroke-width:2.2; stroke-linecap:round}
 .ice-map .y1975 text, .ice-map .y2025 text {fill:var(--red); font-size:23px}
 .ice-map .foot {fill:var(--plum)}
@@ -111,9 +128,10 @@
 @media (max-width:760px) {
   .ice-view .stage {aspect-ratio:auto}
   .ice-view .stage .exhibit {position:relative; translate:none; left:auto; top:auto; margin:auto}
-  .exhibit.ice-ranking.opened {translate:none; margin-bottom:62%}
   .exhibit.ice-ranking, .exhibit.ice-flyer {width:70%}
+  .viewer.ice-view[open] {align-content:safe center}   /* a tall piece starts at the top, so it can all be scrolled to */
   .exhibit.ice-route, .exhibit.ice-prints {width:100%}
+  .exhibit.piece-view:has(> .lined-note[aria-label*="e will show up"]) {width:100% !important}   /* the quote is small writing: give it the whole width */
 }
 @media (prefers-reduced-motion:reduce) {
   .ice-prints .pair .shot, .ice-ranking .flap, .ice-flyer .turnover {transition:none}
@@ -143,3 +161,8 @@
 /* the water the 2025 walk followed: lake, buried stream, sea */
 .ice-map .stream {fill:none; stroke:#505B3F; stroke-width:5; stroke-dasharray:2 9; stroke-linecap:round}
 .ice-map text.water {fill:#505B3F; font-style:italic}
+
+/* the slits stay in the page (objects.js slitPage); the photo pulled out of them is whole */
+.ice-slot {position:absolute; aspect-ratio:668/870; pointer-events:none}
+.ice-slot .slits {position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+.sheet.ice-march.out .mount {clip-path:none}
