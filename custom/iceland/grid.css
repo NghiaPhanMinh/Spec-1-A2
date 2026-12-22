@@ -92,3 +92,23 @@
   [data-page=iceland] .ice-prints {margin-top:48px}
   [data-page=iceland] .ice-postcard {width:auto; min-width:0; margin-inline:30px 16px}
 }
+
+/* the flowers show at every width: a strip is left for two of them above the postcard, and the heading's are drawn smaller on a phone */
+[data-page=iceland] .ice-postcard {margin-top:calc(var(--rhythm) + 120px)}
+@media (max-width:600px) {
+  .ice-scrap .piece-pressed-avens {width:52px!important}
+  .ice-scrap .piece-ink-sprig {width:44px!important}
+  .ice-scrap .piece-kraft-doily.piece-gap {width:84px!important; font-size:.72em}
+}
+@media (max-width:600px) { [data-page=iceland] .flag-heading {margin-bottom:64px} }
+
+/* room above the lake for the doily, so it lies on neither the paper over it nor the water */
+[data-page=iceland] .ice-lake {margin-top:calc(var(--rhythm) + 84px)}
+@media (max-width:600px) {
+  [data-page=iceland] .ice-lake {margin-top:calc(var(--rhythm) + 80px)}
+  .ice-scrap .piece-kraft-doily:not(.piece-gap) {width:120px!important}
+  .ice-scrap .piece-ink-sprig:not(.piece-gap) {width:28px!important}
+  /* the camera and its label stand under the lake, and the prints come after them */
+  [data-page=iceland] .ice-camera {top:calc(100% + 36px)}
+  [data-page=iceland] .ice-prints {margin-top:140px}
+}

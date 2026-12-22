@@ -66,13 +66,13 @@ function icelandScrapbook(main) {
     { src: 'washi-2', by: 2, x: .2, y: 0, w: .17, turn: 4 },                    // The lake
     { src: 'washi-1', by: 3, x: .6, y: 0, w: .18, turn: -2 },                  // The lake
     { src: 'stamp', by: 3, x: .99, y: .9, w: .085, turn: 7 },                 // on the lake sheet's corner, clear of the pieces beside it
-    { src: 'ink-sprig', by: 'lake', x: .015, y: .5, w: .11, turn: -4 },         // climbing up beside the tear, as in the reference
-    { src: 'ink-cottongrass', by: 'lake', x: .99, y: .66, w: .09, turn: 8 },
+    { src: 'ink-sprig', by: 'lake', x: .015, y: .5, w: .11, turn: -4, out: 'left' },         // climbing up beside the tear, as in the reference
+    { src: 'ink-cottongrass', by: 'lake', x: .99, y: .16, w: .09, turn: 8, out: 'right' },    // in the margin, above the camera
     { src: 'kraft-doily', by: 'lake', x: .06, y: -.07, w: .15, turn: -6, note: 'touch the aurora.', file: 'kraft-doily-plum' },
     { src: 'kraft-doily', by: 'head', x: .86, y: .55, w: .13, turn: 6, note: 'Reykjavík, October.', file: 'kraft-doily-rose', gap: true },
     { src: 'pressed-avens', by: 'head', x: .76, y: .2, w: .06, turn: -24, gap: true },
-    { src: 'ink-sprig', by: 'lake', x: .78, y: 1.16, w: .08, turn: 62, gap: true },     // beside the saved prints, above the postcard
-    { src: 'pressed-avens', by: 'lake', x: .9, y: 1.24, w: .07, turn: -18, gap: true }
+    { src: 'ink-sprig', by: 'card', x: .78, y: 0, w: .04, turn: 86, gap: true },     // in the strip between the prints and the postcard
+    { src: 'pressed-avens', by: 'card', x: .97, y: 0, w: .05, turn: -18, gap: true }
   ].map(p => {
     const el = document.createElement('div'); el.className = 'piece piece-' + p.src + (p.gap ? ' piece-gap' : '');
     el.innerHTML = `<img src="assets/iceland/kit/${p.file || p.src}.webp?v=2" alt="">` + (p.note ? `<span>${p.note}</span>` : '') + (p.src === 'stamp' ? icelandStamp : '');
@@ -87,22 +87,27 @@ function icelandScrapbook(main) {
     if (quote && !quote.querySelector('.ice-lace')) quote.prepend(icelandLace());
     const m = main.getBoundingClientRect(), leaves = [...main.querySelectorAll('.copy > .leaf .text')], lake = main.querySelector('.ice-window');
     for (const p of pieces) {
-      const t = p.by === 'lake' ? lake : p.by === 'head' ? main.querySelector('.flag-heading') : leaves[p.by]; if (!t) continue;
+      const t = p.by === 'lake' ? lake : p.by === 'card' ? main.querySelector('.ice-postcard') : p.by === 'head' ? main.querySelector('.flag-heading') : leaves[p.by]; if (!t) continue;
       const r = t.getBoundingClientRect(), w = Math.max(70, p.w * m.width);
       p.el.style.width = w + 'px';
       const wide = p.el.offsetWidth || w;                        // a phone's rules may draw it wider than asked
-      const floor = p.by === 'lake' ? (main.querySelector('.copy')?.getBoundingClientRect().left ?? m.left) - m.left - 6 : -Infinity;
-      p.el.style.left = Math.max(floor, Math.min(r.left - m.left + r.width * p.x - w / 2, Math.min(m.width, document.documentElement.clientWidth - m.left - 8) - wide)) + 'px';   // never off the page
+      const floor = p.by === 'lake' && !p.out ? (main.querySelector('.copy')?.getBoundingClientRect().left ?? m.left) - m.left - 6 : -Infinity;
+      const fx = p.by === 'head' && !p.note && m.width <= 900 ? .98 : p.by === 0 && m.width <= 600 && p.src === 'pressed-avens' ? .98 : p.x;   // a phone: beside the stamp, not on it
+      // out: it stands in the margin and only its edge touches the torn rim, so the lake is left clear
+      const at = p.out === 'left' ? Math.max(2, r.left - m.left - wide + 10) : p.out === 'right' ? r.right - m.left - 12 : r.left - m.left + r.width * fx - w / 2;
+      p.el.style.left = Math.max(floor, Math.min(at, Math.min(m.width, document.documentElement.clientWidth - m.left - 8) - wide)) + 'px';   // never off the page
       // washi straddles the paper's own top edge (the sheet leans, so its box is not its edge): half on the sheet, half off
       const tape = p.src.startsWith('washi'), lean = tape ? parseFloat(getComputedStyle(t).rotate) || 0 : 0;
       const edge = tape ? (r.height - t.offsetHeight * Math.cos(lean * Math.PI / 180)) / 2 + (p.x - .5) * t.offsetWidth * Math.sin(lean * Math.PI / 180) + 3 : 0;
-      const y = p.by === 'lake' && p.note && m.width <= 640 ? -.24 : p.y;
-      p.el.style.top = (r.top - m.top + r.height * y + edge) + 'px';
+      const y = p.by === 'head' && m.width <= 600 ? (p.note ? 1.36 : .32) : p.y;   // a phone: under the title, not on it
+      const lift = p.by === 'card' ? -parseFloat(getComputedStyle(t).marginTop) / 2 : 0;   // half way up the strip above the card
+      // the doily with its note sits above the lake, only its lace touching the rim: it is on no words and hides no water
+      p.el.style.top = p.by === 'lake' && p.note ? (r.top - m.top - p.el.offsetHeight / 2 + 12) + 'px' : (r.top - m.top + r.height * y + edge + lift) + 'px';
       p.el.style.rotate = p.turn + 'deg';
       // a flower or a sprig never lies on words, on the camera or on a print: at a width where it would, it is left out
       if (/avens|cottongrass|sprig/.test(p.src)) {
         const b = p.el.getBoundingClientRect(), pad = 8;
-        const hit = [...main.querySelectorAll('.copy > .leaf .text, .desk > .sheet, .ice-camera, .ice-cam-note, .ice-lake figure.ice-shot')].some(o => {
+        const hit = [...main.querySelectorAll('.copy > .leaf .text, .flag-heading h1, .ice-postcard, .desk > .sheet, .ice-camera, .ice-cam-note, .ice-lake figure.ice-shot')].some(o => {
           const a = o.getBoundingClientRect();
           return a.width && b.left + pad < a.right && b.right - pad > a.left && b.top + pad < a.bottom && b.bottom - pad > a.top;
         });
