@@ -85,7 +85,7 @@ const documents = {
     {ice:'ranking', width:15, height:12, rest:[27,25,-2]},
     {ice:'route', width:21, height:14.7, rest:[70,10,3]},
     {ice:'flyer', width:11, height:15, rest:[27,8,-4]},
-    {width:30,height:11, note:'“We will show up until we no longer must show up.”', caption:'Marta Ólöf Jónsdóttir, a union leader, said this to the crowd in Reykjavík on 24 October 2025, fifty years after the first women\u2019s strike, when women walked off work again. Their footprints are on the bank of the lake.', rest:[70,27,4], tapeHue:1},
+    {width:30,height:11, turn:true, note:'“We will show up until we no longer must show up.”', caption:'Marta Ólöf Jónsdóttir, a union leader, said this to the crowd in Reykjavík on 24 October 2025, fifty years after the first women\u2019s strike, when women walked off work again. Their footprints are on the bank of the lake.', rest:[70,27,4], tapeHue:1},
     {ice:'march', width:15, height:19.5, rest:[50,20,3]}   // a smaller screen: these are where they lie, two by two, none on another
   ]
 };
