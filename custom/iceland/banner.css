@@ -69,3 +69,6 @@
 @media (max-width:1100px){.ice-banner .ib-d-note{left:66%;top:-10%;width:56%}.ice-banner .ib-d-note path{display:none}}
 @media (min-width:1101px){.ice-banner{position:absolute;margin:0;width:min(21%,280px)}}
 @media (max-width:1100px){[data-page=iceland] .leaf.wide:has(>.ice-banner){flex-wrap:wrap}}
+
+.ib-d-note {scale:1.22; transform-origin:0 0}
+@media (max-width:1100px) {.ice-banner {margin-bottom:70px !important} .ice-banner .ib-d-flat {top:66%} .ice-banner .ib-d-note {scale:1; top:2%}}
