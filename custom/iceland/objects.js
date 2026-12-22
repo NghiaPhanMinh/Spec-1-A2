@@ -118,7 +118,7 @@ const iceland = (() => {
     if (marchShot) return marchShot;
     const W = 560, H = 740, cv = document.createElement('canvas'), c = cv.getContext('2d'), R = rng(1975);
     cv.width = W; cv.height = H;
-    c.fillStyle = '#A58567'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#D8C8AC'; c.fillRect(0, 0, W, H);
     for (let i = 0; i < 2600; i++) {                     // uneven wet ground
       const x = R() * W, y = R() * H, r = 2 + R() * R() * 26;
       c.fillStyle = R() < .5 ? `rgba(71,44,35,${.03 + R() * .07})` : `rgba(239,230,216,${.03 + R() * .08})`;
@@ -129,7 +129,7 @@ const iceland = (() => {
     function print(x, y, a, s, deep) {
       c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
       c.save(); c.translate(2.6, 3); sole(); c.fillStyle = `rgba(245,236,220,${.55 * deep})`; c.fill(); c.restore();   // the lit rim
-      sole(); c.fillStyle = `rgba(62,38,28,${.72 * deep})`; c.fill();
+      sole(); c.fillStyle = `rgba(92,68,50,${.6 * deep})`; c.fill();
       c.save(); sole(); c.clip();
       c.strokeStyle = `rgba(190,160,130,${.45 * deep})`; c.lineWidth = 3.2;                       // the tread
       for (let t = -40; t < 34; t += 9) { if (t > -6 && t < 9) continue; c.beginPath(); c.moveTo(-16, t); c.lineTo(0, t + 4); c.lineTo(16, t); c.stroke(); }
@@ -143,10 +143,14 @@ const iceland = (() => {
         x += Math.sin(a) * 68 * s; y -= Math.cos(a) * 68 * s; }
     }
     let g = c.createRadialGradient(W * .42, H * .4, W * .2, W / 2, H / 2, W * .95);
-    g.addColorStop(0, 'rgba(26,13,11,0)'); g.addColorStop(1, 'rgba(26,13,11,.6)');
+    g.addColorStop(0, 'rgba(74,54,38,0)'); g.addColorStop(1, 'rgba(74,54,38,.5)');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(70,52,38,.09)';                    // the halftone of an old print
+    for (let y = 0; y < H; y += 7) for (let x = y % 14 ? 3.5 : 0; x < W; x += 7) { c.beginPath(); c.arc(x, y, 1.5, 0, 7); c.fill(); }
+    c.strokeStyle = 'rgba(245,238,222,.55)'; c.lineWidth = 1;   // scratches
+    for (let i = 0; i < 16; i++) { const x = R() * W, y = R() * H; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (R() - .5) * 90, y + (R() - .5) * 160); c.stroke(); }
     const img = c.getImageData(0, 0, W, H), d = img.data;
-    for (let i = 0; i < d.length; i += 4) { const n = (R() - .5) * 34; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    for (let i = 0; i < d.length; i += 4) { const n = (R() - .5) * 30; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
     c.putImageData(img, 0, 0);
     return marchShot = cv.toDataURL('image/jpeg', .86);
   }
@@ -246,12 +250,12 @@ const iceland = (() => {
         <p class="pencil">women's day off</p>
         <p class="pencil small-note">no work, paid or unpaid. not in offices, not in factories, not at home.</p></div>`,
     back: `<div class="flyer-face verso">
-        <p>90% of the women in iceland stopped working.</p>
-        <p>about 25,000 filled lækjartorg.</p>
-        <p>their signs said "equality at once" and "a day off, and then?"</p>
-        <p>the men took the children to work.</p>
-        <p class="red">they called it "the long friday."</p>
-        <p>the footprints by the lake are this walk.</p></div>`
+        <p>90% of the women in Iceland stopped working.</p>
+        <p>About 25,000 filled Lækjartorg.</p>
+        <p>Their signs said “Equality at once” and “A day off, and then?”</p>
+        <p>The men took the children to work.</p>
+        <p class="red">They called it “the long Friday.”</p>
+        <p>The footprints by the lake are this walk.</p></div>`
   };
 
   // ---------- on the desk ----------
