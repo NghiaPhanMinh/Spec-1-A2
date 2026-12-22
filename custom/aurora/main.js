@@ -5,12 +5,20 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rests = location.search.includes('still');
 const $ = id => document.getElementById(id);
 // the water is heard only in the lake opened on the Iceland page (custom/iceland/sound.js, in the page around this frame)
-const splash = () => { if (!rests && window.parent !== window) window.parent.icelandSound?.ripple(); };
+const sounds = () => { try { return window.icelandSound || window.parent.icelandSound; } catch { return window.icelandSound; } };
+// water under the hand splashes, grass and shrubs rustle; the trodden path keeps quiet
+function touchSound(x, y) {
+  if (rests) return;
+  if (!lake.land(x, y)) return sounds()?.ripple();
+  const w = lake.scene.walk, d = w ? (y - w.cy) * w.sy - Math.sin(x * .0021 + w.ph0) * w.bow0 : 1e9;
+  if (!w || d > w.hi) sounds()?.rustle();
+}
 const freshSeed = () => 1 + Math.floor(Math.random() * 999998);
 
 function setup() {
   $('layout').innerHTML += Aurora.LAYOUTS.map(n => `<option>${n}</option>`).join('');
   const c = createCanvas(Aurora.W, Aurora.H); c.parent('stage'); pixelDensity(1);
+  if (matchMedia('(pointer: coarse)').matches) frameRate(30);   // phones: half the frames, and the light moves slowly anyway
   c.elt.setAttribute('role', 'img');
   document.fonts?.load('64px "Reenie Beanie"');            // the lines under the water are written in it
   const fromHash = parseInt(location.hash.slice(1));
@@ -40,6 +48,7 @@ function draw() {
   if (!still || !lake.done) clock += Math.min(deltaTime, 100) / 1000;
   if (!still) { lake.look ||= { x: 0, y: 0 }; lake.look.x += (aim.x - lake.look.x) * .06; lake.look.y += (aim.y - lake.look.y) * .06; }
   clear(); const st = Aurora.show(lake, drawingContext, clock);
+  if (!rests && lake.done && !still) sounds()?.wind(Aurora.gust(Aurora.W / 2, clock), Aurora.gust(Aurora.W * .1, clock) - Aurora.gust(Aurora.W * .9, clock));
   $('caption').classList.toggle('on', st.calm < .5);
   if (rests && lake.done) noLoop();
 }
@@ -50,19 +59,18 @@ window.addEventListener('DOMContentLoaded', () => {
   $('bNew').onclick = () => begin(freshSeed());
   $('bSave').onclick = savePNG;
   $('layout').onchange = () => begin(seedNow);
-  // touch or drag on the water: a ring spreads, and near a curtain the light is drawn in to mend its gaps
+  // touch or drag: a ring spreads on the water, the grass lies down and rustles, the curtain follows the hand
   let down = false, last = 0, gone = 0, px = 0, py = 0, hx = 0, hy = 0;
   const at = e => { const r = $('stage').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * Aurora.W, (e.clientY - r.top) / r.height * Aurora.H]; };
   $('stage').addEventListener('pointerdown', e => {
     if (!lake?.done) return; down = true; const [x, y] = at(e);
-    Aurora.touch(lake, x, y, clock); Aurora.mendAt(lake, x, y, clock, .7); Aurora.brush(lake, x, y, 0, 0, clock, true); px = x; py = y;
-    gone = 0; splash();
+    Aurora.touch(lake, x, y, clock); Aurora.brush(lake, x, y, 0, 0, clock, true); px = x; py = y;
+    gone = 0; touchSound(x, y);
     $('stage').setPointerCapture?.(e.pointerId);
   });
   $('stage').addEventListener('pointermove', e => {
     if (!down || !lake?.done) return; const [x, y] = at(e);
-    Aurora.mendAt(lake, x, y, clock, .35);
-    gone += Math.hypot(x - px, y - py); if (gone > 90) { gone = 0; splash(); }   // a splash as the hand travels, none while it rests
+    gone += Math.hypot(x - px, y - py); if (gone > 90) { gone = 0; touchSound(x, y); }   // a splash as the hand travels, none while it rests
     Aurora.brush(lake, x, y, x - px, y - py, clock);                // the grass on the bank lies down under the hand
     Aurora.pull(lake, x, y, x - px, y - py, clock); px = x; py = y;   // the curtain follows the hand
     if (clock - last > .15) { last = clock; Aurora.touch(lake, x, y, clock, true); }
@@ -87,7 +95,7 @@ window.addEventListener('DOMContentLoaded', () => {
 window.__paintNow = (seed, lay = '') => { $('layout').value = lay; begin(seed); while (job) { const r = job.next(); if (r.value) lake = r.value; if (r.done) job = null; } return lake.scene.name; };
 
 // for the Iceland desk (custom/aurora/lake-sheet.js), which shows this page in a frame and keeps the buttons beside it
-// shot(): the lake as it is this moment (the touched, mended light too), as a smaller picture for a print on the page
+// shot(): the lake as it is this moment (the touched light too), as a smaller picture for a print on the page
 function shot() {
   if (!lake?.done) return null;
   const o = document.createElement('canvas'); o.width = 960; o.height = 540;

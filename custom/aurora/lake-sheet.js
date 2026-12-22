@@ -137,7 +137,7 @@ function lakeSheet(sheet, { onShot } = {}) {
     <div class="caption">
       <h2>The lake at night</h2>
       <p class="which lake-no" aria-live="polite"></p>
-      <p>Touch the aurora: the gaps close while you hold them. That part is within your power. Press the camera to take the shot.</p>
+      <p>Drag across the water and the light follows your hand. Press the camera to take the shot.</p>
       <div class="tools">
         <button class="new" data-stroke>New</button>
       </div>
@@ -151,7 +151,7 @@ function lakeSheet(sheet, { onShot } = {}) {
     window.icelandSound?.open();
     if (!frame) {
       frame = document.createElement('iframe');
-      frame.src = 'custom/aurora/index.html?embed&v=8';
+      frame.src = 'custom/aurora/index.html?embed&v=10';
       frame.title = 'The aurora reflected in a lake at night';
       frame.style.cssText = 'border:0;width:100%;height:100%;display:block';
       holder.append(frame);

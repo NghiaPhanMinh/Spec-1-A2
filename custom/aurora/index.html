@@ -17,7 +17,7 @@ h1{font-weight:400;font-size:clamp(28px,4vw,44px);line-height:1;margin:0 0 4px;c
 .card{background:var(--card);padding:12px;border:1px solid #c9b79f;box-shadow:0 2px 0 #c9b79f,0 12px 26px -16px rgba(71,44,35,.5)}
 #stage{aspect-ratio:16/9;background:#2a1914}
 #stage{cursor:pointer;touch-action:none}
-#stage canvas{display:block;width:100%!important;height:auto!important}
+#stage canvas{filter:saturate(.86);display:block;width:100%!important;height:auto!important}
 .card{position:relative}
 #caption{position:absolute;left:0;right:0;bottom:8%;margin:0;text-align:center;font-family:"Reenie Beanie",cursive;font-size:clamp(22px,3.4vw,44px);color:#EFE6D8;text-shadow:0 1px 8px rgba(26,13,11,.8);opacity:0;transition:opacity 1.6s;pointer-events:none}
 #caption.on{opacity:1}
@@ -50,12 +50,12 @@ body.embed #status{display:none}
 <script>if (location.search.includes("embed")) document.body.classList.add("embed")</script>
 <main>
 <h1>Aurora on the lake</h1>
-<p class="sub">iceland · the sky has gaps · touch the aurora to move and mend the light</p>
+<p class="sub">iceland · the sky has gaps · touch the aurora to move the light</p>
 <div class="card"><div id="stage"></div><p id="caption" aria-live="polite">when they stop, everything stops.</p></div>
 <div class="note">
 <h2>The lake at night</h2>
 <p>Back at the lake, I couldn’t touch the sky, but I could touch its reflection. From far away the band was unbroken; in the water I could see where it split and left gaps.</p>
-<p>Drag across the water and the light follows your hand. Touch a gap and the light is drawn in to close it, held by a thin thread. For as long as someone keeps tending it, the reflection is fuller than the sky above. Leave it, and the curtain slips back and the gaps open again.</p>
+<p>Drag across the water and the light follows your hand. Leave it, and the curtain slips back. The gaps drift with it, opening and closing on their own.</p>
 <p>The perfect picture didn’t come by itself in 1975, and it doesn’t stay by itself now. It only holds while people keep showing up.</p>
 <p class="small">Generative p5.js, painted with our group’s watercolour brush. Every visit paints a new lake.</p>
 </div>
@@ -69,7 +69,7 @@ body.embed #status{display:none}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/p5@1.11.11/lib/p5.min.js"></script>
 <script src="../paint-it-yourself/brush.js"></script>
-<script src="aurora.js?v=5"></script>
-<script src="main.js?v=6"></script>
+<script src="aurora.js?v=6"></script>
+<script src="main.js?v=7"></script>
 </body>
 </html>

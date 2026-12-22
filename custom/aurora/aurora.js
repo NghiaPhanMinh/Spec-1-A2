@@ -147,6 +147,12 @@ const Aurora = (() => {
 
   // ---------- colour moods: one is picked per lake and sets water, bank, path, prints and the light together ----------
   const MOODS = [
+    { name: 'A', F: () => ({ core: [175,245,190], body: [50,170,130], top: [120,90,180], edge: [190,110,170], rays: [120,230,180], tint: [30,62,72], moss: [m('wood','soot',.3), m('clay','brick',.4), m('moss','soot',.3), m('straw','wood',.5)], scrub: [P.red, P.brass, P.rose, P.straw] }),
+      sky: { top: [14,26,38], low: [30,62,72], marks: [[30,62,72], [14,26,38], [30,62,72], [14,26,38]] }, hues: ['#3fc7a0','#8fe07a','#4a9bc4','#8a6ac0'], path: m('cream','rose',.2), print: [96,62,64] },
+    { name: 'B', F: () => ({ core: [245,190,215], body: [190,80,140], top: [70,150,160], edge: [220,100,120], rays: [240,160,200], tint: [78,42,76], moss: [m('wood','soot',.3), m('clay','brick',.4), m('moss','soot',.3), m('straw','wood',.5)], scrub: [P.red, P.brass, P.rose, P.straw] }),
+      sky: { top: [34,18,44], low: [78,42,76], marks: [[78,42,76], [34,18,44], [78,42,76], [34,18,44]] }, hues: ['#d0589a','#f08c8c','#4fb3ad','#8c5cb8'], path: m('cream','rose',.2), print: [96,62,64] },
+    { name: 'C', F: () => ({ core: [190,240,240], body: [60,140,190], top: [110,100,200], edge: [80,190,160], rays: [150,215,245], tint: [34,52,96], moss: [m('wood','soot',.3), m('clay','brick',.4), m('moss','soot',.3), m('straw','wood',.5)], scrub: [P.red, P.brass, P.rose, P.straw] }),
+      sky: { top: [12,18,44], low: [34,52,96], marks: [[34,52,96], [12,18,44], [34,52,96], [12,18,44]] }, hues: ['#3f8fd0','#59d0c0','#7a6ad0','#a8e890'], path: m('cream','rose',.2), print: [96,62,64] },
     { name: 'plum night', path: null, print: [92, 56, 72] },
     { name: 'brick red', avoid: [2, 6],
       F: () => ({ core: glow(m('brass', 'red', .3), 1.7, .86), body: glow(m('red', 'brass', .35), 1.6, .6), top: glow(P.rose, 1.6, .7), edge: glow(P.red, 1.6, .6), rays: glow(m('brass', 'rose', .3), 1.6, .8), tint: P.red,
@@ -179,6 +185,11 @@ const Aurora = (() => {
     { under: [m('wood', 'rose', .3), m('clay', 'rose', .3)], list: [m('rose', 'clay', .3), m('rose', 'wood', .4), m('rose', 'cream', .3), m('clay', 'rose', .5), m('rose', 'straw', .3)] },
     { under: [m('moss', 'wood', .4), m('moss', 'clay', .4)], list: [m('moss', 'clay', .25), m('moss', 'cream', .22), m('moss', 'soot', .2), m('moss', 'rose', .25), m('moss', 'wood', .3)] },
     { under: [m('soot', 'wood', .3), m('soot', 'brick', .3)], list: [m('wood', 'soot', .3), m('wood', 'brick', .4), m('clay', 'wood', .4), m('brick', 'clay', .3), m('wood', 'moss', .25)] },
+    // 7 moss, 8 heather, 9 golden grass, 10 brick
+    { under: [m('moss','soot',.45), m('moss','soot',.6)], list: [P.moss, m('moss','straw',.35), m('moss','soot',.25), m('moss','brass',.4), m('moss','cream',.2)], scrub: [P.straw, m('cream','straw',.4), P.brass] },
+    { under: [m('plum','soot',.55), m('plum','soot',.7)], list: [m('plum','wood',.3), m('plum','rose',.3), m('plum','moss',.35), m('rose','plum',.4), m('plum','soot',.25)], scrub: [P.rose, m('rose','paper',.4), P.plum] },
+    { under: [m('wood','clay',.4), m('wood','soot',.35)], list: [P.brass, m('straw','clay',.3), m('brass','wood',.3), m('straw','moss',.35), m('clay','straw',.4)], scrub: [P.red, m('red','clay',.5), m('cream','straw',.4)] },
+    { under: [m('brick','soot',.4), m('red','soot',.55)], list: [m('red','clay',.35), m('brick','red',.35), m('clay','brick',.3), m('clay','straw',.3), m('red','wood',.4)], scrub: [P.straw, m('cream','rose',.4), P.brass] },
   ];
   const PATHS = [
     { base: m('cream', 'clay', .3), print: [92, 56, 72] },
@@ -191,12 +202,17 @@ const Aurora = (() => {
     { base: m('red', 'clay', .5), print: [230, 212, 190] },
   ];
 
+  // the eight colours of light and eight nights Maxie chose (22/12)
+  const LIGHTS = [{"core": [183, 201, 81], "body": [111, 132, 80], "top": [143, 100, 120], "edge": [159, 143, 82], "rays": [157, 183, 79], "hues": ["#92a76d", "#c0ce7a", "#71905c", "#d4bd7e"]}, {"core": [218, 78, 91], "body": [160, 67, 94], "top": [112, 64, 110], "edge": [181, 72, 78], "rays": [210, 69, 94], "hues": ["#c54069", "#e07474", "#823d6f", "#da9168"]}, {"core": [240, 181, 35], "body": [163, 117, 42], "top": [139, 86, 50], "edge": [162, 96, 49], "rays": [215, 152, 26], "hues": ["#e49e19", "#f1c346", "#b2632b", "#cda03e"]}, {"core": [235, 105, 38], "body": [149, 64, 47], "top": [113, 44, 63], "edge": [175, 75, 46], "rays": [213, 78, 29], "hues": ["#ad3829", "#eb5d2e", "#84273d", "#e18939"]}, {"core": [95, 200, 144], "body": [60, 121, 109], "top": [79, 97, 128], "edge": [91, 143, 114], "rays": [74, 176, 142], "hues": ["#409382", "#6fbf97", "#3d7184", "#99b672"]}, {"core": [138, 94, 211], "body": [97, 79, 152], "top": [81, 77, 132], "edge": [143, 88, 143], "rays": [124, 90, 192], "hues": ["#7758b6", "#a681ca", "#5454a2", "#b46193"]}, {"core": [156, 217, 63], "body": [85, 131, 71], "top": [170, 68, 93], "edge": [115, 152, 79], "rays": [129, 190, 61], "hues": ["#6da847", "#9bc858", "#b63f58", "#c9546f"]}, {"core": [246, 144, 42], "body": [182, 84, 55], "top": [99, 52, 99], "edge": [210, 109, 50], "rays": [230, 99, 37], "hues": ["#e97d3f", "#f7ad62", "#9f465e", "#6b3873"]}];
+  const NIGHTS = [[[14, 26, 38], [30, 62, 72]], [[34, 18, 44], [78, 42, 76]], [[12, 18, 44], [34, 52, 96]], [[26, 13, 11], [71, 44, 35]], [[24, 28, 16], [66, 76, 46]], [[40, 12, 16], [108, 42, 40]], [[64, 40, 58], [134, 86, 96]], [[34, 40, 38], [84, 100, 90]]];
   function plan(seed, layout) {
     const { name, F } = randomFamily();
-    const mood = MOODS[(typeof window !== 'undefined' && window.__moodForce != null) ? window.__moodForce : Math.floor(rng(seed * 71 + 5)() * MOODS.length)];
+    const mood = { ...MOODS[1] };
     if (mood.F) Object.assign(F, mood.F(), { moody: true });
-    const rr = rng(seed * 97 + 13), bi0 = (typeof window !== 'undefined' && window.__bankForce != null) ? window.__bankForce : Math.floor(rr() * BANKS.length), bi = (mood.avoid || []).includes(bi0) ? (bi0 + 2) % BANKS.length : bi0, bankPal = BANKS[bi], pi = (typeof window !== 'undefined' && window.__pathForce != null) ? window.__pathForce : Math.floor(rr() * PATHS.length), pathPal = PATHS[pi], bankName = ['moss', 'dry grass', 'rust', 'plum heather', 'blush', 'sage', 'dark wood'][bi], pathName = ['cream', 'pale rose', 'straw', 'sage', 'dusty rose', 'dark brown', 'dark plum', 'dark brick'][pi];
-    if (bankPal) F.moss = bankPal.list;
+    const pk = rng(seed * 131 + 3), li = pk() * LIGHTS.length | 0; let ni = pk() * NIGHTS.length | 0; if (ni === 7 && li === 5) ni = 3;
+    const { hues, ...lc } = LIGHTS[li]; Object.assign(F, lc); const [top_, low_] = NIGHTS[ni]; const night = mood.sky = { top: top_, low: low_, marks: [low_, top_, low_, top_] }; F.tint = low_;
+    const rr = rng(seed * 97 + 13), bi0 = 7 + Math.floor(rr() * 4), bi = (mood.avoid || []).includes(bi0) ? (bi0 + 2) % BANKS.length : bi0, bankPal = BANKS[bi], pi = Math.floor(rr() * 5), pathPal = PATHS[pi], bankName = ['moss', 'dry grass', 'rust', 'plum heather', 'blush', 'sage', 'dark wood'][bi], pathName = ['cream', 'pale rose', 'straw', 'sage', 'dusty rose', 'dark brown', 'dark plum', 'dark brick'][pi];
+    if (bankPal) F.moss = bankPal.list; if (bankPal?.scrub) F.scrub = bankPal.scrub;
     // a lake whose aurora would only show as a thin strip at the edge is drawn again (another layout,
     // unless one was asked for), so the light always reaches well into the picture
     let lay, L, tries = 0;
@@ -207,7 +223,7 @@ const Aurora = (() => {
     const shore = random(['moss', 'moss', 'autumn', 'snow']);
     const front = L.bands[L.bands.length - 1], fp = front.kind === 'arc' ? edgeAt(front, front.u1 * .5) : [front.cx, front.cy];
     const light = { x: fp[0] + random(-120, 120), y: fp[1] + random(-80, 80) };
-    return { seed, name, mood, bankPal, pathPal, bankName, pathName, layout: lay, F, bands: L.bands, V: L.V, banks, shore, light, bigIce: L.bigIce,
+    return { hues, seed, name, mood, bankPal, pathPal, bankName, pathName, layout: lay, F, bands: L.bands, V: L.V, banks, shore, light, bigIce: L.bigIce,
       floating: L.floating ?? floor(random(2, 7)), stars: floor(random(60, 160)) };
   }
 
@@ -228,7 +244,8 @@ const Aurora = (() => {
   // How much curtain hangs here: it thins, breaks, and comes back. 'gaps' cuts it into pieces.
   const amount = (b, u, t = 0) => {
     let e = Math.max(0, noise((u - t * b.drift) * .0017 + b.o, t * .01) * 1.9 - .45);
-    if (b.gaps) e *= Math.max(0, (noise(u * .004 + b.o, 31) - b.gaps) * 4);
+    if (b.gaps) e *= Math.max(0, (noise(u * .004 + b.o - t * .035, 31 + t * .018) - b.gaps) * 4);
+    else { const g = (noise(u * .0045 + b.o * 1.7 - t * .05, 40 + t * .025) - (.27 + .16 * noise(t * .06, b.o))) * 5; e *= .08 + .92 * Math.max(0, Math.min(1, g)); }
     if (b.u0 > -1500) { const d = Math.min(u - b.u0, b.u1 - u); e *= Math.max(0, Math.min(1, d / 260)); }   // short curtains fade at both ends
     return Math.min(1.6, e);
   };
@@ -363,58 +380,37 @@ const Aurora = (() => {
   function liveAurora(o, c, t, lvl, calm) {
     const s = o.scene, V = s.V, sp = s.sprites, K = lvl.length;
     c.clearRect(0, 0, W, H); c.globalCompositeOperation = 'lighter';
-    o.edgePts = [];                                   // where the curtains' edges are this frame (for mending)
-    const threads = [];
+    const lit = o.lit ||= new Float32Array(48 * 27); lit.fill(0);     // a coarse note of where the light is, for the stars
     for (const [bi, b] of s.bands.entries()) {
-      const step = b.back ? 13 : 10, scale = b.back ? .75 : 1, M = mendOf(o, bi, b);
-      let prev = null, thread = null;
+      const step = b.back ? 13 : 10, scale = b.back ? .75 : 1;
+      let prev = null;
       for (let u = b.u0; u < b.u1; u += step) {
-        const e0 = amount(b, u, t), mv = M ? M[Math.max(0, Math.min(M.length - 1, Math.floor((u - b.u0) / MEND_BIN)))] : 0;
+        const e = amount(b, u, t);
         let [x, y] = edgeAt(b, u, t);
         if (o.pulls?.length) { const [px, py] = pullAt(o, x, y, t); x += px; y += py; }
         const onScreen = !(x < -300 || y < -300 || x > W + 300 || y > H + 300);
-        if (onScreen) o.edgePts.push([bi, u, x, y]);
-        // mended light: where the sky leaves a gap, the touched water fills it, a little brighter
-        const e = Math.max(e0, mv * 1.1), mended = Math.max(0, mv - e0);
-        if (mended > .12 && onScreen) { (thread ||= []).push([x, y, mended]); } else if (thread) { threads.push(thread); thread = null; }
         if (e <= .03) { prev = null; continue; }
         if (!onScreen) { prev = null; continue; }
         const grp = 1 + Math.min(K - 2, Math.floor(noise(u * .004 + b.o * 3, 77) * (K - 1) * 1.4)), pulse = .6 + .6 * noise(grp * 9.7, t * .25);
-        const lv = lvl[grp] * calm * pulse * (o.sparks?.length ? .08 + .92 * presence(o, bi, u) : 1) * (1 + .35 * mended); if (lv < .02) { prev = [x, y]; continue; }
+        const lv = lvl[grp] * calm * pulse * (1 + .22 * (o.surge || 0)) * (o.sparks?.length ? .08 + .92 * presence(o, bi, u) : 1); if (lv < .02) { prev = [x, y]; continue; }
         const ang = Math.atan2(V.y - y, V.x - x);
         let knot = 1;
         if (prev) { const dx = x - prev[0], dy = y - prev[1], across = Math.abs(dx * Math.cos(ang + HALF_PI) + dy * Math.sin(ang + HALF_PI)) / step; knot = Math.min(2.4, .3 / (.12 + across)); }
         prev = [x, y];
         // rays flicker and travel sideways; their length flares
         const fl = noise(u * .02 - t * .9 * Math.sign(b.ws), t * 1.3 + b.o);
-        const L = b.len * (.5 + 1.9 * noise(u * .03 + t * .12, b.o) ** 1.3) * (.6 + .5 * Math.min(1, e)) * (.7 + .7 * fl);
+        const L = b.len * (.5 + 1.9 * noise(u * .03 + t * .12, b.o) ** 1.3) * (.6 + .5 * Math.min(1, e)) * (.7 + .7 * fl) * (1 + .42 * (o.surge || 0));
         const a = Math.min(1, (.3 + .8 * fl * Math.min(1.3, e) * (.6 + .4 * knot)) * b.strength * lv);
         const set = b.back && b.warm ? sp.warm : sp.rays, zone = noise(u * .0022 + b.o * 2, t * .04), jit = (Math.floor(u / step) * 7919 & 0x7fffffff) % 3;
         const spr = set[Math.floor(Math.min(.999, Math.max(0, zone * 1.35 - .17)) * set.length)], hgt = (26 + 26 * fl) * scale;
         c.setTransform(Math.cos(ang), Math.sin(ang), -Math.sin(ang), Math.cos(ang), x, y);
         c.globalAlpha = a; c.drawImage(spr, -10, -hgt / 2, L, hgt);
+        for (let d = 0; d < L * .8; d += 40) { const lx = (x + Math.cos(ang) * d) / 40 | 0, ly = (y + Math.sin(ang) * d) / 40 | 0; if (lx >= 0 && ly >= 0 && lx < 48 && ly < 27) lit[ly * 48 + lx] += a * (1 - d / L); }
         c.globalAlpha = Math.min(1, .5 * e * knot * b.strength * lv); c.drawImage(sp.edge, -24 * scale, -18 * scale, 48 * scale, 36 * scale);
         if (e > .25) { c.globalAlpha = .26 * b.strength * lv * (.5 + .5 * noise(u * .004 + b.o, 3)); c.drawImage(sp.hem, -30 * scale, -10 * scale, 36 * scale, 28 * scale); }
       }
-      if (thread) threads.push(thread);
     }
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-    // the thread that holds a mend: a fine warm line along the mended edge, glinting here and there
-    for (const th of threads) {
-      if (th.length < 2) continue;
-      c.lineCap = 'round'; c.lineJoin = 'round';
-      for (const [w, col] of [[5, 'rgba(195,173,93,'], [1.6, 'rgba(255,246,222,']]) {
-        for (let i = 1; i < th.length; i++) {
-          const a = Math.min(1, th[i][2] * 1.4) * (w > 3 ? .25 : .85);
-          c.strokeStyle = col + a + ')'; c.lineWidth = w;
-          c.beginPath(); c.moveTo(th[i - 1][0], th[i - 1][1] + 3); c.lineTo(th[i][0], th[i][1] + 3); c.stroke();
-        }
-      }
-      for (let i = 0; i < th.length; i += 4) {
-        const g = Math.max(0, Math.sin(t * 3 + i * 1.7)) ** 6 * th[i][2];
-        if (g > .05) { c.fillStyle = `rgba(255,250,236,${g})`; c.beginPath(); c.arc(th[i][0], th[i][1] + 3, 2.4, 0, TWO_PI); c.fill(); }
-      }
-    }
   }
 
   function* surface(s, gg) {
@@ -534,17 +530,14 @@ const Aurora = (() => {
 
   // ---------- footprints along the shore ----------
   // People have walked along the water. Their prints hold a little water, and in it the same aurora as the lake
-  // (the prints are cut out of the front plane, so the living light shows through them and moves with the rest).
+  // (they are drawn live: see drawPrints).
   // 1 to 3 walks a lake; some stop partway. They use their own random numbers, so nothing else in a lake changes.
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   // Measured from real walking, in boot lengths (a boot ~27 cm): one step ~2.7 boot lengths (step 0.68–0.85 m),
   // each foot ~0.2 boot lengths either side of the line of walking (walking base ~10 cm), toes turned out ~7°.
   // Winter in Iceland, so boots: a separate heel and forefoot with the instep between, deepest under the heel and ball.
   // Two people walking together keep ~2.5 boot lengths apart, out of step.
-  const MARCH_SEG = 6, MARCH_STEP = 1.15;                  // the march lights in 6 stretches, one step every 1.15 s
-  const BOOT = 30;                                         // a boot print's length in print units (k scales it to pixels)
-  // A march: two to four people crossing the strip of land from one side of the picture to the other, side by side,
-  // all the same way. Now and then one of them stops partway (the gap), and the others walk on.
+    const BOOT = 30;                                         // a boot print's length in print units (k scales it to pixels)
   function walksAlong(s, corner, pt, R) {
     s.prints ||= []; s.paths ||= [];
     if (corner.length !== 1) return;                                       // only on the strip
@@ -627,8 +620,8 @@ const Aurora = (() => {
   }
   function pave(s, gg) {
     const w = s.walk; if (!w) return;
-    let c = gg.drawingContext; const rnd = rng(s.seed * 29 + 3), rs = rng(s.seed * 53 + 11), { cy, sy, lo, hi, ph0, bow0 } = w;
-    const q0 = rs(), season = q0 < .3 ? 'autumn' : q0 < .58 ? 'snow' : q0 < .84 ? 'moss' : 'plain'; s.pathSeason = season;
+    let c = gg.drawingContext; const rnd = rng(s.seed * 29 + 3), { cy, sy, lo, hi, ph0, bow0 } = w;
+    const season = s.shore;   /* one season for the whole lake */ s.pathSeason = season;
     const f = x => Math.sin(x * .0021 + ph0) * bow0;
     // torn, uneven edges, like the paper in the kit
     const edge = d => { const a = []; for (let x = -80; x <= W + 80; x += 8) a.push([x, cy + sy * (d + f(x) + (noise(x * .012 + d) - .5) * 40 + (noise(x * .035 + d, 7) - .5) * 22 + (noise(x * .08 + d, 3) - .5) * 9)]); return a; };
@@ -648,7 +641,7 @@ const Aurora = (() => {
     c.filter = 'blur(7px)'; c.fillStyle = 'rgba(26,13,11,.5)'; poly([...edge(lo - 10), ...edge(hi + 10).reverse()]); c.fill();   // a soft shadow where it sits in the moss
     // the path is lighter than the moss round it, so the two do not run together
     const base = season === 'snow' ? m('paper', 'clay', .1) : s.pathPal.base ? s.pathPal.base : season === 'autumn' ? m('cream', 'clay', .4) : m('cream', 'clay', .3);
-    s.pathBaseCol = base; c.filter = 'blur(.8px)'; c.fillStyle = hex(base); poly(band); c.fill();
+    s.pathBaseCol = base; c.filter = 'blur(.4px)'; c.fillStyle = hex(base); poly(band); c.fill();
     c.save(); poly(band); c.clip();
     c.filter = 'none';
     soft(10, () => {                                                              // trodden earth: broad soft patches, a little darker and lighter
@@ -667,15 +660,7 @@ const Aurora = (() => {
       c.fillStyle = `rgba(239,230,216,${(season === 'snow' ? .4 : .22) + rnd() * .3})`; c.beginPath(); c.ellipse(x, y, rr * 2.1, rr * .75, rnd() * .6 - .3, 0, 6.3); c.fill();
     }
     });
-    if (season === 'autumn') soft(.5, () => {                                                    // leaves in drifts, thick near the kerb on the water side
-      const cols = [P.red, m('red', 'clay', .5), P.brass, m('brass', 'clay', .4), P.rose, m('plum', 'red', .4), P.straw];
-      for (let g = 0; g < 9; g++) {
-        const [gx, gy] = at(rnd() < .6 ? hi - 20 - rnd() * 50 : D(), X());
-        for (let i = 0, n = 10 + (rnd() * 18 | 0); i < n; i++) leaf(gx + (rnd() - .5) * 120, gy + (rnd() - .5) * 46, 5 + rnd() * 6, rnd() * 6.3, cols[rnd() * cols.length | 0]);
-      }
-      for (let i = 0; i < 40; i++) { const [x, y] = at(D(), X()); leaf(x, y, 5 + rnd() * 5, rnd() * 6.3, cols[rnd() * cols.length | 0]); }
-    });
-    if (season === 'moss') {                                                      // moss creeping out from the bank over the edge of the path
+        if (season === 'moss') {                                                      // moss creeping out from the bank over the edge of the path
       const under = [], over = [];
       for (let i = 0; i < 26; i++) {
         const [x, y] = at(hi - 6 - rnd() * 40 + (rnd() < .3 ? -50 : 0), X()), rr = 12 + rnd() * 28, col = MOSS[rnd() * MOSS.length | 0];
@@ -782,21 +767,8 @@ const Aurora = (() => {
     softSheet(c, 7, shine); softSheet(c, 1.6, bulbs);
     c.restore();
   }
-  // Which stretch of the march is lit: two stretches with one dark between (1+3, then 2+4, then 3+5 ...), sliding forward.
-  // A lit print fades out slowly once its turn has gone; rows are a little out of step.
-  function marchLight(seg, t, row, shift) {
-    const N = MARCH_SEG, u = t / MARCH_STEP - row * .17 - shift;
-    const m = (((u - seg) % N) + N) % N;                          // steps since this stretch's own turn began
-    let best = 0;
-    for (const [a, b] of [[0, 1], [N - 2, N - 1]]) {
-      if (m >= a && m < b) best = Math.max(best, Math.min(1, (m - a) / .22 + .0));
-      else { const e = (((m - b) % N) + N) % N; best = Math.max(best, Math.exp(-e * 1.9)); }
-    }
-    return best;
-  }
   function cutPrints(s, gg) {
-    const c = gg.drawingContext, land = c.getImageData(0, 0, W, H).data, alpha = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : land[((y | 0) * W + (x | 0)) * 4 + 3];   // read the sheet once, not once per foot
-    s.prints = (s.prints || []).filter(p => [-11, 9].every(u => alpha(p.x + Math.cos(p.ang) * u * p.k, p.y + Math.sin(p.ang) * u * p.k) > 150));
+    const c = gg.drawingContext;   // read the sheet once, not once per foot
     const path = pts => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
     c.save(); c.globalCompositeOperation = 'source-atop';               // everything here only on the land, never over the water
     // the way they walked: moss trodden flat and dark, softly
@@ -805,30 +777,10 @@ const Aurora = (() => {
       if (w.pts.length < 2) continue;
       for (const [lw, a] of (s.walk ? [[w.w * 1.0, .07]] : [[w.w * 1.4, .22], [w.w * .85, .3]])) { c.strokeStyle = `rgba(26,13,11,${a})`; c.lineWidth = lw; c.beginPath(); w.pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
     }
-    // each print: one soft, smudged stamp in muted brown, torn at the edge, with no ring round it
-    const stamps = [];
-    for (const p of s.prints) {
-      let I = 0; for (const L of s.lamps || []) I += Math.exp(-(((p.x - L.x) ** 2 + (p.y - L.y) ** 2) / (190 * 190)));
-      I = Math.min(1, I);                                                   // the nearest lamp warms the print
-      const bc = s.pathBaseCol || P.clay, lum = bc[0] * .3 + bc[1] * .59 + bc[2] * .11, pr = lum < 120 ? mixc(bc, P.paper, .42) : mixc(bc, P.wood, .58), col = `rgba(${pr[0] + I * 14 | 0},${pr[1] + I * 9 | 0},${pr[2] + I * 4 | 0},.86)`;
-      for (const part of ['F', 'H', 'A']) { const pts = printShape(p, part, 1); stamps.push(t => { t.fillStyle = col; t.beginPath(); pts.forEach(([x, y], i) => i ? t.lineTo(x, y) : t.moveTo(x, y)); t.closePath(); t.fill(); }); }
-    }
-    softSheet(c, 1.2, stamps);
-    c.filter = 'none';
     c.restore();
-    const mk = document.createElement('canvas'); mk.width = W; mk.height = H; const mc = mk.getContext('2d'); mc.fillStyle = '#fff';
-    const mpath = pts => { mc.beginPath(); pts.forEach(([x, y], i) => i ? mc.lineTo(x, y) : mc.moveTo(x, y)); mc.closePath(); mc.fill(); };
-    for (const p of s.prints) { mpath(printShape(p, 'F', .96)); mpath(printShape(p, 'H', .96)); mpath(printShape(p, 'A', .96)); }
-    s.printMask = s.prints.length ? mk : null;
-    s.printPolys = s.prints.map(p => ({ polys: [printShape(p, 'F', .96), printShape(p, 'H', .96), printShape(p, 'A', .96)], seg: Math.min(MARCH_SEG - 1, Math.floor(p.frac * MARCH_SEG)), row: p.row, shift: p.shift }));
-    // the puddles reflect the sky above them: the same aurora, moved so its brightest band lies over the walkers
-    const ys = s.prints.map(p => p.y).sort((a, b) => a - b), mid = ys[ys.length >> 1] ?? H / 2, band = s.bands[s.bands.length - 1];
-    const xs = s.prints.map(p => p.x), yy = s.prints.map(p => p.y), pad = 40;
-    s.printSky = { dy: mid - (band.cy ?? H / 2), box: ys.length ? [Math.max(0, Math.min(...xs) - pad) | 0, Math.max(0, Math.min(...yy) - pad) | 0, Math.min(W, Math.max(...xs) + pad) | 0, Math.min(H, Math.max(...yy) + pad) | 0] : [0, 0, W, H] };
   }
-
   // ---------- thin ice along the shore (some lakes) ----------
-  // The open water stays open (it is what the hand bends and mends); only a pale rim of new ice holds to the bank,
+  // The open water stays open (it is what the hand bends); only a pale rim of new ice holds to the bank,
   // cracked, with a few plates broken off. Drawn last on the front plane, from its own random numbers.
   function* shoreIce(s, gg) {
     const rnd = rng(s.seed * 13 + 5);
@@ -932,6 +884,68 @@ const Aurora = (() => {
     s.moved = dy; s.bankMask = mask;
   }
 
+  // ---------- four low plants of the Icelandic heath, in the autumn: dwarf birch, woolly willow, bog bilberry, fringe moss ----------
+  const HEATH = {
+    birch:    { under: '#5a382c', mid: ['#74503D', '#7d4636'], top: ['#946C52', '#9a6a47'], sq: [1.25, .66], leaf: [1, .85],   r: [16, 40], depth: [.25, .85] },
+    willow:   { under: '#424832', mid: ['#505B3F', '#5f6842'], top: ['#737547', '#7f7d4c'], sq: [1.35, .75], leaf: [1.7, .5],  r: [22, 48], depth: [.05, .45] },
+    bilberry: { under: '#3f1f22', mid: ['#823730', '#6e3440'], top: ['#8f4a44', '#8a4f63'], sq: [1.2, .7],   leaf: [.75, .65], r: [13, 30], depth: [.35, 1] },
+    moss:     { under: '#55583c', mid: ['#77754a', '#88804f'], top: ['#a19458', '#b3a266'], sq: [1.6, .46],  leaf: [.4, .4],   r: [20, 44], depth: [0, 1] } };
+  function blotch(g, x, y, r, col, alpha, layers, rim, rot, sq) {
+    wash(g, ellPts(0, 0, r * sq[0], r * sq[1], 11).map(([px, py]) => { const j = random(.78, 1.22); px *= j; py *= j; return [x + px * Math.cos(rot) - py * Math.sin(rot), y + px * Math.sin(rot) + py * Math.cos(rot)]; }), col, alpha, layers, 1.15, rim, 3);
+  }
+  function heathTuft(g, x, y, R, kind, live) {
+    const k = HEATH[kind], sq = k.sq, rot = random(-.3, .3), moss = kind === 'moss';
+    blotch(g, x, y + R * .12, R, k.under, moss ? 14 : 19, 8, .9, rot, sq);
+    for (let i = 0; i < 3; i++) blotch(g, x + random(-R * .6, R * .6), y + random(-R * .25, R * .2), R * random(.45, .7), random(k.mid), 23, 8, 1.8, rot + random(-.4, .4), sq);
+    for (let i = 0; i < 2; i++) blotch(g, x + random(-R * .55, R * .4), y - R * random(.08, .3), R * random(.25, .45), random(k.top), 24, 8, 1.6, rot, sq);
+    for (let i = 0, n = moss ? R * 2.2 : R * .5; i < n; i++) {       // leaves; on the moss, the fine grey-gold fur
+      const a = random(TWO_PI), d = (moss ? Math.sqrt(random()) : random(.6, 1.2)) * R;
+      const lx = x + Math.cos(a) * d * sq[0], ly = y + Math.sin(a) * d * sq[1], lr = moss ? random(1.5, 3) : random(3, 5), col = random(moss ? [...k.top, '#CAB277', '#505B3F'] : [...k.mid, ...k.top]), al = random(60, 110), lrot = random(-1, 1);
+      if (live && !moss) live.push({ x: lx, y: ly, r: lr, col, sq: k.leaf, rot: lrot, p: random(TWO_PI) });
+      else blotch(g, lx, ly, lr, col, al, 4, 1, lrot, k.leaf.map(v => v * 1.4));
+    }
+    if (kind === 'bilberry') for (let i = 0; i < R * .22; i++) blotch(g, x + random(-R, R), y + random(-R * .5, R * .4), random(2.2, 3.4), '#3b2233', 130, 5, .8, 0, [1, 1]);
+  }
+  // three ways they lie on a bank: A uneven stands with bare ground between, B one low carpet, C heavy on one side
+  function* heath(s, gg) {
+    const pick = rng(s.seed * 61 + 9), way = (typeof window !== 'undefined' && window.__bushForce) || 'ABC'[pick() * 3 | 0];
+    s.heath = way;
+    randomSeed(s.seed * 131 + 7);
+    const layer = createGraphics(W, H); layer.pixelDensity(1); layer.unit = 1;
+    const flip = pick() < .5, U = u => flip ? 1 - u : u, list = [];
+    const w = s.walk, lamps = s.lamps || [];
+    for (const { pt, R, corner } of s.bankGeo || []) {
+      const strip = corner.length === 1;
+      const stands = way === 'A' ? [[U(random(.1, .2)), .1, 26], [U(random(.42, .55)), .05, 11], [U(random(.76, .9)), .11, 28]]
+        : way === 'B' ? [[null, 0, 120]]
+        : [[U(random(.1, .18)), .11, 40], [U(random(.28, .4)), .08, 20], [U(random(.6, .66)), .03, 3], [U(random(.84, .92)), .05, 6]];
+      for (const [cu, hw, n0] of stands) {
+        const n = strip ? n0 : Math.round(n0 * .45);
+        for (let i = 0; i < n; i++) {
+          const u = cu === null ? (i + random(1)) / n : constrain(cu + constrain(randomGaussian() * .46, -1, 1) * hw, 0, 1);
+          if (cu === null && noise(u * 7 + s.seed % 97) < .36) continue;                 // thick here, thin there
+          const roll = random(), kind = roll < .32 ? 'birch' : roll < .56 ? 'bilberry' : roll < .76 ? 'willow' : 'moss', K = HEATH[kind];
+          const a = strip ? -.1 + (.06 + u * .88) * (HALF_PI + .2) : u * HALF_PI, far = R(a);
+          const x0 = pt(a, far)[0];
+          const near = strip && w ? w.hi + Math.sin(x0 * .0021 + w.ph0) * w.bow0 + 8 : far * .3, band = far - near;
+          if (band < 26) continue;
+          const edge = cu === null ? 1 : 1 - .5 * Math.min(1, Math.abs(u - cu) / Math.max(.01, hw));
+          const Rt = Math.min(random(...K.r) * edge * (way === 'B' ? .8 : 1), band * .42);
+          const t = random(...K.depth), r = far - Rt * .9 - 6 - Math.max(0, band - Rt * 1.6 - 6) * t;
+          const [x, y] = pt(a, r);
+          if (x < -20 || x > W + 20 || y < -20 || y > H + 20 || lamps.some(l => Math.hypot(l.x - x, l.y - y) < Rt + 16)) continue;
+          list.push([x, y, Rt, kind]);
+        }
+      }
+    }
+    list.sort((a, b) => (b[3] === 'moss') - (a[3] === 'moss') || a[1] - b[1]);              // moss lies under the shrubs
+    for (let i = 0; i < list.length; i++) { heathTuft(layer, ...list[i], s.rim ||= []); if (i % 12 === 11) yield; }
+    gg.push(); gg.drawingContext.globalAlpha = .92; gg.image(layer, 0, 0); gg.pop();
+    layer.remove();
+    randomSeed(s.seed * 137 + 3);
+  }
+  if (typeof window !== 'undefined') window.__tuft = heathTuft;
+
   // ---------- paint one lake ----------
   // Paper grain and halftone laid over the moving picture every frame (soft-light, 128 = no change).
   function grain() {
@@ -954,7 +968,7 @@ const Aurora = (() => {
     const make = () => { const g = createGraphics(W, H); g.pixelDensity(1); g.unit = 1; return g; };
     const back = make(), front = make(), aur = Array.from({ length: LAYERS }, make);
     const out = { scene: s, back, aur, front, progress: 0 };
-    const steps = [[water(s, back), 'back'], [surface(s, back), 'back'], [aurora(s, aur), 'aur'], [ice(s, front), 'front'], [shore(s, front), 'front'], [shoreIce(s, front), 'front']];
+    const steps = [[water(s, back), 'back'], [surface(s, back), 'back'], [aurora(s, aur), 'aur'], [ice(s, front), 'front'], [shore(s, front), 'front'], [heath(s, front), 'front'], [shoreIce(s, front), 'front']];
     for (let i = 0; i < steps.length; i++) {
       for (const _ of steps[i][0]) { out.progress = (i + .5) / (steps.length + 2); yield out; }
       if (i === 0) soften(back, .45);
@@ -980,7 +994,7 @@ const Aurora = (() => {
     const mm = mk2(W / 16, H / 16), mc = mm.getContext('2d', { willReadFrequently: true }); mc.drawImage(front.elt, 0, 0, W / 16, H / 16);
     const md = mc.getImageData(0, 0, W / 16, H / 16).data; out.land = (x, y) => md[(((y / 16) | 0) * (W / 16) + ((x / 16) | 0)) * 4 + 3] > 40;
     out.bubbles = [];
-    out.grain = grain(); out.progress = 1; out.done = true;
+    setUpLive(out); out.grain = grain(); out.progress = 1; out.done = true;
     return out;
   }
 
@@ -1060,45 +1074,6 @@ const Aurora = (() => {
     return [dx, dy];
   }
 
-  // ---------- mending the light ----------
-  // The sky's aurora has gaps, and its reflection mirrors them. Touching the water near a curtain draws
-  // light into it there; the light spreads a little along the curtain and closes the gap in the water,
-  // held by a thin thread. While people keep touching, the reflection is fuller than the sky. When no one
-  // has touched it for a while, the mends fade and the gaps open again ("we will show up until we no
-  // longer must show up").
-  const MEND_BIN = 20, MEND_RADIUS = 130, MEND_HOLD = 6, MEND_FADE = .035;
-  function mendOf(o, bi, b) {
-    o.mend ||= [];
-    return o.mend[bi] ||= new Float32Array(Math.ceil((b.u1 - b.u0) / MEND_BIN) + 1);
-  }
-  function mendAt(o, x, y, t, amountGiven = .5) {
-    if (!o.edgePts) return false;
-    let hit = false;
-    for (const [bi, u, ex, ey] of o.edgePts) {
-      const d = Math.hypot(ex - x, ey - y); if (d > MEND_RADIUS) continue;
-      const b = o.scene.bands[bi], M = mendOf(o, bi, b), i = Math.floor((u - b.u0) / MEND_BIN), k = (1 - d / MEND_RADIUS) * amountGiven;
-      for (let j = -3; j <= 3; j++) { const q = i + j; if (q >= 0 && q < M.length) M[q] = Math.min(1, M[q] + k * Math.exp(-j * j / 4) * .5); }
-      hit = true;
-    }
-    if (hit) o.lastMend = t;
-    return hit;
-  }
-  // every frame: mends spread along the curtain, and fade once no one has touched for a while
-  function stepMend(o, t, dt) {
-    if (!o.mend) return 0;
-    const idle = t - (o.lastMend ?? -99) > MEND_HOLD;
-    let total = 0, n = 0;
-    for (const M of o.mend) {
-      if (!M) continue;
-      const prev = M.slice();
-      for (let i = 0; i < M.length; i++) {
-        const nb = ((prev[i - 1] ?? prev[i]) + (prev[i + 1] ?? prev[i])) / 2;
-        M[i] = Math.max(0, Math.min(1, prev[i] + (nb - prev[i]) * .6 * dt + (nb > prev[i] && prev[i] > .05 ? .05 * dt : 0) - (idle ? MEND_FADE * dt : 0)));
-        total += M[i]; n++;
-      }
-    }
-    return n ? total / n : 0;
-  }
   // how much of a curtain's light is held up at u: the sparks still at home nearby
   const presence = (o, bi, u) => { let p = 0; for (const sp of o.sparks) if (sp.bi === bi && (sp.state === 'home' || sp.state === 'returning')) p += Math.exp(-(((u - sp.u) / 70) ** 2)); return Math.min(1, p * 1.15); };
   const ease = v => v * v * (3 - 2 * v);
@@ -1118,7 +1093,7 @@ const Aurora = (() => {
         sp.x = sp.gx + (hx - sp.gx) * e; sp.y = sp.gy + (hy - sp.gy) * e; if (k >= 1) sp.state = 'home';
       }
     }
-    o.mended = stepMend(o, t, Math.min(.1, t - (o.lastT ?? t))); o.lastT = t;
+    
     // when everyone has gone: dark, then they come back
     let calm = 1; o.stopped = false;
     if (o.strike) {
@@ -1142,6 +1117,7 @@ const Aurora = (() => {
     c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     // looking around (as in the forest studio): a slight zoom, and nearer layers shift further with the pointer
     const LK = o.look || { x: 0, y: 0 }, at = d => c.setTransform(1.035, 0, 0, 1.035, -W * .0175 - LK.x * d, -H * .0175 - LK.y * d * .5);
+    stepSky(o, t);
     at(4);
     c.drawImage(o.back.elt, 0, 0);
     const STRIP = 10;
@@ -1160,9 +1136,9 @@ const Aurora = (() => {
     if (o.live) {
       const l = o.live.getContext('2d'); liveAurora(o, l, t, o.lvl, calm);
       // many rays added together burn out to white: lay slow bands of colour back over the light
-      const hues = [glow(P.teal, 2, .9), glow(m('moss', 'straw', .25), 2.1, .92), glow(P.rose, 2, .9), glow(P.plum, 2.1, .8)].map(hex), x0 = -((t * 14) % W), band = l.createLinearGradient(x0, 0, x0 + W * 2, H * .5);
+      const hues = o.scene.hues || [glow(P.teal, 2, .9), glow(m('moss', 'straw', .25), 2.1, .92), glow(P.rose, 2, .9), glow(P.plum, 2.1, .8)].map(hex), x0 = -((t * 14) % W), band = l.createLinearGradient(x0, 0, x0 + W * 2, H * .5);
       for (let i = 0; i <= 8; i++) band.addColorStop(i / 8, hues[i % 4]);
-      l.save(); l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'source-atop'; l.globalAlpha = .48; l.fillStyle = band; l.fillRect(0, 0, W, H); l.restore();
+      l.save(); l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'source-atop'; l.globalAlpha = .82; l.fillStyle = band; l.fillRect(0, 0, W, H); l.restore();
       if (o.scene.bankMask) { l.save(); l.setTransform(1, 0, 0, 1, 0, 0); l.globalAlpha = 1; l.filter = 'none'; l.globalCompositeOperation = 'destination-out'; l.drawImage(o.scene.bankMask, 0, 0); l.restore(); }
     }
     const sc = o.small?.getContext('2d'); if (sc) { sc.clearRect(0, 0, W / 8, H / 8); sc.imageSmoothingQuality = 'high'; sc.drawImage(o.live, 0, 0, W / 8, H / 8); }
@@ -1184,7 +1160,7 @@ const Aurora = (() => {
     }
     // reflected stars twinkle
     for (const st of o.scene.starList || []) {
-      const a = st.a * (.55 + .45 * Math.sin(t * st.sp + st.p)) * (.4 + .6 * calm);
+      const lit = lightAt(o, st.x, st.y), a = Math.min(1, st.a * (.55 + .45 * Math.sin(t * st.sp + st.p)) * (.4 + .6 * calm) * (1.3 - 1.2 * lit));
       const sx = st.x + bend(st.y, 0) * .5;
       c.fillStyle = `rgba(239,230,216,${a})`; c.beginPath(); c.arc(sx, st.y, st.r, 0, TWO_PI); c.fill();
       if (st.r > 2.4) { c.strokeStyle = `rgba(239,230,216,${a * .6})`; c.lineWidth = 1; c.beginPath(); c.moveTo(sx - st.r * 4, st.y); c.lineTo(sx + st.r * 4, st.y); c.moveTo(sx, st.y - st.r * 4); c.lineTo(sx, st.y + st.r * 4); c.stroke(); }
@@ -1198,6 +1174,7 @@ const Aurora = (() => {
         c.beginPath(); c.ellipse(r.x, r.y, rad, rad * .92, 0, 0, TWO_PI); c.stroke();
       }
     }
+    drawCatspaws(o, c, t);
     at(12);
     if (o.mist) {
       const x = (t * 9) % W; c.globalAlpha = .75 + .25 * Math.sin(t * .15);
@@ -1230,7 +1207,9 @@ const Aurora = (() => {
     at(17);
     c.drawImage(o.front.elt, 0, 0);
     // the footprints along the shore hold a little water, and the aurora in it
-    // grass stalks sway in a light wind; gusts roll across the bank
+    drawPrints(o, c, t);
+    drawRim(o, c, t);
+    drawLeaves(o, c, t);
     if (o.scene.blades) {
       const gg = { drawingContext: c, unit: 1 };
       // a hand brushing across the bank lays the stalks down the way it moves; each one springs back up
@@ -1247,7 +1226,7 @@ const Aurora = (() => {
         }
         bl.spin += (-GRASS_K * bl.bend - GRASS_C * bl.spin) * dt;      // a spring, a little underdamped, so it wobbles as it rises
         bl.bend = Math.max(-1.25, Math.min(1.25, bl.bend + bl.spin * dt));
-        const sway = (Math.sin(t * 1.3 + bl.x * .012 + bl.y * .008) * .05 + Math.sin(t * .45 - bl.x * .003) * .06 * (.5 + .5 * Math.sin(t * .2))) * (bl.len / 140) + bl.bend;
+        const sway = (Math.sin(t * 1.3 + bl.x * .012 + bl.y * .008) * .05 + Math.sin(t * .45 - bl.x * .003) * .06 * (.5 + .5 * Math.sin(t * .2))) * (bl.len / 140) + bl.bend + gust(bl.x, t) * (.2 + .05 * Math.sin(t * 9 + bl.x)) * (bl.len / 110) * Math.sign(Math.sin(bl.ang) || 1) * -1;
         const flat = 1 + .12 * Math.abs(bl.bend);                           // lying down, it looks a little longer from above
         randomSeed(bl.seed); mark(gg, 'blade', bl.col, bl.x, bl.y, bl.len * flat, bl.w, bl.ang + sway, bl.a);
         if (bl.head) { const a = bl.ang + sway; c.fillStyle = 'rgba(239,230,216,.9)'; c.beginPath(); c.arc(bl.x + Math.cos(a) * bl.len * .95, bl.y + Math.sin(a) * bl.len * .95, 3.2, 0, TWO_PI); c.fill(); }
@@ -1270,7 +1249,154 @@ const Aurora = (() => {
     c.restore();
     return { calm, stopped: !!o.stopped };
   }
+  // ---------- one wind for the whole lake: a gust crosses from left to right, and everything answers as it passes ----------
+  const windSeeded = k => rng(k * 7907 + 17)();
+  let windFrom = 0;                                             // "gust now" (preview button)
+  function gust(x, t) {
+    let g = .0;
+    for (let k = Math.floor(t / 11) - 1; k <= Math.floor(t / 11) + 1; k++) {
+      const born = k * 11 + windSeeded(k) * 6, d = (t - born) * 520 - 500 - x;      // how far the front has gone past x
+      if (d > -260 && d < 1500) g = Math.max(g, (.55 + .45 * windSeeded(k + 99)) * (d < 0 ? Math.exp(-((d / 130) ** 2)) : Math.exp(-((d / 560) ** 2))));
+    }
+    if (windFrom) { const d = (t - windFrom) * 520 - 200 - x; if (d > -260 && d < 1500) g = Math.max(g, d < 0 ? Math.exp(-((d / 130) ** 2)) : Math.exp(-((d / 560) ** 2))); }
+    return g;
+  }
+  let lastT = 0, swellAsked = false;
+  const gustNow = () => { windFrom = lastT; }, swellNow = () => { swellAsked = true; };
+  // the swell: up over 5 s, settling over 14 s, then quiet for 60 to 90 s; 
+  function stepSky(o, t) {
+    lastT = t;
+    o.nextSurge ??= t + 25 + Math.random() * 20;
+    if (swellAsked) { o.nextSurge = t; swellAsked = false; }
+    if (t >= o.nextSurge) { o.surgeAt = t; o.nextSurge = t + 60 + Math.random() * 30; }
+    const k = t - (o.surgeAt ?? -99), e = v => v * v * (3 - 2 * v);
+    o.surge = k < 0 || k > 19 ? 0 : k < 5 ? e(k / 5) : e(1 - (k - 5) / 14);
+  }
+  const lightAt = (o, x, y) => o.lit ? Math.min(1, o.lit[(y / 40 | 0) * 48 + (x / 40 | 0)] / 2.5 || 0) : 0;
+
+  // ---------- small sprites, painted once ----------
+  const spriteCache = {};
+  const leafSprite = col => spriteCache[col] ||= (() => {
+    const c = document.createElement('canvas'); c.width = 32; c.height = 20; const x = c.getContext('2d');
+    x.fillStyle = col; x.globalAlpha = .9; x.beginPath(); x.moveTo(2, 10); x.quadraticCurveTo(13, -1, 30, 10); x.quadraticCurveTo(14, 21, 2, 10); x.fill();
+    x.globalAlpha = .22; x.strokeStyle = '#2e1a14'; x.lineWidth = 1.2; x.stroke(); x.beginPath(); x.moveTo(3, 10); x.lineTo(27, 10); x.stroke();
+    return c;
+  })();
+  const put = (c, img, x, y, a, w, h) => { c.save(); c.translate(x, y); c.rotate(a); c.drawImage(img, -w / 2, -h / 2, w, h); c.restore(); };
+
+  // ---------- what moves on the land ----------
+  function setUpLive(o) {
+    const s = o.scene, R = rng(s.seed * 17 + 3);
+    let rim = s.rim || []; if (rim.length > 800) rim = rim.filter((_, i) => i % Math.ceil(rim.length / 800) === 0);
+    o.rim = rim;
+    // catspaws: where a gust touches the water it roughens for a moment
+    o.paws = [];
+    for (let i = 0; i < 900 && o.paws.length < 150; i++) { const x = R() * W, y = R() * H; if (!o.land(x, y)) o.paws.push({ x, y, w: 14 + R() * 30, p: R() * 6.3 }); }
+    o.walkers = []; o.prints = []; o.leaves = null;
+    if (s.walk) { for (let i = 0; i < 2; i++) { const q = newWalker(o, R, true); q.at = 34 + (s.walk.hi - 70) * (i ? .68 : .2) + R() * 18; o.walkers.push(q); } }
+  }
+  function drawRim(o, c, t) {
+    for (const l of o.rim || []) {
+      const g = gust(l.x, t), dx = g * (4 + 2.5 * Math.sin(t * 11 + l.p)) + Math.sin(t * 1.4 + l.p) * .5, dy = g * 1.6 * Math.sin(t * 13 + l.p * 2);
+      put(c, leafSprite(l.col), l.x + dx, l.y + dy, l.rot + g * .7 * Math.sin(t * 8 + l.p), l.r * l.sq[0] * 2.6, l.r * l.sq[1] * 2.1);
+    }
+  }
+  function drawCatspaws(o, c, t) {
+    c.lineWidth = 1.3; c.lineCap = 'round';
+    for (const p of o.paws || []) {
+      const g = gust(p.x, t); if (g < .08) continue;
+      c.strokeStyle = `rgba(239,230,216,${g * .3 * (.6 + .4 * Math.sin(t * 7 + p.p))})`;
+      for (let k = 0; k < 3; k++) { const x = p.x + g * 14 + k * 7, y = p.y + k * 6 - 6; c.beginPath(); c.moveTo(x - p.w / 2, y); c.quadraticCurveTo(x, y - 2.5, x + p.w / 2, y); c.stroke(); }
+    }
+  }
+
+  // ---------- people keep walking past: their prints appear one step at a time and fade behind them ----------
+  const PRINT_LIFE = 24;
+  function newWalker(o, R, first) {
+    const types = ['boot', 'boot', 'sneaker', 'sneaker', 'flat', 'block', 'clog', 'flip'], w = o.scene.walk;
+    const dir = o.way ||= R() < .5 ? 1 : -1, k = 2.1 + R() * .35;
+    return { type: types[R() * types.length | 0], k, dir, step: BOOT * k * (1.8 + R() * .5), every: .55 + R() * .25, side: 1, at: 0, lane: R(), p: R() * 6.3,
+      x: first ? R() * W : dir > 0 ? -60 : W + 60, next: null, first };
+  }
+  function footfall(o, q, born) {
+    const w = o.scene.walk, y = x => w.cy + w.sy * (q.at + Math.sin(x * .004 + q.p) * 12 + Math.sin(x * .0021 + w.ph0) * w.bow0);
+    q.side = -q.side; q.x += q.dir * q.step;
+    const ang = Math.atan2(y(q.x + q.dir * 8) - y(q.x), q.dir * 8), off = BOOT * q.k * .17 * q.side;
+    o.prints.push({ x: q.x - Math.sin(ang) * off, y: y(q.x) + Math.cos(ang) * off, a: ang + q.side * .11, type: q.type, side: q.side, k: q.k, born, wob: q.p * 100 + q.x });
+  }
+  function printSprite(o, p) {
+    const key = 'p' + p.type + p.side, have = (o.stamps ||= {})[key]; if (have) return have;
+    const bc = o.scene.pathBaseCol || P.clay, lum = bc[0] * .3 + bc[1] * .59 + bc[2] * .11, pr = lum < 120 ? mixc(bc, P.paper, .5) : mixc(bc, [71, 44, 35], .55);
+    const c = document.createElement('canvas'); c.width = 76; c.height = 44; const x = c.getContext('2d'); x.filter = 'blur(1.8px)'; x.fillStyle = hex(pr); x.translate(38, 22); x.scale(2, 2);
+    for (const part of ['F', 'H', 'A']) { const pts = printShape({ x: 0, y: 0, ang: 0, k: 1, type: p.type, side: p.side, wob: 3 }, part, 1); if (!pts.length) continue; x.beginPath(); pts.forEach(([u, v], i) => i ? x.lineTo(u, v) : x.moveTo(u, v)); x.fill(); }
+    return o.stamps[key] = c;
+  }
+  function drawPrints(o, c, t) {
+    if (!o.scene.walk || !o.walkers?.length) return;       // (not set up until the lake is painted)
+    for (let i = 0; i < o.walkers.length; i++) {
+      let q = o.walkers[i];
+      if (q.next === null) {
+        if (q.first) { const x0 = q.x; q.x = x0 - q.dir * q.step * 14; for (let n = 14; n > 0; n--) footfall(o, q, t - n * q.every); }       // the path is already walked when the lake appears
+        q.next = t + (q.first ? q.every : Math.random() * 6);
+      }
+      let guard = 0;
+      while (t >= q.next && guard++ < 4) { footfall(o, q, q.next); q.next += q.every; }
+      if (t - q.next > 2) q.next = t + q.every;
+      if (q.x < -80 || q.x > W + 80) { const n = newWalker(o, Math.random, false); n.at = q.at; o.walkers[i] = n; }
+    }
+    o.prints = o.prints.filter(p => t - p.born < PRINT_LIFE);
+    for (const p of o.prints) {
+      const age = t - p.born; if (age < 0) continue;
+      c.globalAlpha = .92 * Math.min(1, age / .25) * Math.min(1, (PRINT_LIFE - age) / 16);
+      put(c, printSprite(o, p), p.x, p.y, p.a, 38 * p.k, 22 * p.k);
+    }
+    c.globalAlpha = 1;
+  }
+
+  // ---------- fallen leaves: they lie in drifts against the grass; the wind carries a few loose ones into them ----------
+  const LEAF = [[130, 55, 48], [148, 108, 82], [160, 128, 70], [116, 80, 61], [115, 67, 88]];
+  const fallen = i => spriteCache['f' + i] ||= (() => {             // painted: two thin washes that do not quite agree, a darker stem
+    const c = document.createElement('canvas'); c.width = 48; c.height = 32; const x = c.getContext('2d'), R = rng(i * 911 + 5), col = LEAF[i % LEAF.length];
+    x.filter = 'blur(.7px)';
+    for (const [j, al] of [[5, .45], [2, .8]]) {
+      x.fillStyle = `rgba(${col},${al})`; x.beginPath(); x.moveTo(4, 16);
+      x.bezierCurveTo(12 + R() * j, 2 + R() * j, 30 + R() * j, 3 + R() * j, 44, 15 + R() * j - j / 2);
+      x.bezierCurveTo(32 - R() * j, 29 - R() * j, 14 - R() * j, 28 - R() * j, 4, 16); x.fill();
+    }
+    x.strokeStyle = 'rgba(58,32,32,.4)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(1, 17); x.quadraticCurveTo(22, 13 + R() * 6, 36, 15); x.stroke();
+    return c;
+  })();
+  function drawLeaves(o, c, t) {
+    const w = o.scene.walk; if (!w || o.scene.pathSeason !== 'autumn') return;
+    const bend = x => Math.sin(x * .0021 + w.ph0) * w.bow0, Y = (x, d) => w.cy + w.sy * (d + bend(x)), edge = w.hi - 8;
+    if (!o.leaves) {
+      const R = rng(o.scene.seed * 41 + 9), drift = [];
+      for (let k = 0; k < 9; k++) {                                   // uneven heaps, thick in the middle, against the grass
+        const cx = (k + .15 + R() * .7) * W / 9, wide = 30 + R() * 90;
+        for (let i = 0, n = 6 + R() * 22; i < n; i++) { const u = (R() + R() - 1) * wide; drift.push({ x: cx + u, d: edge - Math.abs(R() + R() - 1) * 30 * (1 - Math.abs(u) / wide) + R() * 5, r: 6 + R() * 6, rot: R() * 6.3, i: R() * 10 | 0, p: R() * 6.3, still: true }); }
+      }
+      const loose = Array.from({ length: 16 }, () => ({ x: R() * W, d: 25 + R() * (w.hi - 55), r: 6 + R() * 6, rot: R() * 6.3, i: R() * 10 | 0, p: R() * 6.3 }));
+      o.leaves = [...drift.sort((a, b) => a.d - b.d), ...loose];
+    }
+    const dt = Math.min(.05, Math.max(0, t - (o.leafT ?? t))); o.leafT = t;
+    for (const l of o.leaves) {
+      const g = gust(l.x, t);
+      let lift = 0, dx = 0, turn = 0;
+      if (l.still) { turn = g * .35 * Math.sin(t * 9 + l.p); dx = g * 3 * Math.sin(t * 7 + l.p); }      // the heap only stirs
+      else {
+        if (g > .25) {
+          l.x += g * (110 + 60 * Math.sin(l.p)) * dt; l.d = Math.min(edge - 4, l.d + g * (20 + 26 * Math.sin(l.p * 3 + t)) * dt);
+          l.rot += g * 5 * dt * Math.sin(l.p * 5); lift = g * 7 * Math.abs(Math.sin(t * 5 + l.p));
+        }
+        if (l.x > W + 30) { l.x = -30; l.d = 25 + Math.random() * (w.hi - 55); }
+      }
+      const y = Y(l.x, l.d), flat = l.still ? .62 : .62 + .38 * Math.abs(Math.sin(l.rot * 2)) * Math.min(1, lift / 3);
+      c.fillStyle = 'rgba(58,32,32,.22)'; c.beginPath(); c.ellipse(l.x + dx + 2, y + 3, l.r * 1.1, l.r * .55, l.rot, 0, TWO_PI); c.fill();
+      put(c, fallen(l.i), l.x + dx, y - lift, l.rot + turn, l.r * 2.9, l.r * 2.9 * flat * .9);
+    }
+  }
+
   function remove(o) { [o.back, o.front, o.grain, o.mist, ...o.aur].forEach(g => g?.remove()); }
 
-  return { paint, show, touch, mendAt, pull, brush, grab, drag, release, status, remove, nearSpark: (o, x, y) => (o.sparks || []).find(sp => sp.state === 'home' && Math.hypot(sp.x - x, sp.y - y) < 46), W, H, FAMILIES, LAYOUTS: Object.keys(LAYOUTS) };
+  return { paint, show, touch, pull, brush, grab, drag, release, status, remove, nearSpark: (o, x, y) => (o.sparks || []).find(sp => sp.state === 'home' && Math.hypot(sp.x - x, sp.y - y) < 46), W, H, gust, gustNow, swellNow, FAMILIES, LAYOUTS: Object.keys(LAYOUTS) };
 })();
