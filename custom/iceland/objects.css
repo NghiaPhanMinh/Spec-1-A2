@@ -103,6 +103,18 @@
 .ice-view .years button.chosen {background:#EFE6D8; color:var(--brick)}
 .ice-view output {display:block; min-height:4.2em}
 
+/* ---------- the quote, which turns over ---------- */
+.exhibit.piece-view:has(.quote-turn) {cursor:pointer}
+.exhibit.piece-view .quote-turn {position:relative; width:100%; height:100%; transform-origin:50% 50%; transform-style:preserve-3d; transition:rotate 1s var(--ease)}
+.exhibit.turned .quote-turn {rotate:y 180deg}
+.quote-turn > :first-child {backface-visibility:hidden; transform-origin:0 0}
+.quote-back {position:absolute; inset:0; rotate:y 180deg; backface-visibility:hidden; container-type:inline-size; display:flex; align-items:center; justify-content:center; text-align:center; font:normal 16px/1.2 var(--note)}
+.quote-back > div {padding:0 4cqi}
+.quote-back p {margin:.25em 0; font-size:4.6cqi}
+.quote-back .said {font:600 italic 4.8cqi/1.2 var(--type)}
+.viewer[data-ice="quote"] .words {font-weight:400}
+@media (prefers-reduced-motion:reduce) {.exhibit .quote-turn {transition:none}}
+
 /* ---------- the flyer ---------- */
 .flyer-face {position:absolute; inset:0; padding:9cqi 9cqi; box-sizing:border-box; background:var(--grain) var(--straw); color:var(--brick); text-align:center; backface-visibility:hidden}
 .sheet.ice-flyer .flyer-face {position:relative; height:100%}
@@ -131,7 +143,7 @@
   .exhibit.ice-ranking, .exhibit.ice-flyer {width:70%}
   .viewer.ice-view[open] {align-content:safe center}   /* a tall piece starts at the top, so it can all be scrolled to */
   .exhibit.ice-route, .exhibit.ice-prints {width:100%}
-  .exhibit.piece-view:has(> .lined-note[aria-label*="e will show up"]) {width:100% !important}   /* the quote is small writing: give it the whole width */
+  .exhibit.piece-view:has(.lined-note[aria-label*="e will show up"]) {width:100% !important}   /* the quote is small writing: give it the whole width */
 }
 @media (prefers-reduced-motion:reduce) {
   .ice-prints .pair .shot, .ice-ranking .flap, .ice-flyer .turnover {transition:none}
