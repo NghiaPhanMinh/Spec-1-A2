@@ -72,7 +72,7 @@ function icelandBanner(sheet) {
   const watch = new ResizeObserver(() => requestAnimationFrame(place));
   watch.observe(sheet); watch.observe(sign_); addEventListener('resize', place);
   const dialog = document.createElement('dialog');
-  dialog.className = 'ice-studio'; dialog.dataset.tab = 'words'; dialog.setAttribute('aria-label', 'make your banner');
+  dialog.className = 'ib-studio'; dialog.dataset.tab = 'words'; dialog.setAttribute('aria-label', 'make your banner');
   dialog.innerHTML = `
   <button id="ib-close" type="button" aria-label="close">×</button>
   <div id="ib-left">
