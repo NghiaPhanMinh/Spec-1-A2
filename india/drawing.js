@@ -1,11 +1,12 @@
 // noprotect
-// India, part 5: how the picture is painted
+// India, part 5: how the pictures are painted. The brush below paints both arts; the plan further down is the one of the monuments
 // 1 a pencil sketch, 2 the land in wide wet strokes, 3 the monument in loose washes of colour, 4 the patterns of the saree with a smaller brush.
 // The finished picture is ready before the first stroke; the brush only uncovers it. Every stroke is a bundle of hairs, so its edges are rough.
 // Wet paint is darker, creeps a little into the paper, and dries.
 
 const END=21;
-let COATS={},LINES=[],SKETCH,OUT,TOOTH;
+let COATS={},LINES=[],SKETCH,OUT,TOOTH,MIX;
+const mixing=()=>{ MIX=MIX || mk(W,H);return dc(MIX);};   // one sheet to mix on, for both arts
 
 // ---------- one stroke of the brush ----------
 // a line with its running length: i = the point it has reached, d = how much is drawn
@@ -45,10 +46,10 @@ const alive=(list,t)=>list.filter(s=>t > s.t0 && s.i < s.p.length-1);
 // ---------- a coat of paint: a layer, and what the brush has uncovered of it ----------
 // mask = where paint is, wet = where it is still wet (half size: that is sharp enough and fast)
 const halfSheet=()=>{ const v=document.createElement('canvas');v.width=960;v.height=540;const c=v.getContext('2d');c.scale(.5,.5);return c;};
-function coat(name,layer,y0,y1,list,end,creep=2) {   // creep = how far the water goes
+function coat(name,layer,y0,y1,list,end,creep=layer ? 2 : 0,every=.08) {   // creep = how far the water goes, every = how often (seconds)
   const o=COATS[name] || { mask:halfSheet(),wet:halfSheet() };
   [o.mask,o.wet].forEach(c=>{ c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);});
-  COATS[name]=Object.assign(o,{ layer,y0,y1,list,end,creep,t0:M.min(...list.map(s=>s.t0)),last:0,crept:0,dry:false });
+  COATS[name]=Object.assign(o,{ layer,y0,y1,list,end,creep,every,t0:M.min(...list.map(s=>s.t0)),last:0,crept:0,dry:false });
 }
 function work(o,t) {
   const { mask,wet }=o,dt=min(.1,t-o.last);o.last=t;
@@ -60,27 +61,30 @@ function work(o,t) {
     s.hairs.forEach((h,i)=>{
       const to=[q[0]+nx*h.o,q[1]+ny*h.o],from=h.at || [p[0]+nx*h.o,p[1]+ny*h.o];h.at=to;   // every hair goes on from where it was
       if (d < h.from || d > h.to) return;
+      if (h.col) mask.strokeStyle=h.col;   // a hair can have its own tone
       const paint=h.a*min(1,2.4*noise(h.dry,d*.012));   // it runs dry here and there
       const line=(c,a,w)=>{ c.globalAlpha=a;c.lineWidth=w;c.beginPath();c.moveTo(from[0],from[1]);c.lineTo(to[0],to[1]);c.stroke();};
       line(mask,paint,h.w);if (i % 3 === 0) line(wet,paint*.25,h.w*2.6);   // the wetness needs only every third hair
     });
   }));
-  if (o.layer && t-o.crept > .08) {   // the water creeps into the paper and fills the gaps between the hairs
-    o.crept=t;const a=random(TAU);mask.globalAlpha=.6;mask.drawImage(mask.canvas,cos(a)*o.creep,sin(a)*o.creep,W,H);
-    if (t > o.end-1.2) { mask.globalAlpha=.16;mask.fillRect(0,0,W,H);}
+  if (o.creep && t-o.crept > o.every) {
+    o.crept=t;seep(o);
+    if (o.layer && t > o.end-1.2) { mask.globalAlpha=.16;mask.fillRect(0,0,W,H);}
   }
 }
+// the water creeps into the paper and fills the gaps between the hairs
+const seep=({ mask,creep })=>{ const a=random(TAU);mask.globalAlpha=.6;mask.drawImage(mask.canvas,cos(a)*creep,sin(a)*creep,W,H);};
 // draws on c what is uncovered at t seconds
 function uncover(c,o,t) {
   if (t < o.t0) return;
   const part=[0,o.y0,W,o.y1-o.y0],small=part.map(v=>v/2),put=(k,op,g,from)=>{ k.globalCompositeOperation=op;k.drawImage(g,...from,...part);};
   if (o.layer && t >= o.end) { c.drawImage(o.layer.canvas,...part,...part);return;}
   work(o,t);
-  const k=dc(L.tmp);
+  const k=mixing();
   if (o.layer) put(k,'copy',o.layer.canvas,part);
   else put(k,'copy',o.mask.canvas,small);   // a coat without a layer: every stroke has its own colour
   put(k,'source-atop',o.wet.canvas,small);if (o.layer) put(k,'destination-in',o.mask.canvas,small);
-  c.drawImage(L.tmp.canvas,...part,...part);
+  c.drawImage(MIX.canvas,...part,...part);
 }
 
 // ---------- which strokes? ----------
@@ -115,9 +119,9 @@ const blot=(x,y,rx,ry,size)=>brush(scribble(Array.from({ length:8 },(_,i)=>[x+rx
 
 // ---------- the plan of the whole picture ----------
 function startPainting() {
-  const c=dc(L.back),k=dc(L.tmp),f=dc(L.fields),put=(d,op,g)=>{ d.globalCompositeOperation=op;d.drawImage(g.canvas,0,0);d.globalCompositeOperation='source-over';};c.fillStyle=PAPER;c.fillRect(0,0,W,H);TOOTH=grain(.8);
+  const c=dc(L.back),k=mixing(),f=dc(L.fields),put=(d,op,g)=>{ d.globalCompositeOperation=op;d.drawImage(g.canvas,0,0);d.globalCompositeOperation='source-over';};c.fillStyle=PAPER;c.fillRect(0,0,W,H);TOOTH=grain(.8);
   // the sky ends behind the fields: below them the paper is still white, so the fields bring their own ground
-  k.clearRect(0,0,W,H);times(5,()=>put(k,'source-over',L.fields));put(k,'source-in',L.sky);put(f,'destination-over',L.tmp);put(dc(L.sky),'destination-out',L.fields);
+  k.clearRect(0,0,W,H);times(5,()=>put(k,'source-over',L.fields));put(k,'source-in',L.sky);put(f,'destination-over',MIX);put(dc(L.sky),'destination-out',L.fields);
   if (!SKETCH) { SKETCH=mk(W,H);OUT=[mk(W,H),mk(W,H)];}
   SKETCH.clear();
   coat('sky',L.sky,0,900,schedule(across(34,20,810,165),1.4,5.2,4),7.6);

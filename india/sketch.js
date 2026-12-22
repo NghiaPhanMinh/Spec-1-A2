@@ -18,7 +18,7 @@ if (frame) {
   });
   new ResizeObserver(spread).observe(document.body);
   parent.addEventListener('resize', spread);
-  window.addEventListener('pagehide', () => parent.removeEventListener('resize', spread));
+  window.addEventListener('pagehide', () => { parent.removeEventListener('resize', spread); holdPage(false); });
 }
 
 // the same number always gives the same wobble, from 0 to 1
@@ -63,6 +63,10 @@ document.querySelector('.tally').innerHTML = Array.from({ length: 81 }, (_, i) =
   const [x, y, x2, y2] = n < 4 ? [left + n * 2 + w(0), top + w(1), left + n * 2 + w(2), top + 9.5 + w(1)] : [left - 1.4, top + 7.4 + w(0), left + 7.6, top + 2 + w(1)];
   return `<path pathLength="1" style="--i:${i}" d="M${x} ${y}L${x2} ${y2}"/>`;
 }).join('');
+document.querySelector('.tally').addEventListener('transitionstart', e => {   // the pencil is heard once for every group of five, while it is drawn (custom/sounds.js, recorded by our group)
+  const mark = +e.target.style.getPropertyValue('--i');
+  if (mark % 5 === 0 && mark < 80 && typeof paperSounds !== 'undefined') paperSounds.tool('pencil-short', { rate: 1.25, gain: .25 + Math.random() * .2 });
+});
 document.querySelectorAll('[data-twin]').forEach(twin => {   // the other door of the wedding card: the same print again
   twin.append(twin.previousElementSibling.firstElementChild.cloneNode(true));
   twin.setAttribute('aria-hidden', true);
@@ -70,25 +74,28 @@ document.querySelectorAll('[data-twin]').forEach(twin => {   // the other door o
 document.querySelectorAll('[data-open]').forEach(piece => {
   const view = document.getElementById(piece.dataset.open), paper = view.querySelector('.opens'), button = view.querySelector('[data-words]');
   const words = [button.textContent, button.dataset.words];
-  const turn = on => { button.firstChild.data = words[+paper.classList.toggle('opened', on)]; };
+  let soon;
+  const turn = on => { clearTimeout(soon); button.firstChild.data = words[+paper.classList.toggle('opened', on)]; };
   piece.prepend(paper.querySelector('.cover').cloneNode(true));   // closed, it also lies on the page
   paper.onclick = button.onclick = () => turn();
-  piece.onclick = () => { turn(false); openView(view); };   // it comes closer, still closed
+  piece.onclick = () => { turn(false); openView(view); soon = setTimeout(turn, 750, true); };   // it comes closer, still closed, and a moment later it opens by itself. A click closes it and opens it again
+  view.addEventListener('close', () => clearTimeout(soon));
 });
 document.querySelectorAll('.news').forEach((half, n) => tornEdge(half, 4, n * 53 + 11));
 
 // ---------- the opened views: the art and the clipping ----------
-// The notebook shows this page in one very tall frame, so a view has to sit on the part that is on the screen.
+// The notebook shows this page in one very tall frame, so a view has to sit on the part that is on the screen: it covers the whole window.
 function fitView(view) {
   if (!frame) return;
-  const r = frame.getBoundingClientRect(), top = Math.max(0, r.top + beside.top);
-  const place = { top: top - r.top, tall: Math.min(r.bottom - beside.bottom, parent.innerHeight) - top, left: beside.left, across: document.body.clientWidth };
+  const r = frame.getBoundingClientRect(), place = { top: -r.top, tall: parent.innerHeight, left: -r.left, across: parent.document.documentElement.clientWidth };
   Object.entries(place).forEach(([name, v]) => view.style.setProperty('--' + name, v + 'px'));
 }
-const holdPage = on => {   // the page behind stays still, and the notebook's own Back tag does not lie over an opened view
+const holdPage = on => {   // the page behind stays still. In the notebook this frame also comes in front of the folder, the table and the tags, and blurs them (as on our Afghanistan page)
   const page = (frame ? parent : window).document;
   page.documentElement.style.overflow = on ? 'hidden' : '';
-  if (frame) page.querySelectorAll('.tag.back, .back-thread').forEach(tag => { tag.style.visibility = on ? 'hidden' : ''; });
+  if (!frame) return;
+  Object.assign(page.querySelector('.document').style, { zIndex: on ? 61 : '', filter: on ? 'none' : '' });   // 61 = over the Back tag. Its shadow has to go for a moment, or the blur stops at the paper
+  frame.style.backdropFilter = frame.style.webkitBackdropFilter = on ? 'blur(13px)' : '';
 };
 function openView(view) { fitView(view); view.showModal(); view.scrollTop = 0; holdPage(true); }
 document.querySelectorAll('.stage').forEach(view => {

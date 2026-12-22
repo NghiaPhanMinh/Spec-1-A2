@@ -8,6 +8,7 @@
 // 3. What is different every time? The monument (seven of them, never the same twice in a row), the patterns, the colours, the folds, the land.
 // 4. What moves: a hand makes the picture. First a pencil sketch, then the land in wide wet strokes, then every piece of the
 //    monument in one loose colour, and at last the patterns of the saree with a small brush. The finished picture stays, with only the wind.
+//    You hear the wet brush, then the cloth flying round the building (both recorded by our group), and then it is quiet.
 // 5. Which of my group's tools do I use? Maxie's watercolour wash and torn edge.
 // 6. How it opens: the written card on the page, like the lake on our Iceland page. It plays only while it is open.
 //
@@ -24,7 +25,7 @@ const CONFIG = {
 };
 const W=1920,H=1080,CX=960,B=780;
 let S,ZH,ZV,PALE=[],RICH=[],STR=[],L={},MAIN,LOOK;
-let pages=[],jobs=[],own=[],clock=0,washing=0,number=0;   // pages = pictures of the page still to paint, jobs = steps of the first of them, own = steps of the visitor's picture, clock = seconds into the animation, number = the picture's number
+let pages=[],jobs=[],own=[],clock=0,washing=0,number=0,gust=0;   // pages = pictures of the page still to paint, jobs = steps of the first of them, own = steps of the visitor's picture, clock = seconds into the animation, number = the picture's number, gust = the second of the next sound of cloth
 let painting=false,resting=false,layersOf;   // painting = the visitor's picture is not on the page yet, resting = it only lies there, layersOf = the number of the saree in the layers (-1 = the land of the page)
 const STILL=matchMedia('(prefers-reduced-motion: reduce)').matches;   // some people switch animation off
 
@@ -37,7 +38,7 @@ const mk=(w,h)=>{ const g=createGraphics(w,h);g.pixelDensity(1);return g;};
 const path=(c,pts,open)=>{ c.beginPath();pts.forEach((p,i)=>i ? c.lineTo(p[0],p[1]) : c.moveTo(p[0],p[1]));if (!open) c.closePath();};
 const dc=g=>g.drawingContext;
 const panel=(g,x0,y0,x1,y1,pat,n,o)=>drape(g,Object.assign({ y0,y1,xl:()=>x0,xr:()=>x1,pat,n },o));
-const PAPER='#EDE4D3',LAYERS=['back','sky','hills','trees','fields','ground','bld','pallu','over','tmp','none'];
+const PAPER='#EDE4D3',LAYERS=['back','sky','hills','trees','fields','ground','bld','pallu','over','none'];
 const soft=(a,b,x)=>{ const k=min(1,max(0,(x-a)/(b-a)));return k*k*(3-2*k);};   // 0 to 1, slow at both ends
 const ZO={ fixed:true,torn:1,shade:.4 };
 
@@ -62,7 +63,7 @@ function openArt(a) {
 // the postcard is closed: what the visitor made is finished and goes onto the page, over the words of the card they clicked.
 // The idea and the way it works come from our Afghanistan page (pin() in studio.js, by jjadeu)
 function pin() {
-  own=[];if (pages.length) loop();
+  own=[];gust=Infinity;if (pages.length) loop();   // a picture finished at once makes no sound
   if (!painting) return;
   painting=false;
   if (art === SKY) Diwali.finish(drawingContext);
@@ -107,7 +108,7 @@ const title=()=>{ el('number').textContent=own.length ? 'Mixing the colours…' 
 function prepare(seed) {
   number=seed;Postcard.fresh(seed,art.kind);painting=resting=false;
   if (art === SKY) own=Diwali.steps(seed);
-  else { layers();own=[()=>{ MON=of(seed);layersOf=seed;fresh(seed,LAYERS);},makePatterns,landscape,()=>planting(MON.plants),building,makePallu,finish,...DRAWING,()=>{ clock=STILL ? END+3 : 0;}];}
+  else { layers();own=[()=>{ MON=of(seed);layersOf=seed;fresh(seed,LAYERS);},makePatterns,landscape,()=>planting(MON.plants),building,makePallu,finish,...DRAWING,()=>{ clock=STILL ? END+3 : 0;gust=0;}];}
   own.push(()=>{ painting=true;title();});title();loop();
 }
 // the next steps of a picture: as many as fit in 30 milliseconds, at least one. A step may give back smaller steps
@@ -126,8 +127,16 @@ function draw() {
   if (!stage.open || resting) { noLoop();return;}
   if (art === SKY) { if (Diwali.draw(drawingContext)) noLoop();return;}   // a finished sky stays
   clock += min(deltaTime,300)/1000*CONFIG.speed;   // a slow computer skips a little instead of painting slower
-  show(clock);
+  show(clock);heard();
   if (STILL) noLoop();
+}
+// what you hear: the wet brush while the paint goes on, then single gusts of cloth, never two the same, until the first wind has passed
+function heard() {
+  if (STILL || typeof paperSounds === 'undefined') return;   // (the sounds come from the internet)
+  paperSounds.hold('water-brush',clock > 1.4 && clock < 13);   // it fades by itself once this is no longer called
+  if (clock < gust || clock > END+2) return;
+  paperSounds.tool('cloth',{ gain:clock < 10 ? 0 : .45+Math.random()*.2,rate:.85+Math.random()*.3 });   // the first one is silent: it only fetches the sound in time
+  gust=max(10.5,clock+.8+Math.random()*1.1);
 }
 // one moment of the picture, t seconds in
 function show(t) {

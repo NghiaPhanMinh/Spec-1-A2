@@ -8,12 +8,11 @@
 // 3. What repeats: the brush marks. What is different every time: the night, the colours, the pattern of the sky,
 //    (13 patterns, sometimes two together), the kind of brush, how heavy it is. No sky comes back. The women never change, only their places do.
 // 4. What moves: a pencil sketch, the ground in wide brown strokes, then the women in two layers of watercolour.
-//    A wide brush paints the background of the sky, wet colour spreads out on it, and then the strokes fill the sky
-//    while the women are still being painted. Watercolour is only for the women: they are soft, their sky is loud.
+//    A wide wet brush paints the night, and then the strokes fill the sky while the women are still being painted.
+//    The brush is the one of the monuments (drawing.js): a bundle of hairs, wet paint that is darker and dries.
 //
-// Credits: wash, deform, densify and dryBrush come from my group's asset kit (Maxie's watercolour brush and dry brush).
-// The idea of painting each mark once in black and then colouring it comes from the Afghanistan page (jjadeu).
-// The four kinds of marks (soft dabs, grain, chalk outlines, thin flowing lines) were studied from p5.brush by Alejandro Campos.
+// Credits: wash, deform and densify come from my group's asset kit (Maxie's watercolour brush).
+// The four kinds of marks (soft dabs, grain, hatching, thin flowing lines) were studied from p5.brush by Alejandro Campos.
 // Code written with AI help (Claude).
 const Diwali = (() => {
   // ---------- settings and helpers ----------
@@ -44,9 +43,6 @@ const Diwali = (() => {
   }
 
   // ---------- brushes ----------
-  const BOX=260;
-  let BANK={},TINTS={};
-
   function densify(pts,seg) {
     const o=[];
     pts.forEach((a,i)=>{ const b=pts[(i+1)%pts.length],k=max(1,floor(dist(a[0],a[1],b[0],b[1])/seg));times(k,t=>o.push([lerp(a[0],b[0],t/k),lerp(a[1],b[1],t/k)]));});
@@ -66,105 +62,30 @@ const Diwali = (() => {
     c.fillStyle=rgba(col,al);times(layers,()=>{ path(c,deform(base,depth,v*.8));c.fill();});
     if (rim) { c.strokeStyle=rgba(col,.22*rim);c.lineWidth=2.5;c.lineJoin='round';path(c,deform(base,2,v*.3));c.stroke();}
   }
-  // hairs side by side along a line; the stroke runs dry at its end
-  function dryBrush(c,line,w,col,hairs) {
-    const n=line.length;c.lineCap='round';
-    times(hairs,b=>{
-      const off=(b/(hairs-1)-.5)*w,from=floor(random(n*.08)),to=n-1-floor(random(n*.25));c.lineWidth=random(2.5,5.5);
-      for (let i=from;i < to;i++) {
-        const p=line[i],q=line[i+1],l=dist(p[0],p[1],q[0],q[1]) || 1,f=i/n,nx=-(q[1]-p[1])/l*off,ny=(q[0]-p[0])/l*off;
-        c.strokeStyle=rgba(col,.9*(1-f*f*f*.75));c.beginPath();c.moveTo(p[0]+nx,p[1]+ny);c.lineTo(q[0]+nx,q[1]+ny);c.stroke();
-      }
-    });
+  // The sky is painted with the brush of the monuments (drawing.js): every mark is a real stroke, a bundle of hairs pulled over the paper.
+  // m = where it is (x, y), its length l, thickness th, direction ang, colour col and how much paint al
+  const across2=m=>turned([[-m.l/2,0],[m.l/2,0]],m.x,m.y,m.ang);
+  // a round touch of the brush: the hairs in the middle touch the paper first and leave it last
+  function touch(m) {
+    const s=brush(across2(m),m.th);
+    s.hairs.forEach(h=>{ const e=min(1,abs(h.o)*2/m.th),r=s.len/2*(1-sqrt(1-e*e));h.from=r+random(m.th*.1);h.to=s.len-r-random(m.th*.25);});
+    return s;
   }
-  // a chalk line: many small crumbs
-  function chalk(c,pts,w,col) {
-    c.fillStyle=col;
-    pts.slice(1).forEach((b,i)=>{ const a=pts[i],n=ceil(dist(a[0],a[1],b[0],b[1])*w*.42);
-      times(n,()=>{ const t=random(),r=random(.5,1.5);c.globalAlpha=random(.35,1);c.fillRect(lerp(a[0],b[0],t)+randomGaussian()*w*.32,lerp(a[1],b[1],t)+randomGaussian()*w*.32,r,r);});});
-    c.globalAlpha=1;
-  }
-  const ring=(rx,ry,n)=>Array.from({ length:n },(_,i)=>[BOX/2+cos(i*TWO_PI/n)*rx,BOX/2+sin(i*TWO_PI/n)*ry]);
-  // small drawings for the chalk: an oil lamp, a paisley, a marigold, a star, a diamond, a leaf
-  const DRAWINGS=[
-    [[40,120],[70,170],[130,186],[190,170],[222,116],[170,130],[110,132],[40,120]],
-    [[130,40],[176,70],[188,128],[160,184],[110,196],[76,160],[84,112],[122,100],[142,126],[126,150]],
-    Array.from({ length:33 },(_,i)=>{ const a=i*Math.PI/16,r=i%4 < 2 ? 88 : 62;return [130+Math.cos(a)*r,130+Math.sin(a)*r];}),
-    Array.from({ length:17 },(_,i)=>{ const a=i*Math.PI/8,r=i%2 ? 34 : 96;return [130+Math.cos(a)*r,130+Math.sin(a)*r];}),
-    [[30,130],[130,78],[230,130],[130,182],[30,130]],
-    [[30,130],[90,84],[170,88],[232,130],[168,170],[92,176],[30,130]]
-  ];
-  // every mark is painted in black inside a square of BOX; n = how many versions
-  const MARKS={
-    dab:[9,c=>wash(c,ring(random(80,106),random(52,88),10),'#000000',.11,13,.85,1)],
-    flick:[8,c=>wash(c,ring(random(104,118),random(13,26),12),'#000000',.12,10,.9,.9)],
-    brush:[8,c=>{ const k=random(6.28),sag=random(-16,16),l=[];for (let x=14;x < 248;x+=9) { l.push([x,130+sin(x/70+k)*6+sag*sin(PI*x/BOX)]);}dryBrush(c,l,random(38,92),'#000000',floor(random(18,30)));}],
-    cloud:[5,c=>{ c.translate(39,39);c.scale(.7,.7);times(3,()=>wash(c,ring(random(50,78),random(44,70),11).map(([x,y])=>[x+random(-16,16),y+random(-14,14)]),'#000000',.022,20,1.9,0));}],
-    grain:[5,c=>{ c.fillStyle='#000';times(2600,()=>{ const r=abs(randomGaussian())*46,a=random(6.28),s=random(.8,2);c.globalAlpha=random(.3,.9);c.fillRect(130+cos(a)*r,130+sin(a)*r*.7,s,s);});c.globalAlpha=1;}],
-    hatch:[6,c=>{ const g=random(9,17);for (let x=40;x < 220;x+=g) { chalk(c,[[x+random(-5,5),70+random(-14,14)],[x+random(8,30),190+random(-14,14)]],random(2,4),'#000');}}],
-    outline:[12,(c,i)=>chalk(c,DRAWINGS[i%6].map(([x,y])=>[x+random(-9,9),y+random(-9,9)]),random(3.5,8),'#000')]
+  // a big oval: back and forth with a brush of this size
+  const filled=(m,size)=>brush(scribble(turned(round2(0,0,m.l/2,m.th/2,14),m.x,m.y,m.ang),degrees(m.ang)+random(-14,14),size*.6,size*.35,random() < .5),size);
+  const STROKES={
+    brush:m=>[brush(across2(m),m.th)],
+    flick:m=>[touch(m)],
+    dab:m=>[m.th < 90 ? touch(m) : filled(m,constrain(m.th*.28,30,90))],
+    hatch:m=>{ const n=ceil(m.l/random(14,24)),lean=random(1.1,1.9);return Array.from({ length:n },(_,i)=>{ const [x,y]=turned([[((i+.5)/n-.5)*m.l,random(-.1,.1)*m.th]],m.x,m.y,m.ang)[0];return touch({ x,y,l:m.th*random(.8,1.25),th:random(4,9),ang:m.ang+lean+random(-.1,.1) });});},   // short lines side by side
+    grain:m=>Array.from({ length:12 },()=>touch({ ...m,x:m.x+randomGaussian()*m.l*.3,y:m.y+randomGaussian()*m.th*.3,l:random(5,15),th:random(4,11) }))   // drops of paint
   };
-  function makeMarks() {
-    TINTS={};
-    Object.entries(MARKS).forEach(([k,[n,f]])=>{ BANK[k]=Array.from({ length:n },(_,i)=>{ const v=document.createElement('canvas');v.width=v.height=BOX;f(v.getContext('2d'),i);return v;});});
-  }
-  // the same mark in a colour
-  function tinted(k,i,col) {
-    const key=k+i+col;
-    if (!TINTS[key]) { const v=document.createElement('canvas'),c=v.getContext('2d');v.width=v.height=BOX;c.drawImage(BANK[k][i],0,0);c.globalCompositeOperation='source-in';c.fillStyle=col;c.fillRect(0,0,BOX,BOX);TINTS[key]=v;}
-    return TINTS[key];
-  }
-  // put a mark on canvas c; q = how far the brush has come (0 to 1)
-  function putMark(c,{ k,i,col,x,y,w,h,ang,al,mix },q) {
-    const v=tinted(k,i,col),long=k === 'brush' || k === 'flick';
-    c.save();c.translate(x,y);c.rotate(ang);c.globalCompositeOperation=mix;c.globalAlpha=long ? al : al*min(1,q*3);
-    // pulled along its length by hairs, some ahead of the others
-    if (long && q < 1) { times(7,j=>{ const u=min(1,max(.01,q*1.3-(j*5+i)%7*.043)),e=BOX/7;c.drawImage(v,0,j*e,BOX*u,e,-w/2,-h/2+j*h/7,w*u,h/7);});}
-    else if (long) c.drawImage(v,-w/2,-h/2,w,h);
-    else { const s=.35+.65*q;c.scale(s,s);c.drawImage(v,-w/2,-h/2,w,h);}   // pressed on the paper: the paint spreads
-    c.restore();
-  }
-  // a wide, rough brush for the background: many hairs, each with its own tone, speed and end. dry = how fast the paint runs out
-  function wideStroke({ x0,y0,x1,y1,w,col,t0,dur,dry=.3,bend=0 }) {
-    const n=ceil(w/6);
-    return { x0,y0,x1,y1,w,t0,dur,dry,bend,k:random(99),hairs:Array.from({ length:n },(_,j)=>{ const o=(j+.5)/n-.5,edge=o*o*.16;   // the brush is round: its outer hairs touch later and leave earlier
-      return { o,wd:w/n*random(1.5,3),lag:random(.1),from:edge+random(.02),end:1-edge-random(.07),i:0,col:mixc(col,P(random() < .5 ? 'soot' : 'cream'),random(.08)) };}) };
-  }
-  // paint all wide strokes as far as they are at second t. Only the new part is drawn, so it costs almost nothing
-  function drawWide(c,list,t) {
-    c.save();c.lineCap=c.lineJoin='round';
-    list.forEach(s=>{
-      if (t < s.t0 || s.full) return;
-      const N=ceil(dist(s.x0,s.y0,s.x1,s.y1)/13),q=ease(0,s.dur,t-s.t0),a=atan2(s.y1-s.y0,s.x1-s.x0),sa=sin(a),ca=cos(a);s.full=q === 1;
-      const at=(h,i)=>{ const u=i/N,o=h.o*s.w*(.72+noise(s.k+u*2.2)*.6)+(noise(s.k+20+u*2.6)-.5)*s.w*.5+(noise(s.k+u*5,h.o*5)-.5)*14+sin(u*PI)*s.bend;return [lerp(s.x0,s.x1,u)-sa*o,lerp(s.y0,s.y1,u)+ca*o];};
-      s.hairs.forEach(h=>{
-        const to=floor(N*min(h.end,max(0,q*1.1-h.lag*(1-q))));h.i=max(h.i,floor(h.from*N));if (to <= h.i) return;
-        c.strokeStyle=h.col;let wd=-1;
-        for (let i=h.i;i < to;i++) {
-          const u=i/N,full=round(min(1,max(0,(noise(s.k+u*7,h.o*8+50)-s.dry*(.3+u*.7))*5))*5)/5;   // where the paint runs out the hair gets thin, then stops
-          if (full !== wd) { if (wd > 0) c.stroke();wd=full;c.lineWidth=h.wd*full || 1;c.beginPath();c.moveTo(...at(h,max(0,i-1)));c.lineTo(...at(h,i));}
-          if (full) c.lineTo(...at(h,i+1));
-        }
-        if (wd > 0) c.stroke();
-        h.i=to;
-      });
-    });
-    c.restore();
-  }
-  // rows of wide strokes that cover an area, painted by two hands: one starts left, one starts right. col(y) = the colour there
-  function wideRows({ y0,y1,w,t0,dur,col,tilt=0,dry }) {
-    const n=ceil((y1-y0)/(w*.46)),o=[];
-    times(n,i=>{ const y=lerp(y0,y1,(i+.5)/n),m=W*random(.36,.64),d=dur/n;
-      [[-W*.16,m+W*.12,0],[W*1.16,m-W*.12,.35]].forEach(([a,b,late],j)=>{ const flip=(i+j)%2 && i,e=tilt*(a-b)/2*(j ? -1 : 1);o.push(wideStroke({ x0:flip ? b : a,x1:flip ? a : b,y0:y+random(-12,12)-e*(flip ? -1 : 1),y1:y+random(-12,12)+e*(flip ? -1 : 1),w:w*random(.85,1.15),col:col(y),t0:t0+(i+late)*d,dur:d*1.15,bend:random(-34,34),dry }));});
-    });
-    return o;
-  }
+  const paintMark=m=>STROKES[m.k](m).map(s=>{ s.hairs.forEach(h=>{ h.a*=m.al;h.col=mixc(m.col,P(random() < .5 ? 'soot' : 'cream'),random(.16));});return s;});   // the paint is never mixed quite evenly
 
-  // ---------- watercolour and the hand ----------
+  // ---------- watercolour ----------
   // water() makes one wash like real watercolour: colours melt into each other, paint collects along the edge, it settles in the paper.
-  // sweep() decides when a brush reaches each spot, reveal() shows only what the brush has reached, still dark and wet.
   const M=Math,PEN=document.createElement('canvas').getContext('2d',{ willReadFrequently:true });
-  let TOOTH;   // the grain of the paper
+  let ROUGH;   // the grain of the paper
   const RAMP=(a,b,x)=>{ const k=x <= a ? 0 : x >= b ? 1 : (x-a)/(b-a);return k*k*(3-2*k);};
   // smooth noise on a grid, about -.5 to .5; cells = [[cell size, weight]]
   function field(w,h,cells) {
@@ -221,7 +142,7 @@ const Diwali = (() => {
         if (near[i] < .01 && far[i] < .03) return;
         const s=soft ? RAMP(.62-soft,.95-soft,lost[q4]+.5) : 0,al=RAMP(.3,.7,near[i]+fine[i]*.4)*(1-s)+RAMP(.12,.8,far[i]+fine[i]*.15)*s;
         if (al < .012) return;
-        const e=M.max(0,1-mid[i])*2;let k=d*(.86+cloudy[q4]*.8*flow+(TOOTH[(y+y0&255)*256+(x+x0&255)]-.5)*.3)+rim*(1-s)*(e*e*.5+(near[i] < .8 ? .25 : 0));
+        const e=M.max(0,1-mid[i])*2;let k=d*(.86+cloudy[q4]*.8*flow+(ROUGH[(y+y0&255)*256+(x+x0&255)]-.5)*.3)+rim*(1-s)*(e*e*.5+(near[i] < .8 ? .25 : 0));
         blooms.forEach(([bx,by,br])=>{ const q=M.hypot(x+x0-bx,y+y0-by)/br+cloudy[q4]*.5+fine[i]*.1;if (q < 1.2) k=k*(.74+.26*RAMP(.6,1.02,q))+d*.12*M.exp(-(((q-1)*13)**2));});
         k=M.max(.03,k);
         const u=x/g,a=u|0,f=u-a,z=(b*sw+a)*3;
@@ -232,46 +153,6 @@ const Diwali = (() => {
     PEN.putImageData(im,0,0);c.save();c.globalCompositeOperation='multiply';c.drawImage(PEN.canvas,x0,y0);c.restore();
   }
 
-  // ---------- the hand: when does the brush reach each spot? ----------
-  const RS=3,RW=640,RH=360;
-  let WAVE;
-  const newMap=()=>new Float32Array(RW*RH).fill(1e9);
-  // the brush goes back and forth over the shape, along its length. size = width of the brush
-  function sweep(map,pts,{ t0,dur,size }) {
-    const xs=pts.map(p=>p[0]/RS),ys=pts.map(p=>p[1]/RS),x0=M.max(0,M.floor(M.min(...xs)-4)),y0=M.max(0,M.floor(M.min(...ys)-4)),w=M.min(RW,M.ceil(M.max(...xs)+4))-x0,h=M.min(RH,M.ceil(M.max(...ys)+4))-y0;
-    if (w < 1 || h < 1) return;
-    PEN.canvas.width=w;PEN.canvas.height=h;PEN.translate(-x0,-y0);PEN.scale(1/RS,1/RS);PEN.lineWidth=10;PEN.lineJoin='round';path(PEN,pts);PEN.fill();PEN.stroke();
-    const a=PEN.getImageData(0,0,w,h).data;
-    // the long direction of the shape
-    const n=xs.length,mx=xs.reduce((s,v)=>s+v)/n,my=ys.reduce((s,v)=>s+v)/n;let xx=0,yy=0,xy=0;xs.forEach((v,i)=>{ const p=v-mx,q=ys[i]-my;xx+=p*p;yy+=q*q;xy+=p*q;});
-    const ang=.5*M.atan2(2*xy,xx-yy);
-    const ca=M.cos(ang),sa=M.sin(ang),z=size/RS,row=new Int16Array(w*h).fill(-999),lo={},hi={};
-    const along=(x,y)=>(x+x0)*ca+(y+y0)*sa,across=(x,y)=>(y+y0)*ca-(x+x0)*sa;
-    times(h,y=>times(w,x=>{ const i=y*w+x;if (a[i*4+3] < 40) return;const r=M.floor(across(x,y)/z+WAVE[(y+y0)*RW+x+x0]*.9),u=along(x,y);row[i]=r;lo[r]=M.min(lo[r] ?? 1e9,u);hi[r]=M.max(hi[r] ?? -1e9,u);}));
-    const rows=Object.keys(lo).map(Number).sort((p,q)=>p-q),start={};let sum=0;rows.forEach(r=>{ start[r]=sum;sum+=hi[r]-lo[r]+z;});
-    times(h,y=>times(w,x=>{
-      const i=y*w+x,r=row[i];if (r === -999) return;
-      let q=along(x,y)-lo[r];if (r&1) q=hi[r]-lo[r]-q;
-      const hair=HAIRS[(across(x,y)*1.6|0)&255];   // every hair of the brush is a little ahead or behind
-      map[(y+y0)*RW+x+x0]=t0+dur*(start[r]+q)/sum+hair*M.min(.16,dur*.1);
-    }));
-  }
-  let HAIRS;
-  // wet colour that spreads out from x,y until it fills rx by ry
-  function bleed(map,{ x,y,rx,ry,t0,dur }) {
-    const a0=M.max(0,(x-rx)/RS|0),b0=M.max(0,(y-ry)/RS|0);
-    times(M.min(RH,(y+ry)/RS)-b0,q=>times(M.min(RW,(x+rx)/RS)-a0,p=>{ const a=a0+p,b=b0+q,i=b*RW+a,d=M.hypot((a*RS-x)/rx,(b*RS-y)/ry)+WAVE[i]*.35;if (d < 1.1) map[i]=M.min(map[i],t0+dur*M.pow(M.max(0,d),1.5));}));
-  }
-  // show what the brush has reached at time t; fresh paint is darker and dries slowly
-  function reveal(c,layer,map,t,{ y0=0,soft=.09,wet=.32,dry=1.5,op='source-over' }={}) {
-    const r0=M.floor(y0/RS),rh=RH-r0;
-    // every layer has its own small canvases: Safari mixes them up when one canvas is used twice in a frame
-    layer.own=layer.own || ['dry','wet'].map(n=>{ const v=document.createElement('canvas');v.width=RW;v.height=rh;const m=v.getContext('2d',{ willReadFrequently:true }),im=m.createImageData(RW,rh);return { m,im,px:new Uint32Array(im.data.buffer),c2:sheet(n+' '+layer.name) };});
-    const [A,B]=layer.own;let any=0;
-    map.subarray(r0*RW).forEach((v,i)=>{ const e=t-v,a=e <= 0 ? 0 : e < soft ? e/soft : 1,f=a && e < dry ? a*(1-e/dry)*wet : 0;A.px[i]=a*255<<24;B.px[i]=f*255<<24;if (f) any=1;});
-    const put=({ m,im,c2 },mode)=>{ m.putImageData(im,0,0);c2.globalCompositeOperation='source-over';c2.clearRect(0,0,W,H);c2.drawImage(m.canvas,0,r0*RS,W,rh*RS);c2.globalCompositeOperation='source-in';c2.drawImage(layer.canvas,0,0);c.globalCompositeOperation=mode;c.drawImage(c2.canvas,0,0);c.globalCompositeOperation='source-over';};
-    put(A,op);if (any) { put(B,'multiply');}
-  }
   // a drawn line that appears from its start to its end. Every line: { pts, t0, dur, w, col, al }
   function drawLines(c,list,t) {
     list.forEach(l=>{
@@ -287,7 +168,6 @@ const Diwali = (() => {
     });
     c.globalAlpha=1;
   }
-  function makeHand() { WAVE=field(RW,RH,[[46,1],[14,.4]]);HAIRS=Float32Array.from({ length:256 },()=>random());}
 
   // ---------- the sky ----------
   // the night behind it, the colours, the pattern, which brushes are used and how heavy they are.
@@ -309,7 +189,7 @@ const Diwali = (() => {
     { name:'dabs',marks:[['dab',1,.72,10,.9],['cloud',1.7,1.5,2,.8],['flick',1.2,.8,1,.9]] },
     { name:'dry brush',marks:[['brush',1.7,.8,9,.95],['dab',.6,.45,3,.9]] },
     { name:'flicks',marks:[['flick',1.5,1.25,10,.95],['dab',.5,.4,3,.95],['grain',1.3,1.2,1,.8]] },
-    { name:'crayon',marks:[['hatch',1.1,.9,6,.95],['dab',.8,.6,5,.85],['outline',.8,.8,2,.95]] },
+    { name:'crayon',marks:[['hatch',1.1,.9,6,.95],['dab',.8,.6,5,.85]] },
     { name:'mixed',marks:[['dab',1,.7,6,.9],['brush',1.5,.6,3,.9],['flick',1.3,1,3,.95],['hatch',.9,.8,1,.9]] }
   ];
   // patterns: each gives places [x, y, direction, when (0 to 1), size]
@@ -317,7 +197,7 @@ const Diwali = (() => {
   // colour = ['L' or 'D', number]: a light or a dark paint of this sky. The marks of one shape belong together
   const exact=(k,x,y,a,l,th,c)=>[x,y,a,0,1,{ k,l,th,c }];
   const shapes=list=>list.flatMap((marks,j)=>marks.map((m,q)=>{ m[3]=.5*j/list.length+.5*q/marks.length;return m;}));
-  const PART={ brush:[.9,.25],flick:[.85,.15],dab:[.72,.54] };   // how much of its box a mark fills: length, thickness
+  const PART={ brush:[.9,.25],flick:[.85,.15],dab:[.72,.54],hatch:[.7,.46],grain:[1,1],cloud:[1,1] };   // the shape of every mark: length, thickness
   const PATTERNS={
     // strokes that fall across the sky
     rain(n) {
@@ -425,8 +305,8 @@ const Diwali = (() => {
     // 5 or 6 paints (the row has six); soot is rare, light and dark paints take turns
     const cols=paint.slice(0,floor(random(5,7))),deck=cols.flatMap((k,i)=>Array(k === 'soot' ? 1 : max(1,5-i)).fill(P(k))),deckOf=set.marks.flatMap(m=>Array(m[3]).fill(m));
     const lights=cols.map(P).filter(c=>lum(c) > .5),darks=cols.map(P).filter(c=>lum(c) <= .5 && c !== soot);
-    const list=[],add=(m,x,y,ang,t,s,col=pick(deck))=>{ const [k,w,h,,al]=m,light=lum(col) > .62,q=col === soot ? .5 : 1;
-      list.push({ k,i:floor(random(BANK[k].length)),col,x,y,w:size*w*s*q*1.5,h:size*h*s*q*1.5,ang,al:al*(k === 'cloud' ? 1 : random(.75,1)),mix:dark || light || random() < .4 ? 'source-over' : 'multiply',t,time:k === 'brush' ? .5 : .34 });};
+    const list=[],add=(m,x,y,ang,t,s,col=pick(deck))=>{ const [k,w,h,,al]=m,q=col === soot ? .5 : 1;
+      list.push({ k,col,x,y,l:size*w*s*q*1.5*PART[k][0],th:size*h*s*q*1.5*PART[k][1],ang,al:al*random(.75,1),t });};
     const two=random() < .33,second=pick(loose.filter(k=>k !== pattern)),n=floor((two ? 340 : 420)/pow(weight,1.25));
     LAST={ row,pattern };
     let pts=PATTERNS[pattern](n).filter(([x,y])=>y < SKY+30-noise(x*.004)*90);
@@ -438,26 +318,25 @@ const Diwali = (() => {
     times(16,()=>add(['cloud',4.6/weight,3.4/weight,1,.8],random(W),random(SKY),random(6.28),random(.06),random(.7,1.3)));
     // 2. big loose patches of colour, one in each part of a grid, turned like the pattern near them
     const cells=[];times(40,i=>cells.push(i));
-    times(floor(random(25,46)),()=>{ const c=cells.splice(floor(random(cells.length)),1)[0],x=((c%8)+random())*W/8,y=(floor(c/8)+random())*SKY/5;let ang=random(6.28),d=1e9;
+    times(floor(random(25,41)),()=>{ const c=cells.splice(floor(random(cells.length)),1)[0],x=((c%8)+random())*W/8,y=(floor(c/8)+random())*SKY/5;let ang=random(6.28),d=1e9;
       [...pts,...drawn].forEach(p=>{ const e=sq(p[0]-x)+sq(p[1]-y);if (e < d) { d=e;ang=p[2];}});
       add([pick(['dab','dab','brush','flick']),random(.7,1.6),random(.5,1.2),1,.75],x,y,ang+random(-.3,.3),random(.06,.3),random(2,3.5)/sqrt(weight));});
     // 3. the pattern, with very fat and very thin strokes, and light beside dark
     pts.forEach(([x,y,a,t,s,o],n)=>{ const r=random(),g=lights.length && darks.length ? (n % 2 ? lights : darks) : deck;
       add(pick(deckOf),x,y,a,.2+t*.5,s*(o ? random(.55,1.2) : r < .15 ? random(2,2.8) : r < .4 ? random(.3,.55) : random(.7,1.3))*(y > SKY-40 ? .7 : 1),o && random() < .8 ? shade(o.c) : random() < .8 ? pick(g) : pick(deck));});
-    drawn.forEach(([x,y,ang,t,,{ k,l,th,c }])=>list.push({ k,i:floor(random(BANK[k].length)),col:shade(c),x:x+random(-3,3),y:y+random(-3,3),w:l/PART[k][0]*random(.92,1.1),h:th/PART[k][1]*random(.85,1.2),ang:ang+random(-.05,.05),al:random(.9,1),mix:'source-over',t:.22+t*.55,time:.34 }));
+    drawn.forEach(([x,y,ang,t,,{ k,l,th,c }])=>list.push({ k,col:shade(c),x:x+random(-3,3),y:y+random(-3,3),l:l*random(.92,1.1),th:th*random(.85,1.2),ang:ang+random(-.05,.05),al:random(.9,1),t:.22+t*.55 }));
     // 4. an accent: another brush, in the two paints that stand out most from the night
-    const used=set.marks.map(m=>m[0]),other=['dab','brush','flick','hatch','outline'].filter(k=>!used.includes(k)),acc=[other.length ? pick(other) : 'hatch',random(.6,1.2),random(.5,1),1,.95],far=[...lights,...darks].sort((a,b)=>abs(lum(b)-lum(base))-abs(lum(a)-lum(base))).slice(0,2),
+    const used=set.marks.map(m=>m[0]),other=['dab','brush','flick','hatch'].filter(k=>!used.includes(k)),acc=[other.length ? pick(other) : 'hatch',random(.6,1.2),random(.5,1),1,.95],far=[...lights,...darks].sort((a,b)=>abs(lum(b)-lum(base))-abs(lum(a)-lum(base))).slice(0,2),
       spots=Array.from({ length:floor(random(2,5)) },()=>[random(W),random(SKY-100)]),here=random() < .5;
     times(floor(random(40,91)),()=>{ let x,y,a,s=random(.4,1.2);
       if (here && pts.length && !drawn.length) { const p=pick(pts);x=p[0];y=p[1];a=p[2];} else { const c=pick(spots);x=c[0]+(random()+random()+random()-1.5)*260;y=c[1]+(random()+random()+random()-1.5)*200;a=random(6.28);}
       if (y < SKY-40) { add(acc,x,y,a,drawn.length ? random(.1,.22) : random(.55,.8),s,pick(far));}});
-    // 5. chalk drawings and grain on top
-    times(random(26,60),()=>add(['outline',1.3,1.3,1,1],random(W),random(SKY-60),random(-.6,.6),random(.6,.95),random(.55,1.1)/pow(weight,.4),P(pick(dark ? ['cream','straw','brass','rose'] : ['soot','red','cream','plum']))));
+    // 5. drops of paint on top
     times(random(8,24),()=>add(['grain',2,1.8,1,.85],random(W),random(SKY),random(6.28),random(.6,1),random(.6,1.2)));
     // 6. last: small bright sparks
-    times(random(40,100),()=>{ const b=random(5,13);list.push({ k:'dab',i:floor(random(BANK.dab.length)),col:P(dark ? pick(['cream','straw','brass']) : pick([cols[0],'cream','brass'])),x:random(W),y:random(SKY-70),w:b*2.2,h:b*2,ang:random(6.28),al:1,mix:'source-over',t:random(.7,1),time:.2 });});
+    times(random(24,60),()=>{ const b=random(5,13);list.push({ k:'dab',col:P(dark ? pick(['cream','straw','brass']) : pick([cols[0],'cream','brass'])),x:random(W),y:random(SKY-70),l:b*1.6,th:b*1.1,ang:random(6.28),al:1,t:random(.7,1) });});
     list.sort((a,b)=>a.t-b.t);
-    return { list,base };
+    return { base,clouds:list.filter(m=>m.k === 'cloud'),list:list.filter(m=>m.k !== 'cloud') };
   }
 
   // ---------- the women ----------
@@ -477,12 +356,26 @@ const Diwali = (() => {
   const on=(p,t)=>{ const x=min(.9999,max(0,t))*(p.length-1),i=x|0,f=x-i;return [lerp(p[i][0],p[i+1][0],f),lerp(p[i][1],p[i+1][1],f)];};
 
   // ---------- how she is painted ----------
+  // the long direction of a shape (angle, length, width) and a point on its middle line, k along it
+  function lay(p) {
+    const n=p.length,mx=p.reduce((a,q)=>a+q[0],0)/n,my=p.reduce((a,q)=>a+q[1],0)/n;let xx=0,yy=0,xy=0;
+    p.forEach(([x,y])=>{ xx+=(x-mx)**2;yy+=(y-my)**2;xy+=(x-mx)*(y-my);});
+    const ang=.5*atan2(2*xy,xx-yy),ca=cos(ang),sa=sin(ang),u=p.map(([x,y])=>x*ca+y*sa),v=p.map(([x,y])=>y*ca-x*sa),cu=(min(...u)+max(...u))/2,cv=(min(...v)+max(...v))/2;
+    return { ang,L:max(...u)-min(...u),Wd:max(...v)-min(...v),at:k=>[(cu+k)*ca-cv*sa,(cu+k)*sa+cv*ca] };
+  }
+  // one brush over a shape: thin = one stroke along the middle, wide = back and forth along its length. out = may go a little over the edge
+  function stroke(p,size,out) {
+    const g=lay(p),z=max(5,min(size,g.Wd*.75)),e=out ? 4 : -min(4,g.L*.2),a=g.at(-g.L/2-e),b=g.at(g.L/2+e),rows=g.Wd < z*1.3 ? [] : scribble(p,degrees(g.ang),z*.6,z*.15,random() < .5);
+    return brush(rows.length > 1 ? rows : random() < .5 ? [a,b] : [b,a],z);
+  }
   // first layer: light paint under it, then a wash whose colours melt. A pencil line came first
   function shape(pts,col,o={}) {
     const p=flow(pts.map(spot),true),ys=p.map(q=>q[1]),xs=p.map(q=>q[0]),a=min(...ys),b=max(...ys),l=min(...xs),r=max(...xs),big=sqrt((b-a)*(r-l)),c=ART.L1;
     c.fillStyle=mixc(P('straw'),col,.6);path(c,p);c.fill();
     water(c,{ pts:p,cols:[[l,a,mixc(col,P('straw'),.34)],[r,a,mixc(col,P('clay'),.4)],[(l+r)/2,(a+b)/2,col],[l,b,mixc(col,P('soot'),.35)],[r,b,mixc(col,P('brick'),.5)]],d:1,rim:.5,bloom:big > 90 ? 2 : 0,...o });
-    const dur=.14+big/170;sweep(ART.W1,p,{ t0:AT.T,dur,size:constrain(big*.24,9,34) });AT.T+=dur*.62;
+    const dur=.14+big/170,dl=max(.3,dur*.8),dd=max(.3,dur*.7),T=AT.T;   // loose colour first, a little later the detail
+    ART.loose.push(Object.assign(stroke(p,constrain(big*.4,10,38),false),{ col:mixc(col,P(random() < .5 ? 'clay' : 'straw'),random(.15,.4)),t0:T,t1:T+dl }));
+    ART.paint.push(Object.assign(stroke(p,constrain(big*.24,8,30),true),{ t0:T+.7,t1:T+.7+dd }));AT.E=max(AT.E,T+.7+dd);AT.T+=dur*.62;
     const cut=floor(random(p.length)),q=[...p.slice(cut),...p.slice(0,cut+4)];const e=min(1.4,big/90);ART.pencil.push({ pts:q.map(([x,y])=>[x+random(-e,e),y+random(-e,e)]),t0:AT.P,dur:.25+big/300,w:1.5,al:.75,col:P('brick'),skip:.3 });AT.P+=.07;
   }
   // second layer: dark folds between line a and line b, each one long stroke that gets thin at both ends; some have a light edge
@@ -492,7 +385,7 @@ const Diwali = (() => {
       const u=(i+random(.25,.75))/n,t0=random(.26),t1=random(.66,1),wd=random(3,7.5)*AT.s,m=14,line=Array.from({ length:m+1 },(_,j)=>{ const v=lerp(t0,t1,j/m),p=on(A,v),q=on(B,v),k=u+sin(v*4+i)*.03;return [lerp(p[0],q[0],k),lerp(p[1],q[1],k)];});
       const wide=line.map(([x,y],j)=>{ const p=line[max(0,j-1)],q=line[min(m,j+1)],l=dist(p[0],p[1],q[0],q[1]) || 1,k=sin(PI*(j/m)**.7)*wd;return [x-(q[1]-p[1])/l*k,y+(q[0]-p[0])/l*k];}),pts=[...line,...wide.reverse()];
       water(ART.L2,{ pts,cols:mixc(AT.saree,P('soot'),.5),d:random(.5,1)*deep,soft:.3,run:5,rim:.2 });
-      sweep(ART.W2,pts,{ t0:AT.T,dur:.34,size:12*AT.s });AT.T+=.1;
+      ART.foldStrokes.push(Object.assign(brush(line,constrain(wd*1.5,7,22)),{ t0:AT.T,t1:AT.T+.34 }));AT.E=max(AT.E,AT.T+.34);AT.T+=.1;
       if (i%2) ART.top.push({ pts:flow(line.map(([x,y])=>[x-wd*.5,y-1]),false,2),t0:AT.T+.3,dur:.5,w:1.3*AT.s,al:.4,col:AT.light,skip:.3 });
     });
   }
@@ -632,18 +525,26 @@ const Diwali = (() => {
   const BROWNS=()=>[mixc(P('brick'),P('soot'),.35),P('brick'),mixc(P('wood'),P('brick'),.5),P('wood'),mixc(P('clay'),P('brick'),.45)];
   function paintWoman({ k,far,dir,s,x,y },i) {
     const air=(1-far)*.16,tone=h=>mixc(h,P('clay'),air),saree=tone(BROWNS()[[0,2,1,4,0,3,1][i]]);
-    AT={ x,y,s,dir,saree,skin:tone(mixc(P('wood'),P('brick'),random(.1,.6))),hair:tone(mixc(P('soot'),P('brick'),.25)),blouse:tone(mixc(saree,P('clay'),.4)),light:mixc(P('straw'),P('clay'),.15+air),T:CONFIG.women+i*1.15,P:CONFIG.pencil+i*.42 };
+    AT={ x,y,s,dir,saree,skin:tone(mixc(P('wood'),P('brick'),random(.1,.6))),hair:tone(mixc(P('soot'),P('brick'),.25)),blouse:tone(mixc(saree,P('clay'),.4)),light:mixc(P('straw'),P('clay'),.15+air),T:CONFIG.women+i*1.15,P:CONFIG.pencil+i*.42,E:0 };
     // her shadow on the ground
-    const sh=round2(20,4,104,9,14).map(spot);water(ART.L2,{ pts:sh,cols:P('brick'),d:.8,soft:.6,run:12,rim:.1 });sweep(ART.W2,sh,{ t0:AT.T,dur:.6,size:14 });
-    WORK[k]();ART.last=max(ART.last || 0,AT.T+1.2);
+    const sh=round2(20,4,104,9,14).map(spot);water(ART.L2,{ pts:sh,cols:P('brick'),d:.8,soft:.6,run:12,rim:.1 });
+    ART.foldStrokes.push(Object.assign(stroke(sh,14,true),{ t0:AT.T,t1:AT.T+.6 }));
+    WORK[k]();ART.last=max(ART.last || 0,max(AT.E,AT.T+.6)+1.2);
   }
-  // the ground: the same wide brush as the sky, only browns, darker towards us. No watercolour here: that is only for the women
+  // the ground: only browns, darker towards us
   function planGround() {
-    const a=mixc(P('clay'),P('wood'),random(.1,.5)),edge=[];for (let x=-60;x <= W+60;x+=60) { edge.push([x,SKY+18+(noise(x*.004,5)-.5)*70]);}
-    ART.land=[...edge,[W+60,H+60],[-60,H+60]];
-    ART.earth=wideRows({ y0:SKY,y1:H+50,w:122,t0:CONFIG.ground,dur:2.1,dry:.03,col:y=>mixc(a,P(y < 820 ? 'clay' : pick(['wood','brick'])),y < 820 ? random(.5) : map(y,820,H,.15,.6)) });
-    times(16,i=>{ const y=random(SKY+50,H-10),x=random(W),l=random(130,420)*random([-1,1]);ART.earth.push(wideStroke({ x0:x-l,x1:x+l,y0:y,y1:y+random(-14,14),w:random(22,64),col:mixc(a,P(pick(['wood','brick','clay','straw'])),random(.12,.4)),t0:CONFIG.ground+1+i*.11,dur:.5,dry:.5 }));});
+    const a=mixc(P('clay'),P('wood'),random(.1,.5)),c=ART.G,edge=[];for (let x=-60;x <= W+60;x+=60) { edge.push([x,SKY+18+(noise(x*.004,5)-.5)*70]);}
+    path(c,[...deform(edge,2,.35).slice(0,-3),[W+60,H+60],[-60,H+60]]);c.fillStyle=a;c.fill();c.globalCompositeOperation='source-atop';
+    [[SKY+34,'clay',.07],[800,'wood',.08],[890,'brick',.07],[985,'brick',.08]].forEach(([y,k,al])=>wash(c,torn(-60,y,W+60,H+60,14),P(k),al,7,.7,1));
+    atOnce(c,Array.from({ length:26 },()=>{ const y=random(SKY+40,H),l=random(160,460);return paintMark({ k:'brush',x:random(W),y,l,th:random(14,58),ang:random(-.04,.04),col:mixc(a,P(pick(['wood','brick','clay','straw'])),random(.15,.5)),al:.6 })[0];}));
+    c.globalCompositeOperation='source-over';
+    // stains in the paper and darker corners, over the sky and the ground, as on the monuments
+    const v=ART.V,g=v.createRadialGradient(W/2,470,380,W/2,520,1250);mottle(v,.16,.5,.035);
+    g.addColorStop(0,'rgba(26,13,11,0)');g.addColorStop(1,'rgba(26,13,11,.34)');v.fillStyle=g;v.fillRect(0,0,W,H);
+    coat('d-ground',{ canvas:c.canvas },SKY-40,H,schedule(across(18,SKY+20,H,115),CONFIG.ground,2.8,3),CONFIG.ground+4.4);
   }
+  // paint a list of strokes in one go
+  const atOnce=(c,list)=>work({ mask:c,wet:halfSheet(),list:schedule(list,0,1,1),last:0 },9);
 
   // ---------- the picture ----------
   // a new picture, in small steps: the page runs one per frame so it never freezes. finished = show the end at once
@@ -651,60 +552,63 @@ const Diwali = (() => {
     const still=finished || matchMedia('(prefers-reduced-motion: reduce)').matches;
     return [
       ()=>{
-        randomSeed(seed);noiseSeed(seed);times(5,()=>random());
+        TOOTH=TOOTH || grain(.8);randomSeed(seed);noiseSeed(seed);times(5,()=>random());
         if (!GRAIN) { GRAIN=sheet('grain');paperGrain();}
-        ART={ next:0,active:[],pencil:[],top:[],PC:sheet('pencil'),TC:sheet('top'),SC:sheet('sky'),N:sheet('mood'),G:sheet('ground'),L1:sheet('women'),L2:sheet('folds'),WN:newMap(),W1:newMap(),W2:newMap() };
+        ART={ pencil:[],top:[],loose:[],paint:[],foldStrokes:[],PC:sheet('pencil'),TC:sheet('top'),SC:sheet('sky'),N:sheet('night'),G:sheet('ground'),V:sheet('stains'),L1:sheet('women'),L2:sheet('folds') };
       },
-      makeHand,makeMarks,()=>Object.assign(ART,planSky()),planBackground,paintMood,planGround,
+      ()=>Object.assign(ART,planSky()),planNight,planStrokes,planGround,
       ()=>{ ART.who=placeWomen();},...Object.keys(WORK).map((_,i)=>()=>paintWoman(ART.who[i],i)),
-      ()=>{ clock=still ? 99 : 0;}
+      startWomen,()=>{ clock=still ? 99 : 0;}
     ];
+  }
+  // the three coats of the women: loose colour, detail, folds
+  function startWomen() {
+    const end=ART.last+1;
+    coat('d-loose',null,300,H,ART.loose,end);coat('d-women',{ canvas:ART.L1.canvas },300,H,ART.paint,end);coat('d-folds',{ canvas:ART.L2.canvas },300,H,ART.foldStrokes,end);
   }
   // give the memory back when the picture is finished: only the paper grain stays
   function release() {
-    [ART.N,ART.L1,ART.L2].forEach(l=>(l.own || []).forEach(o=>{ o.m.canvas.width=0;}));
+    Object.keys(COATS).filter(k=>k.startsWith('d-')).forEach(k=>{ [COATS[k].mask,COATS[k].wet].forEach(c=>{ c.canvas.width=0;});delete COATS[k];});
     Object.keys(SHEETS).forEach(k=>{ if (k !== 'grain') { SHEETS[k].canvas.width=0;delete SHEETS[k];}});
-    PEN.canvas.width=0;BANK={};TINTS={};ART={ done:true };
+    PEN.canvas.width=0;ART={ done:true };
   }
 
-  // the background: the colour of this sky, painted with a wide brush, then some looser strokes next to it
-  function planBackground() {
-    const b=ART.base,tone=()=>mixc(b,P(pick(['soot','plum','cream','clay'])),random(.16)),tilt=random(-.07,.07);
-    ART.back=wideRows({ y0:-20,y1:SKY+30,w:168,t0:CONFIG.back,dur:3,col:tone,tilt,dry:.1 });
-    times(12,i=>{ const x=random(W),y=random(SKY),l=random(200,480)*random([-1,1]);ART.back.push(wideStroke({ x0:x-l,x1:x+l,y0:y-l*tilt,y1:y+l*tilt,w:random(60,130),col:mixc(b,pick(ART.list).col,random(.12,.4)),t0:CONFIG.back+1.4+i*.17,dur:.6,dry:.55,bend:random(-30,30) }));});
-  }
-  // the mood: the soft clouds of this sky and three light washes spread out over the background like wet paint.
+  // the night behind the strokes: soft watercolour in the colours of this sky, uncovered in wide wet strokes like the sky of the monuments.
   // It is a lot of work, so it gives back smaller steps
-  function paintMood() {
-    const soft=ART.list.filter(s=>s.k === 'cloud' && s.w > 500),cols=ART.list.filter(s=>s.k !== 'cloud').map(s=>s.col),t0=i=>CONFIG.back+1.8+i/soft.length*1.6;
-    ART.list=ART.list.filter(s=>!soft.includes(s));
-    drawWide(ART.N,ART.back,99);ART.back.forEach(s=>{ s.full=false;s.hairs.forEach(h=>{ h.i=0;});});   // a finished copy under the wet colour
-    return [...soft.map((s,i)=>()=>{ putMark(ART.N,{ ...s,w:s.w*1.4,h:s.h*1.4 },1);bleed(ART.WN,{ x:s.x,y:s.y,rx:s.w*.55,ry:s.h*.6,t0:t0(i),dur:1.5 });}),
-      ...[0,1,2].map(i=>()=>{ const x=(i+random(.2,.8))*W/3,y=random(120,SKY-120),rx=random(240,420),ry=random(110,190);water(ART.N,{ pts:deform(round2(x,y,rx,ry,9),3,.3),cols:[[x-rx,y,pick(cols)],[x+rx,y,pick(cols)]],d:.4,soft:.75,run:44,rim:.3,bloom:1,rough:0 });bleed(ART.WN,{ x,y,rx:rx*1.5,ry:ry*1.7,t0:t0(i*5),dur:1.5 });})];
+  function planNight() {
+    const c=ART.N,b=ART.base,gr=c.createLinearGradient(0,0,0,SKY);
+    [[0,mixc(b,P('soot'),.22)],[.5,b],[1,mixc(b,P('cream'),.16)]].forEach(([q,k])=>gr.addColorStop(q,k));c.fillStyle=gr;c.fillRect(0,0,W,SKY+90);
+    times(300,()=>{ c.fillStyle=rgba(mixc(b,P(pick(['soot','plum','cream','clay','straw'])),.4),.06);c.beginPath();c.ellipse(random(W),random(SKY+60),random(90,380),random(6,34),random(-.06,.06),0,6.28);c.fill();});
+    coat('d-night',{ canvas:c.canvas },0,SKY+90,schedule(across(34,20,SKY+30,165),CONFIG.back,4.2,4),CONFIG.start);
+    return [...ART.clouds.map(m=>()=>wash(c,round2(m.x,m.y,m.l*.42,m.th*.36,11),m.col,.05,8,1.5,0)),
+      ...[0,1,2].map(i=>()=>{ const x=(i+random(.2,.8))*W/3,y=random(120,SKY-120),rx=random(240,420),ry=random(110,190);water(c,{ pts:deform(round2(x,y,rx,ry,9),3,.3),cols:[[x-rx,y,pick(ART.list).col],[x+rx,y,pick(ART.list).col]],d:.4,soft:.75,run:44,rim:.3,bloom:1,rough:0 });})];
+  }
+  // all strokes of the sky, one after another, by several hands, in eight coats: when a coat is dry, it stays on the sheet of the sky
+  function planStrokes() {
+    const list=schedule(ART.list.flatMap(paintMark),CONFIG.start,CONFIG.sky,7),n=ceil(list.length/8);
+    ART.coats=Array.from({ length:8 },(_,j)=>{ const part=list.slice(j*n,j*n+n);coat('d-sky'+j,null,0,SKY+90,part,max(...part.map(s=>s.t1))+1.4,1,.4);return COATS['d-sky'+j];});
+    ART.end=ART.coats[7].end+.3;
   }
   // one frame on the 2D context c. Returns true when the picture is finished (then it stays and the memory is given back)
   function draw(c) {
     if (ART.done) return true;
     const t=clock+=min(deltaTime,300)/1000,ends=(m,q)=>t > m+q;
     c.globalCompositeOperation='source-over';c.fillStyle=PAPER;c.fillRect(0,0,W,H);
-    // the background, then the wet colour on it. When the first stroke of the sky begins, all of it is dry
-    drawWide(ART.SC,ART.back,t);
-    if (t >= CONFIG.start && !ART.dry) { ART.dry=true;reveal(ART.SC,ART.N,ART.WN,99);}
-    // the sky: finished strokes stay on their own sheet, the strokes of this moment move
-    const k=(t-CONFIG.start)/CONFIG.sky;
-    while (ART.next < ART.list.length && ART.list[ART.next].t <= k) { const s=ART.list[ART.next++];s.t0=CONFIG.start+s.t*CONFIG.sky;ART.active.push(s);}
-    ART.active=ART.active.filter(s=>{ if (t-s.t0 < s.time) return true;putMark(ART.SC,s,1);return false;});
-    c.drawImage(ART.SC.canvas,0,0);if (t < CONFIG.start) { reveal(c,ART.N,ART.WN,t,{ soft:.5,wet:.16,dry:1 });}
-    ART.active.forEach(s=>putMark(c,s,ease(0,s.time,t-s.t0)));c.globalAlpha=1;c.globalCompositeOperation='source-over';
-    // the ground
-    ART.G.save();path(ART.G,ART.land);ART.G.clip();drawWide(ART.G,ART.earth,t);ART.G.restore();c.drawImage(ART.G.canvas,0,0);
+    // the night, the strokes of the sky (fresh paint is darker, then it dries), the ground
+    uncover(c,COATS['d-night'],t);
+    ART.coats.forEach(o=>{ if (o.dry || t < o.end) return;o.dry=true;work(o,t);if (!o.crept) { times(6,()=>seep(o));}ART.SC.drawImage(o.mask.canvas,0,0,W,H);});
+    c.drawImage(ART.SC.canvas,0,0);ART.coats.forEach(o=>{ if (!o.dry) uncover(c,o,t);});
+    uncover(c,COATS['d-ground'],t);c.globalAlpha=ease(1,5,t);c.drawImage(ART.V.canvas,0,0);c.globalAlpha=1;
     // the pencil sketch, then the women: first layer, folds, thin lines
     drawLines(ART.PC,ART.pencil,t);c.globalCompositeOperation='multiply';c.drawImage(ART.PC.canvas,0,0);c.globalCompositeOperation='source-over';
     if (ends(ART.last,2)) { c.drawImage(ART.L1.canvas,0,0);c.globalCompositeOperation='multiply';c.drawImage(ART.L2.canvas,0,0);c.globalCompositeOperation='source-over';}
-    else if (t > CONFIG.women) { reveal(c,ART.L1,ART.W1,t,{ y0:300 });reveal(c,ART.L2,ART.W2,t,{ y0:300,wet:.2,op:'multiply' });}
+    else if (t > CONFIG.women) {
+      c.globalAlpha=1-soft(ART.last-2.2,ART.last-.2,t);if (c.globalAlpha) uncover(c,COATS['d-loose'],t);c.globalAlpha=1;   // the loose colour fades while the detail is finished
+      uncover(c,COATS['d-women'],t);c.globalCompositeOperation='multiply';uncover(c,COATS['d-folds'],t);c.globalCompositeOperation='source-over';
+    }
     drawLines(ART.TC,ART.top,t);c.drawImage(ART.TC.canvas,0,0);
     c.globalCompositeOperation='multiply';c.drawImage(GRAIN.canvas,0,0);c.globalCompositeOperation='source-over';
-    ART.done=ART.next === ART.list.length && !ART.active.length && ends(ART.last,2.2);
+    ART.done=t > ART.end && ends(ART.last,2.2);
     if (ART.done) { release();}
     return ART.done;
   }
@@ -712,7 +616,7 @@ const Diwali = (() => {
   function paperGrain() {
     const v=document.createElement('canvas'),c=v.getContext('2d'),n=256,im=c.createImageData(n,n),r=Float32Array.from({ length:n*n },()=>Math.random());v.width=v.height=n;
     const spot=(x,y)=>r[(y&255)*n+(x&255)],at=(x,y)=>(spot(x,y)+spot(x+1,y)+spot(x,y+1)+spot(x+1,y+1))/4;
-    TOOTH=Float32Array.from({ length:n*n },(_,i)=>at(i%n,i/n|0));
+    ROUGH=Float32Array.from({ length:n*n },(_,i)=>at(i%n,i/n|0));
     times(n*n,i=>{ const x=i%n,y=i/n|0,q=244+(at(x,y)-at(x+1,y+1))*34;im.data.set([q,q,q-2,255],i*4);});c.putImageData(im,0,0);
     for (let y=0;y < H;y+=n) { for (let x=0;x < W;x+=n) { GRAIN.drawImage(v,x,y);}}
   }
