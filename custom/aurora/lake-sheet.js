@@ -164,6 +164,20 @@ function lakeSheet(sheet, { onShot } = {}) {
   // the camera, drawn large beside the lake like the pencil on America's page: a flash, and a print of this
   // moment slides out and comes up slowly; it is handed to the page (onShot), where it lies once the lake is closed
   const cam = dialog.querySelector('.camera'), easel = dialog.querySelector('.easel'), stage = dialog.querySelector('.stage');
+  // the pencil arrow from "take the shot" to the camera: the same hand as the arrows on the other pages (pencilArrows)
+  const lead = document.createElement('canvas'), shotNote = cam.querySelector('.shot-note');
+  lead.className = 'shot-lead'; lead.setAttribute('aria-hidden', 'true'); stage.append(lead);
+  function pointAtCamera() {
+    if (!dialog.open || typeof pencilArrows !== 'function') return;
+    // where the two lie as laid out (the camera is turned and lifts on hover, the arrow stays put)
+    const x0 = cam.offsetLeft + shotNote.offsetLeft + shotNote.offsetWidth + 8, y0 = cam.offsetTop + shotNote.offsetTop + shotNote.offsetHeight * .5;
+    const x1 = cam.offsetLeft + cam.offsetWidth * .03, y1 = cam.offsetTop + cam.offsetHeight * .52;
+    const pad = 30, l = Math.min(x0, x1) - pad, t = Math.min(y0, y1) - pad, w = Math.abs(x1 - x0) + 2 * pad, h = Math.abs(y1 - y0) + 2 * pad;
+    Object.assign(lead.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' });
+    pencilArrows(lead, [{ from: [x0 - l, y0 - t], to: [x1 - l, y1 - t], bow: .3 }], w, h);
+  }
+  const leadWatch = new ResizeObserver(() => requestAnimationFrame(pointAtCamera));
+  leadWatch.observe(stage); leadWatch.observe(shotNote);
   cam.onclick = () => {
     const picture = api()?.shot?.(), seed = api()?.seed();
     if (!picture) return;                                       // still painting
