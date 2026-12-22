@@ -8,29 +8,43 @@ function icelandLake(main, country) {
   figure.className = 'ice-lake';
   figure.innerHTML = `
     <button class="ice-window" type="button" aria-label="Open the lake at night: touch the aurora to move the light">
-      <span class="ice-water"><iframe src="custom/aurora/index.html?embed&still&v=10" loading="lazy" tabindex="-1" aria-hidden="true"
-        title="The aurora reflected in a lake at night"></iframe></span>
+      <span class="ice-water"><iframe src="custom/aurora/index.html?embed&still&v=11" loading="lazy" tabindex="-1" aria-hidden="true"
+        title="The aurora reflected in a lake at night"></iframe><span class="ice-blank"></span></span>
       <img class="ice-rim" src="assets/iceland/torn-window.webp" alt="">
     </button>
     <button class="ice-camera" type="button" aria-label="Open the lake at night to take a shot of it">${camera('instant')}<span class="ice-cam-note">click to take a shot</span></button>`;
   figure.querySelector('.ice-water').style.clipPath = TEAR;
   main.insertBefore(figure, main.querySelector('.desk'));
-  // the two lakes saved before lie under the tear, as shots already taken (publication.js settles them there)
+  // the prints' frames: white or a soft pastel, picked at random; two in a row never alike
+  const TINTS = ['#FBF8F1', '#F0D9D6', '#DCE2CD', '#E2D5E0', '#F3E7C4'];
+  let tint = '';
+  const nextTint = () => (tint = TINTS.filter(t => t !== tint)[Math.floor(Math.random() * (TINTS.length - 1))]);
+  // the writing on a print: one of the page's accent colours, also never the same twice running
+  const INKS = ['#823730', '#734358', '#505B3F', '#472C23'];
+  let ink = '';
+  const nextInk = () => (ink = INKS.filter(c => c !== ink)[Math.floor(Math.random() * (INKS.length - 1))]);
+  // two blank prints wait under the tear; the first shot takes them away
   [0, 1].forEach(n => {
-    const spot = document.createElement('div');
-    spot.className = 'lake-spot for-' + n;
-    figure.append(spot);
-    if (country?.assets[n]) { country.assets[n].spot = spot; country.assets[n].lean = [-5, 4][n]; }
+    const blank = document.createElement('figure');
+    blank.className = 'ice-shot blank slot-' + n;
+    blank.setAttribute('aria-hidden', 'true');
+    blank.innerHTML = '<span></span><figcaption>your shot</figcaption>';
+    blank.style.setProperty('--r', [-4, 3][n] + 'deg');
+    blank.style.setProperty('--frame', nextTint());
+    blank.style.setProperty('--ink', nextInk());
+    figure.append(blank);
   });
   const button = figure.querySelector('.ice-window'), cam = figure.querySelector('.ice-camera');
   // the shots taken in the opened lake: instant prints under the lake, the newest four
   const shots = [], viewer = shotViewer(), MAX = 4;
   // rows of prints under the lake: on a wide page the first two shots share the row of the saved lakes
-  const rows = () => { main.style.setProperty('--ice-rows', 1 + Math.ceil(shots.length / 2)); main.style.setProperty('--ice-rows-wide', 1 + Math.ceil(Math.max(0, shots.length - 2) / 2)); };
+  const rows = () => main.style.setProperty('--ice-rows', Math.max(1, Math.ceil(shots.length / 2)));
   function addShot(picture, seed) {
     const print = document.createElement('figure'), day = dayTaken();
     print.className = 'ice-shot new';
     print.style.setProperty('--r', (Math.random() * 8 - 4).toFixed(1) + 'deg');
+    print.style.setProperty('--frame', nextTint());
+    print.style.setProperty('--ink', nextInk());
     print.tabIndex = 0; print.setAttribute('role', 'button'); print.setAttribute('aria-label', 'Your shot of lake no. ' + seed + ': open it');
     print.innerHTML = `<img src="${picture}" alt="The aurora in lake no. ${seed}, as you left it"><figcaption><b>${day}</b>lake no. ${seed}</figcaption>`;
     // a paper like the others: dragged about, or pressed to open it large (loose() in publication.js)
@@ -40,6 +54,8 @@ function icelandLake(main, country) {
     print.addEventListener('pointermove', e => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 5) moved = true; });
     print.addEventListener('pointerup', () => { if (from && !moved) viewer.open(picture, seed, print, day); from = null; });
     print.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); viewer.open(picture, seed, print, day); } });
+    figure.querySelector('.ice-blank').innerHTML = `<img src="${picture}" alt="Your latest shot: lake no. ${seed}">`;
+    figure.querySelectorAll('.ice-shot.blank').forEach(el => el.remove());
     shots.push(print);
     if (shots.length > MAX) shots.shift().remove();
     shots.forEach((el, i) => { el.classList.remove('slot-0', 'slot-1', 'slot-2', 'slot-3'); el.classList.add('slot-' + i); });
@@ -72,7 +88,7 @@ function icelandLake(main, country) {
   const sheet2025 = main.querySelector('.copy .spot.for-2')?.closest('.leaf');   // custom/iceland/banner.js
   const closeBanner = sheet2025 && typeof icelandBanner === 'function' ? icelandBanner(sheet2025) : null;
   const closeCard = typeof icelandPostcard === 'function' ? icelandPostcard(main, figure) : null;
-  return () => { closeCard?.(); closeBanner?.(); lake.remove(); viewer.remove(); figure.remove(); main.style.removeProperty('--ice-rows'); main.style.removeProperty('--ice-rows-wide'); };
+  return () => { closeCard?.(); closeBanner?.(); lake.remove(); viewer.remove(); figure.remove(); main.style.removeProperty('--ice-rows'); };
 }
 
 // A shot opened large, in the same viewer as the other papers: the print, its number, Back.
@@ -82,7 +98,7 @@ function shotViewer() {
   dialog.setAttribute('aria-label', 'Your shot of the lake');
   dialog.innerHTML = `<div class="stage"></div>
     <div class="caption"><h2>Your shot</h2><p class="which"></p>
-      <p>The lake as you left it: the light you moved, the gaps you held closed.</p>
+      <p>The lake as you left it: with the light where your hand left it.</p>
       <button class="close" data-stroke>Back</button></div>`;
   document.body.append(dialog);
   let from = null;

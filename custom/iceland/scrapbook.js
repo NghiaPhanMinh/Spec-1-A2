@@ -60,6 +60,7 @@ function icelandScrapbook(main) {
   layer.className = 'ice-scrap'; layer.setAttribute('aria-hidden', 'true');
   const pieces = [
     { src: 'pressed-avens', by: 0, x: .86, y: 1.3, w: .085, turn: 62 },           // Looking up: a pressed national flower laid across, under the text
+    { src: 'washi-2', by: 0, x: .3, y: 0, w: .18, turn: 2 },                    // the opening
     { src: 'washi-1', by: 1, x: .5, y: 0, w: .2, turn: -3 },                    // The gap: taped on, not clipped
     { src: 'birch-leaf', file: 'birch-leaf-moss', by: 1, x: 1.0, y: .14, w: .08, turn: 18 },          // top corner, out of the ranking's way
     { src: 'washi-2', by: 2, x: .2, y: 0, w: .17, turn: 4 },                    // The lake

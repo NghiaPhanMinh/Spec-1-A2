@@ -106,7 +106,33 @@ function icelandPostcard(main, lakeFigure) {
       <text x="13" y="21" font-family="'Darker Grotesque', sans-serif" font-weight="800" font-size="10" fill="#EFE6D8">${['1975', '2025', '1975', '2025', '1975'][scene]}</text>
     </g></svg>`;
   }
-  const postmark = n => postmarkSvg(n).replace('>KABUL<', '>REYKJAVÍK<').replace('>AFGHANISTAN<', '>ÍSLAND<');
+  // Five postmarks: the ring, and four of Iceland's own. Each strike draws one, never the one before.
+  // All share studio.js's ink; only what is inked changes, and it sits where the ring sits (middle at 90, 90).
+  let markKind = -1;
+  function postmark(n) {
+    const ring = postmarkSvg(n).replace('>KABUL<', '>REYKJAVÍK<').replace('>AFGHANISTAN<', '>ÍSLAND<');
+    markKind = other(5, markKind);
+    if (markKind === 0) return ring;
+    const day = new Date(), month = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][day.getMonth()];
+    const date = `${day.getDate()} ${month} ${String(day.getFullYear()).slice(2)}`;
+    const text = (x, y, size, words, space) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="800" letter-spacing="${space}" text-anchor="middle" stroke="none" fill="currentColor">${words}</text>`;
+    const arc = (id, d, size, words, space) => `<path id="pm-${id}-${n}" d="${d}" stroke="none"/><text font-size="${size}" font-weight="800" letter-spacing="${space}" text-anchor="middle" stroke="none" fill="currentColor"><textPath href="#pm-${id}-${n}" startOffset="50%">${words}</textPath></text>`;
+    const waves = [62, 90, 118].map(y => `<path d="M155,${y} q11,-10 22,0 t22,0 t22,0 t22,0 t22,0" stroke-width="3.4" stroke-linecap="round"/>`).join('');
+    const about = inner => `<g transform="translate(90 90) scale(.68) translate(-150 -90)">${inner}</g>`;   // the wide ones, brought over the ring's middle
+    const [colour, body] = [
+      ['#734358', `<circle cx="90" cy="90" r="78" stroke-width="4"/>${arc('a', 'M32,90a58,58 0 0 1 116,0', 17, 'REYKJAVÍK', 3)}${text(90, 104, 21, date, 1)}
+        ${Array.from({ length: 9 }, (_, i) => `<path d="M${50 + i * 10} ${132 + Math.sin(i * .8) * 7} v-${10 + (i * 5) % 9}" stroke-width="3"/>`).join('')}
+        <path d="M44 140 q23 -14 46 -3 t46 -6" stroke-width="2.4"/>${text(90, 156, 12, 'ÍSLAND', 2)}${waves}`],
+      ['#505B3F', about(`<rect x="34" y="34" width="232" height="112" stroke-width="5"/><rect x="42" y="42" width="216" height="96" stroke-width="2"/>${text(150, 70, 20, 'REYKJAVÍK', 7)}
+        <path d="M54 80 H246 M54 112 H246" stroke-width="2"/>${text(150, 105, 24, `${day.getDate()} · ${month} · ${day.getFullYear()}`, 2)}${text(150, 130, 13, 'ÍSLAND · TAKEN', 5)}`)],
+      ['#823730', about(`<ellipse cx="150" cy="90" rx="128" ry="70" stroke-width="5"/><ellipse cx="150" cy="90" rx="118" ry="61" stroke-width="2"/>
+        ${arc('a', 'M58,90a92,42 0 0 1 184,0', 19, 'REYKJAVÍK', 6)}${text(150, 99, 27, date, 2)}${arc('b', 'M52,90a98,49 0 0 0 196,0', 15, '✦ ÍSLAND ✦', 6)}`)],
+      ['#734358', `<path d="M62 14 H118 L166 62 V118 L118 166 H62 L14 118 V62Z" stroke-width="4"/>${text(90, 48, 15, 'REYKJAVÍK', 2)}
+        <path d="M90 60 L96 78 L112 68 L102 84 L120 90 L102 96 L112 112 L96 102 L90 120 L84 102 L68 112 L78 96 L60 90 L78 84 L68 68 L84 78Z" stroke-width="2.4"/>${text(90, 140, 17, date, 1)}${text(90, 156, 10, 'ÍSLAND', 2)}${waves}`],
+    ][markKind - 1];
+    const from = ring.indexOf('<circle cx="90"'), to = ring.lastIndexOf('</g></g>');
+    return (ring.slice(0, from) + body + ring.slice(to)).replace('stroke="#823730"', `stroke="${colour}" color="${colour}"`);
+  }
 
   // the stamp at the head of the page is one of the same set, a different pick on each visit
   const head = main.querySelector('img.scrap.stamp');
@@ -132,7 +158,7 @@ function icelandPostcard(main, lakeFigure) {
   }
 
   const NOTE = 'Write a few lines from this shore, for someone who should not have to walk alone…';
-  const SPREAD = 'The lake stays lit only while someone is holding the light. Take a piece of this night and write on it to ' +
+  const SPREAD = 'You cannot touch the sky, but its reflection is within reach. Take a piece of this night and write on it to ' +
     'someone you care about: what you believe, what you have seen, what should not go unsaid. In 1975 the women of ' +
     'Iceland stopped work and filled the streets, and they are still walking. Your voice can walk with them.';
   const CTA = 'The light holds while someone holds it.\nNow it is your turn.';
@@ -174,8 +200,8 @@ function icelandPostcard(main, lakeFigure) {
       <h2>The lake at night</h2>
       <p class="which" aria-live="polite">A lake in Iceland, under the northern lights</p>
       <div class="pc-story">
-        <p class="pc-theme">Keeping the light<i>on a clear night</i></p>
-        <p class="pc-tale">The aurora is here because it is being held. The footprints on the bank are the women who walked out in 1975, and the ones who walked again after them.</p>
+        <p class="pc-theme">Within reach<i>on a clear night</i></p>
+        <p class="pc-tale">You cannot touch the aurora, but you can touch its reflection. The footprints on the bank are the women who walked out in 1975, and the ones who walked again after them.</p>
         <button class="pc-turn" type="button" data-stroke>Turn it over and spread your word</button>
       </div>
       <div class="pc-word" hidden><p class="pc-theme">Spread your word</p><p class="pc-tale">${SPREAD}</p></div>
@@ -246,7 +272,7 @@ function icelandPostcard(main, lakeFigure) {
   function explain(strip) {
     const y = v => strip === 't' ? 1 - v : v;
     notes = [
-      { at: [.6, y(.34)], text: 'The aurora in the water: touch it on the lake to hold its light.' },
+      { at: [.6, y(.34)], text: 'The aurora in the water: touch it on the lake and the light moves.' },
       { at: [.36, y(.93)], text: 'Footprints of the march, women walking out together.' }
     ];
   }
