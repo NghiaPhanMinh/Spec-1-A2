@@ -32,8 +32,8 @@ const articles = {
   ],
   "Iceland": [
     "**First in the world**",
-    "I reached Reykjavík expecting to write about a place that had finished the job. The first night, the aurora stretched over the harbour as one unbroken green band, so even and so calm that I stood in the cold and thought: there, it looks complete.",
-    "On paper the country looks the same. Iceland has been ==moss:first in the world for gender equality== for seventeen years in a row, with 93% of its gender gap closed. It is the kind of number people repeat like a closed file, and I almost wrote it down that way too.",
+    "It was cold by the harbour, and I stood with my hands in my pockets, looking up. One green band of light ran across the whole sky, so even that I could not find a break in it. I thought a woman’s life here must look like that: whole, finished.",
+    "The numbers agreed. Iceland has been ==moss:first in the world for gender equality== for seventeen years in a row, with 93% of its gender gap closed. I almost shut my notebook there.",
     "**1975: the day women stopped**",
     "Then I read about another October. On 24 October 1975, ==~about 90% of Iceland’s women stopped working==, in offices, in factories and at home. The men took the children to work, and people called it the long Friday.",
     "About 25,000 women filled Lækjartorg, the main square. I keep trying to picture it: a whole country noticing, for one day, how much had been resting on people it hardly looked at.",
