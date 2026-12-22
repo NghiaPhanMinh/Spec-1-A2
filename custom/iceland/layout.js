@@ -12,7 +12,7 @@ function icelandLake(main, country) {
         title="The aurora reflected in a lake at night"></iframe></span>
       <img class="ice-rim" src="assets/iceland/torn-window.webp" alt="">
     </button>
-    <button class="ice-camera" type="button" aria-label="Open the lake at night to take a shot of it">${camera('instant')}<span class="ice-cam-note">click to take a shot<svg class="ice-cam-arrow" viewBox="0 0 60 70" aria-hidden="true"><path d="M56 12C30 6 10 16 11 32s14 27 38 29M38 52l12 9-14 6"/></svg></span></button>`;
+    <button class="ice-camera" type="button" aria-label="Open the lake at night to take a shot of it">${camera('instant')}<span class="ice-cam-note">click to take a shot</span></button>`;
   figure.querySelector('.ice-water').style.clipPath = TEAR;
   main.insertBefore(figure, main.querySelector('.desk'));
   // the two lakes saved before lie under the tear, as shots already taken (publication.js settles them there)
@@ -56,6 +56,18 @@ function icelandLake(main, country) {
     if (big.contentWindow?.lakeApi) paint(); else big.addEventListener('load', () => setTimeout(paint, 300), { once: true });
   };
   button.onclick = open; cam.onclick = open;
+  // the pencil arrow from the label to the camera, as inside the lake (pencilArrows)
+  const lead = document.createElement('canvas'), note = cam.querySelector('.ice-cam-note');
+  lead.className = 'shot-lead'; lead.setAttribute('aria-hidden', 'true'); cam.append(lead);
+  const leadWatch = new ResizeObserver(() => requestAnimationFrame(() => {
+    if (!cam.offsetWidth || typeof pencilArrows !== 'function') return;
+    const x0 = note.offsetLeft - 2, y0 = note.offsetTop + note.offsetHeight / 2 + note.offsetWidth * .11;   // the low end of the tilted label
+    const x1 = cam.offsetWidth * .02, y1 = cam.offsetHeight * .46;
+    const pad = 30, l = Math.min(x0, x1) - pad, t = Math.min(y0, y1) - pad, w = Math.abs(x1 - x0) + 2 * pad, h = Math.abs(y1 - y0) + 2 * pad;
+    Object.assign(lead.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' });
+    pencilArrows(lead, [{ from: [x0 - l, y0 - t], to: [x1 - l, y1 - t], bow: .34 }], w, h);
+  }));
+  leadWatch.observe(cam); leadWatch.observe(note);
   rows();
   const sheet2025 = main.querySelector('.copy .spot.for-2')?.closest('.leaf');   // custom/iceland/banner.js
   const closeBanner = sheet2025 && typeof icelandBanner === 'function' ? icelandBanner(sheet2025) : null;
