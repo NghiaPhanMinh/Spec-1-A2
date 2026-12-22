@@ -128,7 +128,12 @@
 .exhibit.ice-route[data-year="2025"] .trail .foot {animation-delay:var(--d)}
 
 /* ---------- the photo of the march's footprints ---------- */
-.sheet.ice-march .ice-print {width:100%}
+.sheet.ice-march .ice-print {width:100%; filter:drop-shadow(1px 3px 4px #1a0d0b55)}
+.ice-march .ice-print .mount {position:absolute; inset:0; background:#F7F1E6}
+.ice-march .ice-print .mount .shot {left:4.3%; top:3.3%; width:91.4%; height:93.4%}
+.ice-march .ice-print .slits {position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none}
+.sheet.ice-march .mount {clip-path:polygon(11.4% 0,88.6% 0,100% 8.74%,100% 91.26%,88.6% 100%,11.4% 100%,0 91.26%,0 8.74%)}
+.exhibit.ice-march .slits {display:none}   /* taken out of the page to be looked at: the whole photo */
 .exhibit.ice-march {width:min(52%,52svh); cursor:pointer}
 .ice-march .turnover {position:relative; transform-style:preserve-3d; transition:rotate 1s var(--ease)}
 .ice-march.turned .turnover {rotate:y 180deg}
