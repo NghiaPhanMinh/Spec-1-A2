@@ -32,17 +32,17 @@ const articles = {
   ],
   "Iceland": [
     "**First in the world**",
-    "The first night, the aurora stretched over the harbour as one unbroken green band. It looked finished.",
-    "Iceland looks finished too: first in the world for gender equality, seventeen years in a row, with 93% of its gender gap closed.",
+    "I reached Reykjavík expecting to write about a place that had finished the job. The first night, the aurora stretched over the harbour as one unbroken green band, so even and so calm that I stood in the cold and thought: there, it looks complete.",
+    "On paper the country looks the same. Iceland has been ==moss:first in the world for gender equality== for seventeen years in a row, with 93% of its gender gap closed. It is the kind of number people repeat like a closed file, and I almost wrote it down that way too.",
     "**1975: the day women stopped**",
-    "On 24 October 1975 about 90% of Iceland’s women stopped working, paid and unpaid.",
-    "About 25,000 of them filled the main square in Reykjavík. For one day, the country saw how much they carried.",
+    "Then I read about another October. On 24 October 1975, ==~about 90% of Iceland’s women stopped working==, in offices, in factories and at home. The men took the children to work, and people called it the long Friday.",
+    "About 25,000 women filled Lækjartorg, the main square. I keep trying to picture it: a whole country noticing, for one day, how much had been resting on people it hardly looked at.",
     "**2025: still walking**",
-    "Fifty years later, about 50,000 people came back. A history walk led along the water: past the city lake, over a buried stream, to a hill by the sea. Women are still paid less, and the ranking does not count violence against women.",
-    "A professor of gender studies, asked how Iceland became a paradise for women, answered: “It isn’t.”",
+    "Fifty years later, ==~about 50,000 people== came back. I traced their history walk along the water, past the city lake, over a stream that now runs under the street, up to a hill by the sea. It is a short walk. Half a century on, they are still making it.",
+    "==moss:Women are still paid less==, and ==moss:the ranking does not count violence against women==. A professor of gender studies was asked how Iceland became a paradise for women. Her answer stayed with me the whole way back: ==~“It isn’t.”==",
     "**The lake: your turn**",
-    "By night the march had gone home. There were only footprints along the bank, and gaps in the light on the water.",
-    "When I touched it, the gaps closed, but only while I held them.",
-    "Equality is like that. It is within our power, and someone has to keep holding it."
+    "By night I was back at the water. The march had gone home. There were only footprints along the bank, and gaps in the light on the lake.",
+    "I could not touch the sky, but I could touch its reflection. Where my hand moved, the gaps closed, but only while I held them.",
+    "Equality feels like that to me now. It is within our power, and ==moss:someone has to keep holding it==."
   ]
 };
