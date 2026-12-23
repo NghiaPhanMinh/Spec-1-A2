@@ -37,11 +37,11 @@ const vnPiece=(name,more)=>typeof vietnamPieces==='undefined'?{image:'',...more}
   {framed:true, face:()=>vietnamPieces[name].face(), view:e=>vietnamPieces[name].view(e), sources:vietnamPieces[name].sources, ...more};
 const documents = {
   // phone: where a sheet lies on a phone, [x, y, lean, width], in a pile; room: the least width beside the text it will lie in (150 px).
-  Afghanistan:[                                       // web copies (2000 px) of the originals in picture/afghanistan/
-    {image:'assets/afghanistan/1-forest-868135.jpg', caption:'', at:[25.3,39.2,5], mid:[26.1,46.2,5], tone:'#BE847F', phone:[71.8,43.1,3,55]},
-    {image:'assets/afghanistan/2-forest-744199.jpg', caption:'', at:[15.6,27.7,-3], mid:[15.3,33,-3], tone:'#CAB277', phone:[31.6,41.8,-5,55]},
-    {image:'assets/afghanistan/3-forest-219451.jpg', caption:'', rest:[66,31,-3], tone:'#823730', room:90},   // between the third and fourth texts, where there is room
-    {image:'assets/afghanistan/4-forest-599210.jpg', caption:'', at:[83.9,15.3,0], phone:[73.3,28.1,4,55]},
+  Afghanistan:[                                       // place: one of the eight paintings, dealt anew on every visit, with its words and the colour of its frame (custom/afghanistan/places.js)
+    {place:true, caption:'', at:[25.3,39.2,5], mid:[26.1,46.2,5], phone:[71.8,43.1,3,55]},
+    {place:true, caption:'', at:[15.6,27.7,-3], mid:[15.3,33,-3], phone:[31.6,41.8,-5,55]},
+    {place:true, caption:'', rest:[66,31,-3], room:90},   // between the third and fourth texts, where there is room
+    {place:true, caption:'', at:[83.9,15.3,0], phone:[73.3,28.1,4,55]},
     {paint:true, at:[80.2,55.5,-4], phone:[57.5,50.6,-3,55]},
     {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, look:()=>afghanTools.look(), at:[54,24.1,1], phone:[44.5,23.5,-2,60],   // diamonds cut out: drag it over the pictures
       arrows:[{to:'up', from:[-.04,-.12], bow:.04}, {to:3, from:[1,-.6], bow:-.3}, {to:1, from:[-1,-.1], bow:.03}, {to:0, from:[-1,.5], bow:-.03}, {to:4, from:[.3,1], bow:.32}]},   // pencil arrows on the desk: up to the text, and to the pictures by number
@@ -495,7 +495,7 @@ function collection(desk,country) {
       button.hidden=!!asset.gone;             // kept in the list, so the others keep their numbers
       const img=new Image();
       img.src=asset.image;
-      img.alt='';
+      img.alt=asset.alt||'';
       img.draggable=false;
       button.classList.add('has-image');
       // The sheet takes the picture's shape, so nothing is cropped or squeezed.
@@ -922,6 +922,7 @@ function countryPage(country) {
     const closeBack=backTag();
     return ()=>{page.remove();closeBack()};
   }
+  if(country.name==='Afghanistan') afghanPlaces.deal(country.assets);   // four paintings for the four frames
   main.innerHTML='<article><h1></h1><div class="copy"></div></article><div class="desk"></div>';
   main.querySelector('h1').textContent=country.name;
   if(['Vietnam','Iceland'].includes(country.name)) {   // the country's flag, painted as on About (custom/world-map.js), beside its name

@@ -55,6 +55,7 @@ function documentViewer(country, assets, sheets) {
     current = (index + assets.length) % assets.length;
     const { width, height, image, caption } = assets[current];
     find('.which').textContent = `Document ${current + 1} of ${assets.length}`;
+    if (typeof afghanPlaces !== 'undefined') afghanPlaces.clear(dialog);
     if (typeof iceland !== 'undefined') iceland.reset(dialog);
     if (assets[current].ice) { iceland.show(dialog, assets[current]); return; }   // custom/iceland/objects.js
     if(assets[current].art) {
@@ -149,10 +150,14 @@ function documentViewer(country, assets, sheets) {
     } else if (image) {
       const img = new Image();
       img.src = image;
-      img.alt = caption;
+      img.alt = assets[current].alt || caption;
       exhibit.prepend(img);
     }
     find('.words').textContent = caption;
+    if (assets[current].place) {             // a painting with its own story and notes: custom/afghanistan/places.js
+      fit = afghanPlaces.show(dialog, assets[current].place);
+      fit();
+    }
   }
   // Next and previous: the other sheet is shown at once, without a fade.
   function turn(step) {

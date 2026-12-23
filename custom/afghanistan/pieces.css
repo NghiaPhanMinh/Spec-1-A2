@@ -266,3 +266,14 @@ body[data-page=afghanistan] .beside-tags .postmark-stamp {--was:clamp(200px,18vw
 /* the large sheet under everything, creased and scorched along the edge (scorched.js): over the paper's own sections */
 .background .scorch {position:absolute; inset:0; z-index:1; animation:appear .8s ease-out}
 .background .scorch canvas {position:absolute; left:0}
+
+/* the four paintings, opened (places.js): their story and notes, set as the postcard's are */
+.viewer.place-view .words {display:none}
+.place-view .which {line-height:1.05}
+.place-notes .pc-note {text-shadow:0 0 8px rgb(36 19 14 / .5)}
+.place-story .pc-key:not(:empty) {margin-top:1em}
+.viewer.place-view[open] {align-content:safe center}   /* a long story on a phone never pushes the picture off the top */
+@media (min-width:761px) and (max-width:1400px) {      /* the arrows keep to the gap beside the story */
+  .place-view .turn {width:5vw}
+  .place-view .turn svg {width:4.6vw}
+}
