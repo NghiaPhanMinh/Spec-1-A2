@@ -663,7 +663,7 @@ function collection(desk,country) {
     writing=document.createElement('div');
     writing.className='desk-writing';
     writing.setAttribute('aria-hidden','true');
-    writing.innerHTML='<canvas></canvas><p class="above">drag this to cover something.</p><p class="under">not really good for looking isnt it?</p>';
+    writing.innerHTML='<canvas></canvas><p class="above">drag this to cover something.</p><p class="under">not really good for looking isnt it?</p><p class="tools">try us</p>';
     desk.prepend(writing);
   }
   function write() {
@@ -679,9 +679,11 @@ function collection(desk,country) {
       const dx=px-b.x, dy=py-b.y, t=Math.min(b.w/2/Math.abs(dx||1e-6), b.h/2/Math.abs(dy||1e-6)), l=Math.hypot(dx,dy);
       return [b.x+dx*t+dx/l*gap, b.y+dy*t+dy/l*gap];
     };
-    const [above,under]=writing.querySelectorAll('p');
+    const [above,under,tryUs]=writing.querySelectorAll('p');
     above.style.cssText=`font-size:${size*1.8}px; left:${g.x+g.w*.12}px; top:${g.y-g.h/2-size*1.6}px; translate:-50% -100%; rotate:${g.lean}deg`;
     under.style.cssText=`font-size:${size*1.8}px; left:${g.x-g.w/2+g.w*.04}px; top:${g.y+g.h/2-g.h*.075}px; translate:0 -50%; rotate:${g.lean}deg`;
+    const [tx,ty]=phone.matches?[60,103.5]:[82,53];     // beside the tips of the scissors and the brush (their places: custom/afghanistan/pieces.css)
+    tryUs.style.cssText=`font-size:${size*2.1}px; left:${tx*W/100}px; top:${ty*H/100}px; translate:-50% -50%; rotate:-5deg`;
     const gap=W*.012, top=g.y-g.h/2;
     const arrows=phone.matches?[]:grille.arrows.map(({to,bow,from})=>{   // on a phone, where the sheets lie in a pile, no arrows
       if(to==="up") return {from:[g.x+g.w*from[0], top-size*4.6], to:[g.x+g.w*from[1], Math.max(W*.012, top-g.h*.72)], bow};
@@ -1016,8 +1018,9 @@ function countryPage(country) {
     closeDesk=collection(desk,{...country,assets:america.bundle(copy)});
   });
   else closeDesk=collection(desk,country);
+  const closeFolds=country.name==='Afghanistan'?foldedPapers(main):null;   // every sheet but the large one has been folded: custom/afghanistan/folds.js
   const closeTuck=noteSheets[country.name]?tuckStickies(copy):null;
-  return ()=>{closeBack();closeScorch?.();closeStamp?.();closeTileStamp?.();closeFlight?.();closePainting?.();closeLake?.();closeScrap?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
+  return ()=>{closeBack();closeScorch?.();closeFolds?.();closeStamp?.();closeTileStamp?.();closeFlight?.();closePainting?.();closeLake?.();closeScrap?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
 }
 tornEdge(document.querySelector('.background'),3);
 let cleanup, turn=0;

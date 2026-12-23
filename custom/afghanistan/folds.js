@@ -1,0 +1,226 @@
+/* =========================================================================
+   FOLDED PAPER  (every sheet on Afghanistan's page but the large one)
+
+   Each sheet was folded one to three times, carelessly, and opened out again: the
+   folds run aslant, and some die away where they meet another. A few sheets were
+   also caught at a corner, which left a crease across it and the corner a little out
+   of line; a few have a corner or a piece of an edge torn off, the pale inside of the
+   paper showing along the tear. All of it falls differently on every visit.
+
+   A fold is a low ridge (or a valley). From one map of its height come both the light
+   on the paper (a picture laid over it) and the bend in whatever is written or printed
+   there: an SVG filter moves the sheet's words and pictures as far as the paper under
+   them is raised. The words stay real text, and no tear reaches them.
+
+     foldedPapers(main)   folds the sheets, each as it comes near the window;
+                          returns a function that opens them flat again
+
+   To change the look: edit FOLD.
+   ========================================================================= */
+const FOLD = {
+  height: .8,    // how far the paper and its words rise at a fold: 0 = flat
+  shade: .62,    // how strong the light and shadow along it are: 0 = none
+  corners: 6,    // how many sheets have a corner that was caught and bent
+  tears: 6       // how many sheets are torn at a corner or an edge
+};
+const foldedPapers = (() => {
+  const PAPERS = '.leaf .text, .sheet, .piece-flag, .piece-walls, .piece-swatch, .beside-note .sticky';
+  const AROUND = 60;                       // the maps run on past the sheet, over its shadow
+  const SCALE = 24;                        // the furthest a filter can move things, both ways together, in px
+  const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v, smooth = t => t * t * (3 - 2 * t);
+  const hash = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const wave = (t, s) => { const i = Math.floor(t), f = smooth(t - i); return hash(i + s) * (1 - f) + hash(i + 1 + s) * f; };
+  const shuffled = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+  const between = (a, b) => a + (b - a) * Math.random(), either = () => Math.random() < .5 ? -1 : 1;
+
+  // The folds of one sheet. x, y: a point it goes through (0 to 1 across and down); turn: its direction, in
+  // radians; up: 1 a ridge, -1 a valley; stops: which way along it, from where it meets the first fold, it
+  // dies away; corner: it was only that corner, [0 or 1, 0 or 1], and how much of the sheet's size it took.
+  function crumple(bent, text) {
+    const folds = [], n = bent ? (Math.random() < .5 ? 1 : 2) : 1 + Math.floor(Math.random() * 3);
+    const first = either() * between(.16, .62) + (Math.random() < .5 ? Math.PI / 2 : 0);    // aslant: never square to the sheet
+    folds.push({ x: between(.36, .64), y: between(.36, .64), turn: first, up: either() });
+    for (let i = 1; i < n; i++) folds.push({ x: between(.25, .75), y: between(.25, .75), turn: first + either() * between(.55, 1.35), up: either(), stops: Math.random() < .65 ? either() : 0 });
+    // across a text a fold is never nearly level: it would run through a whole line of words
+    if (text) folds.forEach(f => { const t = f.turn - Math.PI * Math.round(f.turn / Math.PI); if (Math.abs(t) < .42) f.turn = (t < 0 ? -1 : 1) * between(.42, .7); });
+    if (bent) folds.push({ corner: [Math.random() < .5 ? 0 : 1, Math.random() < .5 ? 0 : 1], took: [between(.3, .5), between(.3, .5)], up: 1 });
+    return folds;
+  }
+
+  // The same folds on a sheet w by h: a line each, its normal pointing down or to the right, away from the light.
+  function lines(folds, w, h) {
+    const size = Math.sqrt(w * h), list = [];
+    for (const f of folds) {
+      let px, py, c, s;
+      if (f.corner) {                                                              // from one edge to the other, across the corner
+        const [cx, cy] = f.corner, a = f.took[0] * size, b = f.took[1] * size, x0 = cx * w, y1 = cy * h;
+        const dx = cx ? a : -a, dy = cy ? -b : b, l = Math.hypot(dx, dy);          // from (x0 -+ a, corner's y) to (corner's x, y1 +- b)
+        px = x0 + (cx ? -a : a); py = y1; c = dx / l; s = dy / l;
+      } else { px = f.x * w; py = f.y * h; c = Math.cos(f.turn); s = Math.sin(f.turn); }
+      let nx = -s, ny = c;
+      if (nx + ny * 1.3 < 0) { nx = -nx; ny = -ny; }
+      const line = { px, py, c, s, nx, ny, up: f.up, lit: Math.max(.6, Math.abs(nx * .6 + ny * .8)), from: -1e9, to: 1e9, flap: 0 };
+      if (f.corner) line.flap = Math.sign((f.corner[0] * w - px) * nx + (f.corner[1] * h - py) * ny) || 1;
+      if (f.stops && list[0]) {                                                    // up to the first fold, and only a little past it
+        const o = list[0], t = ((o.px - px) * o.nx + (o.py - py) * o.ny) / ((c * o.nx + s * o.ny) || 1e-6);
+        if (Math.abs(t) < size) f.stops > 0 ? line.to = t : line.from = t;
+      }
+      list.push(line);
+    }
+    return list;
+  }
+
+  // One fold over a picture w by h, each of its pixels `step` wide and starting at `from`: add(k, lift, light,
+  // line, flap). What changes along the fold and what fades away from it are worked out once each.
+  function trace(f, i, size, seed, from, step, w, h, add) {
+    const s = seed + i * 57, slope = Math.min(46, Math.max(13, size * .075)) * (f.flap ? .6 : 1), wide = Math.min(150, size * .24) * (f.flap ? .5 : 1);
+    const FINE = 4, far = Math.ceil(Math.hypot(w, h) * step * 1.5), n = far * FINE;
+    const lifts = new Float32Array(n), lights = new Float32Array(n), broken = new Float32Array(n);
+    for (let k = 0; k < n; k++) {
+      const d = k / FINE;
+      lifts[k] = Math.exp(-d / slope);
+      lights[k] = (.62 * Math.exp(-d / wide) + .38 * Math.exp(-d / (slope * .3))) * Math.min(1, d / 1.2) * f.lit;
+      broken[k] = Math.exp(-d * d / .55);                                           // the crease itself: the surface broken along it
+    }
+    const long = far * 2, worn = new Float32Array(long), crack = new Float32Array(long), bend = new Float32Array(long);
+    for (let k = 0; k < long; k++) {
+      const a = k - far, ends = smooth(clamp((f.to - a) / 70 + .3)) * smooth(clamp((a - f.from) / 70 + .3));
+      worn[k] = f.up * (.72 + .5 * wave(a / 60, s + 20)) * ends;                    // it was not pressed as hard everywhere
+      crack[k] = (.35 + .65 * wave(a / 4.5, s + 33)) * Math.abs(worn[k]);
+      bend[k] = (wave(a / 90, s + 5) - .5) * 7 + (wave(a / 26, s) - .5) * 2 + (wave(a / 7, s + 9) - .5) * .9;
+    }
+    for (let y = 0, k = 0; y < h; y++) for (let x = 0; x < w; x++, k++) {
+      const X = from + x * step - f.px, Y = from + y * step - f.py, a = Math.max(0, Math.min(long - 1, X * f.c + Y * f.s + far | 0));
+      const d = X * f.nx + Y * f.ny - bend[a], q = Math.min(n - 1, Math.abs(d) * FINE + .5 | 0), up = worn[a];
+      add(k, up * lifts[q], d > 0 ? -up * lights[q] : up * lights[q], crack[a] * broken[q], f.flap && d * f.flap > 0 ? clamp(d * f.flap / 3) : 0);
+    }
+  }
+
+  function pictures(folds, w, h, seed) {
+    const size = Math.sqrt(w * h), rise = Math.min(6.5, Math.max(2.2, size * .0105)) * FOLD.height, list = lines(folds, w, h);
+    // the light, at full size: the crease is a hair's width
+    const lights = new Float32Array(w * h), cracks = new Float32Array(w * h);
+    list.forEach((f, i) => trace(f, i, size, seed, 0, 1, w, h, (k, _, light, line, flap) => { lights[k] += light - flap * .22 * f.flap; cracks[k] += line; }));
+    const shade = document.createElement('canvas'); shade.width = w; shade.height = h;
+    let g = shade.getContext('2d'), img = g.createImageData(w, h), p = img.data;
+    for (let i = 0, k = 0; i < lights.length; i++, k += 4) {
+      const v = lights[i] * FOLD.shade, dark = Math.max(0, -v) * 62 + cracks[i] * 58 * FOLD.shade;
+      if (dark > 1 && dark >= v * 90) { p[k] = 74; p[k + 1] = 50; p[k + 2] = 34; p[k + 3] = dark; }
+      else { p[k] = 255; p[k + 1] = 253; p[k + 2] = 247; p[k + 3] = Math.max(0, v) * 118; }
+    }
+    g.putImageData(img, 0, 0);
+    // the lift, at half size: green moves things up and down, red sideways, half-way is no move. A bent corner
+    // never went back quite flat: all of it is drawn in towards its crease, so the sheet's edge has a jog there.
+    const map = document.createElement('canvas'), mw = map.width = Math.ceil((w + AROUND * 2) / 2), mh = map.height = Math.ceil((h + AROUND * 2) / 2);
+    const mx = new Float32Array(mw * mh), my = new Float32Array(mw * mh), pull = Math.min(6, Math.max(3, size * .012)) * (FOLD.height ? 1 : 0);
+    list.forEach((f, i) => trace(f, i, size, seed, -AROUND, 2, mw, mh, (k, lift, _, __, flap) => {
+      mx[k] += lift * rise * .3 + flap * pull * f.flap * f.nx; my[k] += lift * rise + flap * pull * f.flap * f.ny;
+    }));
+    g = map.getContext('2d'); img = g.createImageData(mw, mh); p = img.data;
+    for (let i = 0, k = 0; i < mx.length; i++, k += 4) { p[k] = 127.5 + mx[i] / SCALE * 255; p[k + 1] = 127.5 + my[i] / SCALE * 255; p[k + 2] = 128; p[k + 3] = 255; }
+    g.putImageData(img, 0, 0);
+    return [shade.toDataURL(), map.toDataURL()];
+  }
+
+  // A tear: at a corner, or along part of an edge. Two pictures: what is left of the sheet, and the pale torn
+  // fibres along it. free: how far in from each side it may go, [across, down], so that it never takes a word.
+  function torn(tear, w, h, seed, free) {
+    const W = w + AROUND * 2, H = h + AROUND * 2, size = Math.sqrt(w * h), k0 = Math.min(1, .35 + size / 900), rough = (a, s) => k0 * ((wave(a / 31, s) - .5) * 13 + (wave(a / 9, s + 40) - .5) * 5 + (wave(a / 2.6, s + 80) - .5) * 2.4);
+    const [cx, cy] = tear.corner, side = tear.side, room = side === 'x' ? free[0] : free[1], length = side === 'x' ? h : w;
+    const legs = free[2] ? Math.min((free[0] + free[1]) / 1.35, size * .3) : size * between(.16, .25), a = legs * tear.shape[0], b = legs * tear.shape[1];
+    const deep = Math.min(room * .62, size * .058), start = length * tear.from, stop = length * tear.to;
+    const gone = (x, y) => {                                                        // how far inside the missing piece, in px
+      const dx = cx ? w - x : x, dy = cy ? h - y : y;
+      if (!side) return (1 - dx / a - dy / b) * a * b / Math.hypot(a, b) + rough((dx - dy) * .7, seed) * .6;
+      const along = side === 'x' ? y : x, off = side === 'x' ? dx : dy;
+      const ends = Math.min(along - start, stop - along), bite = deep * smooth(clamp(ends / (length * .13))) * (.55 + .7 * wave(along / 55, seed + 7));
+      return Math.min(bite + rough(along, seed) * .45 * clamp(ends / 20) - off, ends + 2);
+    };
+    const make = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    const left = make(), fibres = make(), lg = left.getContext('2d'), fg = fibres.getContext('2d'), L = lg.createImageData(W, H), F = fg.createImageData(W, H);
+    for (let y = 0, k = 0; y < H; y++) for (let x = 0; x < W; x++, k += 4) {
+      const X = x - AROUND, Y = y - AROUND, t = gone(X, Y);
+      L.data[k + 3] = 255 * clamp(.5 - t);
+      if (t > 1 || t < -13) continue;
+      const strip = 1.8 + 6.5 * wave((X - Y) / 13 + (X + Y) / 21, seed + 21) * wave((X + Y) / 5, seed + 27) + 1.2 * hash(X * 3.1 + Y * 7.7), inn = -t;
+      const pale = clamp(strip - inn + .5), under = clamp(1 - (inn - strip) / 3.5) * .2, tone = 238 + 14 * hash(X * 1.7 + Y * 9.3);
+      if (pale > .02) { F.data[k] = tone + 3; F.data[k + 1] = tone - 3; F.data[k + 2] = tone - 14; F.data[k + 3] = 240 * pale; }
+      else { F.data[k] = 74; F.data[k + 1] = 50; F.data[k + 2] = 34; F.data[k + 3] = 255 * under; }
+    }
+    lg.putImageData(L, 0, 0); fg.putImageData(F, 0, 0);
+    return [left.toDataURL(), fibres.toDataURL()];
+  }
+
+  return function foldedPapers(main) {
+    const els = [...main.querySelectorAll(PAPERS)].filter(el => !el.hidden), texts = els.filter(el => el.matches('.text')), others = els.filter(el => !el.matches('.text'));
+    // which are torn and which bent: at least one of the texts each, and never both on one sheet
+    const [t1, t2] = shuffled(texts), rest = shuffled(others.filter(el => !el.matches('.grille-sheet, .paint-sheet')));
+    const tears = new Set([t1, ...rest.slice(0, FOLD.tears - 1)].slice(0, FOLD.tears)), bent = new Set([t2, ...rest.slice(FOLD.tears - 1)].slice(0, FOLD.corners));
+    const defs = document.createElement('div');
+    defs.setAttribute('aria-hidden', 'true');
+    defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    main.append(defs);
+    const waiting = new Set();
+    let turn = 0;
+    const papers = els.map((el, i) => {
+      const paper = { el, id: 'paper-fold-' + i, width: 0, height: 0, seed: Math.floor(Math.random() * 9000), folds: crumple(bent.has(el), el.matches('.text')) };
+      paper.own = getComputedStyle(el).filter;                                     // its shadow, where that is a filter
+      if (tears.has(el)) {
+        const text = el.matches('.text'), from = between(.08, .45), side = Math.random() < .5 ? null : Math.random() < .5 ? 'x' : 'y';
+        // on the desk the tape is at the top, and a notebook page has its own turned corner at the bottom right
+        const corner = [el.matches('.lined-note') ? 0 : Math.random() < .5 ? 0 : 1, text ? (Math.random() < .5 ? 0 : 1) : 1];
+        paper.tear = { corner, side, from, to: from + between(.32, .5), shape: [between(.75, 1.15), between(.75, 1.15)] };
+      }
+      // the light lies on the paper: under a text's words, inside its torn edge; over a picture or a note
+      const at = el.matches('.text') ? [el.querySelector('.paper i')] : el.matches('.grille-sheet') ? [...el.querySelectorAll('.grille, .uncut')] : [el];
+      paper.lights = at.map(on => {
+        const light = document.createElement('span'), tape = on === el && el.querySelector(':scope > .tape');
+        light.className = 'fold-light';
+        tape ? tape.before(light) : on.append(light);
+        return light;
+      });
+      return paper;
+    });
+    function fold(paper) {
+      const { el } = paper, w = el.offsetWidth, h = el.offsetHeight;
+      if (!w || !h || w === paper.width && h === paper.height) return;
+      paper.width = w; paper.height = h;
+      const [light, map] = pictures(paper.folds, w, h, paper.seed), box = `x="${-AROUND}" y="${-AROUND}" width="${w + AROUND * 2}" height="${h + AROUND * 2}"`;
+      paper.lights.forEach(l => { l.style.backgroundImage = `url(${light})`; });
+      let tear = '';
+      if (paper.tear) {
+        const p = el.matches('.text') && el.querySelector('p');
+        const [left, fibres] = torn(paper.tear, w, h, paper.seed, p ? [p.offsetLeft, p.offsetTop, true] : [w * .16, h * .16]);
+        tear = `<feImage href="${left}" ${box} preserveAspectRatio="none" result="left"/><feComposite in="bent" in2="left" operator="in" result="rest"/>
+          <feImage href="${fibres}" ${box} preserveAspectRatio="none" result="fibres"/><feComposite in="fibres" in2="rest" operator="atop"/>
+          <feDropShadow dx=".6" dy="1.4" stdDeviation="1.3" flood-color="#1A0D0B" flood-opacity=".3"/>`;
+      }
+      paper.svg?.remove();
+      // a new name each time, or the browser goes on using the map it had
+      const name = `${paper.id}-${w}-${h}`, holder = document.createElement('div');
+      holder.innerHTML = `<svg width="0" height="0"><filter id="${name}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" ${box} color-interpolation-filters="sRGB">
+        <feImage href="${map}" ${box} preserveAspectRatio="none" result="map"/>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="${SCALE}" xChannelSelector="R" yChannelSelector="G" result="bent"/>${tear}</filter></svg>`;
+      paper.svg = holder.firstElementChild;
+      defs.append(paper.svg);
+      el.style.filter = `url(#${name})` + (paper.own && paper.own !== 'none' ? ' ' + paper.own : '');
+    }
+    const next = () => {                                                            // one at a time, so the page never stops
+      turn = 0;
+      const [paper] = waiting;
+      if (!paper) return;
+      waiting.delete(paper);
+      if (paper.el.isConnected) fold(paper);
+      if (waiting.size) turn = setTimeout(next, 30);
+    };
+    const ask = paper => { if (paper.near) { waiting.add(paper); turn ||= setTimeout(next, 60); } };
+    const near = new IntersectionObserver(seen => seen.forEach(e => { const p = papers.find(q => q.el === e.target); p.near = e.isIntersecting; ask(p); }), { rootMargin: '700px 0px' });
+    let timer = 0;
+    const size = new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(() => papers.forEach(ask), 200); });
+    papers.forEach(({ el }) => { near.observe(el); size.observe(el); });
+    return () => {
+      clearTimeout(turn); clearTimeout(timer); near.disconnect(); size.disconnect(); defs.remove();
+      papers.forEach(({ el, lights }) => { el.style.filter = ''; lights.forEach(l => l.remove()); });
+    };
+  };
+})();

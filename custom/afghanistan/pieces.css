@@ -277,3 +277,8 @@ body[data-page=afghanistan] .beside-tags .postmark-stamp {--was:clamp(200px,18vw
   .place-view .turn {width:5vw}
   .place-view .turn svg {width:4.6vw}
 }
+
+/* the folds in every sheet but the large one (folds.js): the light along them, laid on the paper */
+.fold-light {position:absolute; inset:0; margin:0; border-radius:inherit; background-size:100% 100%; pointer-events:none}
+.sheet.has-painting {filter:none !important}   /* a finished postcard is stiff card: it has no folds */
+.sheet.has-painting > .fold-light {display:none}

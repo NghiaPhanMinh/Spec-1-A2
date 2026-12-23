@@ -12,7 +12,7 @@
    To change the look: edit SCORCH below.
    ========================================================================= */
 const SCORCH = {
-  crease: .6,    // how deep the folds look: 0 = a flat sheet
+  crease: .4,    // how deep the folds look: 0 = a flat sheet
   burn: .85,     // how strong the scorching is: 0 = none
   reach: 78,     // how far it goes into the sheet, in pixels, where it is at its widest
   specks: 24     // small burnt spots near the edge, for every 1000 pixels of edge
