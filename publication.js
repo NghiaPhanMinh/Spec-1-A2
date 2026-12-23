@@ -3,14 +3,14 @@ const info = {
   subheading:'From Kabul to Reykjavík',
   // above the map, one paragraph each
   introduction:[
-    '“The central question of gender equality is a question of power.” This claim becomes clearer when we look at history. For thousands of years, women have been subjected to oppressive customs, restrictive laws and expectations beyond what any human being should reasonably be asked to bear. A key reason lies in the long-standing view of women as the “weaker sex”: more fragile and more in need of protection. Ironically, this view became the very basis on which men justified their control over women. What began as a difference in physical strength gradually became a deeply rooted mindset, shaping how women were perceived, addressed and treated. Given this biological disadvantage from the outset, resistance came at a far greater cost than silence.',
-    'In contemporary society, however, growing attention to human rights has given women more room than ever to advocate for their rights. Yet one structural reality remains: power is still largely held by men, in parliaments, in corporate boardrooms and in most spaces where decisions are made. Meaningful change therefore depends not only on those seeking entry, but also on those already in positions to open the door. For this reason, the modern feminist movement cannot succeed without the participation of progressive men, men who are willing to step back, share decision-making space and use their influence to amplify women’s voices.',
-    'Gender equality, the central aim of SDG 5, should not be seen as a women’s issue alone. It is a shared responsibility of society as a whole. Hence the call to action: “Pass the mic. Nominate a woman. Change who decides.”'
+    '==gen:“The central question of gender equality is a question of power.”== This claim becomes clearer when we look at history. For thousands of years, women have been subjected to oppressive customs, restrictive laws and expectations beyond what any human being should reasonably be asked to bear. A key reason lies in the long-standing view of women as the “weaker sex”: more fragile and more in need of protection. Ironically, this view became the very basis on which men justified their control over women. What began as a difference in physical strength gradually became a deeply rooted mindset, shaping how women were perceived, addressed and treated. Given this biological disadvantage from the outset, ==gen:resistance came at a far greater cost than silence==.',
+    'In contemporary society, however, growing attention to human rights has given women more room than ever to advocate for their rights. Yet one structural reality remains: ==gen:power is still largely held by men==, in parliaments, in corporate boardrooms and in most spaces where decisions are made. Meaningful change therefore depends not only on those seeking entry, but also on those already in positions to open the door. For this reason, the modern feminist movement ==gen:cannot succeed without the participation of progressive men==, men who are willing to step back, share decision-making space and use their influence to amplify women’s voices.',
+    'Gender equality, the central aim of SDG 5, should not be seen as a women’s issue alone. It is a shared responsibility of society as a whole. Hence the call to action: ==gen:“Pass the mic. Nominate a woman. Change who decides.”=='
   ],
   // below the map, beside the iceberg
   supporting:[
-    'With that in mind, I flew across the world on this trip to study gender equality up close, wanting to understand women better and see what so many of them in different countries have had to endure for years. Out of everywhere I visited, five places stuck with me the most because of the cases I came across. The five respective cases are: Afghanistan, India, Vietnam, America, and Iceland. These five entries range from the most gender equality problems to the least, starting in Afghanistan, where women still don’t have basic human rights, and ending in Iceland, which sits at the top of the world in terms of gender equality ratio but still, there are issues buried underneath.',
-    'Now that I’m back home with all my notes in front of me, I’m eager to share what I found and help bring more awareness to what women are still living through.'
+    'With that in mind, I flew across the world on this trip to study gender equality up close, wanting to understand women better and see what so many of them in different countries have had to endure for years. Out of everywhere I visited, five places stuck with me the most because of the cases I came across. The five respective cases are: Afghanistan, India, Vietnam, America, and Iceland. These five entries range from the most gender equality problems to the least, starting in Afghanistan, where women still don’t have basic human rights, and ending in Iceland, which sits at the top of the world in terms of gender equality ratio but still, ==gen:there are issues buried underneath==.',
+    'Now that I’m back home with all my notes in front of me, I’m eager to share what I found and help bring more awareness to ==gen:what women are still living through==.'
   ]
 };
 // The five sheets on each country's desk. Measurements are percentages of the desk width;
@@ -323,15 +323,20 @@ function contents() {
   main.querySelector('h1').textContent=info.heading;
   main.querySelector('.subtitle').textContent=info.subheading;
   // The text on four sheets: the first paragraph, the second and third, then the fourth under the map and the fifth beside the iceberg.
-  const paragraphs=(el,texts)=>el.append(...texts.map(t=>{const p=document.createElement('p'); p.textContent=t; return p}));
+  const paragraphs=(el,texts)=>el.append(...texts.map(t=>{const p=document.createElement('p'); inline(p,t); return p}));   // ==gen:words== are highlighted
   const [first,...rest]=info.introduction, [fourth,fifth]=info.supporting;
   paragraphs(main.querySelector('.intro-sheet.first'),[first]);
-  // its first sentence, gone over once in blue highlighter, for good
-  const opening=main.querySelector('.intro-sheet.first p'), [lead]=opening.textContent.match(/^.*?power\.[”"]?/)||[];
-  if(lead){const mark=document.createElement('mark'); mark.className='blue'; mark.textContent=lead; opening.firstChild.textContent=opening.textContent.slice(lead.length); opening.prepend(mark)}
   paragraphs(main.querySelector('.intro-sheet.second'),rest);
   paragraphs(main.querySelector('.intro-sheet.third'),[fourth]);
   paragraphs(main.querySelector('.supporting'),[fifth]);
+  // the highlighter, drawn afresh on each visit as on Iceland's page: pink, blue, green or lilac, never the same twice running
+  const inks=['236%20150%20160','128%20186%20222','160%20196%20120','196%20160%20210'];
+  let last=-1;
+  main.querySelectorAll(':is(.intro-sheet,.supporting) mark.gen').forEach(mark=>{
+    let i=Math.floor(Math.random()*inks.length); if(i===last) i=(i+1)%inks.length; last=i;
+    let stroke; do stroke=genInk(); while(!stroke.includes(inks[i]));
+    mark.style.backgroundImage=stroke;
+  });
   main.querySelector('.intro-sheet.first').prepend(postmark(['Departure','Five countries','SDG 5']));   // stamped on the first sheet, top right
   countries.forEach(({name},i)=>{
     const row=document.createElement('li');
