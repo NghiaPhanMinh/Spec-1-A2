@@ -541,10 +541,18 @@ function notebookIllustration(page,studio){
  const closeTorn=typeof tornEdge==='function'?tornEdge(paperEl,4.2,11):()=>{}
 
  // Clean blank white/ivory website paper sheet — replaced fresh on every Draw / tool press!
+ let pcCanvas=null,pcCtx=null,modalDialog=null
+ function mirrorToPostcard(){
+  if(pcCtx&&modalDialog?.open){
+   pcCtx.clearRect(0,0,W,H)
+   pcCtx.drawImage(canvas,0,0)
+  }
+ }
  function clearToBlankSheet(animateFeed=false){
   ctx.clearRect(0,0,W,H)
   ctx.fillStyle='#FAF6EE'
   ctx.fillRect(0,0,W,H)
+  mirrorToPostcard()
   if(animateFeed&&!still.matches){
    paperEl.animate([
     {transform:'translateY(14px)',opacity:.72},
@@ -723,12 +731,13 @@ function notebookIllustration(page,studio){
   }
   dispose=()=>[base,sky,field,...flowers.flatMap(p=>[p.image,p.mask]),...marks.map(m=>m.image).filter(i=>i instanceof HTMLCanvasElement)].forEach(i=>i.width=0)
 
-  const family=ARCH_NAMES[f]||'Texas Bluebonnets'
+  const family=job.pureBluebonnet?'Texas Bluebonnet Field':(ARCH_NAMES[f]||'Texas Bluebonnets')
   const meta={scenic:!!job.scenic,surface:job.surface||'',family}
   Object.assign(figure.dataset,{
    family,surface:job.surface||'',ground:job.scenic?'landscape':'paper',
    palette:job.palette||'',treatment:kind||'',intensity:job.force,lift,story:job.story||'',drawn:'true'
   })
+  if(typeof updateModalCaption==='function')updateModalCaption(meta)
   canvas.setAttribute('aria-label',`${title}. ${family}. Pressed Texas wildflowers protect the painting beneath ${kind} marks.`)
   hasDrawn=true
   scheduleArrows()
@@ -779,6 +788,7 @@ function notebookIllustration(page,studio){
      ctx.drawImage(field,0,0);ctx.restore()
     }
     ctx.globalAlpha=1
+    mirrorToPostcard()
     frame=requestAnimationFrame(draw);return
    }
    ctx.drawImage(ground.canvas,0,0)
@@ -791,6 +801,7 @@ function notebookIllustration(page,studio){
    }
    if(job.pureBluebonnet){
     // Pure Texas bluebonnet field only — no pressed bonnet specimen placements and zero censorship!
+    mirrorToPostcard()
     stopStudioAudio()
     figure.dataset.phase='afterimage'
     current={meta:{scenic:true,surface:'bluebonnet-only',family:'Texas Bluebonnet Field'},seed:job.seed,url:canvas.toDataURL('image/png')}
@@ -879,6 +890,7 @@ function notebookIllustration(page,studio){
      place(ctx,p,p.image,p.depth*(1-a),-a*a*143,a*.17)
     }
    }
+   mirrorToPostcard()
    if(v<1){frame=requestAnimationFrame(draw);return}
    stopStudioAudio()
    figure.dataset.phase='afterimage'
@@ -978,7 +990,7 @@ function notebookIllustration(page,studio){
     <div class="card">
      <div class="face front" role="button" tabindex="0" aria-label="Turn the postcard over">
       <canvas class="pc-border" aria-hidden="true"></canvas>
-      <div class="canvas"><img alt="${title}"></div>
+      <div class="canvas"><canvas class="pc-live-canvas" width="${W}" height="${H}" role="img" aria-label="${title}"></canvas></div>
      </div>
      <div class="face back" inert>
       <canvas class="pc-border" aria-hidden="true"></canvas>
@@ -1016,7 +1028,10 @@ function notebookIllustration(page,studio){
  document.body.append(dialog)
 
  const find=s=>dialog.querySelector(s)
- const postcard=find('.postcard'),front=find('.front'),back=find('.back'),holder=find('.canvas'),pcImg=find('.canvas img')
+ const postcard=find('.postcard'),front=find('.front'),back=find('.back'),holder=find('.canvas')
+ modalDialog=dialog
+ pcCanvas=find('.pc-live-canvas')
+ pcCtx=pcCanvas.getContext('2d')
  const pcStory=find('.pc-story'),pcWord=find('.pc-word'),pcWhich=find('.which'),printed=find('.pc-place')
  const make=find('.new'),take=find('.take'),stampBox=find('.pc-stamp')
  let flipped=false,stamping=false,busy=false,strikes=0,lastStampScene=-1,stampBag=[]
@@ -1226,11 +1241,17 @@ function notebookIllustration(page,studio){
   return new Promise(done=>c.toBlob(done,'image/png'))
  }
 
- function syncPostcardImage(){
-  pcImg.src=current?.url||canvas.toDataURL('image/png')
-  const fam=current?.meta?.family||'Texas Bluebonnets'
-  const ground=current?.meta?.scenic?'Texas bluebonnet meadow':'cotton paper'
+ function updateModalCaption(m){
+  const fam=m?.family||'Texas Bluebonnets'
+  const ground=m?.scenic?'Texas bluebonnet meadow':'cotton paper'
   pcWhich.textContent=`${fam} · ${ground}`
+ }
+ function syncPostcardImage(){
+  if(pcCtx){
+   pcCtx.clearRect(0,0,W,H)
+   pcCtx.drawImage(canvas,0,0)
+  }
+  updateModalCaption(current?.meta)
  }
 
  function setModalBusy(on){busy=on;make.disabled=take.disabled=on}
@@ -1263,11 +1284,12 @@ function notebookIllustration(page,studio){
   setModalBusy(true)
   if(flipped){flip(false);await wait(still.matches?0:650)}
   back.querySelectorAll('.pc-postmark').forEach(m=>m.remove())
-  await fade(holder,1,0,200)
-  runPrint('mix',true,()=>{
+  holder.getAnimations().forEach(a=>a.cancel())
+  holder.style.opacity='1'
+  // Play the exact same live step-by-step painting animation right inside the postcard front canvas!
+  runPrint('mix',false,()=>{
    syncPostcardImage()
-   holder.getAnimations().forEach(a=>a.cancel())
-   fade(holder,0,1,240).then(()=>setModalBusy(false))
+   setModalBusy(false)
   })
  }
 

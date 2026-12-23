@@ -221,7 +221,8 @@ body[data-page=america] .loose i:nth-child(4){
  position:relative;
  z-index:1;
 }
-.america-studio .postcard .front .canvas img{
+.america-studio .postcard .front .canvas img,
+.america-studio .postcard .front .canvas canvas{
  display:block;
  width:100%;
  height:100%;
