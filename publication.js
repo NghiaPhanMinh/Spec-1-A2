@@ -668,7 +668,7 @@ function collection(desk,country) {
     writing=document.createElement('div');
     writing.className='desk-writing';
     writing.setAttribute('aria-hidden','true');
-    writing.innerHTML='<canvas></canvas><p class="above">drag this to cover something.</p><p class="under">not really good for looking isnt it?</p><p class="tools">try us</p>';
+    writing.innerHTML='<canvas></canvas><p class="above">drag this to cover something.</p><p class="under">not really good for looking isnt it?</p><p class="tools">grab a tool</p>';
     desk.prepend(writing);
   }
   function write() {
