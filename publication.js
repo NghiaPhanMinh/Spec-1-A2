@@ -69,13 +69,13 @@ const documents = {
     vnPiece('hours', {width:30, height:20.27, rest:[40,30,2], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the newspaper to open it.'}),
     // stills of the sketch in vietnam/, around "From the door to the kitchen" (it lies over all three, and a roll of washi tape at its corner): three floors (seeds 214735, 458103, 907261), each caught part way through its wear
     {image:'assets/vietnam/still-whole-evening-734120.jpg', caption:'The whole floor in evening light, dusty rose and antique pink: scrubbed bare and patched towards the kitchen.', width:34, height:19.12, rest:[19,34,-2], tablet:[21,34,-2,38], phone:[33,30,-3,62]},
-    {image:'assets/vietnam/still-corridor-morning-552917.jpg', caption:'A corridor through a dark room, morning light, olive and burnt terracotta: mismatched repairs at the kitchen end.', width:34, height:19.12, rest:[64,50.5,3], tablet:[66,51,3,38], phone:[36,50,2,62]},
+    {image:'assets/vietnam/still-corridor-morning-552917.jpg', caption:'A corridor through a dark room, morning light, olive and burnt terracotta: mismatched repairs at the kitchen end.', width:34, height:19.12, rest:[57,50.5,3], tablet:[59,51,3,38], phone:[36,50,2,62]},
     {image:'assets/vietnam/still-stove-night-318406.jpg', caption:'Rings of tiles round the stove at night, burgundy and muted plum: a lamp still on where the work is.', width:34, height:19.12, rest:[72,27,2], tablet:[76,28,2,38], phone:[68,37,3,60]},
     {...papers[4], rest:[45,34,2], tablet:[49,36,2,40], phone:[48,40,2,56], washi:true, cover:'From the door to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', tools:true, keep:true, postcard:true},
     // small notes torn from a notebook, as on the Afghanistan desk
     {width:12,height:15.2, note:'the front of the house is for guests. the back is for her.', caption:'Written on the way home from the house.', rest:[89,27,4], tablet:[82,11,4,17], phone:[15,9,-4,26]},
     {width:12,height:15.2, note:'who has time to be tired?', caption:'What the aunt said when I asked if she was tired.', rest:[13,46,-2], tablet:[12,47,-2,17], phone:[85,12,5,26]},
-    {width:12,height:15.2, note:'i never saw who filled the cup.', caption:'The tea cup, again.', rest:[83,52.5,-3], tablet:[85,53,-3,17], phone:[14,43,-5,26]}   // pressing it plays vietnam/
+    {width:12,height:15.2, note:'i never saw who filled the cup.', caption:'The tea cup, again.', rest:[76,52.5,-3], tablet:[78,53,-3,17], phone:[14,43,-5,26]}   // pressing it plays vietnam/
   ],
   America:[],
   Iceland:[                                           // two lakes from custom/aurora/, saved as pictures (the living one is on the page, and the shots people take join them: custom/iceland/layout.js)
