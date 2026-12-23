@@ -334,12 +334,12 @@ function notebookIllustration(page,studio){
   <div class="field-studio-arena">
    <div class="studio-arrows" aria-hidden="true">
     <canvas></canvas>
-    <p class="hint-draw">press to draw.</p>
-    <p class="hint-petal">press for<br>bluebonnet only.</p>
-    <p class="hint-stamp">press to stamp.</p>
-    <p class="hint-ink">press for ink.</p>
-    <p class="hint-redact">press to redact.</p>
-    <p class="hint-card" hidden>click painting for postcard</p>
+    <p class="hint-draw">redraw</p>
+    <p class="hint-petal">bluebonnet petal</p>
+    <p class="hint-stamp">stamp</p>
+    <p class="hint-ink">ink</p>
+    <p class="hint-redact">redact</p>
+    <p class="hint-card" hidden>postcard</p>
    </div>
    <div class="studio-left-tools">
     <button class="desk-tool tool-mix" type="button" data-tool="mix" aria-label="Draw a new painting">${americaObjects.drawNoteArt()}</button>
@@ -430,45 +430,53 @@ function notebookIllustration(page,studio){
    hintStamp.hidden=false
    hintInk.hidden=false
    hintRedact.hidden=false
-   const lw=el=>el.offsetWidth||110
-
-   // 1. "press to draw." above the Draw/retry sticky note
-   const dlx=Math.max(10,mix.l+mix.w*.5-lw(hintDraw)*.5),dly=Math.max(2,mix.t-44)
-   hintDraw.style.left=dlx+'px';hintDraw.style.top=dly+'px'
-   arrows.push({from:[dlx+lw(hintDraw)*.5,dly+26],to:[mix.l+mix.w*.48,mix.t+4],bow:-.1})
-
-   // 2. "press for / bluebonnet only." cleanly wrapped inside the left column between Draw note and petal (never hits binder hole or painting!)
+   const lw=el=>el.offsetWidth||80
+   const lh=el=>el.offsetHeight||24
    const prBox=rel(paperEl)
-   const petalLblW=lw(hintPetal),petalLblH=hintPetal.offsetHeight||44
-   const plx=Math.max(46,Math.min(prBox.l-petalLblW-12,petal.l+petal.w*.5-petalLblW*.5))
-   const ply=Math.max(mix.b+6,petal.t-petalLblH-16)
+
+   // 1. "redraw" cleanly above the Draw/retry sticky note
+   const dlw=lw(hintDraw),dlh=lh(hintDraw)
+   const dlx=Math.max(18,mix.l+mix.w*.5-dlw*.5),dly=Math.max(2,mix.t-dlh-22)
+   hintDraw.style.left=dlx+'px';hintDraw.style.top=dly+'px'
+   arrows.push({from:[dlx+dlw*.5,dly+dlh+3],to:[mix.l+mix.w*.48,mix.t+2],bow:-.1})
+
+   // 2. "bluebonnet petal" cleanly centered above the petal inside the left column (clear of binder hole & canvas)
+   const plw=lw(hintPetal),plh=lh(hintPetal)
+   const plx=Math.max(46,Math.min(prBox.l-plw-12,petal.l+petal.w*.5-plw*.5))
+   const ply=Math.max(mix.b+6,petal.t-plh-20)
    hintPetal.style.left=plx+'px';hintPetal.style.top=ply+'px'
-   arrows.push({from:[plx+petalLblW*.5,ply+petalLblH+2],to:[petal.l+petal.w*.52,petal.t+6],bow:.08})
+   arrows.push({from:[plx+plw*.5,ply+plh+3],to:[petal.l+petal.w*.52,petal.t+4],bow:.08})
 
-   // 3. "press to stamp." neatly below the bigger wooden scales stamp
-   const slx=Math.max(12,stamp.l+stamp.w*.46-lw(hintStamp)*.5),sly=Math.min(tw.t-36,stamp.b+20)
+   // 3. "stamp" neatly below the wooden scales stamp
+   const slw=lw(hintStamp)
+   const slx=Math.max(18,stamp.l+stamp.w*.48-slw*.5),sly=Math.min(tw.t-34,stamp.b+24)
    hintStamp.style.left=slx+'px';hintStamp.style.top=sly+'px'
-   arrows.push({from:[slx+lw(hintStamp)*.5,sly-4],to:[stamp.l+stamp.w*.5,stamp.b-4],bow:.1})
+   arrows.push({from:[slx+slw*.5,sly-4],to:[stamp.l+stamp.w*.5,stamp.b-2],bow:.1})
 
-   // 4. "press for ink." cleanly above the bigger INK bottle
-   const ilx=Math.min(Wbox-lw(hintInk)-8,Math.max(ink.l+ink.w*.5-lw(hintInk)*.5,ink.l-16)),ily=Math.max(2,ink.t-44)
+   // 4. "ink" cleanly above the INK bottle
+   const ilw=lw(hintInk),ilh=lh(hintInk)
+   const ilx=Math.min(Wbox-ilw-12,Math.max(prBox.r+12,ink.l+ink.w*.5-ilw*.5)),ily=Math.max(2,ink.t-ilh-22)
    hintInk.style.left=ilx+'px';hintInk.style.top=ily+'px'
-   arrows.push({from:[ilx+lw(hintInk)*.5,ily+26],to:[ink.l+ink.w*.46,ink.t+6],bow:.1})
+   arrows.push({from:[ilx+ilw*.5,ily+ilh+3],to:[ink.l+ink.w*.48,ink.t+4],bow:.1})
 
-   // 5. "press to redact." cleanly above the redacting marker pointing DOWN to the marker body/tip
+   // 5. "redact" cleanly above the redacting marker pointing DOWN to the marker body/tip
+   const rlw=lw(hintRedact),rlh=lh(hintRedact)
    const redTipY=redact.t+redact.h*.54
-   const rlx=Math.min(Wbox-lw(hintRedact)-10,Math.max(ink.l-12,redact.l+10)),rly=Math.min(redTipY-64,Math.max(ink.b+18,(ink.b+redTipY)*.5-28))
+   const rlx=Math.min(Wbox-rlw-14,Math.max(prBox.r+14,redact.l+redact.w*.18-rlw*.5))
+   const rly=Math.min(redTipY-rlh-44,Math.max(ink.b+18,(ink.b+redTipY)*.5-rlh*.5-14))
    hintRedact.style.left=rlx+'px';hintRedact.style.top=rly+'px'
-   arrows.push({from:[rlx+lw(hintRedact)*.45,rly+28],to:[redact.l+redact.w*.24,redTipY-6],bow:-.08})
+   arrows.push({from:[rlx+rlw*.5,rly+rlh+3],to:[redact.l+redact.w*.24,redTipY-8],bow:-.08})
   }
 
-  // Subtle postcard cue cleanly aligned over the left-center top of the painting (miles away from "press for ink.")
+  // Concise "postcard" label cleanly above the upper-left of the painting (clear of tape) once drawn
   const drawn=figure.dataset.drawn==='true'
   hintCard.hidden=!drawn||mobile
   if(drawn&&!mobile){
    const pr=rel(paperEl)
-   const clx=Math.max(pr.l+10,pr.l+pr.w*.06),cly=Math.max(2,pr.t-34)
+   const clw=hintCard.offsetWidth||72,clh=hintCard.offsetHeight||24
+   const clx=Math.max(pr.l+14,pr.l+pr.w*.14),cly=Math.max(2,pr.t-clh-20)
    hintCard.style.left=clx+'px';hintCard.style.top=cly+'px'
+   arrows.push({from:[clx+clw*.5,cly+clh+2],to:[clx+clw*.55,pr.t+2],bow:.08})
   }
   pencilArrows(arrowsCanvas,arrows,Wbox,Hbox)
  }
