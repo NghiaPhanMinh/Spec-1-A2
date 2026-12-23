@@ -288,7 +288,7 @@ function mapSuggestions(host, question) {
   card.className = 'suggest-card';
   card.innerHTML = `<form method="dialog">
       <i class="tape" data-hue="2" aria-hidden="true"></i>
-      <label for="next-country">which country should I go next?</label>
+      <label for="next-country">which country should I go to next?</label>
       <input id="next-country" name="country" autocomplete="off" maxlength="${SUGGEST.longest}" placeholder="a country…" required>
       <div class="suggest-tools"><button type="button" class="cancel" data-stroke>Back</button><button type="submit" data-stroke>Pin it on the map</button></div>
     </form>`;
