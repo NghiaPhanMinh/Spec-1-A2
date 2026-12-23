@@ -100,10 +100,6 @@ function passportBook(button) {
         <h2>Entries</h2>
         <div class="stamps"></div>
       </section>
-      <div class="flap" aria-hidden="true">   <!-- the front cover: closed over the right page, it swings over to the left -->
-        <span class="cover">${passportCrest}<b>Passport</b><small>research journal</small></span>
-        <span class="inside"></span>
-      </div>
     </div>
     <button class="close" type="button" data-stroke>Back</button>`;
   view.querySelector('.count').textContent = PASSPORT.stamps.length + ' · ' + PASSPORT.stamps.map(s => s[0]).join(', ');
@@ -121,7 +117,7 @@ function passportBook(button) {
   document.body.append(view);
 
   const close = () => { view.close(); button.focus({ preventScroll: true }); };
-  button.onclick = () => { view.classList.remove('opened'); view.showModal(); requestAnimationFrame(() => view.classList.add('opened')); };
+  button.onclick = () => view.showModal();   // open at once, both pages in sight
   view.querySelector('.close').onclick = close;
   view.onclick = e => { if (e.target === view) close(); };
   return () => view.remove();
