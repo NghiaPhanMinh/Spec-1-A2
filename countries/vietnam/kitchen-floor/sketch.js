@@ -824,11 +824,7 @@ function buildCollage(r, sc, T) {
   }));
   repeat(2 + r.int(3), () => tasks.push(() => { const p = tileFragment(r, sc); if (p) { add(p, during()); } }));
   repeat(1 + r.int(2), () => tasks.push(() => { const p = tileFragment(r, sc); if (p) { add(Object.assign(p, { x: r.range(0.72, 0.95) * CANVAS_W, y: (r.chance(0.5) ? r.range(0.02, 0.12) : r.range(0.8, 0.9)) * CANVAS_H }), during()); } }));
-  return { tasks, i: 0, done: () => {               // the paper sounds follow the collage pieces
-    const now = frameCount - startFrame;
-    sc.events = soundEvents(items, T);
-    sc.evIdx = sc.events.filter((e) => e.t <= now).length;
-  } };
+  return { tasks, i: 0, done: () => {} };
 }
 
 function sheetPiece(r) {
@@ -2064,7 +2060,7 @@ function updateFloor(sc, t) {
     const k = (now - st.t) / (st.stage ? FLOOR_FADE : 10);
     if (k >= 1) {
       p.cur = st.stage; p.step++; p.fadeK = undefined;
-      if (st.stage === 2 && p.id % 3 === 0) { playSfx('tape', 0.35); }
+      if (st.stage === 2 && p.id % 3 === 0) { playTape(0.35); }
     } else { p.fadeK = k; p.fadeStage = st.stage; }
     recompose(sc, p.bx, p.by, p.bw, p.bh);            // before the page is drawn this frame: no flash
   }
@@ -2927,47 +2923,44 @@ function scrubSound(speed, x, u, clean, accent) {
 // ================================================================
 // sounds
 // ================================================================
-/* Sound hooks. The A2 brief requires sounds made entirely by you:
- * record them (paper, tape, broom, dishes, kitchen room tone), export at 48 kHz,
- * normalise to -3 dB and save with these names in sounds/vietnam/.
- * The kitchen's room tone is played by the card round this page (countries/vietnam/postcard.js).
- * Missing files are simply skipped. GPL-3.0, see LICENSE. */
+/* The sound of tape: when a kitchen tile breaks, a strip of tape is pressed over it.
+ * One of my three peel-tape recordings is picked at random, at a slightly different pitch and
+ * volume, so it never repeats exactly. The scrubbing sound is generated (see scrubSoundStart);
+ * the kitchen room tone is played by the page round the artwork (custom/vietnam/postcard.js).
+ * GPL-3.0, see LICENSE. */
 
-const SOUND_FILES = {
-  paper: '../../../sounds/vietnam/paper.mp3',                // a panel landing
-  tape: '../../../sounds/vietnam/tape.mp3',                  // tape pressed on a kitchen tile
-  sweep: '../../../sounds/vietnam/sweep.mp3',                // broom, when the wear starts
-  dishes: '../../../sounds/vietnam/dishes.mp3',              // bowls, when the kitchen is fully worn
-};
-const SFX = {};
-let audioOn = false;
+const TAPE_FILES = [1, 2, 3].map((n) => `../../../sounds/tools/peel-tape-0${n}.mp3`);   // from this folder to the shared sounds
+const TAPE_GAP = 0.12;            // seconds: tiles breaking together share one strip of tape
+const TAPE_SOUND = { ac: null, takes: [], last: -1 };
 
-function initSounds() {
-  if (typeof loadSound !== 'function') { return; }
-  for (const [sndName, file] of Object.entries(SOUND_FILES)) { loadSound(file, (s) => { SFX[sndName] = s; }, () => console.warn('sound not found:', file)); }
+// Browsers only allow audio after a click, so this runs when the visitor opens or presses the piece.
+function startAudio() {
+  const T = TAPE_SOUND, AC = window.AudioContext || window.webkitAudioContext;
+  if (!T.ac && AC) {
+    T.ac = new AC();
+    TAPE_FILES.forEach(loadTape);
+  }
+  if (T.ac && T.ac.state === 'suspended') { T.ac.resume(); }
 }
 
-function startAudio() {                         // browsers only allow audio after a click
-  if (audioOn || typeof userStartAudio !== 'function') { return; }
-  userStartAudio(); audioOn = true;
-  if (SFX.ambient) { SFX.ambient.setVolume(0.25); SFX.ambient.loop(); }
+function loadTape(file) {
+  const T = TAPE_SOUND;
+  fetch(file)
+    .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(String(res.status)))))
+    .then((data) => T.ac.decodeAudioData(data))
+    .then((take) => T.takes.push(take))
+    .catch(() => console.warn('sound not found:', file));
 }
 
-function playSfx(sndName, vol = 0.6) {             // small random pitch/volume so repeats differ
-  const s = SFX[sndName];
-  if (!audioOn || !s) { return; }
-  s.rate(random(0.88, 1.12)); s.setVolume(vol * random(0.7, 1)); s.play();
-}
-
-// Timed sound events for one generation of the piece.
-function soundEvents(panels, T) {
-  const ev = panels.map((p) => ({ t: p.start + PANEL_DUR, name: 'paper' }));
-  ev.push({ t: T.wear, name: 'sweep' }, { t: T.wear + T.wearDur, name: 'dishes' });
-  return ev.sort((a, b) => a.t - b.t);
-}
-
-function updateSound(sc, t) {
-  loopWhile(() => (sc.evIdx < sc.events.length && sc.events[sc.evIdx].t <= t), () => { playSfx(sc.events[sc.evIdx++].name); });
+function playTape(vol) {
+  const T = TAPE_SOUND;
+  if (!T.ac || !T.takes.length || T.ac.state !== 'running' || T.ac.currentTime - T.last < TAPE_GAP) { return; }
+  const src = T.ac.createBufferSource(), amp = T.ac.createGain();
+  src.buffer = T.takes[Math.floor(Math.random() * T.takes.length)];
+  src.playbackRate.value = 0.88 + Math.random() * 0.24;
+  amp.gain.value = vol * (0.7 + Math.random() * 0.3);
+  src.connect(amp); amp.connect(T.ac.destination); src.start();
+  T.last = T.ac.currentTime;
 }
 
 // ================================================================
@@ -2998,7 +2991,6 @@ function setup() {
   fitToWindow(cnv);   // optional wrapper in index.html
   scrubInput(cnv.elt);
   frameRate(FPS);
-  initSounds();
   generate();
 }
 
@@ -3031,7 +3023,6 @@ function draw() {
   drawLight(sc, t);                 // morning, evening or night light through the shutters
   image(sc.overlay, 0, 0);          // crinkled paper, grain, haze, folds
   finalGrade();
-  updateSound(sc, t);
   doWork(sc, frameStart);           // paint the next pieces in the time left over this frame
   // The next piece is built during this one's last seconds (the picture is still then), one part
   // per frame, so it can start the moment this one ends.
@@ -3130,7 +3121,7 @@ function* sceneSteps(sc, r, paper) {
   const wc = watercolour(r);                        // washes soaked into the paper
   const under = buildInkMarks(r);                   // a few stains under the tiles
   sc.ink = buildInkMarks(r);
-  Object.assign(sc, { overlay: null, paint: planPaint(r, T), timeline: T, evIdx: 0, panels: [] });
+  Object.assign(sc, { overlay: null, paint: planPaint(r, T), timeline: T, panels: [] });
   sc.paint.forEach((m) => { if (m.col) { const q = m.pts ? m.pts[0] : [m.x || 0, m.y || 0]; m.col = mapColour(m.col, q[0], q[1]); } });   // each mark's pigment, where it is laid
   sc.grade = mapColour([234, 208, 194], W / 2, H / 2);
   sc.light = buildLight(sc);
@@ -3168,7 +3159,6 @@ function* sceneSteps(sc, r, paper) {
     ctx.save(); RENDER[m.render](ctx, m, 0, m.n); ctx.restore();
     m.done = true;
   });
-  sc.events = soundEvents(sc.panels, T);
   sc.wear = null; sc.held = 0;
 }
 
@@ -3230,4 +3220,4 @@ function keyPressed() {
   if (COLOUR_VERSIONS[key]) { PALETTE_CHOICE = Number(key); generate(true); }   // same composition, another palette
   if (key === '0') { PALETTE_CHOICE = 0; generate(); }                          // back to a random palette per piece
   if (key === 'f' || key === 'F') { fullscreen(!fullscreen()); }
-}
+}
