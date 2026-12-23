@@ -10,10 +10,10 @@ if (frame) {
   const main = frame.parentElement;
   const spread = () => requestAnimationFrame(() => {
     const page = main.getBoundingClientRect(), all = parent.document.body.getBoundingClientRect();
-    beside = { top: page.top - all.top, right: all.right - page.right, bottom: all.bottom - page.bottom + parseFloat(parent.getComputedStyle(main).paddingBottom), left: page.left - all.left };
+    beside = { top: page.top - all.top, right: parent.innerWidth - page.right, bottom: all.bottom - page.bottom + parseFloat(parent.getComputedStyle(main).paddingBottom), left: page.left - all.left };
     document.documentElement.style.setProperty('--vh', parent.innerHeight / 100 + 'px');   // the frame is as tall as the page, so 1vh in here would be far too much
     document.documentElement.style.padding = [beside.top, beside.right, beside.bottom, beside.left].map(v => v + 'px').join(' ');
-    Object.assign(frame.style, { aspectRatio: 'auto', top: -beside.top + 'px', left: -beside.left + 'px', width: all.width + 'px',
+    Object.assign(frame.style, { aspectRatio: 'auto', top: -beside.top + 'px', left: -beside.left + 'px', width: parent.innerWidth + 'px',   // under the scroll bar as well, so an opened view fills the whole window
       height: document.body.offsetHeight + beside.top + beside.bottom + 'px', marginBottom: -beside.top - beside.bottom + 'px' });
   });
   new ResizeObserver(spread).observe(document.body);
@@ -101,12 +101,13 @@ document.querySelectorAll('.news').forEach((half, n) => tornEdge(half, 4, n * 53
 // The notebook shows this page in one very tall frame, so a view has to sit on the part that is on the screen: it covers the whole window.
 function fitView(view) {
   if (!frame) return;
-  const r = frame.getBoundingClientRect(), place = { top: -r.top, tall: parent.innerHeight, left: -r.left, across: parent.document.documentElement.clientWidth };
+  const r = frame.getBoundingClientRect(), place = { top: -r.top, tall: parent.innerHeight, left: -r.left, across: parent.innerWidth };
   Object.entries(place).forEach(([name, v]) => view.style.setProperty('--' + name, v + 'px'));
 }
 const holdPage = on => {   // the page behind stays still. In the notebook this frame also comes in front of the folder, the table and the tags, and blurs them (as on our Afghanistan page)
   const page = (frame ? parent : window).document;
   page.documentElement.style.overflow = on ? 'hidden' : '';
+  page.body.style.paddingRight = on ? 'var(--bar,0px)' : '';   // the width of the scroll bar that just went (publication.js)
   document.documentElement.classList.toggle('held', on);   // blurs the page itself (style.css)
   if (!frame) return;
   Object.assign(page.querySelector('.document').style, { zIndex: on ? 61 : '', filter: on ? 'none' : '' });   // 61 = over the Back tag. Its shadow has to go for a moment, or the blur stops at the paper

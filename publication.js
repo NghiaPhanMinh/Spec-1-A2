@@ -916,7 +916,7 @@ function countryPage(country) {
   // India's full-page p5 sketch has its own typography and global callbacks.
   if(country.name==='India'){
     const page=document.createElement('iframe');
-    page.src='india/index.html?v=6';
+    page.src='india/index.html?v=7';
     page.title='India — journal';
     page.style.cssText='display:block;width:100%;aspect-ratio:1920/10360;border:0;position:relative';
     page.setAttribute('scrolling','no');
@@ -1054,3 +1054,9 @@ async function route() {
 history.scrollRestoration='manual';
 window.addEventListener('hashchange',route);
 route();
+
+// --bar: the width of the scroll bar, for the page behind an opened view (style.css).
+const measureBar=()=>{
+  if(!document.querySelector('dialog[open]') && document.documentElement.style.overflow!=='hidden') document.documentElement.style.setProperty('--bar',Math.max(0,innerWidth-document.documentElement.getBoundingClientRect().width)+'px');
+};
+new ResizeObserver(measureBar).observe(document.documentElement);

@@ -298,8 +298,10 @@ article h1 {margin:0 -5vw 0 -8vw; text-align:center}   /* centred on the paper, 
 .lined-note p {margin:0; padding:13cqi 7cqi 0 22cqi; font:normal 13.5cqi/16cqi var(--note); color:var(--brick); pointer-events:none}
 
 /* ---------- an opened sheet: custom/document-viewer.js ---------- */
-html {scrollbar-gutter:stable}
+/* an opened view covers the whole window, the scroll bar's strip too, and the page behind keeps its width:
+   --bar is the width of the bar (publication.js). No scrollbar-gutter here: it leaves the strip bare, and changes vw. */
 html:has(.viewer[open]) {overflow:hidden}
+html:has(.viewer[open]) body {padding-right:var(--bar,0px)}
 .viewer {width:100%; max-width:none; height:100dvh; max-height:none; border:0; padding:4vh 4vw 4vh 5.5vw; background:none; color:#EFE6D8; overflow:hidden auto}
 .viewer[open] {display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,21vw); align-items:center; gap:6vw}
 .viewer::backdrop {background:rgb(36 19 14 / .7); -webkit-backdrop-filter:blur(13px); backdrop-filter:blur(13px)}
