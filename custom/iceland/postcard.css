@@ -1,7 +1,7 @@
 .ice-postcard {position:relative; z-index:4; width:min(70%,720px); min-width:280px; margin:clamp(40px,6vh,80px) auto 40px; text-align:center}
 .ice-pc-desk {display:block; width:100%; padding:0; border:0; background:none; rotate:-1deg; cursor:zoom-in; box-shadow:0 10px 24px rgb(26 13 11 / .35)}
 .ice-pc-desk canvas {display:block; width:100%; height:auto}
-.ice-pc-cap {margin-top:16px; font-family:var(--type)}
+.ice-pc-cap {margin-top:16px; font:normal clamp(24px,2vw,30px)/1.1 var(--note)}
 @media (max-width:640px) {.ice-postcard {width:100%; min-width:0}}
 /* in the studio the card is dressed by style.css (.paint-studio), as Afghanistan's is; only what differs is here */
 .ice-studio .postcard .front .canvas img {display:block; width:100%; height:100%; object-fit:cover}
