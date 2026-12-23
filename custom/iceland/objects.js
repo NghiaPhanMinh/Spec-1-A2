@@ -439,6 +439,14 @@ const iceland = (() => {
       <p>said in Icelandic on Arnarhóll, 24 october 2025.</p>
       <p>fifty years on, she asked why they still had to be there.</p></div>`;
     for (const key of ['backgroundColor', 'backgroundImage', 'color', 'clipPath', 'borderRadius']) back.style[key] = paper[key];
+    // the lace along its top edge: a copied canvas comes out empty, so its picture is drawn over again, on both sides
+    const lace = document.querySelector('.desk .ice-lace');
+    if (lace) for (const side of [copy, back]) {
+      side.querySelector('.ice-lace')?.remove();
+      const edge = lace.cloneNode();
+      edge.getContext('2d').drawImage(lace, 0, 0);
+      side.prepend(edge);
+    }
     card.append(copy, back);
     exhibit.replaceChildren(card);
     exhibit.onclick = () => exhibit.classList.toggle('turned');
