@@ -18,7 +18,8 @@ abstract: "This shared group documentation compiles all collective components re
 | --- | --- |
 | Group Name | Tên nhóm là gì đây? *(Vietnamese: "What is our group name?")* |
 | Campaign Title | Dispatches on Power: From Kabul to Reykjavík |
-| Group Members & Chapters | Nguyen Tuong Lam (`s4075107` — Afghanistan); Phan Le Phuong Uyen (`s4135480` — India); Nguyen Hoang Tue Minh (`s4183536` — Vietnam); Phan Minh Nghia (`s4176100` — America); Nguyen Huynh Hanh / Nhi (`s4033612` — Iceland & shared publication shell) |
+| Group Members & Chapters | Nguyen Tuong Lam (`s4075107` — Afghanistan); Phan Le Phuong Uyen (`s4135480` — India); Nguyen Hoang Tue Minh (`s4183536` — Vietnam); Phan Minh Nghia (`s4176100` — America); Nguyen Huynh Hanh / Nhi (`s4033612` — Iceland) |
+| Shared Website Work | Layout: Nguyen Tuong Lam, Phan Minh Nghia; flow, interaction and navigation: Nguyen Tuong Lam; shared visual assets: Nguyen Hoang Tue Minh, Nguyen Huynh Hanh / Nhi |
 | Group Leader | Nguyen Tuong Lam (`s4075107`) — responsible for overall coherence across all group components |
 | Course | COMM2754 — Digital Media Specialisation 1, 26T3 (Assignment 2, Week 8) |
 | Affiliation | RMIT University Vietnam, Saigon South Campus, School of Communication and Design, Digital Media Program |
