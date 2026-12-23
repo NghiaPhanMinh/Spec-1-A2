@@ -16,7 +16,15 @@ Group project for COMM2754, RMIT University Vietnam, 2026.
 | [India](https://nghiaphanminh.github.io/Spec-1-A2/#india) | Phan Le Phuong Uyen | *Blending in*, women hidden in a saree's pattern, and *Find her under the sky*, a Diwali night |
 | [Vietnam](https://nghiaphanminh.github.io/Spec-1-A2/#vietnam) | Nguyen Hoang Tue Minh | *From the door to the kitchen*, a floor of old tiles |
 | [America](https://nghiaphanminh.github.io/Spec-1-A2/#america) | Phan Minh Nghia | *What the Ink Cannot Erase*, painted over a typewriter |
-| [Iceland](https://nghiaphanminh.github.io/Spec-1-A2/#iceland), and the shared shell of the site | Nguyen Huynh Hanh Nhi | a lake under the northern lights |
+| [Iceland](https://nghiaphanminh.github.io/Spec-1-A2/#iceland) | Nguyen Huynh Hanh Nhi | a lake under the northern lights |
+
+And for the whole site:
+
+| Shared part | By |
+| --- | --- |
+| Layout | Nguyen Tuong Lam, Phan Minh Nghia |
+| Flow, interaction and navigation | Nguyen Tuong Lam |
+| Assets | Nguyen Hoang Tue Minh, Nguyen Huynh Hanh Nhi |
 
 ## Where things are
 
