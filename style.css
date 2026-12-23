@@ -49,7 +49,7 @@ body {--folder:var(--straw)}
 [data-page=iceland] {--folder:var(--moss)}
 
 * {box-sizing:border-box}
-html {background:var(--brick)}
+html {background:var(--brick); overflow-x:clip}   /* with this the clip on body below really cuts what sticks out; alone, body hands it to the window, which can still be moved sideways */
 body {min-height:100svh; margin:0; overflow-x:clip; background:var(--grain) var(--brick); color:var(--black); font:600 18px var(--type)}
 a {color:inherit; text-decoration:none}
 button {font:inherit; color:inherit; padding:0; border:0; cursor:pointer; background:none}

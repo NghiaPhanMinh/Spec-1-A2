@@ -2,7 +2,8 @@
    FOLDED PAPER  (every sheet on Afghanistan's page but the large one)
 
    Some sheets were folded neatly, in halves, thirds or quarters, and some carelessly:
-   those folds run aslant, and may die away where they meet another. Some were never
+   those folds run aslant, and may die away where they meet another. The texts are only ever
+   folded straight, down or across. Some were never
    folded; the printed law (.law-sheet) and the postcard (.paint-sheet) never are. A few of the careless ones were also caught at a corner, which left a crease
    across it and the corner a little out of line. A few sheets have one corner, or the
    whole of one edge, torn off, the pale inside of the paper showing along the tear.
@@ -25,7 +26,7 @@ const FOLD = {
   height: .8,    // how far the paper and its words rise at a fold: 0 = flat
   shade: .62,    // how strong the light and shadow along it are: 0 = none
   flat: .3,      // what share of the sheets was never folded
-  neat: .35,     // what share was folded neatly; the rest were folded carelessly
+  neat: .35,     // what share was folded neatly; the rest were folded carelessly, the texts always neatly
   corners: 3,    // how many of the careless ones have a corner that was caught and bent
   tears: 5       // how many sheets have a corner or an edge torn off
 };
@@ -42,21 +43,19 @@ const foldedPapers = (() => {
   // The folds of one sheet. x, y: a point it goes through (0 to 1 across and down); turn: its direction, in
   // radians; up: 1 a ridge, -1 a valley; stops: which way along it, from where it meets the first fold, it
   // dies away; corner: it was only that corner, [0 or 1, 0 or 1], and how much of the sheet's size it took.
-  function crumple(bent, text) {
+  function crumple(bent) {
     const folds = [], n = bent ? (Math.random() < .5 ? 1 : 2) : 1 + Math.floor(Math.random() * 3);
     const first = either() * between(.16, .62) + (Math.random() < .5 ? Math.PI / 2 : 0);    // aslant: never square to the sheet
     folds.push({ x: between(.36, .64), y: between(.36, .64), turn: first, up: either() });
     for (let i = 1; i < n; i++) folds.push({ x: between(.25, .75), y: between(.25, .75), turn: first + either() * between(.55, 1.35), up: either(), stops: Math.random() < .65 ? either() : 0 });
-    // across a text a fold is never nearly level: it would run through a whole line of words
-    if (text) folds.forEach(f => { const t = f.turn - Math.PI * Math.round(f.turn / Math.PI); if (Math.abs(t) < .42) f.turn = (t < 0 ? -1 : 1) * between(.42, .7); });
     if (bent) folds.push({ corner: [Math.random() < .5 ? 0 : 1, Math.random() < .5 ? 0 : 1], took: [between(.3, .5), between(.3, .5)], up: 1 });
     return folds;
   }
 
   // A sheet folded with care: square to its edges, and as good as in the middle. cross: the fold turns from
   // ridge to valley where the first one meets it, as on a sheet folded in four.
-  function neatly() {
-    const up = either(), lean = () => between(-.008, .008), down = (x, u) => ({ x, y: .5, turn: Math.PI / 2 + lean(), up: u, neat: true }), level = (y, u) => ({ x: .5, y, turn: lean(), up: u, neat: true });
+  function neatly(text) {
+    const up = either(), lean = () => text ? 0 : between(-.008, .008), down = (x, u) => ({ x, y: .5, turn: Math.PI / 2 + lean(), up: u, neat: true }), level = (y, u) => ({ x: .5, y, turn: lean(), up: u, neat: true });
     return shuffled([
       [down(.5, up)], [level(.5, up)],
       [level(.334, -up), level(.667, up)], [down(.334, up), down(.667, -up)],
@@ -70,7 +69,7 @@ const foldedPapers = (() => {
     for (const f of folds) {
       let px, py, c, s;
       if (f.corner) {                                                              // from one edge to the other, across the corner
-        const [cx, cy] = f.corner, a = Math.min(f.most || 1e9, f.took[0] * size), b = Math.min(f.most || 1e9, f.took[1] * size), x0 = cx * w, y1 = cy * h;
+        const [cx, cy] = f.corner, a = f.took[0] * size, b = f.took[1] * size, x0 = cx * w, y1 = cy * h;
         const dx = cx ? a : -a, dy = cy ? -b : b, l = Math.hypot(dx, dy);          // from (x0 -+ a, corner's y) to (corner's x, y1 +- b)
         px = x0 + (cx ? -a : a); py = y1; c = dx / l; s = dy / l;
       } else { px = f.x * w; py = f.y * h; c = Math.cos(f.turn); s = Math.sin(f.turn); }
@@ -175,11 +174,11 @@ const foldedPapers = (() => {
 
   function foldedPapers(main) {
     const els = [...main.querySelectorAll(PAPERS)].filter(el => !el.hidden), texts = els.filter(el => el.matches('.text')), others = els.filter(el => !el.matches('.text'));
-    // how each was folded, shared out among the texts and among the rest, so both have some of every kind
+    // how each was folded, shared out among the texts and among the rest. A text is only ever folded straight, down or across
     const how = new Map();
     for (const group of [texts, others]) {
       const flat = Math.round(group.length * FOLD.flat), neat = Math.round(group.length * FOLD.neat);
-      shuffled(group).forEach((el, i) => how.set(el, i < flat ? 'flat' : i < flat + neat ? 'neat' : 'careless'));
+      shuffled(group).forEach((el, i) => how.set(el, i < flat ? 'flat' : i < flat + neat || group === texts ? 'neat' : 'careless'));
     }
     // which are torn, one of the texts among them, and which careless ones bent; never both on one sheet
     const whole = shuffled(others.filter(el => !el.matches('.grille-sheet')));
@@ -192,7 +191,7 @@ const foldedPapers = (() => {
     const waiting = new Set();
     let turn = 0;
     const papers = els.map((el, i) => {
-      const paper = { el, id: 'paper-fold-' + i, width: 0, height: 0, seed: Math.floor(Math.random() * 9000), folds: how.get(el) === 'flat' ? [] : how.get(el) === 'neat' ? neatly() : crumple(bent.has(el), el.matches('.text')) };
+      const paper = { el, id: 'paper-fold-' + i, width: 0, height: 0, seed: Math.floor(Math.random() * 9000), folds: how.get(el) === 'flat' ? [] : how.get(el) === 'neat' ? neatly(el.matches('.text')) : crumple(bent.has(el)) };
       paper.own = getComputedStyle(el).filter;                                     // its shadow, where that is a filter
       if (tears.has(el)) {
         const text = el.matches('.text'), side = Math.random() < .5 ? null : Math.random() < .5 ? 'x' : 'y';
@@ -217,8 +216,7 @@ const foldedPapers = (() => {
       if (!paper.folds.length && !paper.tear) return;
       // a neat fold across a text goes between two of its lines, not through one
       const words = el.matches('.text') && el.querySelector('p'), row = words ? parseFloat(getComputedStyle(words).lineHeight) : 0;
-      // and a bent corner stays in the margin, since its crease swallows a few pixels
-      const folds = paper.folds.map(f => words && f.corner ? { ...f, most: (words.offsetLeft + words.offsetTop) * .8 } : row && f.neat && Math.abs(f.turn) < .1 ? { ...f, y: (words.offsetTop + Math.round((f.y * h - words.offsetTop) / row) * row) / h } : f);
+      const folds = paper.folds.map(f => row && f.neat && Math.abs(f.turn) < .1 ? { ...f, y: (words.offsetTop + Math.round((f.y * h - words.offsetTop) / row) * row) / h } : f);
       const [light, map] = pictures(folds, w, h, paper.seed), box = `x="${-AROUND}" y="${-AROUND}" width="${w + AROUND * 2}" height="${h + AROUND * 2}"`;
       paper.lights.forEach(l => { l.style.backgroundImage = `url(${light})`; });
       let tear = '';
