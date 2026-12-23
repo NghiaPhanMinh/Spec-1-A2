@@ -15,7 +15,7 @@ notes:[
 ['maternal deaths / 100k','>2× peer wealthy nations','Commonwealth Fund, 2024'],
 ['preventable deaths','>80% preventable','36 states · 2017–2019'],
 ['crossing state lines','out-of-state abortion care','still far above pre-Roe']],
-foldCovers:['maternal death','preventable death','crossing state abortion'],
+foldCovers:['maternal death','preventable death','crossing state lines for abortion'],
 thoughts:['not every loss had to happen.','how many could have been saved?','so much of this was preventable.'],
 pay:['$1,000.00','$840.00','male earnings benchmark','female earnings comparison','$160 less.'],
 payText:"In 2025, American women employed full-time throughout the year had median annual earnings equal to 84% of men's. These documents are illustrative, normalized comparisons based on national earnings data. They are not actual employee pay records and do not establish a pay difference between two individuals doing identical work.",
