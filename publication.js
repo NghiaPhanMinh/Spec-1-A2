@@ -998,6 +998,10 @@ function countryPage(country) {
       sheet.append(spot);
       country.assets[n].spot=spot;
     });
+    if(country.name==='Afghanistan' && !sheet.classList.contains('bare')) {   // creased, and scorched along its edge: custom/afghanistan/scorched.js
+      const closeEdge=tornEdge(paper.firstChild,6,9), closeScorch=scorched(paper.firstChild,i+1);
+      return ()=>{closeEdge();closeScorch()};
+    }
     return tornEdge(paper.firstChild,4);
   });
   if(usa) america.markings(copy);
