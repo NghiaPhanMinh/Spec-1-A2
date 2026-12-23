@@ -2,7 +2,7 @@ function americaStamp(page, desk) {
   const healthNotes = page.querySelector('.set2');
   const notes = [
     ['metrics', 'when will women get to decide their own metrics?', desk],
-    ['law', 'The law value human life yet why the massive discrepancy for the people who create it?', desk],
+    ['law', 'The law values human life yet why the massive discrepancy for the people who create it?', desk],
     ['imagine', 'imagine if this is a someone you know or your close ones.', healthNotes]
   ];
   notes.forEach(([name, words, host], index) => {
