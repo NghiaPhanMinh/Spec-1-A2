@@ -29,6 +29,7 @@ h1 {margin:0 -5vw 0 -8vw; text-align:center; font:normal clamp(60px,9vw,170px)/1
 .copy {text-wrap:pretty}
 .copy p {margin:0}
 /* words highlighted for good, as on our Vietnam page: the stroke (sketch.js) lies behind the words and runs on over each line */
+.leaf p {mix-blend-mode:multiply}   /* the ink soaks into the paper */
 .leaf mark {color:inherit; padding:0 .16em; margin:0 -.16em; -webkit-box-decoration-break:clone; box-decoration-break:clone; background:transparent no-repeat 0 0/100% 100%}
 
 /* ---------- sheets of paper: laid out on 12 columns. A sheet takes 9 of them and they go left, right, left, right: the width and the shift of our Afghanistan page ---------- */
@@ -121,8 +122,10 @@ article > .marks {z-index:0}
 }
 .stage::backdrop {background:none}
 /* the page behind an open view is blurred itself: a blur laid over it lets the sharp title shine through, because in the notebook this page is see-through */
+article {transition:filter .22s}   /* the blur comes and goes together with the view */
+h1 {transition:opacity .22s}
 .held article {filter:blur(13px)}
-.held h1 {visibility:hidden}
+.held h1 {opacity:0}
 .stage[open] {display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,21vw); gap:6vw; align-items:center}
 #taj {aspect-ratio:16/9; background:#EDE4D3; overflow:hidden; border-radius:1.5px}   /* the tiny radius keeps a tilted edge smooth */
 #taj canvas {display:block; width:100% !important; height:100% !important; object-fit:cover}   /* small screens crop the sides */
@@ -265,8 +268,6 @@ h2 + .sources {margin-top:1em}
 .file.opened {transform:translateY(36%)}
 .file.opened .page {transform:translateY(-58cqi)}
 .file.opened .tally path {stroke-dashoffset:0; transition:stroke-dashoffset .14s calc(.9s + var(--i)*30ms)}
-.stage[open] .opens {animation:closer .6s cubic-bezier(.2,.7,.3,1)}   /* every paper comes closer first, then it opens by itself (sketch.js) */
-@keyframes closer {from {scale:.5; opacity:0}}
 
 /* ---------- the newspaper clipping: folded on the board, unfolds in its opened view, as on our Iceland page. 1cqi = 1% of its width ---------- */
 .report {--x:77.3%; --y:-33%; --w:calc(100*var(--mm)); --r:4deg; aspect-ratio:15/12}   /* two newspaper columns */
@@ -286,7 +287,7 @@ h2 + .sources {margin-top:1em}
 .under {margin-top:-2cqi; padding-top:2cqi; transform-origin:top; scale:1 0; filter:brightness(.7); transition:scale 1s cubic-bezier(.3,.1,.2,1),filter 1s}
 .opened {grid-template-rows:auto 1fr}
 .opened .under {scale:1 1; filter:none}
-@media (prefers-reduced-motion:reduce) {.opens, .opens *, .lid, .mail * {transition:none !important}}
+@media (prefers-reduced-motion:reduce) {article, h1, .opens, .opens *, .lid, .mail * {transition:none !important}}
 
 /* ---------- tape ---------- */
 .tape {

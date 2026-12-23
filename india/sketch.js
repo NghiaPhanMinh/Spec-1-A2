@@ -55,18 +55,18 @@ function tornEdge(el, depth, seed) {
   })).observe(el);
 }
 
-// ---------- highlighter: every <mark> in index.html gets one stroke of ink, after genInk on our group's Vietnam page ----------
-const inks = { plum: '188 108 152', yellow: '242 196 64', orange: '238 154 88', teal: '112 186 174' };
+// ---------- highlighter: every <mark> in index.html gets one stroke of ink: genInk of our group (publication.js), in the four inks of the first page and Iceland ----------
+const inks = { pink: '236 150 160', blue: '128 186 222', green: '160 196 120', lilac: '196 160 210' };
 document.querySelectorAll('.leaf mark').forEach((mark, n) => { mark.style.backgroundImage = genInk(inks[mark.className], n * 97 + 3); });
 // a band with wavering edges and ragged ends, and a lighter second pass. The same seed always gives the same stroke
 function genInk(ink, seed) {
   const r = () => wobble(seed++), n = 9;
   const edge = y => Array.from({ length: n + 1 }, (_, i) => [i * 200 / n, y + (r() - .5) * 4]);
-  const top = edge(6 + r() * 3), bottom = edge(33 - r() * 3).reverse();
+  const top = edge(5 + r() * 3), bottom = edge(33 - r() * 3).reverse();
   const end = x => [x, (top[0][1] + bottom[0][1]) / 2 + (r() - .5) * 6];
-  const d = [end(r() * 3), ...top, end(200 - r() * 3), ...bottom].map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L');
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 38' preserveAspectRatio='none'><path d='M${d}Z' fill='rgb(${ink} / .53)'/>`
-    + `<path d='M${8 + r() * 40} ${12 + r() * 14}h${60 + r() * 90}' stroke='rgb(${ink} / .26)' stroke-width='${6 + r() * 5}' stroke-linecap='round'/></svg>`;
+  const d = [end(r() * 4), ...top, end(200 - r() * 4), ...bottom].map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L');
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 38' preserveAspectRatio='none'><path d='M${d}Z' fill='rgb(${ink} / ${(.48 + r() * .16).toFixed(2)})'/>`
+    + `<path d='M${8 + r() * 40} ${10 + r() * 14}h${60 + r() * 90}' stroke='rgb(${ink} / .35)' stroke-width='${6 + r() * 6}' stroke-linecap='round'/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
@@ -92,7 +92,7 @@ document.querySelectorAll('[data-open]').forEach(piece => {
   const turn = on => { clearTimeout(soon); button.firstChild.data = words[+paper.classList.toggle('opened', on)]; };
   piece.prepend(paper.querySelector('.cover').cloneNode(true));   // closed, it also lies on the page
   paper.onclick = button.onclick = () => turn();
-  piece.onclick = () => { turn(false); openView(view); soon = setTimeout(turn, 750, true); };   // it comes closer, still closed, and a moment later it opens by itself. A click closes it and opens it again
+  piece.onclick = () => { turn(false); openView(view); soon = setTimeout(turn, 400, true); };   // it is there at once, still closed. A moment later it opens by itself. A click closes it and opens it again
   view.addEventListener('close', () => clearTimeout(soon));
 });
 document.querySelectorAll('.news').forEach((half, n) => tornEdge(half, 4, n * 53 + 11));
@@ -104,20 +104,40 @@ function fitView(view) {
   const r = frame.getBoundingClientRect(), place = { top: -r.top, tall: parent.innerHeight, left: -r.left, across: parent.innerWidth };
   Object.entries(place).forEach(([name, v]) => view.style.setProperty('--' + name, v + 'px'));
 }
-const holdPage = on => {   // the page behind stays still. In the notebook this frame also comes in front of the folder, the table and the tags, and blurs them (as on our Afghanistan page)
+function blurPage(on) {   // the page itself (style.css) and, in the notebook, everything around it
+  document.documentElement.classList.toggle('held', on);
+  if (frame) { frame.style.backdropFilter = frame.style.webkitBackdropFilter = on ? 'blur(13px)' : ''; }
+}
+const holdPage = on => {   // the page behind stays still. In the notebook this frame also comes in front of the folder, the table and the tags
   const page = (frame ? parent : window).document;
   page.documentElement.style.overflow = on ? 'hidden' : '';
   page.body.style.paddingRight = on ? 'var(--bar,0px)' : '';   // the width of the scroll bar that just went (publication.js)
-  document.documentElement.classList.toggle('held', on);   // blurs the page itself (style.css)
-  if (!frame) return;
-  Object.assign(page.querySelector('.document').style, { zIndex: on ? 61 : '', filter: on ? 'none' : '' });   // 61 = over the Back tag. Its shadow has to go for a moment, or the blur stops at the paper
-  frame.style.backdropFilter = frame.style.webkitBackdropFilter = on ? 'blur(13px)' : '';
+  if (frame) {
+    frame.style.transition = on && !calm.matches ? 'backdrop-filter .22s, -webkit-backdrop-filter .22s' : '';
+    Object.assign(page.querySelector('.document').style, { zIndex: on ? 61 : '', filter: on ? 'none' : '' });   // 61 = over the Back tag. Its shadow has to go for a moment, or the blur stops at the paper
+  }
+  blurPage(on);
 };
-function openView(view) { fitView(view); view.showModal(); view.scrollTop = 0; holdPage(true); }
+// A view is there at once in its full size and only fades in and out softly: how it opens and closes on our Afghanistan page (custom/document-viewer.js)
+function fade(view, from, to, duration) {
+  if (calm.matches) return Promise.resolve();
+  const run = view.animate([{ opacity: from }, { opacity: to }], { duration, easing: 'ease-in-out', fill: 'forwards' });
+  return Promise.race([run.finished.catch(() => {}), new Promise(done => setTimeout(done, duration + 80))]).then(() => run);
+}
+function openView(view) { fitView(view); view.showModal(); view.scrollTop = 0; holdPage(true); fade(view, 0, 1, 280).then(run => run?.cancel()); }
+let closing = false;
+async function closeView(view) {
+  if (closing) return;
+  closing = true;
+  blurPage(false);
+  const run = await fade(view, 1, 0, 220);
+  view.close(); run?.cancel(); closing = false;
+}
 document.querySelectorAll('.stage').forEach(view => {
-  view.onclick = e => { if (e.target === view) view.close(); };   // a click beside the picture
+  view.onclick = e => { if (e.target === view) closeView(view); };   // a click beside the picture
+  view.oncancel = e => { e.preventDefault(); closeView(view); };   // Escape
   view.onclose = () => holdPage(false);
-  view.querySelector('.back').onclick = () => view.close();
+  view.querySelector('.back').onclick = () => closeView(view);
 });
 window.addEventListener('resize', () => document.querySelectorAll('.stage[open]').forEach(fitView));
 
