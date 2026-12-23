@@ -56,6 +56,7 @@ function documentViewer(country, assets, sheets) {
     const { width, height, image, caption } = assets[current];
     find('.which').textContent = `Document ${current + 1} of ${assets.length}`;
     if (typeof afghanPlaces !== 'undefined') afghanPlaces.clear(dialog);
+    if (typeof foldedPapers !== 'undefined') foldedPapers.clear(exhibit);
     if (typeof iceland !== 'undefined') iceland.reset(dialog);
     if (assets[current].ice) { iceland.show(dialog, assets[current]); return; }   // custom/iceland/objects.js
     if(assets[current].art) {
@@ -116,6 +117,7 @@ function documentViewer(country, assets, sheets) {
       exhibit.classList.add('piece-view');
       exhibit.style.aspectRatio = w + '/' + h;
       exhibit.style.width = Math.min(70, 88 / 1.45 * w / h) + '%';
+      if (typeof foldedPapers !== 'undefined') foldedPapers.copy(source, copy);   // folded as it is on the page: custom/afghanistan/folds.js
       exhibit.replaceChildren(copy);
       fit = () => { if (exhibit.clientWidth) copy.style.zoom = exhibit.clientWidth / w; };   // the copy keeps its own layout, only larger
       fit();
@@ -155,7 +157,8 @@ function documentViewer(country, assets, sheets) {
     }
     find('.words').textContent = caption;
     if (assets[current].place) {             // a painting with its own story and notes: custom/afghanistan/places.js
-      fit = afghanPlaces.show(dialog, assets[current].place);
+      const notes = afghanPlaces.show(dialog, assets[current].place), folds = foldedPapers.view(sheets[current], exhibit);
+      fit = () => { notes(); folds(); };
       fit();
     }
   }

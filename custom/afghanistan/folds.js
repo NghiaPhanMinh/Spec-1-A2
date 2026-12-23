@@ -3,7 +3,7 @@
 
    Some sheets were folded neatly, in halves, thirds or quarters, and some carelessly:
    those folds run aslant, and may die away where they meet another. Some were never
-   folded; the printed law (.law-sheet) never is. A few of the careless ones were also caught at a corner, which left a crease
+   folded; the printed law (.law-sheet) and the postcard (.paint-sheet) never are. A few of the careless ones were also caught at a corner, which left a crease
    across it and the corner a little out of line. A few sheets have one corner, or the
    whole of one edge, torn off, the pale inside of the paper showing along the tear.
    All of it falls differently on every visit.
@@ -15,6 +15,9 @@
 
      foldedPapers(main)   folds the sheets, each as it comes near the window;
                           returns a function that opens them flat again
+     foldedPapers.copy(sheet, copy)       a sheet opened in the viewer, as a copy of itself: the same folds
+     foldedPapers.view(sheet, exhibit)    the same for a picture shown larger; returns a function that
+                                          folds it again when its size changes
 
    To change the look: edit FOLD.
    ========================================================================= */
@@ -27,7 +30,7 @@ const FOLD = {
   tears: 5       // how many sheets have a corner or an edge torn off
 };
 const foldedPapers = (() => {
-  const PAPERS = '.leaf .text, .sheet:not(.law-sheet), .piece-flag, .piece-walls, .piece-swatch, .beside-note .sticky';
+  const PAPERS = '.leaf .text, .sheet:not(.law-sheet, .paint-sheet), .piece-flag, .piece-walls, .piece-swatch, .beside-note .sticky';
   const AROUND = 60;                       // the maps run on past the sheet, over its shadow
   const SCALE = 24;                        // the furthest a filter can move things, both ways together, in px
   const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v, smooth = t => t * t * (3 - 2 * t);
@@ -143,7 +146,7 @@ const foldedPapers = (() => {
   function torn(tear, w, h, seed, free) {
     const W = w + AROUND * 2, H = h + AROUND * 2, size = Math.sqrt(w * h), k0 = Math.min(1, .35 + size / 900), rough = (a, s) => k0 * ((wave(a / 31, s) - .5) * 13 + (wave(a / 9, s + 40) - .5) * 5 + (wave(a / 2.6, s + 80) - .5) * 2.4);
     const [cx, cy] = tear.corner, side = tear.side, room = side === 'x' ? free[0] : free[1], length = side === 'x' ? h : w;
-    const legs = free[2] ? Math.min((free[0] + free[1]) / 1.35, size * .3) : size * between(.16, .25), a = legs * tear.shape[0], b = legs * tear.shape[1];
+    const legs = free[2] ? Math.min((free[0] + free[1]) / 1.35, size * .3) : size * tear.legs, a = legs * tear.shape[0], b = legs * tear.shape[1];
     const deep = Math.min(room * .62, size * .058), slant = tear.slant;
     const gone = (x, y) => {                                                        // how far inside the missing piece, in px
       const dx = cx ? w - x : x, dy = cy ? h - y : y;
@@ -157,7 +160,7 @@ const foldedPapers = (() => {
     for (let y = 0, k = 0; y < H; y++) for (let x = 0; x < W; x++, k += 4) {
       const X = x - AROUND, Y = y - AROUND, t = gone(X, Y);
       L.data[k + 3] = 255 * clamp(.5 - t);
-      if (t > 1 || t < -13) continue;
+      if (t > 1 || t < -13 || X < 0 || Y < 0 || X >= w || Y >= h) continue;       // no fibres on the shadow beside the sheet
       const strip = 1.8 + 6.5 * wave((X - Y) / 13 + (X + Y) / 21, seed + 21) * wave((X + Y) / 5, seed + 27) + 1.2 * hash(X * 3.1 + Y * 7.7), inn = -t;
       const pale = clamp(strip - inn + .5), under = clamp(1 - (inn - strip) / 3.5) * .2, tone = 238 + 14 * hash(X * 1.7 + Y * 9.3);
       if (pale > .02) { F.data[k] = tone + 3; F.data[k + 1] = tone - 3; F.data[k + 2] = tone - 14; F.data[k + 3] = 240 * pale; }
@@ -167,7 +170,10 @@ const foldedPapers = (() => {
     return [left.toDataURL(), fibres.toDataURL()];
   }
 
-  return function foldedPapers(main) {
+  let views = 0, viewed = null;                       // the picture open in the viewer
+  let desk = null;                         // the sheets on the page now, and how to fold one: for the viewer
+
+  function foldedPapers(main) {
     const els = [...main.querySelectorAll(PAPERS)].filter(el => !el.hidden), texts = els.filter(el => el.matches('.text')), others = els.filter(el => !el.matches('.text'));
     // how each was folded, shared out among the texts and among the rest, so both have some of every kind
     const how = new Map();
@@ -176,7 +182,7 @@ const foldedPapers = (() => {
       shuffled(group).forEach((el, i) => how.set(el, i < flat ? 'flat' : i < flat + neat ? 'neat' : 'careless'));
     }
     // which are torn, one of the texts among them, and which careless ones bent; never both on one sheet
-    const whole = shuffled(others.filter(el => !el.matches('.grille-sheet, .paint-sheet')));
+    const whole = shuffled(others.filter(el => !el.matches('.grille-sheet')));
     const tears = new Set([shuffled(texts)[0], ...whole].slice(0, FOLD.tears));
     const bent = new Set(shuffled(els.filter(el => how.get(el) === 'careless' && !tears.has(el))).slice(0, FOLD.corners));
     const defs = document.createElement('div');
@@ -192,7 +198,7 @@ const foldedPapers = (() => {
         const text = el.matches('.text'), side = Math.random() < .5 ? null : Math.random() < .5 ? 'x' : 'y';
         // on the desk the tape is at the top, and a notebook page has its own turned corner at the bottom right
         const corner = [el.matches('.lined-note') ? 0 : Math.random() < .5 ? 0 : 1, text ? (Math.random() < .5 ? 0 : 1) : 1];
-        paper.tear = { corner, side, slant: either(), shape: [between(.75, 1.15), between(.75, 1.15)] };
+        paper.tear = { corner, side, slant: either(), legs: between(.16, .25), shape: [between(.75, 1.15), between(.75, 1.15)] };
       }
       // the light lies on the paper: under a text's words, inside its torn edge; over a picture or a note
       const at = el.matches('.text') ? [el.querySelector('.paper i')] : el.matches('.grille-sheet') ? [...el.querySelectorAll('.grille, .uncut')] : [el];
@@ -225,15 +231,17 @@ const foldedPapers = (() => {
       }
       paper.svg?.remove();
       // a new name each time, or the browser goes on using the map it had
-      const name = `${paper.id}-${w}-${h}`, holder = document.createElement('div');
+      paper.name = ''; const name = `${paper.id}-${w}-${h}`, holder = document.createElement('div');
       holder.innerHTML = `<svg width="0" height="0"><filter id="${name}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" ${box} color-interpolation-filters="sRGB">
 ${folds.length ? `
         <feImage href="${map}" ${box} preserveAspectRatio="none" result="map"/>
         <feDisplacementMap in="SourceGraphic" in2="map" scale="${SCALE}" xChannelSelector="R" yChannelSelector="G" result="bent"/>` : `<feOffset in="SourceGraphic" result="bent"/>`}${tear}</filter></svg>`;
       paper.svg = holder.firstElementChild;
       defs.append(paper.svg);
+      paper.name = name;
       el.style.filter = `url(#${name})` + (paper.own && paper.own !== 'none' ? ' ' + paper.own : '');
     }
+    desk = { papers, fold };
     const next = () => {                                                            // one at a time, so the page never stops
       turn = 0;
       const [paper] = waiting;
@@ -248,8 +256,29 @@ ${folds.length ? `
     const size = new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(() => papers.forEach(ask), 200); });
     papers.forEach(({ el }) => { near.observe(el); size.observe(el); });
     return () => {
-      clearTimeout(turn); clearTimeout(timer); near.disconnect(); size.disconnect(); defs.remove();
+      clearTimeout(turn); clearTimeout(timer); near.disconnect(); size.disconnect(); defs.remove(); desk = null;
       papers.forEach(({ el, lights }) => { el.style.filter = ''; lights.forEach(l => l.remove()); });
     };
+  }
+
+  const known = sheet => desk?.papers.find(p => p.el === sheet);
+  foldedPapers.copy = (sheet, copy) => {
+    const paper = known(sheet);
+    if (!paper) return;
+    desk.fold(paper);                                                               // it may not have come near the window yet
+    copy.querySelectorAll('.fold-light').forEach((l, i) => { l.style.backgroundImage = paper.lights[i]?.style.backgroundImage || ''; });
+    if (paper.name) copy.style.filter = `url(#${paper.name})`;
   };
+  foldedPapers.view = (sheet, exhibit) => {
+    const paper = known(sheet);
+    if (!paper || !paper.folds.length && !paper.tear) return () => {};
+    const light = document.createElement('span');
+    light.className = 'fold-light';
+    exhibit.append(light);
+    viewed?.svg?.remove();
+    const large = viewed = { ...paper, el: exhibit, id: 'viewed-fold-' + ++views, svg: null, own: 'none', width: 0, height: 0, lights: [light] };
+    return () => desk && desk.fold(large);
+  };
+  foldedPapers.clear = exhibit => { exhibit.style.filter = ''; viewed?.svg?.remove(); viewed = null; };
+  return foldedPapers;
 })();
