@@ -47,7 +47,7 @@ function icelandLake(main, country) {
     print.style.setProperty('--frame', nextTint());
     print.style.setProperty('--ink', nextInk());
     print.tabIndex = 0; print.setAttribute('role', 'button'); print.setAttribute('aria-label', 'Your shot of lake no. ' + seed + ': open it');
-    print.innerHTML = `<img src="${picture}" alt="The aurora in lake no. ${seed}, as you left it"><figcaption><b>${day}</b>lake no. ${seed}</figcaption>`;
+    print.innerHTML = `<img draggable="false" src="${picture}" alt="The aurora in lake no. ${seed}, as you left it"><figcaption><b>${day}</b>lake no. ${seed}</figcaption>`;
     // a paper like the others: dragged about, or pressed to open it large (loose() in publication.js)
     if (typeof loose === 'function') loose(print);
     let from = null, moved = false;
@@ -56,10 +56,18 @@ function icelandLake(main, country) {
     print.addEventListener('pointerup', () => { if (from && !moved) viewer.open(picture, seed, print, day); from = null; });
     print.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); viewer.open(picture, seed, print, day); } });
     figure.querySelector('.ice-blank').innerHTML = `<img src="${picture}" alt="Your latest shot: lake no. ${seed}">`;
+    // the row centres itself afresh with every print; one that was dragged away stays where it was put
+    const put = shots.filter(el => /[1-9]/.test(el.style.translate)).map(el => [el, el.offsetLeft, el.offsetTop]);
     figure.querySelectorAll('.ice-shot.blank').forEach(el => el.remove());
     shots.push(print);
     if (shots.length > MAX) shots.shift().remove();
     prints.append(print);
+    for (const [el, x, y] of put) {
+      if (!el.isConnected) continue;
+      const dx = x - el.offsetLeft, dy = y - el.offsetTop;
+      el.style.left = (parseFloat(el.style.left) || 0) + dx + 'px';
+      el.style.top = (parseFloat(el.style.top) || 0) + dy + 'px';
+    }
   }
   const lake = lakeSheet(button, { onShot: addShot });
   // open the same lake that shows through the tear (custom/aurora/main.js: lakeApi.seed, begin)
