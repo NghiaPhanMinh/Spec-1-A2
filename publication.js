@@ -9,7 +9,7 @@ const info = {
   ],
   // below the map, beside the iceberg
   supporting:[
-    'With that in mind, I flew across the world on this trip to study gender equality up close, wanting to understand women better and see what so many of them in different countries have had to endure for years. Out of everywhere I visited, five places stuck with me the most because of the cases I came across. The five respective cases are: Afghanistan, India, Vietnam, America, and Iceland. These five entries range from the least gender equality problems to the most, starting in Afghanistan, where women still don’t have basic human rights, and ending in Iceland, which sits at the top of the world in terms of gender equality ratio but still, there are issues buried underneath.',
+    'With that in mind, I flew across the world on this trip to study gender equality up close, wanting to understand women better and see what so many of them in different countries have had to endure for years. Out of everywhere I visited, five places stuck with me the most because of the cases I came across. The five respective cases are: Afghanistan, India, Vietnam, America, and Iceland. These five entries range from the most gender equality problems to the least, starting in Afghanistan, where women still don’t have basic human rights, and ending in Iceland, which sits at the top of the world in terms of gender equality ratio but still, there are issues buried underneath.',
     'Now that I’m back home with all my notes in front of me, I’m eager to share what I found and help bring more awareness to what women are still living through.'
   ]
 };
@@ -45,8 +45,8 @@ const documents = {
     {paint:true, at:[80.2,55.5,-4], phone:[57.5,50.6,-3,55]},
     {width:34,height:34*18/26, grille:true, caption:afghanPieces.captions.grille, look:()=>afghanTools.look(), at:[54,24.1,1], phone:[44.5,23.5,-2,60],   // diamonds cut out: drag it over the pictures
       arrows:[{to:'up', from:[-.04,-.12], bow:.04}, {to:3, from:[1,-.6], bow:-.3}, {to:1, from:[-1,-.1], bow:.03}, {to:0, from:[-1,.5], bow:-.03}, {to:4, from:[.3,1], bow:.32}]},   // pencil arrows on the desk: up to the text, and to the pictures by number
-    {width:12,height:15.2, note:'no women is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5], mid:[38.7,55.1,-4], phone:[17.2,50.9,-6,26]},
-    {width:12,height:15.2, note:'i still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2, phone:[87.6,9.1,6,26]},  // under the fourth picture; beside the last text, under the red picture, where there is room
+    {width:12,height:15.2, note:'no woman is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5], mid:[38.7,55.1,-4], phone:[17.2,50.9,-6,26]},
+    {width:12,height:15.2, note:'i’m still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2, phone:[87.6,9.1,6,26]},  // under the fourth picture; beside the last text, under the red picture, where there is room
     {width:45,height:45*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[24,12.1,1], level:0, phone:[50,0,-3,80]}   // the cover of an A4 page folded in thirds, at its real size: 210 by 99 mm (custom/afghanistan/pieces.css); it unfolds
   ],
   India:[
@@ -172,7 +172,7 @@ function scrap(name) {
 // Decoration beside each sheet of a country's text, in order. A sheet with none is laid out wide.
 // Notes added after a country's text, each on its own sheet. side: 'left' or 'right' keeps it on that side.
 const notes={
-  Afghanistan:[{side:'left', text:'I kept returning to the ceaseless struggle carried on across every layer of their society, day after day, month after month. ==My keyword I chose was layer==: struggle built upon struggle, an unbroken succession in which, whatever the odds, people rise up again and again. What the past achieves becomes the foundation for generations to come. So when I put brush to paper, I deliberately let the underlying layers of trees fade and blur, then paint over them with new brushstrokes. ==Each act may be small and may go unseen, yet they carry it out regardless, because they remain part of the larger picture and share a common purpose with countless other brushstrokes==.'}]
+  Afghanistan:[{side:'left', text:'I kept returning to the ceaseless struggle carried on across every layer of their society, day after day, month after month. ==The keyword I chose was layer==: struggle built upon struggle, an unbroken succession in which, whatever the odds, people rise up again and again. What the past achieves becomes the foundation for generations to come. So when I put brush to paper, I deliberately let the underlying layers of trees fade and blur, then paint over them with new brushstrokes. ==Each act may be small and may go unseen, yet they carry it out regardless, because they remain part of the larger picture and share a common purpose with countless other brushstrokes==.'}]
 };
 const scraps={
   Afghanistan:[],
@@ -186,7 +186,7 @@ const scraps={
 // picture: the desk sheet (counted from 0) that lies beside this sheet on a wide screen; on a narrower one it stays on the desk.
 const pinned={
   Afghanistan:{
-    0:{flag:true, stamp:['Kabul','Afghanistan','arrived'], sticky:'it just really sad knowing that i cant do anything at the moment...', stickyCaption:afghanPieces.captions.sticky, swatch:true},
+    0:{flag:true, stamp:['Kabul','Afghanistan','arrived'], sticky:'it’s just really sad knowing that i can’t do anything at the moment...', stickyCaption:afghanPieces.captions.sticky, swatch:true},
     1:{postmark:['Kabul','Afghanistan','15 VIII 21'], tags:['Quiet resistance','Allies'], walls:true},
     2:{picture:2},
     3:{picture:7}                                        // the last note, under the red picture
@@ -306,7 +306,7 @@ function contents() {
     <div class="intro-sheet first"><span class="paper"><i></i></span></div>
     <div class="intro-sheet second"><span class="paper"><i></i></span></div>
     <div class="map-sheet"><span class="paper"><i></i></span><div class="world-map"></div></div>
-    <button class="map-question" type="button" data-stroke>which country should I go next?</button>
+    <button class="map-question" type="button" data-stroke>which country should I go to next?</button>
     <button class="passport" type="button"></button>
     <div class="intro-sheet third"><span class="paper"><i></i></span></div>
     <div class="iceberg">
