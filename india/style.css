@@ -67,6 +67,7 @@ figure.piece, .card {background:var(--grain) var(--tone); box-shadow:0 1px 0 rgb
 
 /* ---------- the last pieces: my two generative arts, one card under the other, the gender equality slip and the clipping ---------- */
 .cluster {grid-column:1/13; --mm:calc(min(100cqw,1746px)/296*.56); position:relative; aspect-ratio:1/.68}   /* a desk: everything on it grows and shrinks with it */
+html:not(.in-notebook) .cluster {margin-bottom:5cqw}   /* without the notebook the page ends here */
 .cluster .piece {--mm:inherit; position:absolute; left:var(--x); top:var(--y)}
 .first {--x:17.4%; --y:-10.5%; --r:-4deg; --tone:#946C52}
 .second {--x:-1%; --y:53%; --r:-3deg; --tone:#823730}
@@ -81,7 +82,7 @@ figure.piece, .card {background:var(--grain) var(--tone); box-shadow:0 1px 0 rgb
   font:normal calc(27*var(--mm))/.95 var(--note); word-spacing:-.14em; color:var(--brick);
 }
 
-#sky {--x:33.5%; --y:62%; --r:1.5deg}
+#sky {--x:37.2%; --y:80%; --r:1.5deg}
 
 /* ---------- drawn things (things.js) and the tools that leave a mark (tools.js) ---------- */
 .thing {filter:var(--lift)}
@@ -91,15 +92,15 @@ figure.piece, .card {background:var(--grain) var(--tone); box-shadow:0 1px 0 rgb
 .lantern {--w:calc(54*var(--mm)); --x:-3.5%; --y:-1%; --r:-8deg}
 .lantern + .lantern {--x:7%; --y:9%; --r:5deg}
 .lantern + .lantern + .lantern {--x:-3%; --y:25%; --r:-4deg}
-.chalks {--w:calc(54*var(--mm)); --r:0deg}   /* never turned: the chalk moves along its line */
+.chalk {--w:calc(54*var(--mm)); --r:0deg}   /* never turned: the chalk moves along its line */
 .block {--x:82%; --y:27%; --w:calc(52*var(--mm)); --r:0deg}
 .hint {position:absolute; font:normal max(19px,calc(8*var(--mm)))/.95 var(--note); color:var(--plum,#734358); white-space:nowrap; pointer-events:none; transition:opacity .4s}
 .used .hint {opacity:0}
 .hint svg {position:absolute; width:1.7em; overflow:visible; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
-.chalks .hint svg {right:calc(100% + .2em); top:.7em; rotate:165deg}
+.chalk .hint svg {right:calc(100% + .2em); top:.7em; rotate:165deg}
 .block .hint svg {left:calc(100% + .1em); top:1em}
 .block .hint {right:96%; top:-7%; text-align:right; rotate:-5deg}
-.chalks .hint {left:132%; top:20%; rotate:-3deg}
+.chalk .hint {left:120%; top:32%; rotate:-3deg}
 /* the marks: every surface under a mark carries its own part of it (tools.js), over the words, which stay readable through the ink */
 .marks {position:absolute; inset:0; z-index:2; pointer-events:none; mix-blend-mode:multiply}
 article > .marks {z-index:0}
@@ -155,12 +156,16 @@ article > .marks {z-index:0}
 .pc-back .pc-cta {grid-area:cta; margin-top:1.7cqw; font:italic 400 2.5cqw/1.16 var(--title); color:var(--red); text-align:right}
 .pc-postmark {position:absolute; pointer-events:none; opacity:.9; mix-blend-mode:multiply; transform-origin:30% 50%}
 .pc-stamper {position:absolute; pointer-events:none; filter:drop-shadow(0 18px 14px rgb(26 13 11 / .4))}
-.stage .pc-turn {margin-bottom:.4em; font-size:clamp(25px,2cqw,32px); text-align:left}
-.pc-turn[hidden] {display:none}
-.pc-word h3 {margin:0 0 .4em; font:400 clamp(14px,1.1cqw,17px)/1.3 var(--title); letter-spacing:.16em; text-transform:uppercase; color:#E9D7A1}
-.pc-word p {max-width:60ch; margin:0 0 1em; font:500 clamp(16px,1.2cqw,19px)/1.4 var(--type)}
+/* the words beside the card: as on our Vietnam page (style.css, pieces.css) */
+.pc-story, .pc-word {max-width:36ch; margin:0 0 1.1em}
+.pc-theme {margin:0 0 .55em; font:400 clamp(13px,.95cqw,16px)/1.35 var(--title); letter-spacing:.16em; text-transform:uppercase; color:#E9D7A1}
+.pc-theme i {display:block; margin-top:.15em; letter-spacing:.03em; text-transform:none; font-size:1.15em; opacity:.8}
+.pc-tale {margin:0; text-wrap:pretty; font:500 clamp(15px,1cqw,18px)/1.42 var(--type); opacity:.92}
+.stage .pc-turn {margin-top:.6em; font-size:clamp(22px,1.6cqw,27px); line-height:1.1; text-align:left; opacity:.78}
+.stage .pc-turn:hover {opacity:1}
 .stage h2 {margin:0; text-wrap:balance; font:normal clamp(36px,3.4cqw,58px)/1 var(--title)}
 .quiet {margin:.3em 0 1em; font:normal clamp(24px,1.9cqw,30px)/1 var(--note); opacity:.8}
+.quiet small {display:block; margin-top:.25em; font-size:.62em; font-style:italic; opacity:.8}
 .tools {display:flex; flex-wrap:wrap; gap:.2em 1.6em; margin-top:.4em}
 .stage button {padding:0; border:0; background:none; color:inherit; font:normal clamp(30px,2.5cqw,40px)/1.2 var(--note); cursor:pointer}
 .stage .back {display:block; margin-top:1em}
@@ -299,7 +304,7 @@ h2 + .sources {margin-top:1em}
 .custom {grid-area:1/9/auto/13; place-self:start end; margin:calc(9*var(--mm)) calc(29*var(--mm)) calc(-20*var(--mm)) 0}   /* on the desk beside the first sheet, under the postmark and the flag */
 .leaf:nth-of-type(2) {grid-area:2/4/auto/13}
 .postcard {grid-area:2/1/auto/5; place-self:center start; margin:calc(5*var(--mm)) 0 0 calc(-34*var(--mm))}   /* its corner lies on the sheet */
-.chalks {grid-area:2/1/auto/3; place-self:end start; margin:0 0 calc(-29*var(--mm)) calc(-1*var(--mm))}   /* under the photo, on the corner of the next sheet */
+.chalk {grid-area:2/1/auto/3; place-self:end start; margin:0 0 calc(-19*var(--mm)) calc(-1*var(--mm))}   /* under the photo, on the corner of the next sheet */
 .leaf:nth-of-type(3) {grid-area:3/1/auto/7}   /* the heart: a tall notebook page, the card and the file beside it */
 .piece.invite {grid-area:3/7/auto/10; place-self:start center; margin-top:calc(4*var(--mm))}
 .piece.file {grid-area:3/9/auto/13; place-self:end; margin:0 -3cqw calc(4*var(--mm)) 0}
@@ -372,14 +377,14 @@ h2 + .sources {margin-top:1em}
   .cluster .second {--x:0%; --y:64.9%; --w:62%}
   #sky {--x:24%; --y:78.4%; --w:74%}
   .cluster .third {--x:6%; --y:91.9%; --w:64%}
-  .chalks {--w:30cqw; grid-column:8/13; margin:6px 0 0 8px}
+  .chalk {--w:30cqw; grid-column:8/13; margin:6px 0 0 8px}
   .postmark {grid-area:1/1/auto/8; width:46cqw; margin:-16px 0 -18px 2px}
   .flag {grid-row:1}
   .necklace {--w:46cqw; grid-column:1/8; margin:-10px 0 0 10px}
   .pacifier {--w:22cqw; grid-column:8/13; margin:0; align-self:end}
   .hint {font-size:21px}
-  .chalks .hint {left:-6%; top:92%}
-  .chalks .hint svg {display:none}
+  .chalk .hint {left:-6%; top:92%}
+  .chalk .hint svg {display:none}
   .block .hint {top:-12%}
 }
 @media (max-width:600px) {

@@ -270,6 +270,8 @@ const Diwali = (() => {
       return o.length > n ? o.filter(()=>random() < n/o.length) : o;
     }
   };
+  const SEEN={ rain:'falling colours',fireworks:'fireworks',swirl:'swirls',waves:'waves',rising:'rising lights',lanterns:'lanterns',paisley:'paisleys',peacock:'peacock feathers',lotus:'lotus flowers',bandhani:'tie-dye dots',jali:'crossing lines',rangoli:'rangoli rings',garlands:'marigold garlands' };   // the patterns in words
+  let about=[];   // the two main colours of the sky and what it is full of
   // the list of all strokes of this sky, in the order they are painted
   function planSky() {
     const row=pick(COLOURS.filter(c=>c !== LAST.row)),{ night,paint }=row,set=pick(SETS),names=Object.keys(PATTERNS),loose=['rain','fireworks','swirl','waves','rising'],pattern=pick(names.filter(k=>k !== LAST.pattern)),weight=random([.62,.85,1.1,1.5]),base=mixc(P(night[0]),P(night[1]),night[2]),dark=lum(base) < .4,size=116*weight,soot=P('soot'),turn=floor(random(9));
@@ -279,7 +281,7 @@ const Diwali = (() => {
     const list=[],add=(m,x,y,ang,t,s,col=pick(deck))=>{ const [k,w,h,,al]=m,q=col === soot ? .5 : 1;
       list.push({ k,col,x,y,l:size*w*s*q*1.5*PART[k][0],th:size*h*s*q*1.5*PART[k][1],ang,al:al*random(.75,1),t });};
     const two=random() < .33,second=pick(loose.filter(k=>k !== pattern)),n=floor((two ? 340 : 420)/pow(weight,1.25));
-    LAST={ row,pattern };
+    LAST={ row,pattern };about=[paint[0],paint[1],'full of '+SEEN[pattern]];
     let pts=PATTERNS[pattern](n).filter(([x,y])=>y < SKY+30-noise(x*.004)*90);
     const drawn=pts.filter(p=>p[5] && p[5].k),shade=([g,j])=>{ const a=g === 'L' ? lights : darks;return (a.length ? a : cols.map(P))[(j+turn)%(a.length || cols.length)];};   // marks of a drawn shape are never thinned out
     pts=pts.filter(p=>!drawn.includes(p));
@@ -598,5 +600,5 @@ const Diwali = (() => {
 
   // the rest of the picture at once, for somebody who leaves early
   const finish=c=>{ clock=99;draw(c);};
-  return { steps,draw,finish,notes:()=>notes,score:()=>score,now:()=>clock };
+  return { steps,draw,finish,notes:()=>notes,score:()=>score,about:()=>about,now:()=>clock };
 })();

@@ -165,12 +165,8 @@ pieces.forEach(piece => {
     piece.style.translate = at.map(v => v + 'cqw').join(' ');
   };
   const follow = () => move(hand[0] - grip[0], hand[1] - grip[1]);
-  // it has come to rest: the chalks and the block then leave their mark (below) and may move aside a little
-  const rest = () => piece.dispatchEvent(new CustomEvent('rest', { detail: (x, y) => {
-    const from = piece.style.translate || '0 0';
-    move(at[0] * unit + x, at[1] * unit + y);
-    piece.animate([{ translate: from }, { translate: piece.style.translate }], { duration: calm.matches ? 0 : 420, easing: 'cubic-bezier(.3,.1,.2,1)' });
-  } }));
+  // it has come to rest: the chalk and the block then leave their mark (below)
+  const rest = () => piece.dispatchEvent(new Event('rest'));
   forget.push(() => { at = [0, 0]; piece.style.translate = ''; });
 
   piece.ondragstart = e => e.preventDefault();
@@ -207,7 +203,7 @@ pieces.forEach(piece => {
     const first = trail[0], last = trail[trail.length - 1], now = performance.now();
     grip = null; cancelAnimationFrame(creep);
     if (far <= 5) return;
-    if (!first || last[0] - first[0] < 12 || now - last[0] > 70 || calm.matches) { rest(); return; }   // held still: it stays
+    if (piece.matches('.tool') || !first || last[0] - first[0] < 12 || now - last[0] > 70 || calm.matches) { rest(); return; }   // a tool, or held still: it stays
     let [vx, vy] = [1, 2].map(i => (last[i] - first[i]) / (last[0] - first[0]) * .55), before = now;
     const most = Math.min(1, 1.5 / Math.hypot(vx, vy)); vx *= most; vy *= most;   // at most 1.5 pixels a millisecond
     const glide = time => {
@@ -220,7 +216,7 @@ pieces.forEach(piece => {
     slide = requestAnimationFrame(glide);
   };
   piece.addEventListener('click', e => { if (e.detail && far > 5) e.stopImmediatePropagation(); }, true);   // a drag does not open it, Enter still does
-  if (piece.matches('.tool')) { piece.addEventListener('click', () => { unit = document.body.clientWidth / 100; rest(); }); }   // a tool also works where it lies
+  if (piece.matches('.tool')) { piece.addEventListener('click', rest); }   // a tool also works where it lies
 });
 
 // ---------- the drawn things (things.js), and the two tools that leave a mark (tools.js) ----------
@@ -228,24 +224,24 @@ pieces.forEach(piece => {
   const see = q => document.querySelector(q), draw = (q, f) => f(see(q).querySelector('canvas'));
   draw('.necklace', Things.necklace); draw('.pacifier', Things.pacifier);
   document.querySelectorAll('.lantern canvas').forEach((c, kind) => Things.lantern(c, kind));
-  Tools.postmark(see('.postmark')); draw('.chalks', Tools.drawChalks); draw('.block', Tools.drawBlock);
+  Tools.postmark(see('.postmark')); draw('.chalk', Tools.drawChalk); draw('.block', Tools.drawBlock);
 
-  const chalks = see('.chalks'), sticks = chalks.querySelector('canvas'), block = see('.block'), wood = block.querySelector('canvas');
-  let drawing = false;
-  chalks.addEventListener('rest', () => {   // the chalk draws one small Mandana beside its tip, stroke by stroke, and lies down again
+  const chalk = see('.chalk'), stick = chalk.querySelector('canvas'), block = see('.block'), wood = block.querySelector('canvas');
+  let drawing = false, lean = 4;
+  chalk.addEventListener('rest', () => {   // the chalk draws one small Mandana beside its tip, stroke by stroke, and lies down again
     if (drawing) { return; }
-    const b = chalks.getBoundingClientRect();
-    drawing = true; chalks.classList.add('used');
-    Tools.chalk(chalks, b.left + b.width * .07, b.top + b.height * .13, Math.max(118, b.width * 1.25), (x, y) => { sticks.style.translate = x + 'px ' + y + 'px'; }, () => {
-      sticks.animate([{ translate: sticks.style.translate }, { translate: '0 0' }], { duration: calm.matches ? 0 : 380, easing: 'ease-out' });
-      sticks.style.translate = ''; drawing = false;
+    const b = chalk.getBoundingClientRect();
+    drawing = true; chalk.classList.add('used');
+    Tools.chalk(chalk, b.left + b.width * .07, b.top + b.height * .205, Math.max(118, b.width * 1.25), (x, y) => { stick.style.translate = x + 'px ' + y + 'px'; }, () => {
+      stick.animate([{ translate: stick.style.translate }, { translate: '0 0' }], { duration: calm.matches ? 0 : 380, easing: 'ease-out' });
+      stick.style.translate = ''; drawing = false;
     });
   });
-  block.addEventListener('rest', e => {   // the block is pressed down, then lies beside its print
-    const b = wood.getBoundingClientRect(), room = document.documentElement.getBoundingClientRect().right - b.right;
-    block.classList.add('used');
-    Tools.print(block, b.left + b.width * .49, b.top + b.height * .485, b.width * .9);
-    wood.animate([{ scale: 1 }, { scale: .95 }, { scale: 1 }], { duration: calm.matches ? 0 : 200 });
-    setTimeout(e.detail, calm.matches ? 0 : 260, b.width * (room > b.width * 1.1 ? 1.02 : -1.02), b.height * .06);
+  // the block stays exactly where it is let go and only twitches: it leans a little to the other side and gives way for a moment. How it works: the tile stamp on our Vietnam page (custom/vietnam/stamp.js)
+  block.addEventListener('rest', () => {
+    lean = -lean; block.style.setProperty('--r', lean + 'deg'); block.classList.add('used');
+    const b = wood.getBoundingClientRect();
+    Tools.print(block, b.left + b.width * .49, b.top + b.height * .485, wood.offsetWidth * .9, lean);
+    wood.animate([{ scale: .92 }, { scale: 1 }], { duration: calm.matches ? 0 : 140, easing: 'ease-out' });
   });
 }

@@ -1,4 +1,4 @@
-// India: two tools that leave a mark. The lime chalks draw a small Mandana, the wooden block prints its paisley.
+// India: two tools that leave a mark. The lime chalk draws a small Mandana, the wooden block prints its paisley.
 // The ink goes on whatever lies on top at each spot: a paper keeps exactly its own part, and moved away it leaves a gap of its shape in what lay under it.
 // A print that stays on its paper: the tile stamp on our Vietnam page (custom/vietnam/stamp.js), after the BANNED stamp on our America page.
 const Tools = (() => {
@@ -79,7 +79,7 @@ const Tools = (() => {
     });
   }
 
-  // ---------- the chalks ----------
+  // ---------- the chalk ----------
   let motifs = [], next = 0;
   const learn = drawings => { motifs = drawings; };   // the motifs of my wall (blending.js), each a list of strokes in the order a hand draws them
 
@@ -115,35 +115,23 @@ const Tools = (() => {
     requestAnimationFrame(frame);
   }
 
-  // two sticks of lime chalk, one worn down more than the other. The tip that draws is at 7%, 13% of the picture
-  function drawChalks(canvas) {
-    const c = canvas.getContext('2d'), rnd = dice(41), s = canvas.width / 300;
-    const stick = (x, y, turn, long, wide, tone) => {
-      const [light, mid, deep] = tone, r = wide / 2;
-      c.save(); c.scale(s, s); c.translate(x, y); c.rotate(turn * rad);
-      const body = new Path2D(`M7,${-r * .62} Q14,${-r} 26,${-r} L${long - 5},${-r} Q${long + 7},${-r * .3} ${long + 2},${r * .5} Q${long - 1},${r} ${long - 8},${r} L20,${r} Q7,${r * .9} 3,${r * .42} Q-3,${-r * .1} 7,${-r * .62}Z`);
-      const round = c.createLinearGradient(0, -r, 0, r);
-      [[0, mid], [.24, light], [.55, mid], [1, deep]].forEach(([t, v]) => round.addColorStop(t, v));
-      c.fillStyle = round; c.fill(body); c.clip(body);
-      const end = c.createLinearGradient(long - 12, 0, long + 6, 0);   // the flat broken end
-      end.addColorStop(0, 'rgb(255 255 235 / 0)'); end.addColorStop(.5, 'rgb(250 250 220 / .5)'); end.addColorStop(1, 'rgb(255 255 235 / .25)');
-      c.fillStyle = end; c.fillRect(long - 12, -r, 24, wide);
-      const worn = c.createLinearGradient(0, 0, 30, 0);   // the slope that draws
-      worn.addColorStop(0, 'rgb(250 250 215 / .75)'); worn.addColorStop(1, 'rgb(250 250 215 / 0)');
-      c.fillStyle = worn; c.beginPath(); c.moveTo(-6, r); c.lineTo(34, r * .8); c.lineTo(10, -r); c.lineTo(-6, -r); c.fill();
-      list(900).forEach(() => {   // pores, scratches and dust
-        const u = rnd() * (long + 12) - 6, v = (rnd() * 2 - 1) * r, dim = rnd() < .5;
-        c.fillStyle = dim ? `rgb(70 80 10 / ${.05 + rnd() * .16})` : `rgb(255 255 230 / ${.08 + rnd() * .3})`;
-        c.fillRect(u, v, .7 + rnd() * (rnd() < .12 ? 9 : 1.6), .7 + rnd() * .7);
-      });
-      list(5).forEach(() => { const u = 30 + rnd() * (long - 50); c.fillStyle = 'rgb(75 85 15 / .28)'; c.beginPath(); c.ellipse(u, r * (.5 + rnd() * .5), 2 + rnd() * 4, 1 + rnd() * 1.6, 0, 0, 7); c.fill(); });
-      c.restore();
-    };
-    c.save(); c.scale(s, s);   // a little dust lies round them
-    list(260).forEach(() => { const a = rnd() * 7, d = rnd() ** 1.6; c.fillStyle = `rgb(150 165 60 / ${.12 + rnd() * .3})`; c.fillRect(120 + Math.cos(a) * d * 135, 78 + Math.sin(a) * d * 56, .8 + rnd() * 1.2, .8 + rnd()); });
+  // a stick of lime chalk, inked and toned like the drawn things of the other countries: flat colour, a thin uneven outline, grain, soft shade.
+  // The tip that draws is at 7%, 20.5% of the picture
+  function drawChalk(canvas) {
+    const c = canvas.getContext('2d'), rnd = dice(41), s = canvas.width / 300, long = 232, r = 20;
+    const flat = (style, x, y, w, h) => { c.fillStyle = style; c.fillRect(x, y, w, h); };
+    c.scale(s, s);
+    list(170).forEach(() => { const a = rnd() * 7, d = rnd() ** 1.6; flat(`rgb(124 137 48 / ${.12 + rnd() * .3})`, 118 + Math.cos(a) * d * 116, 62 + Math.sin(a) * d * 44, .8 + rnd() * 1.2, .8 + rnd()); });   // a little dust lies round it
+    c.translate(22, 24); c.rotate(15 * rad);
+    const body = new Path2D(`M7,${-r * .62} Q14,${-r} 26,${-r} L${long * .5},${-r - .8} L${long - 5},${-r} Q${long + 6},${-r * .3} ${long + 2},${r * .5} Q${long - 1},${r} ${long - 8},${r} L${long * .4},${r + .9} L20,${r} Q7,${r * .9} 3,${r * .42} Q-3,${-r * .1} 7,${-r * .62}Z`);
+    c.save(); c.clip(body);
+    flat('#B9C07A', -10, -30, 260, 60); flat('rgb(80 91 63 / .34)', -10, r * .3, 260, 30);   // its colour, and the side away from the light
+    flat('rgb(239 230 216 / .5)', 24, -r * .74, long - 44, 5);
+    c.fillStyle = 'rgb(239 230 216 / .55)'; c.beginPath(); c.moveTo(-8, r); c.lineTo(30, r * .9); c.lineTo(13, -r); c.lineTo(-8, -r); c.fill();   // the slope that draws
+    c.beginPath(); c.moveTo(long - 9, -r); c.quadraticCurveTo(long - 1, 0, long - 12, r); c.lineTo(long + 9, r); c.lineTo(long + 9, -r); c.fill();   // the broken end
+    list(1500).forEach(() => flat(rnd() < .5 ? `rgb(71 44 35 / ${.05 + rnd() * .17})` : `rgb(255 248 234 / ${.08 + rnd() * .26})`, rnd() * (long + 14) - 6, (rnd() * 2 - 1) * r, .8 + rnd() * 1.3, .8 + rnd() * .8));
     c.restore();
-    stick(66, 118, 5, 170, 38, ['#D3D7A0', '#A9B25C', '#6F7834']);
-    stick(22, 24, 15, 232, 40, ['#DCE0AC', '#B6BF68', '#7B8539']);
+    c.strokeStyle = '#472C23'; c.lineWidth = 1.5; c.lineJoin = 'round'; c.setLineDash([64, 1.6, 97, 2.4]); c.stroke(body);
   }
 
   // ---------- the wooden block ----------
@@ -241,13 +229,13 @@ const Tools = (() => {
     c.restore(); c.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  // one print, w wide, its middle at the screen point x,y. The ink never takes everywhere
+  // one print, w wide and as crooked as the block lies, its middle at the screen point x,y. The ink never takes everywhere
   let prints = 0;
-  function print(tool, x, y, w) {
+  function print(tool, x, y, w, lean) {
     const h = w * 712 / 450, box = Math.ceil(Math.hypot(w, h)), rnd = dice(++prints * 104729 % 99991 + 3), k = w * 2 / 450;
     const ink = colour => {
       const s = sheet(box * 2, box * 2), c = s.getContext('2d'), side = rnd() * 7;
-      c.translate(box, box); c.rotate((rnd() - .5) * 3 * rad); c.scale(k, k); c.translate(-225, -356);
+      c.translate(box, box); c.rotate((lean + (rnd() - .5) * 3) * rad); c.scale(k, k); c.translate(-225, -356);
       relief(c, colour);
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out';
       const g = c.createLinearGradient(box + Math.cos(side) * box, box + Math.sin(side) * box, box - Math.cos(side) * box, box - Math.sin(side) * box);   // pressed harder on one side
@@ -279,5 +267,5 @@ const Tools = (() => {
     list(Math.round(canvas.width * canvas.height / 26)).forEach(() => { c.fillStyle = `rgb(0 0 0 / ${.35 + rnd() * .6})`; const g = .8 + rnd() * 2.2; c.fillRect(rnd() * canvas.width, rnd() * canvas.height, g, g); });
   }
 
-  return { learn, chalk, print, drawChalks, drawBlock, postmark };
+  return { learn, chalk, print, drawChalk, drawBlock, postmark };
 })();

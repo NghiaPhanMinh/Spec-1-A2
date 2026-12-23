@@ -1232,7 +1232,7 @@ function carrier(x,base,s) {
   times(9,i=>{ const u=-.4+i*.1;line(bez(P(u*.94,-.2+abs(u)*-.06),P(u*.72,-.38),P(u*.36,-.54),P(u*.24,-.69),9),2.6);});
   [-1,1].forEach(e=>{ line([P(e*.11,-.055),P(e*.11,0),P(e*.2,0)],3);});
 }
-// single motifs for the chalks on the page (tools.js): their strokes in the order a hand draws them, with the size of each
+// single motifs for the chalk on the page (tools.js): their strokes in the order a hand draws them, with the size of each
 const motifs=()=>[()=>peacock(0,0,96,1),()=>medal(0,0,84),()=>carrier(0,0,104),()=>lotus(0,0,168),()=>paglya(0,0,118),()=>fan(0,0,150),()=>chowk(0,0,62),()=>peacock(0,0,96,-1)].map(f=>{
   reset();f();
   const all=strokes.flatMap(s=>s.p),x=min(...all.map(q=>q[0])),y=min(...all.map(q=>q[1]));
@@ -2584,7 +2584,7 @@ function wallOf(n) {
 function plan(n,still) {
   const design=deal(SCENES,n),way=deal(CLOTHS,n*3+floor(n/8)),at=deal(SPOTS,n),pic={ lines:{} },I=inks(way);   // I = the colours of the cloth
   let w,z,s,F,a,b,wall,cloth,hung;
-  return [()=>{ randomSeed(n*7919+13);noiseSeed(n);w=wallOf(n);z=Drape.hang(w,{ at,wide:min(deal(WIDE,n),(min(W,w.x1)-max(0,w.x0))*.74),long:min(w.floorY-w.top(W/2)-random(56,110),random(470,600)) });z.upright=n % 2 === 0;},()=>{ s=weaveSaree(design,z,I);},
+  return [()=>{ randomSeed(n*7919+13);noiseSeed(n);w=wallOf(n);about=[way[0],way[2],'over a '+w.kind+' wall'];z=Drape.hang(w,{ at,wide:min(deal(WIDE,n),(min(W,w.x1)-max(0,w.x0))*.74),long:min(w.floorY-w.top(W/2)-random(56,110),random(470,600)) });z.upright=n % 2 === 0;},()=>{ s=weaveSaree(design,z,I);},
     // the land, then the homes on it
     ()=>{ a=mk(W,H);const part=()=>still ? null : smaller(a),land=Place.behind(a,w,()=>{ pic.sky=part();});pic.land=part();const home=Houses.behind(a,w);Object.assign(pic.lines,{ land:land.lines,homes:home.lines });pic.shapes=home.shapes;F=sheetOf(W,H);},
     ()=>soak(a,0,0,W,H,1.8,.55,F),
@@ -2615,7 +2615,7 @@ function plan(n,still) {
 }
 
 // ---------- for the page (taj.js) ----------
-let clock=0,done=true,ready=null,notes=[],score=null;   // ready = the finished picture of a still one
+let clock=0,done=true,ready=null,notes=[],score=null,about=[];   // ready = the finished picture of a still one, about = its two main colours and where it hangs
 // all sheets back to the computer, also those of a picture that was interrupted
 function free() { made.forEach(g=>{ if (g.canvas) g.remove();});made.clear();COATS={};MIX=TOOTH=ready=null; }
 const steps=(seed,still)=>{ free();clock=0;done=false;notes=[];score=null;return plan(seed,still);};
@@ -2627,5 +2627,5 @@ function draw(c) {
   return done=Painting.draw(c,STILL ? Painting.END : clock);
 }
 const end=c=>{ clock=Painting.END;draw(c);};   // the rest at once, for somebody who leaves early
-return { steps,draw,finish:end,free,motifs:Walls.motifs,notes:()=>notes,score:()=>score,now:()=>clock };
+return { steps,draw,finish:end,free,motifs:Walls.motifs,notes:()=>notes,score:()=>score,about:()=>about,now:()=>clock };
 })();

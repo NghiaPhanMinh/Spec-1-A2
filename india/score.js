@@ -27,13 +27,13 @@ const Score = (() => {
   // ---------- playing ----------
   // A score: list = the sounds until the picture is finished, in order ({ at: second of the painting, sound, among: only these takes, rate: pitch, gain, pan, cut: longest length, soft: without its sharp edge }),
   // coda(t, n) = what comes after it: the next sounds from second t on, [] = silence
-  let ctx = null, out = null, room = null, felt = null, score = null, list = [], next = 0, zero = 0, over = false, round = 0, timer = 0, off = false;
+  let ctx = null, out = null, room = null, felt = null, score = null, list = [], next = 0, zero = 0, over = false, round = 0, timer = 0;
   // called by a click: browsers only allow sound after one
   function wake(names) {
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context) return;
     if (!ctx) {
-      ctx = new Context(); out = ctx.createGain(); out.gain.value = off ? 0 : LOUD;
+      ctx = new Context(); out = ctx.createGain(); out.gain.value = LOUD;
       const guard = ctx.createDynamicsCompressor();   // many sounds at once are never too loud
       guard.threshold.value = -12; guard.knee.value = 8; guard.ratio.value = 8; guard.attack.value = .002; guard.release.value = .15;
       out.connect(guard).connect(ctx.destination);
@@ -78,11 +78,6 @@ const Score = (() => {
     clearInterval(timer); score = null;
     if (room) { const old = room; room = null; old.gain.setTargetAtTime(0, ctx.currentTime, .12); setTimeout(() => old.disconnect(), 900); }
   }
-  const button = document.getElementById('sound');
-  button.onclick = () => {
-    off = !off; button.textContent = off ? 'Turn the sound on' : 'Turn the sound off';
-    if (out) { out.gain.setTargetAtTime(off ? 0 : LOUD, ctx.currentTime, .06); }
-  };
   const inOrder = list => list.sort((a, b) => a.at - b.at);
 
   // ---------- the Diwali sky ----------

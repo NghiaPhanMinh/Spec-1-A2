@@ -5,7 +5,7 @@ const Things = (() => {
   const Date = { now: () => 0 };   // the p5 editor breaks a loop off after 0.1 s: here its clock stands still, so nothing is cut
   const TAU = Math.PI * 2;
   const C = { cream:'#DFD2C2', straw:'#CAB277', clay:'#946C52', wood:'#74503D', brick:'#472C23', soot:'#1A0D0B',
-              red:'#823730', plum:'#734358', moss:'#505B3F', brass:'#C3AD5D', rose:'#BE847F', paper:'#F3ECDF' };
+              red:'#823730', pale:'#EFE6D8', plum:'#734358', moss:'#505B3F', brass:'#C3AD5D', rose:'#BE847F', paper:'#F3ECDF' };
   let X, seed;                                   // the context being painted, and the seeded random
   function rand(a = 0, b = 1) {
     seed = seed + 0x6D2B79F5 | 0;
@@ -77,24 +77,16 @@ const Things = (() => {
     circle(x, y, r); fill(goldFill(x, y, r));
     circle(x - r * .35, y - r * .38, r * .2); fill(al('#FFF8DC', .85));
   }
-  function ringLink(x, y, rx, ry, turn, w) {
-    oval(x, y, rx, ry, turn); line(GOLD.edge, w + 1.6);
-    oval(x, y, rx, ry, turn); line(linear(x - rx, y - ry, x + rx, y + ry, [[GOLD.light], [GOLD.mid], [GOLD.deep]]), w);
-  }
-  function stone(x, y, r, colour) {
-    circle(x, y, r * 1.45); fill(goldFill(x, y, r * 1.45));
-    circle(x, y, r); fill(radial(x - r * .3, y - r * .35, 0, r * 1.3, [[mix(colour, C.cream, .5)], [colour], [mix(colour, C.soot, .55)]], x, y));
-    circle(x - r * .32, y - r * .36, r * .24); fill(al('#FFF5E6', .9));
-  }
 
-  // ---------------------------------------------------------------- the necklace (900 x 960)
-  // a smooth curve through the points, cut into even steps
+  // ---------------------------------------------------------------- inked and toned, like the objects of the other pages
+  const INK = '#472C23';
+  // a smooth curve through the points, cut into even steps; smooth all round if it ends where it starts
   function walk(pts, step) {
-    const fine = [];
+    const fine = [], n = pts.length, round = String(pts[0]) === String(pts[n - 1]);
     for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-      for (let k = 0; k < 40; k++) {
-        const t = k / 40;
+      const p0 = pts[i - 1] || pts[round ? n - 2 : i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || (round ? pts[1] : p2);
+      for (let k = 0; k < 20; k++) {
+        const t = k / 20;
         fine.push([0, 1].map(a => .5 * (2 * p1[a] + (p2[a] - p0[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t * t + (3 * p1[a] - p0[a] - 3 * p2[a] + p3[a]) * t * t * t)));
       }
     }
@@ -112,177 +104,131 @@ const Things = (() => {
     }
     return out;
   }
-  function blackBead(x, y, r) {
-    circle(x, y, r); fill(radial(x - r * .35, y - r * .4, 0, r * 1.3, [['#6A4F45', 0], ['#2A1713', .45], ['#0B0504', 1]], x, y));
-    circle(x - r * .34, y - r * .4, r * .21); fill(al('#F1E2D0', rand(.55, .9)));
-    X.beginPath(); X.arc(x, y, r * .72, .15, 1.35); line(al(C.clay, .45), r * .14);
+  // a hand's unsteadiness: every point moved a little, slowly along the line
+  function wobble(pts, amp) {
+    const a = rand(0, TAU), b = rand(0, TAU);
+    return pts.map((p, i) => [p[0] + amp * Math.sin(i * .37 + a), p[1] + amp * Math.sin(i * .29 + b)]);
   }
-  // one strand, its beads strung along the points; gold beads come in little groups
-  function strand(pts, offset, phase) {
-    const q = walk(pts, 3), n = q.length;
+  const ring = (x, y, rx, ry = rx, turn = 0) => Array.from({ length: 40 }, (_, i) => {
+    const u = Math.cos(i / 40 * TAU) * rx, v = Math.sin(i / 40 * TAU) * ry;
+    return [x + u * Math.cos(turn) - v * Math.sin(turn), y + u * Math.sin(turn) + v * Math.cos(turn)];
+  });
+  // one soft line inside the shape q, s in from its edge: dir -1 along the lower right, 1 along the upper left
+  function soft(q, s, dir, colour, strength) {
+    X.save(); path(q); X.clip(); X.translate(s * dir, s * dir);
+    path(q);
+    [2, 1].forEach(w => line(al(colour, strength * .7), s * w));
+    X.restore();
+  }
+  // a shape: flat colour, a shade and a light, then the ink line round it
+  function inked(q, paint, ink, s, light = .45) {
+    path(q); fill(paint); fill(speck);
+    soft(q, s, -1, C.soot, .36);
+    soft(q, s, 1, C.pale, light);
+    path(q); line(INK, ink);
+  }
+  // an open line of metal or thread: ink first, its colour inside
+  function wire(pts, colour, w, ink) {
+    path(pts, true); line(INK, w + ink * 2);
+    path(pts, true); line(colour, w); line(speck, w);
+  }
+  // the tooth of rough paper: a sheet of coarse specks, filled over each colour, under its ink line
+  let speck;
+  function tooth(cell) {
+    const sheet = layer(256, 256), c = sheet.getContext('2d'), img = c.createImageData(256, 256), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const n = rand(-1, 1);
+      d.set(rgb(n < 0 ? C.soot : C.pale), i);
+      d[i + 3] = n * n * (n < 0 ? 125 : 135);
+    }
+    c.putImageData(img, 0, 0);
+    speck = X.createPattern(sheet, 'repeat');
+    speck.setTransform(X.getTransform().inverse().scale(cell));   // its specks are cell canvas pixels wide
+  }
+
+  // ---------------------------------------------------------------- the necklace (900 x 960)
+  const brassFill = (x, y, r) => linear(x - r, y - r, x + r, y + r, [[C.straw, 0], [C.brass, .4], [mix(C.brass, C.wood, .55), 1]]);
+  function bead(x, y, r, brass) {
+    const q = wobble(ring(x, y, r, r * rand(.9, 1.06), rand(0, TAU)), .5);
+    path(q); fill(brass ? C.brass : C.soot);
+    if (brass) { soft(q, r * .3, -1, C.soot, .45); }
+    path(q); line(brass ? INK : C.soot, brass ? 3.6 : 2);
+    X.beginPath(); X.arc(x, y, r * .58, 3.4, 4.6); line(al(brass ? C.pale : C.clay, .85), r * .2);   // the light on it
+  }
+  // one strand: a thread, and the beads along it, the brass ones in threes
+  function strand(pts, offset, phase, low) {
+    const q = walk(pts, 8), n = q.length;
     const side = q.map((p, i) => {
       const a = q[Math.max(0, i - 1)], b = q[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      const s = offset * (.8 + .35 * Math.sin(i / 17 + phase) + .25 * Math.sin(i / 7.3 + phase * 2));
+      const s = offset * (.9 + .25 * Math.sin(i / 7 + phase)) * Math.min(1, .15 + Math.abs(i - low * (n - 1)) / 14);
       return [p[0] - (b[1] - a[1]) / L * s, p[1] + (b[0] - a[0]) / L * s];
     });
-    path(side, true); line(al(C.soot, .75), 3);
-    const beads = walk(side.filter((p, i) => !(i % 3)).concat([side[n - 1]]), 17.4);
-    beads.forEach((p, i) => {
-      const place = (i + Math.round(phase * 5)) % 11, x = p[0] + rand(-.7, .7), y = p[1] + rand(-.7, .7);
-      if (place === 0 || place === 2) { goldBall(x, y, 8.6); }
-      else if (place === 1) { goldBall(x, y, 11.6); ringLink(x, y, 7.6, 7.6, 0, 1.2); }
-      else { blackBead(x, y, rand(8.5, 9.3)); }
+    path(side, true); line(INK, 4.5);
+    walk(side, 31).forEach((p, i) => {
+      const brass = (i + Math.round(phase * 2)) % 9 < 2;
+      bead(p[0] + rand(-1.2, 1.2), p[1] + rand(-1.2, 1.2), brass ? 15.5 : rand(14.5, 16), brass);
     });
   }
-  // one of the two small cups: a domed disc of worked gold with a flange
+  // a vati: one of the two small brass bowls, with plain engraved rings
   function vati(x, y, r) {
-    for (let i = 0; i < 30; i++) { const a = i / 30 * TAU; goldBall(x + Math.cos(a) * r, y + Math.sin(a) * r, r * .11); }
-    circle(x, y, r * .95); fill(linear(x - r, y - r, x + r, y + r, [[GOLD.light], [GOLD.mid], [GOLD.edge]]));
-    circle(x, y, r * .83); fill(linear(x - r, y - r, x + r, y + r, [[GOLD.edge], [GOLD.deep], [GOLD.light]]));   // the groove
-    circle(x, y, r * .74); fill(goldFill(x, y, r * .74));
-    for (let i = 0; i < 14; i++) {                        // punched petals round the dome
-      const a = i / 14 * TAU, px = x + Math.cos(a) * r * .5, py = y + Math.sin(a) * r * .5;
-      oval(px, py, r * .14, r * .065, a); line(al(GOLD.edge, .7), 1.7);
-      oval(px - 1.2, py - 1.4, r * .12, r * .05, a); line(al(GOLD.shine, .55), 1.2);
-    }
-    for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; circle(x + Math.cos(a) * r * .3, y + Math.sin(a) * r * .3, r * .032); fill(al(GOLD.shine, .8)); }
-    stone(x, y, r * .13, C.red);
-    X.beginPath(); X.arc(x, y, r * .62, 3.5, 4.5); line(al('#FFF8DC', .7), r * .07);
-  }
-  // a little hanging drop on its jump ring
-  function drop(x, y, len, turn) {
-    X.save(); X.translate(x, y); X.rotate(turn);
-    ringLink(0, 4, 3.6, 6, 0, 2.6);
-    goldBall(0, 14, 5.5);
-    X.beginPath(); X.moveTo(0, 17);
-    X.bezierCurveTo(3, 25, len * .36, len * .68, 0 + len * .28, len * .86);
-    X.bezierCurveTo(len * .18, len * 1.08, -len * .18, len * 1.08, -len * .28, len * .86);
-    X.bezierCurveTo(-len * .36, len * .68, -3, 25, 0, 17);
-    fill(linear(-len * .3, len * .55, len * .3, len, [[GOLD.shine], [GOLD.mid], [GOLD.edge]]));
-    line(al(GOLD.edge, .8), 1.2);
-    oval(-len * .09, len * .74, len * .05, len * .14, .3); fill(al('#FFF8DC', .8));
-    X.restore();
+    wire(walk([[x, y - r + 4], [x + (450 - x) * .06 - 9, y - r - 18], [x + (450 - x) * .2, y - r - 36], [x + (450 - x) * .14 + 9, y - r - 16], [x, y - r + 4]], 6), C.brass, 8, 4);
+    inked(wobble(ring(x, y, r), 1.3), brassFill(x, y, r), 6, 9, .3);
+    for (let i = 0; i < 16; i++) { circle(x + Math.cos(i * TAU / 16) * r * .81, y + Math.sin(i * TAU / 16) * r * .81, 4.6); fill(INK); }   // punched dots
+    inked(wobble(ring(x + 1, y + 1, r * .62), 1), brassFill(x, y, r * .62), 4.5, 8, .3);
+    inked(wobble(ring(x + 1, y + 1, r * .2), .5), C.clay, 4, 4);
   }
   function necklace(cv) {
     begin(cv, 900, 960, 1212);
-    // the two ends lie open at the top, the sides fall loosely, both meet at the pendant
-    const left = [[318, 78], [230, 62], [136, 120], [100, 232], [116, 345], [120, 455], [170, 560], [262, 638], [344, 686], [391, 716]];
-    const right = [[509, 718], [566, 698], [662, 654], [738, 576], [778, 470], [808, 360], [802, 232], [744, 128], [652, 70], [560, 96]];
-    // the hook and the ring of the clasp
-    ringLink(334, 84, 17, 15, .2, 6); ringLink(359, 92, 13, 10, .5, 5);
-    X.beginPath(); X.moveTo(546, 102); X.bezierCurveTo(520, 116, 496, 118, 494, 98); X.bezierCurveTo(494, 82, 520, 80, 522, 96);
-    line(GOLD.edge, 9); line(linear(494, 80, 546, 118, [[GOLD.shine], [GOLD.mid], [GOLD.deep]]), 6);
-    ringLink(548, 101, 11, 9, -.4, 4.5);
-    strand(left, 14, .4); strand(left, -13, 2.6);
-    strand(right, 14, 3.9); strand(right, -13, 1.3);
-
-    // the pendant, a little larger than the strands would ask for, so that it reads when small
-    X.save(); X.translate(450, 716); X.scale(1.13, 1.13); X.translate(-450, -716);
-    // a small crest where the strands meet, the two cups below it, and the drops
-    ringLink(398, 716, 11, 11, 0, 5); ringLink(501, 718, 11, 11, 0, 5);
-    X.beginPath(); X.moveTo(402, 714);
-    X.bezierCurveTo(422, 702, 432, 692, 450, 690); X.bezierCurveTo(468, 692, 478, 702, 498, 716);
-    X.bezierCurveTo(486, 742, 470, 752, 450, 756); X.bezierCurveTo(430, 752, 414, 740, 402, 714);
-    fill(linear(410, 690, 490, 756, [[GOLD.light], [GOLD.mid], [GOLD.deep]])); line(GOLD.edge, 2);
-    [[410, 716], [424, 707], [437, 697], [463, 697], [476, 708], [490, 718], [480, 734], [466, 747], [434, 746], [420, 733]].forEach(p => goldBall(p[0], p[1], 5.4));
-    stone(450, 722, 12, C.red); stone(424, 724, 6, C.moss); stone(476, 725, 6, C.moss); stone(450, 698, 4.6, C.moss);
-    // drops hang under the cups
-    [[-33, 36, .42], [-4, 45, .08], [26, 37, -.24]].forEach(d => {
-      drop(385 + d[0], 842 - Math.abs(d[0]) * .42, d[1] + 8, d[2]);
-      drop(515 - d[0], 842 - Math.abs(d[0]) * .42, d[1] + 6, -d[2] + .05);
-    });
-    drop(450, 752, 52, .03);
-    ringLink(412, 758, 6, 14, .55, 4.5); ringLink(488, 759, 6, 14, -.55, 4.5);
-    vati(385, 802, 61); vati(516, 804, 61);
-    goldBall(450, 806, 10);
-    X.restore();
-    grain(20, 9);
+    tooth(2.6);
+    // the two ends lie open at the top, the sides fall loosely, both meet at the vatis
+    const left = [[318, 78], [230, 64], [138, 122], [100, 232], [116, 345], [122, 455], [172, 560], [262, 638], [344, 690], [414, 726]];
+    const right = [[486, 728], [562, 700], [662, 652], [736, 574], [778, 470], [806, 360], [800, 232], [742, 130], [652, 72], [566, 94]];
+    strand(left, 18, .4, 1); strand(left, -18, 2.6, 1);
+    strand(right, 18, 3.9, 0); strand(right, -18, 1.3, 0);
+    // the clasp, open: a ring on one end, a hook on the other
+    wire(wobble(ring(341, 89, 21, 18, .3), .8), C.brass, 8, 4);
+    wire(walk([[550, 101], [526, 116], [500, 117], [489, 100], [498, 85], [517, 88]], 6), C.brass, 8, 4);
+    // the thread the two bowls hang on, the bowls and the red bead between them
+    wire(walk([[408, 728], [450, 744], [492, 730]], 8), C.brass, 8, 4);
+    vati(369, 838, 80); vati(531, 841, 79);
+    inked(wobble(ring(450, 746, 26, 25), .7), C.red, 5.5, 5, .25);
   }
 
   // ---------------------------------------------------------------- the pacifier (460 x 360)
   function pacifier(cv) {
     begin(cv, 460, 360, 77);
     X.translate(230, 180); X.rotate(-.38); X.scale(1.14, 1.14);
-    const rose = C.rose, lit = mix(rose, C.cream, .55), shade = mix(rose, C.brick, .45), dark = mix(rose, C.brick, .7);
+    tooth(2.3);
+    const deep = mix(C.rose, C.brick, .36), teatFill = linear(40, -40, 160, 50, [[C.cream], [C.straw], [mix(C.straw, C.clay, .5)]]);
 
-    // the ring handle, behind the shield
-    const ring = () => { X.beginPath(); X.ellipse(-112, 6, 62, 82, .08, 0, TAU); };
-    ring(); line(mix(C.cream, C.brick, .55), 33);
-    ring(); line(mix(C.cream, C.clay, .32), 27);
-    X.save(); X.translate(-3, -4); ring(); line(C.cream, 17); X.restore();
-    X.beginPath(); X.ellipse(-116, 1, 63, 83, .08, 2.6, 4.5); line(al('#FFFAF0', .85), 6);
-    X.beginPath(); X.ellipse(-112, 6, 51, 71, .08, 3.5, 5.6); line(al(C.wood, .32), 5);
-    // the knob that holds the ring
-    X.beginPath(); X.roundRect(-72, -34, 46, 70, 17); fill(linear(-70, -34, -34, 38, [[lit], [rose], [dark]]));
+    // the ring handle, behind the shield, and the piece that holds it
+    const hoop = wobble(ring(-112, 6, 62, 82, .08), 1.2);
+    path(hoop); line(INK, 34);
+    path(hoop); line(C.cream, 24); line(speck, 24);
+    X.save(); X.translate(4, 4); path(hoop); line(al(C.clay, .5), 7); X.restore();
+    X.save(); X.translate(-5, -5); path(hoop); line(al(C.pale, .9), 6); X.restore();
+    inked(wobble(walk([[-72, -30], [-50, -36], [-28, -30], [-26, 0], [-28, 32], [-50, 38], [-72, 32], [-76, 0], [-72, -30]], 7), 1), deep, 4.5, 7);
 
-    // the silicone teat, seen through: a narrow neck and a round tip
-    const teat = () => {
-      X.beginPath(); X.moveTo(26, -34);
-      X.bezierCurveTo(56, -30, 70, -17, 94, -19);
-      X.bezierCurveTo(112, -44, 134, -50, 156, -42);
-      X.bezierCurveTo(190, -30, 190, 32, 156, 43);
-      X.bezierCurveTo(134, 51, 112, 45, 94, 22);
-      X.bezierCurveTo(70, 19, 56, 33, 26, 39);
-      X.closePath();
-    };
-    teat(); fill(linear(60, -48, 130, 50, [['rgba(250,240,220,.94)', 0], ['rgba(224,196,150,.86)', .45], ['rgba(164,118,80,.95)', 1]]));
-    X.save(); teat(); X.clip();
-    teat(); line(al(C.wood, .55), 9);                                        // the thick edge of the silicone
-    oval(146, 4, 31, 30); fill(radial(138, -5, 3, 38, [[al('#FFF9EC', .85)], [al('#F6E6C8', .35)], [al(C.clay, 0)]]));
-    X.beginPath(); X.ellipse(146, 2, 33, 33, 0, .25, 1.75); line(al('#F9E7C6', .55), 6);                  // light coming through
-    X.beginPath(); X.moveTo(36, -4); X.quadraticCurveTo(100, -10, 140, -1); line(al(C.wood, .2), 13);
-    X.beginPath(); X.moveTo(36, -10); X.quadraticCurveTo(100, -16, 140, -8); line(al('#FFF8EA', .45), 5);
-    X.restore();
-    teat(); line(al(C.wood, .9), 3);
-    X.beginPath(); X.moveTo(94, -19); X.quadraticCurveTo(103, 2, 94, 22); line(al(C.wood, .3), 2.5);
-    X.beginPath(); X.moveTo(115, -34); X.bezierCurveTo(132, -42, 150, -38, 162, -28); line(al('#FFFDF6', .92), 7.5);
-    circle(170, -12, 3.6); fill(al('#FFFDF6', .9));
-    X.beginPath(); X.moveTo(58, -25); X.quadraticCurveTo(72, -15, 90, -16); line(al('#FFFDF6', .7), 4);
+    // the shield, seen at an angle: its thickness first, then the face
+    const face = wobble(walk([[-6, -128], [32, -116], [52, -80], [48, -38], [38, 0], [48, 42], [52, 82], [28, 118], [-10, 128], [-46, 100], [-58, 40], [-58, -30], [-48, -100], [-6, -128]], 8), 1.2);
+    inked(face.map(p => [p[0] - 13, p[1] + 4]), deep, 4.5, 7);
+    inked(face, C.rose, 4.5, 11);
 
-    // the shield, seen at an angle: its edge first, then the curved face
-    const shield = (dx, k = 1) => {
-      X.beginPath(); X.moveTo(dx - 6, -128 * k);
-      X.bezierCurveTo(dx + 34 * k, -130 * k, dx + 60 * k, -92 * k, dx + 52 * k, -54 * k);
-      X.bezierCurveTo(dx + 46 * k, -26 * k, dx + 38 * k, -18 * k, dx + 38 * k, 0);
-      X.bezierCurveTo(dx + 38 * k, 18 * k, dx + 46 * k, 28 * k, dx + 52 * k, 56 * k);
-      X.bezierCurveTo(dx + 60 * k, 96 * k, dx + 30 * k, 132 * k, dx - 10, 128 * k);
-      X.bezierCurveTo(dx - 56 * k, 122 * k, dx - 60 * k, 62 * k, dx - 58 * k, 0);
-      X.bezierCurveTo(dx - 58 * k, -68 * k, dx - 48 * k, -125 * k, dx - 6, -128 * k);
-      X.closePath();
-    };
-    shield(-13); fill(linear(-60, -120, 40, 120, [[shade], [dark]]));
-    shield(-7); fill(shade);
-    shield(0); fill(linear(-52, -110, 56, 112, [[lit, 0], [rose, .46], [shade, 1]]));
-    shield(0, .985); line(al(dark, .65), 2.5);
-    shield(-1.5, .9); line(al('#FFF4EC', .5), 3.5);
-    shield(2, .86); line(al(dark, .28), 3);
-    // the two air holes: through the plastic, with the thickness showing
-    [-78, 78].forEach(y => {
-      const x = y < 0 ? -2 : -5;
-      oval(x, y, 20, 23, .12); fill(dark);
-      X.save(); X.clip(); X.globalCompositeOperation = 'destination-out'; oval(x + 7, y + 6, 18, 21, .12); fill('#000'); X.restore();
-      oval(x, y, 21.5, 24.5, .12); line(al(dark, .8), 2.4);
-      X.beginPath(); X.ellipse(x + 1, y + 1, 25, 28, .12, -.2, 2); line(al('#FFF4EC', .65), 3.4);
+    // the two air holes, cut through, the thickness showing
+    [-80, 80].forEach(y => {
+      const x = y < 0 ? -3 : -6, hole = wobble(ring(x, y, 20, 23, .12), .7);
+      path(hole); fill(deep);
+      X.save(); path(hole); X.clip(); X.globalCompositeOperation = 'destination-out'; path(ring(x + 8, y + 5, 18, 21, .12)); fill('#000');
+      X.globalCompositeOperation = 'source-atop'; path(ring(x + 8, y + 5, 18, 21, .12)); line(INK, 4); X.restore();
+      path(hole); line(INK, 4.5);
     });
-    // the raised round seat of the teat
-    oval(12, 2, 32, 49); fill(linear(-18, -46, 44, 50, [[dark], [shade]]));
-    oval(8, 0, 30, 47); fill(linear(-18, -40, 36, 44, [[lit], [rose], [shade]]));
-    oval(17, 1, 18, 34); fill(linear(2, -32, 34, 34, [['#EFE1CB'], ['#CBAA85'], ['#8E6850']]));
-    oval(17, 1, 18, 34); line(al(C.brick, .45), 2);
-    X.save(); teat(); X.clip(); X.beginPath(); X.rect(17, -60, 40, 120); fill(linear(17, 0, 56, 0, [[al('#D8BF9C', 1)], [al('#D8BF9C', 0)]])); X.restore();
-    X.beginPath(); X.ellipse(8, 0, 25, 41, 0, 3.3, 4.6); line(al('#FFF8F0', .8), 4);
-    X.beginPath(); X.moveTo(-38, -88); X.quadraticCurveTo(-51, -46, -48, -6); line(al('#FFF8F0', .55), 7);
-
-    // used: thin scratches and dull spots
-    X.save(); shield(0); X.clip();
-    for (let i = 0; i < 34; i++) {
-      const x = rand(-52, 46), y = rand(-118, 118), a = rand(-.9, -.3), l = rand(5, 20);
-      X.beginPath(); X.moveTo(x, y); X.quadraticCurveTo(x + l * .5, y + l * a * .3, x + l * Math.cos(a), y + l * Math.sin(a));
-      line(al(rand() < .55 ? '#F6EBDD' : C.brick, rand(.2, .45)), rand(.8, 1.7));
-    }
-    for (let i = 0; i < 90; i++) { circle(rand(-55, 50), 60 + rand(-30, 70), rand(.6, 2.2)); fill(al(C.wood, rand(.08, .28))); }
-    X.restore();
-    grain(20, 11);
+    // the round seat of the teat, and the neck coming out of it
+    inked(wobble(ring(9, 1, 29, 46), .8), C.rose, 4, 7);
+    inked(wobble(ring(18, 2, 17, 32), .6), C.cream, 4, 6);
+    // the teat, one piece: a neck coming out of the seat and a round tip
+    inked(wobble(walk([[17, -23], [44, -23], [66, -18], [94, -19], [118, -40], [148, -46], [176, -30], [186, 0], [176, 30], [148, 45], [118, 41], [94, 22], [66, 20], [44, 25], [17, 27], [13, 2], [17, -23]], 7), .9), teatFill, 4.8, 10);
+    path(walk([[58, -19], [65, 1], [58, 21]], 6), true); line(INK, 3.6);
+    path(walk([[99, -20], [107, 1], [99, 21]], 6), true); line(al(C.wood, .7), 3);
   }
 
   // ---------------------------------------------------------------- the lantern stickers (480 x 660)

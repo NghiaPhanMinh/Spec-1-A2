@@ -5,7 +5,7 @@
 // 2. The Diwali sky (diwali.js).
 // Each has a written card on the page that opens it, like the lake on our Iceland page. It plays only while it is open.
 //
-// Code written with AI help (Claude). "New" = another picture. A click on the picture turns the postcard over (postcard.js) (?seed=7 in the URL gives the same one).
+// Code written with AI help (Claude). "Take new one" = another picture. A click on the picture turns the postcard over (postcard.js) (?seed=7 in the URL gives the same one).
 
 // CONFIG: the knobs that matter
 const CONFIG = {
@@ -33,14 +33,18 @@ const el=id=>document.getElementById(id),stage=el('stage'),asked=new URLSearchPa
 const remember=(key,change)=>{ let v=0;try { v=change(Number(localStorage.getItem(key)) || 0);localStorage.setItem(key,v);} catch (e) { v=change(Math.floor(Math.random()*5000));}return v;};
 // every saree has the next number: its scene, its colours and its place come back only after all the others
 const nextSaree=(()=>{ let n=remember('saree',last=>last || Math.floor(Math.random()*5000));return ()=>{ n++;remember('saree',()=>n);return n;};})();
-// the two arts that share the postcard. paint = the file that makes it, words = printed on the back
-const SAREE={ name:'Find her in the cloth',kind:'Saree',paint:Blending,wake:Score.wake.saree,seed:nextSaree,label:'A saree hangs over the painted wall of a village home. In its pattern women are working, in the same cloth',words:'Everyone admires the cloth.<br>Look closer: she is in it.<br>Give her the credit.' };
-const SKY={ name:'Find her under the sky',kind:'Sky',paint:Diwali,wake:Score.wake.sky,seed:()=>Date.now()%1e9,label:'A Diwali sky full of brush strokes. Below it, women in brown sweep, cook, carry water and light the lamps',words:'Everyone looks up at the sky.<br>Look down: she made this night.<br>Give her the credit.' };   // the clock as a number: no sky comes back
+// the two arts that share the postcard. paint = the file that makes it, words = printed on the back, theme and tale = beside the card (their look comes from our Vietnam page)
+const SAREE={ name:'Find her in the cloth',kind:'Saree',paint:Blending,wake:Score.wake.saree,seed:nextSaree,label:'A saree hangs over the painted wall of a village home. In its pattern women are working, in the same cloth',words:'Everyone admires the cloth.<br>Look closer: she is in it.<br>Give her the credit.',
+  theme:'The hands that made it<i>admired, and never asked about</i>',
+  tale:'First you see the Mandana on the wall, then the cloth, so rich that it stops you. You do not see her. Look closer: the women are working inside the pattern, in the same colours as the cloth. What she makes impresses everyone who passes by. She herself goes unnoticed, and almost no one asks who made it.' };
+const SKY={ name:'Find her under the sky',kind:'Sky',paint:Diwali,wake:Score.wake.sky,seed:()=>Date.now()%1e9,label:'A Diwali sky full of brush strokes. Below it, women in brown sweep, cook, carry water and light the lamps',words:'Everyone looks up at the sky.<br>Look down: she made this night.<br>Give her the credit.',
+  theme:'The work below the sky<i>every year, before anyone looks up</i>',
+  tale:'Everyone looks up at the colours and the lights. Look down: the women wear the same brown as the earth. They sweep, scrub, cook, carry the water and light the lamps, so that the festival goes smoothly. The heaviest work is theirs, and even at home it goes unnoticed. People say it is just what she has to do.' };   // seed = the clock as a number: no sky comes back
 let art=SAREE;
 const newSeed=()=>asked === null ? art.seed() : Number(asked);
 // a card is clicked: the first time a new picture is painted, after that the visitor's own picture is still there
 function openArt(a) {
-  art=a;jobs=[];Notes.clear();a.wake();el('name').textContent=a.name;el('taj').ariaLabel=a.label;stage.querySelector('.pc-cta').innerHTML=a.words;openView(stage);paper();
+  art=a;jobs=[];Notes.clear();a.wake();el('name').textContent=a.name;el('taj').ariaLabel=a.label;stage.querySelector('.pc-cta').innerHTML=a.words;stage.querySelector('.pc-story .pc-theme').innerHTML=a.theme;stage.querySelector('.pc-story .pc-tale').textContent=a.tale;openView(stage);paper();
   if (!a.kept) { Postcard.blank();prepare(newSeed());return;}
   number=a.number;title();Postcard.restore(a.mail);resting=true;drawingContext.drawImage(a.kept,0,0);Notes.tick(a.notes,Infinity);Score.tick(a.score,Infinity);
 }
@@ -68,7 +72,7 @@ function setup() {
   el('again').onclick=()=>{ if (!own.length && !Postcard.isBusy()) { washing=14;prepare(newSeed());}};
   el('take').onclick=()=>{ if (!own.length) Postcard.keep(number);};
   stage.addEventListener('close',pin);
-  Tools.learn(Blending.motifs());   // the chalks on the page draw the motifs of my wall
+  Tools.learn(Blending.motifs());   // the chalk on the page draws the motifs of my wall
 }
 // the pictures on the page, all finished and others after every reload: data-saree = a saree, data-sky = a Diwali sky (or the one with this number)
 function pictures(board) {
@@ -78,11 +82,14 @@ function pictures(board) {
   loop();
 }
 const paper=()=>{ drawingContext.fillStyle=PAPER;drawingContext.fillRect(0,0,W,H);};
-const title=()=>{ el('number').textContent=own.length ? 'Mixing the colours…' : art.kind+' no. '+number;};
+const CALLED={ clay:'clay brown',wood:'wood brown',brick:'brick brown',soot:'soot black',red:'madder red',moss:'moss green',rose:'dusty rose' };   // the others are called what they are
+const title=()=>{ el('number').innerHTML=own.length ? 'Mixing the colours…' : art.about;};
 // a new picture, in small steps (one per frame) so the page never freezes
 function prepare(seed) {
   Notes.clear();Score.stop();number=seed;Postcard.fresh(seed,art.kind);painting=resting=false;
-  own=[...art.paint.steps(seed),()=>{ painting=true;title();}];title();loop();
+  own=[...art.paint.steps(seed),()=>{
+    painting=true;const [a,b,where]=art.paint.about();
+    art.about=`In ${CALLED[a] || a} and ${CALLED[b] || b}<small>${art.kind.toLowerCase()} no. ${seed}, ${where}</small>`;title();}];title();loop();
 }
 // the next steps of a picture: as many as fit in 30 milliseconds, at least one. A step may give back smaller steps
 const step=(list,end=performance.now()+30)=>{
