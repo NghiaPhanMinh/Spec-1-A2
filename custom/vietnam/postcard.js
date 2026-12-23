@@ -415,7 +415,7 @@ function vietnamPostcard(sheet, asset) {
     notesLayer.append(tip);
     const under = boxes.filter(b => b.side === 'bottom').reduce((m, b) => Math.max(m, b.y + b.h), card.b);
     tip.style.width = Math.min(card.r - card.l, 520) + 'px';
-    Object.assign(tip.style, { left: ((card.l + card.r) / 2 - tip.offsetWidth / 2) + 'px', top: Math.min(S.height - tip.offsetHeight, under + gap * 2.6) + 'px' });
+    Object.assign(tip.style, { left: ((card.l + card.r) / 2 - tip.offsetWidth / 2) + 'px', top: Math.min(S.height - tip.offsetHeight - 4, Math.max(under + gap * 2.6, S.height - tip.offsetHeight - 14)) + 'px' });
     const ns = 'http://www.w3.org/2000/svg';
     for (const { i, side, x, y, w, h } of boxes) {
       const [tx, ty] = targets[i];

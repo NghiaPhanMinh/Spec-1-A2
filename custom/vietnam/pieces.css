@@ -165,9 +165,9 @@
 .vk > i.bar.d {translate:-.14em 0; scale:.6 1}
 .vk > i.bar.D {translate:-.18em -.02em; scale:.7 1}
 
-/* nối dõi in the red rubber stamp */
+/* nối dõi in the red rubber stamp, struck over "con trai, the son" */
 .vn-son {overflow:visible}
-.vn-ring {position:absolute; left:calc(50% - 6cqw); bottom:calc(100% + 15cqw); translate:-50% 0; width:22cqw; rotate:-12deg}
+.vn-ring {position:absolute; left:56%; top:40%; translate:-50% -50%; width:27cqw; rotate:-12deg; mix-blend-mode:multiply; opacity:.92; pointer-events:none}   /* struck over the son's name */
 .vn-ring .rubber-stamp {position:relative; width:100%}
 .vn-ring .rubber-stamp text {font-size:21px}
 .vn-ring > b {position:absolute; inset:0; display:flex; align-items:center; justify-content:center; white-space:nowrap; font-size:4.2cqw; font-weight:normal; color:#9E2F26; mix-blend-mode:multiply}
@@ -207,6 +207,7 @@
 
 /* ---------- a tile stamp beside the newspaper, worked as America's BANNED stamp (stamp.js) ---------- */
 .vn-stamp-socket {display:flex; justify-content:flex-end; margin-top:-2vh; padding-right:4%; pointer-events:none}
+@media (min-width:761px) { .vn-stamp-socket {position:absolute; left:-52%; bottom:2%; margin:0; padding:0} }   /* by the newspaper's lower corner, so it adds no height under it */
 .vn-stamp-tool {position:relative; width:clamp(84px,7.6vw,136px); aspect-ratio:1/1.15; padding:0; border:0; background:none; cursor:grab; touch-action:none; user-select:none; z-index:12;
   pointer-events:auto; filter:drop-shadow(1px 4px 4px #36221562); transition:filter .16s, rotate .2s ease-out; rotate:-6deg}
 .vn-stamp-tool.is-lifted {cursor:grabbing; filter:drop-shadow(4px 10px 7px #36221555)}
@@ -254,3 +255,9 @@ mark.gen {color:inherit; padding:.04em .16em; margin:0 -.16em; -webkit-box-decor
 .vn-studio .pc-scrub {position:absolute; margin:0; text-align:center; font:italic normal 16px/1.3 var(--type); color:#EFE6D8; opacity:.72}
 .vn-studio .pc-key .pc-scrub {position:static; list-style:none; text-align:left; margin-left:-1.3em}
 .vn-studio .pc-notes.fresh .pc-scrub {animation:pc-note .9s var(--ease) both}
+
+/* the Vietnam postcard a little bigger than the other studios', so the scrubbing is easy to see; notes and the scrub line keep to the room round it */
+@media (min-width:601px) {
+  .paint-studio.vn-studio .stage {width:min(100%, calc((86svh - 96px) * 2.05)); padding:clamp(52px,8svh,104px) 0 clamp(76px,12svh,140px)}
+  .paint-studio.vn-studio .postcard {width:80%}
+}

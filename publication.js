@@ -68,14 +68,14 @@ const documents = {
     vnPiece('postcard', {width:28, height:18.67, rest:[43,40,-3], caption:'Greetings from the front door. Scratch the card: by the door the tiles hold, by the kitchen they wear away.'}),
     vnPiece('hours', {width:30, height:20.27, rest:[40,30,2], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the newspaper to open it.'}),
     // stills of the sketch in vietnam/, around "From the door to the kitchen" (it lies over all three, and a roll of washi tape at its corner): three floors (seeds 214735, 458103, 907261), each caught part way through its wear
-    {image:'assets/vietnam/still-whole-evening-734120.jpg', caption:'The whole floor in evening light, dusty rose and antique pink: scrubbed bare and patched towards the kitchen.', width:34, height:19.12, rest:[19,30,-2], tablet:[21,31,-2,38], phone:[33,30,-3,62]},
-    {image:'assets/vietnam/still-corridor-morning-552917.jpg', caption:'A corridor through a dark room, morning light, olive and burnt terracotta: mismatched repairs at the kitchen end.', width:34, height:19.12, rest:[32,46,3], tablet:[36,47,3,38], phone:[36,50,2,62]},
+    {image:'assets/vietnam/still-whole-evening-734120.jpg', caption:'The whole floor in evening light, dusty rose and antique pink: scrubbed bare and patched towards the kitchen.', width:34, height:19.12, rest:[19,34,-2], tablet:[21,34,-2,38], phone:[33,30,-3,62]},
+    {image:'assets/vietnam/still-corridor-morning-552917.jpg', caption:'A corridor through a dark room, morning light, olive and burnt terracotta: mismatched repairs at the kitchen end.', width:34, height:19.12, rest:[64,50.5,3], tablet:[66,51,3,38], phone:[36,50,2,62]},
     {image:'assets/vietnam/still-stove-night-318406.jpg', caption:'Rings of tiles round the stove at night, burgundy and muted plum: a lamp still on where the work is.', width:34, height:19.12, rest:[72,27,2], tablet:[76,28,2,38], phone:[68,37,3,60]},
     {...papers[4], rest:[45,34,2], tablet:[49,36,2,40], phone:[48,40,2,56], washi:true, cover:'From the door to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', tools:true, keep:true, postcard:true},
     // small notes torn from a notebook, as on the Afghanistan desk
     {width:12,height:15.2, note:'the front of the house is for guests. the back is for her.', caption:'Written on the way home from the house.', rest:[89,27,4], tablet:[82,11,4,17], phone:[15,9,-4,26]},
-    {width:12,height:15.2, note:'who has time to be tired?', caption:'What the aunt said when I asked if she was tired.', rest:[13,39,-2], tablet:[11,43,-2,17], phone:[85,12,5,26]},
-    {width:12,height:15.2, note:'i never saw who filled the cup.', caption:'The tea cup, again.', rest:[48,49,-3], tablet:[53,53,-3,17], phone:[14,43,-5,26]}   // pressing it plays vietnam/
+    {width:12,height:15.2, note:'who has time to be tired?', caption:'What the aunt said when I asked if she was tired.', rest:[13,46,-2], tablet:[12,47,-2,17], phone:[85,12,5,26]},
+    {width:12,height:15.2, note:'i never saw who filled the cup.', caption:'The tea cup, again.', rest:[83,52.5,-3], tablet:[85,53,-3,17], phone:[14,43,-5,26]}   // pressing it plays vietnam/
   ],
   America:[],
   Iceland:[                                           // two lakes from custom/aurora/, saved as pictures (the living one is on the page, and the shots people take join them: custom/iceland/layout.js)
@@ -729,8 +729,7 @@ function noteSheetStyle() {               // kept here with the code that needs 
     .leaf.note-leaf.right {flex-direction:row-reverse}
     .leaf.note-leaf:not(:first-child) {margin-top:clamp(34px,6vh,70px)}
     .leaf.note-leaf .text {flex:0 1 64%}
-    .leaf.note-leaf.left {--lean:-.6deg}
-    .leaf.note-leaf.right {--lean:.7deg}
+    .leaf.note-leaf.left, .leaf.note-leaf.right {--lean:0deg}   /* the paper notes lie straight, as the other pages' sheets; only the sticky notes tilt */
     .leaf.note-leaf > .scrap {width:min(24vw,340px); margin-top:2vh}
     .spot-column {position:relative}
     .spot-column > .under-spot {position:absolute; left:-34%; top:22%; width:70%; pointer-events:auto}
@@ -746,19 +745,19 @@ function noteSheetStyle() {               // kept here with the code that needs 
     .sticky-text.rose > .tape {--tape-x:30%; --tape-turn:6deg}
     .leaf.note-leaf .text {--pad:clamp(30px,3.6vw,62px); padding-top:var(--pad)}
     .note-leaf.look-lined, .note-leaf.look-grid, .note-leaf.look-card {--lean:0deg}
-    .note-leaf.look-lined .text {rotate:-1deg; padding-left:calc(clamp(22px,3.5vw,56px) + 26px); --tone:#F6F1E6}
+    .note-leaf.look-lined .text {rotate:0deg; padding-left:calc(clamp(22px,3.5vw,56px) + 26px); --tone:#F6F1E6}
     .note-leaf.look-lined .paper i {background:
       radial-gradient(circle,rgb(60 40 30 / .28) 0 5.5px,#E9DFCF 6px 7.5px,transparent 8px) 12px 34px/22px 33.3% repeat-y,
       linear-gradient(90deg,transparent calc(clamp(22px,3.5vw,56px) + 12px),rgb(190 90 80 / .55) 0 calc(clamp(22px,3.5vw,56px) + 13.5px),transparent 0),
       repeating-linear-gradient(transparent 0 calc(1lh - 1.4px),rgb(110 140 165 / .38) 0 1lh) 0 calc(var(--pad) + .14lh)/100% 1lh,
       var(--grain) var(--tone)}
-    .note-leaf.look-grid .text {rotate:1.3deg; flex-basis:62%; --tone:#F3EEE3}
+    .note-leaf.look-grid .text {rotate:0deg; flex-basis:62%; --tone:#F3EEE3}
     .note-leaf.look-grid .paper i {background:
       repeating-linear-gradient(90deg,rgb(120 150 140 / .22) 0 1px,transparent 1px 22px),
       repeating-linear-gradient(rgb(120 150 140 / .22) 0 1px,transparent 1px 22px),
       var(--grain) var(--tone)}
     .note-leaf.look-grid .text > .tape {--tape-x:50%; --tape-turn:-2deg}
-    .note-leaf.look-card .text {rotate:.9deg; --tone:#F4EFE4}
+    .note-leaf.look-card .text {rotate:0deg; --tone:#F4EFE4}
     .note-leaf.look-card .paper i {background:
       linear-gradient(transparent calc(var(--pad) + 1.05lh),rgb(190 90 80 / .55) 0 calc(var(--pad) + 1.05lh + 1.5px),transparent 0),
       repeating-linear-gradient(transparent 0 calc(1lh - 1.2px),rgb(110 140 165 / .32) 0 1lh) 0 calc(var(--pad) + 2.05lh + .14lh)/100% 1lh,
@@ -766,7 +765,7 @@ function noteSheetStyle() {               // kept here with the code that needs 
     .note-leaf.look-card .text {padding-top:calc(var(--pad) + 1lh)}
     .note-leaf.look-card .text > .tape:first-of-type {--tape-x:12%; --tape-turn:-34deg}
     .note-leaf.look-card .text > .tape:last-of-type {--tape-x:88%; --tape-turn:30deg}
-    .note-leaf.look-kraft {--tone:#CDB08E; --lean:-1.1deg}
+    .note-leaf.look-kraft {--tone:#CDB08E; --lean:0deg}
     .note-leaf.look-kraft .paper i {background:linear-gradient(100deg,transparent 48.6%,rgb(255 245 230 / .32) 49.4%,rgb(70 45 30 / .12) 50.3%,transparent 51.2%),var(--grain) var(--tone)}
     .note-leaf.look-kraft .text {color:#2A1A14}
     @media (max-width:1279px) {   /* a smaller screen: smaller type */
