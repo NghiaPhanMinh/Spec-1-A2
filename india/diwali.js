@@ -9,7 +9,7 @@
 //    (13 patterns, sometimes two together), the kind of brush, how heavy it is. No sky comes back. The women never change, only their places do.
 // 4. What moves: a pencil sketch, the ground in wide brown strokes, then the women in two layers of watercolour.
 //    A wide wet brush paints the night, and then the strokes fill the sky while the women are still being painted.
-//    The brush is the one of the monuments (drawing.js): a bundle of hairs, wet paint that is darker and dries.
+//    The brush is in drawing.js: a bundle of hairs, wet paint that is darker and dries.
 //
 // Credits: wash, deform and densify come from my group's asset kit (Maxie's watercolour brush).
 // The four kinds of marks (soft dabs, grain, hatching, thin flowing lines) were studied from p5.brush by Alejandro Campos.
@@ -20,22 +20,13 @@ const Diwali = (() => {
   const CONFIG={
     pencil:.3,ground:.6,back:1.2,women:2.9,start:6.2,   // seconds when each part begins; back = the background of the sky, start = its first stroke
     sky:15,                                 // seconds the sky takes to fill
-    pal:{ cream:'#DFD2C2',straw:'#CAB277',clay:'#946C52',wood:'#74503D',brick:'#472C23',soot:'#1A0D0B',red:'#823730',plum:'#734358',moss:'#505B3F',brass:'#C3AD5D',rose:'#BE847F' }
   };
-  const W=1920,H=1080,PAPER='#EADFCD';
-  let GRAIN,SHEETS={},ART={},clock=0;
+  const PAPER='#EADFCD',Date={ now:()=>0 };   // the p5 editor looks at the clock in every loop and breaks off after 0.1 s: here the clock stands still, so nothing is cut
+  let GRAIN,SHEETS={},ART={},clock=0,notes=[],score=null;
 
   // small helpers
-  const P=k=>CONFIG.pal[k];
-  // the p5 editor cuts off every for loop that takes longer than 0.1 s, so the long ones are written as times(how many, what to do)
-  const times=(n,f)=>new Uint8Array(Math.max(0,Math.ceil(n))).forEach((_,i)=>f(i));
-  const pick=a=>a[floor(random(a.length))];
+  const times=(n,f)=>{ for (let i=0;i < n;i++) f(i);};
   const RGB=[0,1,2],part3=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-  const rgba=(h,a)=>'rgba('+part3(h)+','+a+')';
-  const mixc=(a,b,t)=>{ const p=part3(a),q=part3(b);return '#'+p.map((v,i)=>round(lerp(v,q[i],t)).toString(16).padStart(2,'0')).join('');};
-  const lum=h=>{ const [r,g,b]=part3(h);return (.3*r+.59*g+.11*b)/255;};
-  const path=(c,pts)=>{ c.beginPath();pts.forEach((p,i)=>i ? c.lineTo(p[0],p[1]) : c.moveTo(p[0],p[1]));c.closePath();};
-  const ease=(a,b,x)=>{ const k=min(1,max(0,(x-a)/(b-a)));return k*k*(3-2*k);};
   // a clean, see-through sheet; each has a name and is used again for the next picture
   function sheet(name) {
     if (!SHEETS[name]) { const v=document.createElement('canvas');v.width=W;v.height=H;SHEETS[name]=v.getContext('2d');SHEETS[name].name=name;}
@@ -43,26 +34,13 @@ const Diwali = (() => {
   }
 
   // ---------- brushes ----------
-  function densify(pts,seg) {
-    const o=[];
-    pts.forEach((a,i)=>{ const b=pts[(i+1)%pts.length],k=max(1,floor(dist(a[0],a[1],b[0],b[1])/seg));times(k,t=>o.push([lerp(a[0],b[0],t/k),lerp(a[1],b[1],t/k)]));});
-    return o;
-  }
-  function deform(pts,depth,v) {
-    times(depth,()=>{
-      const o=[];
-      pts.forEach((a,i)=>{ const b=pts[(i+1)%pts.length],l=dist(a[0],a[1],b[0],b[1])*v*.22;o.push(a,[(a[0]+b[0])/2+randomGaussian()*l,(a[1]+b[1])/2+randomGaussian()*l]);});
-      pts=o;
-    });
-    return pts;
-  }
   // many see-through layers; the paint is darker along the edge
   function wash(c,pts,col,al,layers,v,rim,depth=3) {
     const base=deform(densify(pts,140),depth,v);
     c.fillStyle=rgba(col,al);times(layers,()=>{ path(c,deform(base,depth,v*.8));c.fill();});
     if (rim) { c.strokeStyle=rgba(col,.22*rim);c.lineWidth=2.5;c.lineJoin='round';path(c,deform(base,2,v*.3));c.stroke();}
   }
-  // The sky is painted with the brush of the monuments (drawing.js): every mark is a real stroke, a bundle of hairs pulled over the paper.
+  // The sky is painted with the brush in drawing.js: every mark is a real stroke, a bundle of hairs pulled over the paper.
   // m = where it is (x, y), its length l, thickness th, direction ang, colour col and how much paint al
   const across2=m=>turned([[-m.l/2,0],[m.l/2,0]],m.x,m.y,m.ang);
   // a round touch of the brush: the hairs in the middle touch the paper first and leave it last
@@ -87,31 +65,24 @@ const Diwali = (() => {
   const M=Math,PEN=document.createElement('canvas').getContext('2d',{ willReadFrequently:true });
   let ROUGH;   // the grain of the paper
   const RAMP=(a,b,x)=>{ const k=x <= a ? 0 : x >= b ? 1 : (x-a)/(b-a);return k*k*(3-2*k);};
-  // smooth noise on a grid, about -.5 to .5; cells = [[cell size, weight]]
-  function field(w,h,cells) {
-    const o=new Float32Array(w*h);
-    cells.forEach(([cs,wt])=>{
-      const gw=M.ceil(w/cs)+2,gr=Float32Array.from({ length:gw*(M.ceil(h/cs)+2) },()=>random()),cx=new Int32Array(w),cw=new Float32Array(w);
-      times(w,x=>{ const u=x/cs,f=u-(u|0);cx[x]=u|0;cw[x]=f*f*(3-2*f);});
-      times(h,y=>{
-        const v=y/cs,gy=v|0,f=v-gy,sy=f*f*(3-2*f);
-        times(w,x=>{ const i=gy*gw+cx[x],s=cw[x],a=gr[i]+(gr[i+1]-gr[i])*s,b=gr[i+gw]+(gr[i+gw+1]-gr[i+gw])*s;o[y*w+x]+=(a+(b-a)*sy-.5)*wt;});
-      });
-    });
-    return o;
-  }
-  // blur: the average of a square, twice
+  // blur: the average of a square, twice. First along the rows, then down the columns, with running sums
   function blurred(m,w,h,r) {
-    let a=m;
-    times(2,()=>[[w,h,1,w],[h,w,w,1]].forEach(([n,k,dx,dy])=>{
-      const b=new Float32Array(w*h),q=1/(2*r+1);
-      times(k,j=>{
-        let s=0;const o=j*dy;
-        for (let i=-r;i <= r;i++) { s+=a[o+M.min(n-1,M.max(0,i))*dx];}
-        times(n,i=>{ b[o+i*dx]=s*q;s+=a[o+M.min(n-1,i+r+1)*dx]-a[o+M.max(0,i-r)*dx];});
-      });
-      a=b;
-    }));
+    const q=1/(2*r+1),sum=new Float64Array(w);let a=m;
+    for (let k=0;k < 2;k++) {
+      const b=new Float32Array(w*h),d=new Float32Array(w*h);
+      for (let y=0;y < h;y++) {
+        const o=y*w;let s=0;
+        for (let i=-r;i <= r;i++) s+=a[o+M.min(w-1,M.max(0,i))];
+        for (let x=0;x < w;x++) { b[o+x]=s*q;s+=a[o+(x+r+1 < w ? x+r+1 : w-1)]-a[o+(x > r ? x-r : 0)];}
+      }
+      sum.fill(0);
+      for (let i=-r;i <= r;i++) { const o=M.min(h-1,M.max(0,i))*w;for (let x=0;x < w;x++) sum[x]+=b[o+x];}
+      for (let y=0;y < h;y++) {
+        const o=y*w,next=M.min(h-1,y+r+1)*w,past=M.max(0,y-r)*w;
+        for (let x=0;x < w;x++) { d[o+x]=sum[x]*q;sum[x]+=b[next+x]-b[past+x];}
+      }
+      a=d;
+    }
     return a;
   }
   /* one wash on canvas c
@@ -124,7 +95,7 @@ const Diwali = (() => {
     if (w < 4 || h < 4) return;
     PEN.canvas.width=w;PEN.canvas.height=h;PEN.translate(-x0,-y0);PEN.fillStyle='#000';path(PEN,p);PEN.fill();
     const im=PEN.getImageData(0,0,w,h),D=im.data,m=new Float32Array(w*h);
-    m.forEach((_,i)=>{ m[i]=D[i*4+3]/255;});
+    for (let i=0;i < w*h;i++) m[i]=D[i*4+3]/255;
     const hw=M.ceil(w/4),hh=M.ceil(h/4),near=blurred(m,w,h,1),mid=blurred(m,w,h,3),far=soft ? blurred(m,w,h,run) : m;
     const fine=field(w,h,[[2,.35],[6,.25]]),lost=field(hw,hh,[[30,1],[11,.5]]),cloudy=field(hw,hh,[[40,1],[14,.7],[5,.35]]);
     const blooms=Array.from({ length:bloom },()=>{ const q=pick(p),e=random(.2,.8);return [lerp(q[0],x0+w/2,e),lerp(q[1],y0+h/2,e),random(.12,.3)*M.min(w,h)+10];});
@@ -135,28 +106,28 @@ const Diwali = (() => {
       list.forEach((q,n)=>{ const e=1/(M.pow((px-q[0])**2+(py-q[1])**2,1.3)+200);sum+=e;RGB.forEach(k=>{ sm[i*3+k]+=rgb[n][k]*e;});});
       RGB.forEach(k=>{ sm[i*3+k]=M.log(M.max(2,sm[i*3+k]/sum)/255);});
     }));
-    times(h,y=>{
+    for (let y=0,i=0;y < h;y++) {
       const v=y/g,b=v|0,gg=v-b;
-      times(w,x=>{
-        const i=y*w+x,j=i*4,q4=(y>>2)*hw+(x>>2);D[j+3]=0;
-        if (near[i] < .01 && far[i] < .03) return;
+      for (let x=0;x < w;x++,i++) {
+        const j=i*4,q4=(y>>2)*hw+(x>>2);D[j+3]=0;
+        if (near[i] < .01 && far[i] < .03) continue;
         const s=soft ? RAMP(.62-soft,.95-soft,lost[q4]+.5) : 0,al=RAMP(.3,.7,near[i]+fine[i]*.4)*(1-s)+RAMP(.12,.8,far[i]+fine[i]*.15)*s;
-        if (al < .012) return;
+        if (al < .012) continue;
         const e=M.max(0,1-mid[i])*2;let k=d*(.86+cloudy[q4]*.8*flow+(ROUGH[(y+y0&255)*256+(x+x0&255)]-.5)*.3)+rim*(1-s)*(e*e*.5+(near[i] < .8 ? .25 : 0));
-        blooms.forEach(([bx,by,br])=>{ const q=M.hypot(x+x0-bx,y+y0-by)/br+cloudy[q4]*.5+fine[i]*.1;if (q < 1.2) k=k*(.74+.26*RAMP(.6,1.02,q))+d*.12*M.exp(-(((q-1)*13)**2));});
+        for (const [bx,by,br] of blooms) { const q=M.hypot(x+x0-bx,y+y0-by)/br+cloudy[q4]*.5+fine[i]*.1;if (q < 1.2) k=k*(.74+.26*RAMP(.6,1.02,q))+d*.12*M.exp(-(((q-1)*13)**2));}
         k=M.max(.03,k);
         const u=x/g,a=u|0,f=u-a,z=(b*sw+a)*3;
-        RGB.forEach(n=>{ D[j+n]=255*M.exp(((sm[z+n]*(1-f)+sm[z+3+n]*f)*(1-gg)+(sm[z+sw*3+n]*(1-f)+sm[z+sw*3+3+n]*f)*gg)*k);});
+        for (let n=0;n < 3;n++) D[j+n]=255*M.exp(((sm[z+n]*(1-f)+sm[z+3+n]*f)*(1-gg)+(sm[z+sw*3+n]*(1-f)+sm[z+sw*3+3+n]*f)*gg)*k);
         D[j+3]=255*al;
-      });
-    });
+      }
+    }
     PEN.putImageData(im,0,0);c.save();c.globalCompositeOperation='multiply';c.drawImage(PEN.canvas,x0,y0);c.restore();
   }
 
   // a drawn line that appears from its start to its end. Every line: { pts, t0, dur, w, col, al }
   function drawLines(c,list,t) {
     list.forEach(l=>{
-      const n=l.pts.length-1,to=M.min(n,M.floor(n*ease(0,l.dur,t-l.t0)));l.i=l.i || 0;
+      const n=l.pts.length-1,to=M.min(n,M.floor(n*soft(0,l.dur,t-l.t0)));l.i=l.i || 0;
       if (to <= l.i) return;
       c.strokeStyle=c.fillStyle=l.col;c.lineCap=l.al < .6 ? 'butt' : 'round';
       for (;l.i < to;l.i++) {
@@ -461,6 +432,7 @@ const Diwali = (() => {
     // lights a row of clay lamps
     lamps() {
       const { saree,skin,blouse }=AT;
+      ART.flames=Array.from({ length:5 },(_,i)=>spot([141+i*32,-21]));
       times(5,i=>{ const x=128+i*32;shape([[x-13,-11],[x-2,-8],[x+9,-9],[x+17,-13],[x+9,2],[x-7,2]],P('wood'));thin([[x+13,-13],[x+11,-20],[x+13,-29]],4.2,.95,P('straw'),0);thin([[x+13,-14],[x+12,-19],[x+13,-24]],2,1,P('cream'),0);});
       shape([[28,-126],[45,-118],[60,-84],[63,-58],[50,-56],[42,-84]],skin);
       shape([[-38,-104],[-22,-118],[-18,-76],[-34,-40],[-54,-10],[-80,3],[-94,-2],[-68,-28],[-50,-62]],saree);border([[-92,-3],[-82,-11],[-74,-18]],6);
@@ -516,6 +488,8 @@ const Diwali = (() => {
       shape([[54,-62],[73,-67],[86,-36],[96,-16],[84,-8],[68,-32]],skin);bangles([77,-26],[88,-34],3,3,6);shape([[92,-8],[126,-8],[134,3],[90,4]],P('clay'));hand(92,-12,.35);
     }
   };
+  // the middle of every woman's saree (for the notes)
+  const MIDDLE={ sweep:[0,-130],rangoli:[10,-120],sweets:[0,-90],lamps:[0,-100],water:[0,-130],garland:[0,-160],scrub:[-40,-70] };
   // who is where: every woman gets her own piece of the ground, some stand further away
   function placeWomen() {
     const who=shuffle(Object.keys(WORK)),n=who.length,wd=W/n;
@@ -529,7 +503,7 @@ const Diwali = (() => {
     // her shadow on the ground
     const sh=round2(20,4,104,9,14).map(spot);water(ART.L2,{ pts:sh,cols:P('brick'),d:.8,soft:.6,run:12,rim:.1 });
     ART.foldStrokes.push(Object.assign(stroke(sh,14,true),{ t0:AT.T,t1:AT.T+.6 }));
-    WORK[k]();ART.last=max(ART.last || 0,max(AT.E,AT.T+.6)+1.2);
+    WORK[k]();ART.seen[i]={ k,s,from:CONFIG.women+i*1.15,at:spot(MIDDLE[k]),done:max(AT.E,AT.T+.6)+.6 };ART.last=max(ART.last || 0,max(AT.E,AT.T+.6)+1.2);
   }
   // the ground: only browns, darker towards us
   function planGround() {
@@ -538,7 +512,7 @@ const Diwali = (() => {
     [[SKY+34,'clay',.07],[800,'wood',.08],[890,'brick',.07],[985,'brick',.08]].forEach(([y,k,al])=>wash(c,torn(-60,y,W+60,H+60,14),P(k),al,7,.7,1));
     atOnce(c,Array.from({ length:26 },()=>{ const y=random(SKY+40,H),l=random(160,460);return paintMark({ k:'brush',x:random(W),y,l,th:random(14,58),ang:random(-.04,.04),col:mixc(a,P(pick(['wood','brick','clay','straw'])),random(.15,.5)),al:.6 })[0];}));
     c.globalCompositeOperation='source-over';
-    // stains in the paper and darker corners, over the sky and the ground, as on the monuments
+    // stains in the paper and darker corners, over the sky and the ground
     const v=ART.V,g=v.createRadialGradient(W/2,470,380,W/2,520,1250);mottle(v,.16,.5,.035);
     g.addColorStop(0,'rgba(26,13,11,0)');g.addColorStop(1,'rgba(26,13,11,.34)');v.fillStyle=g;v.fillRect(0,0,W,H);
     coat('d-ground',{ canvas:c.canvas },SKY-40,H,schedule(across(18,SKY+20,H,115),CONFIG.ground,2.8,3),CONFIG.ground+4.4);
@@ -554,11 +528,12 @@ const Diwali = (() => {
       ()=>{
         TOOTH=TOOTH || grain(.8);randomSeed(seed);noiseSeed(seed);times(5,()=>random());
         if (!GRAIN) { GRAIN=sheet('grain');paperGrain();}
-        ART={ pencil:[],top:[],loose:[],paint:[],foldStrokes:[],PC:sheet('pencil'),TC:sheet('top'),SC:sheet('sky'),N:sheet('night'),G:sheet('ground'),V:sheet('stains'),L1:sheet('women'),L2:sheet('folds') };
+        notes=[];score=null;
+        ART={ seen:[],pencil:[],top:[],loose:[],paint:[],foldStrokes:[],PC:sheet('pencil'),TC:sheet('top'),SC:sheet('sky'),N:sheet('night'),G:sheet('ground'),V:sheet('stains'),L1:sheet('women'),L2:sheet('folds') };
       },
       ()=>Object.assign(ART,planSky()),planNight,planStrokes,planGround,
       ()=>{ ART.who=placeWomen();},...Object.keys(WORK).map((_,i)=>()=>paintWoman(ART.who[i],i)),
-      startWomen,()=>{ clock=still ? 99 : 0;}
+      startWomen,()=>{ clock=still ? 99 : 0;if (!finished) { notes=Notes.sky(ART,CONFIG.start,CONFIG.sky);score=Score.sky(ART,CONFIG.start,CONFIG.sky,max(ART.end,ART.last+2.2));}}
     ];
   }
   // the three coats of the women: loose colour, detail, folds
@@ -567,13 +542,13 @@ const Diwali = (() => {
     coat('d-loose',null,300,H,ART.loose,end);coat('d-women',{ canvas:ART.L1.canvas },300,H,ART.paint,end);coat('d-folds',{ canvas:ART.L2.canvas },300,H,ART.foldStrokes,end);
   }
   // give the memory back when the picture is finished: only the paper grain stays
-  function release() {
+  function relsoft() {
     Object.keys(COATS).filter(k=>k.startsWith('d-')).forEach(k=>{ [COATS[k].mask,COATS[k].wet].forEach(c=>{ c.canvas.width=0;});delete COATS[k];});
     Object.keys(SHEETS).forEach(k=>{ if (k !== 'grain') { SHEETS[k].canvas.width=0;delete SHEETS[k];}});
     PEN.canvas.width=0;ART={ done:true };
   }
 
-  // the night behind the strokes: soft watercolour in the colours of this sky, uncovered in wide wet strokes like the sky of the monuments.
+  // the night behind the strokes: soft watercolour in the colours of this sky, uncovered in wide wet strokes.
   // It is a lot of work, so it gives back smaller steps
   function planNight() {
     const c=ART.N,b=ART.base,gr=c.createLinearGradient(0,0,0,SKY);
@@ -598,7 +573,7 @@ const Diwali = (() => {
     uncover(c,COATS['d-night'],t);
     ART.coats.forEach(o=>{ if (o.dry || t < o.end) return;o.dry=true;work(o,t);if (!o.crept) { times(6,()=>seep(o));}ART.SC.drawImage(o.mask.canvas,0,0,W,H);});
     c.drawImage(ART.SC.canvas,0,0);ART.coats.forEach(o=>{ if (!o.dry) uncover(c,o,t);});
-    uncover(c,COATS['d-ground'],t);c.globalAlpha=ease(1,5,t);c.drawImage(ART.V.canvas,0,0);c.globalAlpha=1;
+    uncover(c,COATS['d-ground'],t);c.globalAlpha=soft(1,5,t);c.drawImage(ART.V.canvas,0,0);c.globalAlpha=1;
     // the pencil sketch, then the women: first layer, folds, thin lines
     drawLines(ART.PC,ART.pencil,t);c.globalCompositeOperation='multiply';c.drawImage(ART.PC.canvas,0,0);c.globalCompositeOperation='source-over';
     if (ends(ART.last,2)) { c.drawImage(ART.L1.canvas,0,0);c.globalCompositeOperation='multiply';c.drawImage(ART.L2.canvas,0,0);c.globalCompositeOperation='source-over';}
@@ -609,7 +584,7 @@ const Diwali = (() => {
     drawLines(ART.TC,ART.top,t);c.drawImage(ART.TC.canvas,0,0);
     c.globalCompositeOperation='multiply';c.drawImage(GRAIN.canvas,0,0);c.globalCompositeOperation='source-over';
     ART.done=t > ART.end && ends(ART.last,2.2);
-    if (ART.done) { release();}
+    if (ART.done) { relsoft();}
     return ART.done;
   }
   // the grain of the paper, light from one side
@@ -623,5 +598,5 @@ const Diwali = (() => {
 
   // the rest of the picture at once, for somebody who leaves early
   const finish=c=>{ clock=99;draw(c);};
-  return { steps,draw,finish };
+  return { steps,draw,finish,notes:()=>notes,score:()=>score,now:()=>clock };
 })();

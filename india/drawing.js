@@ -1,12 +1,10 @@
 // noprotect
-// India, part 5: how the pictures are painted. The brush below paints both arts; the plan further down is the one of the monuments
-// 1 a pencil sketch, 2 the land in wide wet strokes, 3 the monument in loose washes of colour, 4 the patterns of the saree with a smaller brush.
-// The finished picture is ready before the first stroke; the brush only uncovers it. Every stroke is a bundle of hairs, so its edges are rough.
+// India, part 5: the brush that paints the Diwali sky (diwali.js).
+// A layer is ready before its first stroke; the brush only uncovers it. Every stroke is a bundle of hairs, so its edges are rough.
 // Wet paint is darker, creeps a little into the paper, and dries.
 
-const END=21;
-let COATS={},LINES=[],SKETCH,OUT,TOOTH,MIX;
-const mixing=()=>{ MIX=MIX || mk(W,H);return dc(MIX);};   // one sheet to mix on, for both arts
+let COATS={},TOOTH,MIX;
+const mixing=()=>{ MIX=MIX || mk(W,H);return dc(MIX);};   // one sheet to mix on
 
 // ---------- one stroke of the brush ----------
 // a line with its running length: i = the point it has reached, d = how much is drawn
@@ -100,53 +98,12 @@ function scribble(poly,deg,gap,loose,down) {
   if (rows.length > 1 && low(rows[0]) > low(rows[rows.length-1]) === down) rows.reverse();
   return rows.flatMap(([y,x0,x1],i)=>(i % 2 ? [x1,x0] : [x0,x1]).map(x=>[x*co-y*si,x*si+y*co+random(-.1,.1)*gap]));
 }
-const box=p=>{ const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x=M.min(...xs),y=M.min(...ys),w=M.max(...xs)-x,h=M.max(...ys)-y;return { p,x,y,w,h,thin:min(w,h),cx:x+w/2,cy:y+h/2 };};
-// the hand goes on with the piece next to it
-function nextTo(list) {
-  const rest=list.slice(),out=[];let x=CX,y=100;
-  list.forEach(()=>{ const far=s=>dist(s.cx,s.cy,x,y),s=rest.reduce((a,b)=>far(b) < far(a) ? b : a);rest.splice(rest.indexOf(s),1);out.push(s);x=s.cx;y=s.cy;});
-  return out;
-}
-// the strokes that fill the pieces of the monument, along their folds
-const fill=(list,size,loose=.2)=>nextTo(list).map(s=>{ const w=size(s);return brush(s.thin < w*1.3 ? middle(s) : scribble(s.p,s.w > s.h*1.5 ? random(-4,4) : 90+random(-9,9),w*.6,w*loose,true),w);});
-const middle=s=>s.w > s.h ? [[s.x-4,s.cy],[s.x+s.w+4,s.cy+random(-2,2)]] : [[s.cx,s.y-4],[s.cx+random(-2,2),s.y+s.h+4]];
+const listOf=(n,f)=>Array.from({ length:n },(_,i)=>f(i));
 // wide loose strokes from side to side: n of them, more or less from the top y0 down to y1
 const across=(n,y0,y1,size)=>listOf(n,i=>{
   const y=lerp(y0,y1,constrain((i+random(-1.6,1.6))/(n-1),0,1)),l=random(420,1150),x=[-.05,.55,.22,.85][i % 4]*W+random(-160,160),k=random(-.07,.07),o=[x-l/2,x+l/2].map(v=>[v,y+(v-x)*k]);
   return brush(random() < .5 ? o.reverse() : o,size*random(.6,1.25));
 });
-const blot=(x,y,rx,ry,size)=>brush(scribble(Array.from({ length:8 },(_,i)=>[x+rx*cos(i*.785),y+ry*sin(i*.785)]),random(-50,50),size*.6,size*.4,random() < .5),size);
-
-// ---------- the plan of the whole picture ----------
-function startPainting() {
-  const c=dc(L.back),k=mixing(),f=dc(L.fields),put=(d,op,g)=>{ d.globalCompositeOperation=op;d.drawImage(g.canvas,0,0);d.globalCompositeOperation='source-over';};c.fillStyle=PAPER;c.fillRect(0,0,W,H);TOOTH=grain(.8);
-  // the sky ends behind the fields: below them the paper is still white, so the fields bring their own ground
-  k.clearRect(0,0,W,H);times(5,()=>put(k,'source-over',L.fields));put(k,'source-in',L.sky);put(f,'destination-over',MIX);put(dc(L.sky),'destination-out',L.fields);
-  if (!SKETCH) { SKETCH=mk(W,H);OUT=[mk(W,H),mk(W,H)];}
-  SKETCH.clear();
-  coat('sky',L.sky,0,900,schedule(across(34,20,810,165),1.4,5.2,4),7.6);
-  coat('hills',L.hills,470,910,schedule(across(12,600,810,95),5,2.4,2),8.4);
-  coat('trees',L.trees,440,910,schedule([30,470,1450,1890,190,345,1575,1730].flatMap(x=>listOf(4,()=>blot(x+random(-60,60),random(680,820),random(50,90),random(40,70),46))),5.8,3,3),9.8);
-  coat('fields',L.fields,760,H,schedule(across(18,835,1080,100),6.4,3,3),10.6);
-  coat('plants',L.ground,500,H,schedule(listOf(12,i=>{ const s=floor(i/2)/5,y=876+196*pow(s,1.2),x=CX+(i % 2*2-1)*(262+(y-840)*1.12),[w,h]={ cypress:[16+26*s,90+195*s],palm:[70+80*s,190+300*s],bush:[40+60*s,60+70*s] }[MON.plants];return brush(scribble([[x-w,y+6],[x+w,y+6],[x+w,y-h],[x-w,y-h]],random(-8,8),24+16*s,8,false),34+22*s);}),9,3.2,2),13.5);
-}
-const listOf=(n,f)=>Array.from({ length:n },(_,i)=>f(i));
-function startMonument() {
-  const v=document.createElement('canvas'),x=v.getContext('2d'),n=12;v.width=W/n;v.height=H/n;
-  x.imageSmoothingQuality='high';x.drawImage(L.bld.canvas,0,0,v.width,v.height);
-  // the first coat: one colour for every piece, mixed from its cloth. The dark doors and windows come last
-  const tone=s=>{
-    const d=x.getImageData(s.x/n|0,s.y/n|0,ceil(s.w/n),ceil(s.h/n)).data,q=[0,0,0,0];
-    times(d.length/4,i=>{ const [r,g,b,a]=d.slice(i*4,i*4+4),v=a*pow((r+g+b)/300,4);[r,g,b,1].forEach((c,k)=>{ q[k]+=c*v;});});   // light threads count more than dark ones
-    return 'rgb('+q.slice(0,3).map(c=>round(c/(q[3] || 1)*random(.94,1.06)))+')';
-  };
-  const all=SHAPES.map(box),big=all.filter(s=>s.thin > 34 && s.w*s.h > 3000),inside=(a,b)=>a !== b && b.w*b.h > a.w*a.h && a.x > b.x-8 && a.y > b.y-8 && a.x+a.w < b.x+b.w+8 && a.y+a.h < b.y+b.h+8;
-  const first=big.filter(a=>!big.some(b=>inside(a,b))),then=big.filter(a=>!first.includes(a)),flat=list=>nextTo(list).map(s=>Object.assign(fill([s],q=>constrain(q.thin*.4,22,50),.02)[0],{ col:tone(s) }));
-  coat('wash',null,60,900,schedule([...flat(first),...flat(then)],7.2,6,2),21);
-  coat('cloth',L.bld,60,900,schedule(fill(all.filter(s=>s.thin > 7 && s.w*s.h > 500),s=>constrain(s.thin*.42,11,30)),10.6,8.2,4),20.5,.7);
-  const ys=listOf(15,i=>768+i*24),wide=y=>(72+(CONFIG.palluW-72)*pow(max(0,(y-780)/300),1.25))/2+14;
-  coat('path',L.pallu,740,H,schedule([brush(scribble([...ys.map(y=>[leave(y)-wide(y),y]),...ys.map(y=>[leave(y)+wide(y),y]).reverse()],5,27,10,true),44)],14.5,4.6,1),20.5,1);
-}
 // rough paper: little holes, so a stroke looks dry until the water has filled them
 function grain(cover) {
   const g=document.createElement('canvas'),c=g.getContext('2d'),o=[0,-256];g.width=g.height=256;
@@ -154,43 +111,3 @@ function grain(cover) {
   return c.createPattern(g,'repeat');
 }
 
-// ---------- the pencil sketch: the edges of every piece of cloth ----------
-function startSketch() {
-  const out=[],add=p=>{ const a=p[0],b=p[p.length-1],near=(u,v)=>dist(u[0],u[1],v[0],v[1]) < 9;if (track(p).len > 16 && !out.some(q=>near(q[0],a) && near(q[q.length-1],b))) out.push(p);};
-  SHAPES.map(box).filter(s=>max(s.w,s.h) > 22).forEach(s=>{
-    if (s.thin < 22) { add(middle(s));return;}
-    const n=s.p.length,turn=(a,b,c)=>{ const u=atan2(b[1]-a[1],b[0]-a[0]),v=atan2(c[1]-b[1],c[0]-b[0]);return abs(atan2(sin(v-u),cos(v-u)));};
-    const cut=s.p.map((b,i)=>i).filter(i=>turn(s.p[(i+n-1) % n],s.p[i],s.p[(i+1) % n]) > .6);   // the corners: the pencil is lifted there
-    if (!cut.length) { add(s.p.concat([s.p[0]]));return;}
-    cut.forEach((i,k)=>{ const e=cut[(k+1) % cut.length],m=(e-i+n) % n || n;add(listOf(m+1,j=>s.p[(i+j) % n]));});
-  });
-  const lines=out.map(p=>{   // straight lines run a little past their corners
-    const a=p[0],b=p[p.length-1],l=dist(a[0],a[1],b[0],b[1]) || 1,k=random(3,11)/l,j=random(3,11)/l,o=[[a[0]-(b[0]-a[0])*k,a[1]-(b[1]-a[1])*k],...p.slice(1,-1),[b[0]+(b[0]-a[0])*j,b[1]+(b[1]-a[1])*j]];
-    return Object.assign(track(swing(o,5,.35)),{ w:random(1.2,2.1),id:random(99) });
-  }).sort((a,b)=>b.len-a.len);
-  LINES=schedule(lines,.3,5.4,4);
-}
-function sketch(t) {
-  const c=dc(SKETCH);c.strokeStyle=P('soot');c.lineCap='round';
-  alive(LINES,t).forEach(s=>grow(s,t,(p,q,d)=>{ const v=noise(s.id,d*.03);c.globalAlpha=min(.8,.15+v);c.lineWidth=s.w*(.5+v);c.beginPath();c.moveTo(...p);c.lineTo(...q);c.stroke();}));   // the hand presses harder here and softer there
-  c.globalAlpha=1;
-}
-const DRAWING=[startPainting,startMonument,startSketch];   // one job each, see taj.js
-
-// ---------- one moment ----------
-function paintLand(c,t) {
-  c.drawImage(L.back.canvas,0,0);
-  ['sky','hills','trees','fields'].forEach(k=>{
-    const o=COATS[k];
-    if (!o.dry && t >= o.end) { o.dry=true;[dc(L.back),c].forEach(k=>uncover(k,o,t));}   // dry: it stays on the paper
-    else if (!o.dry) uncover(c,o,t);
-  });
-}
-// the monument and the path at t seconds: wash, pencil, then the cloth
-function paintMonument(t) {
-  const [a,b]=OUT.map(g=>{ g.clear();return dc(g);}),fade=(v,f)=>{ a.globalAlpha=v;if (v) { f();}a.globalAlpha=1;};
-  sketch(t);
-  fade(1-soft(17,20,t),()=>uncover(a,COATS.wash,t));fade(1-soft(14,19.5,t),()=>a.drawImage(SKETCH.canvas,0,0));
-  uncover(a,COATS.cloth,t);uncover(b,COATS.path,t);
-  return OUT.map(g=>g.canvas);
-}

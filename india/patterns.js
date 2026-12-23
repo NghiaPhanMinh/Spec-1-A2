@@ -3,8 +3,6 @@
 // Only these: paisley, buti, ikat, patola, bandhani, leheriya, ajrakh, sanganeri, kalamkari, temple, brocade
 
 let X,K;   // drawing context and colours of the swatch being drawn
-// eight colourways: 3 or 4 accents each
-const WAYS='rose moss brass,plum straw rose,moss clay straw,red straw moss,brass moss red,clay rose moss straw,moss plum brass,red rose straw'.split(',').map(w=>w.split(' '));
 const lum=h=>(.3*parseInt(h.slice(1,3),16)+.59*parseInt(h.slice(3,5),16)+.11*parseInt(h.slice(5,7),16))/255;
 function mixc(a,b,t) { return '#'+[1,3,5].map(i=>round(lerp(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),t)).toString(16).padStart(2,'0')).join(''); }
 const FL=(col,al)=>{ X.globalAlpha=al ?? random(.72,.95);X.fillStyle=col;X.fill();X.globalAlpha=1;};
@@ -157,7 +155,7 @@ function swatch(kind,g,a,b,T,U) {
   return o;
 }
 // woven gold border: lines, temple triangles, dots (repeats every 16 px)
-function zari(vert,gz) {
+function zari(gz) {
   const g=mk(480,480),c=dc(g);
   c.fillStyle=gz;c.fillRect(0,0,480,480);
   times(30,k=>{
@@ -165,22 +163,5 @@ function zari(vert,gz) {
     times(48,i=>{ c.beginPath();c.moveTo(i*10+1.5,y+9);c.lineTo(i*10+8.5,y+9);c.lineTo(i*10+5,y+3.5);c.fill();c.fillRect(i*10+4.4,y+11,1.4,1.4);});
   });
   weave(c,480);
-  if (!vert) return g;
-  const g2=mk(480,480);dc(g2).setTransform(0,1,1,0,0,0);dc(g2).drawImage(g.canvas,0,0);g.remove();
-  return g2;
-}
-function makePatterns() {
-  const cw=pick(WAYS),ac=shuffle(cw),cr=P('cream'),bk=P('brick'),T=mk(480,480),U=mk(1440,1440),nm=shuffle(NAMES);
-  const gr=ac.slice(0,3).map(n=>{ let h=mixc(cr,P(n),random(.62,.92));times(6,()=>{ if (lum(h) < .5) h=mixc(h,cr,.13);});return [n,h];});
-  const G=shuffle([['',cr],...gr]);
-  const ink=(n,gc)=>{ let h=mixc(P(n),cr,random(.02,.2));return lum(gc)-lum(h) < .26 ? mixc(h,bk,.5) : h;};
-  PALE=nm.slice(0,8).map((k,i)=>{ const gc=G[i % 4],o=shuffle(cw.filter(n=>n !== gc[0])),a=k === 'brocade' ? mixc(P('brass'),bk,.5) : ink(o[0],gc[1]);
-    return swatch(k,gc[1],a,ink(o[1] || o[0],gc[1]),T,U);});
-  const deep=cw.filter(n=>['plum','moss','red','clay'].includes(n));
-  RICH=shuffle(NAMES).slice(0,7).map(k=>{ const dg=mixc(P(pick([...deep,'brick','wood'])),bk,random(.22,.45)),s=shuffle(['brass','straw','cream','rose']);
-    return swatch(k,dg,mixc(P(s[0]),cr,random(.1)),mixc(P(s[1]),cr,random(.1)),T,U);});
-  T.remove();U.remove();
-  const hem=mixc(P(pick(deep.concat('brick'))),bk,.3);
-  ZH=zari(false,hem);ZV=zari(true,hem);
-  LOOK={ hem,thread:P('straw'),end:pick(RICH) };
+  return g;
 }

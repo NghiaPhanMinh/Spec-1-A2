@@ -32,7 +32,6 @@ document.querySelectorAll('.leaf').forEach((leaf, n) => {
   words.className = 'text';
   words.append(...leaf.children);
   leaf.append(words);
-  if (leaf.matches('.sticky')) { add(words, 'tape'); return; }   // the coloured ones are taped on
   const paper = document.createElement('span');
   paper.className = 'paper';
   words.prepend(paper);
@@ -56,16 +55,31 @@ function tornEdge(el, depth, seed) {
   })).observe(el);
 }
 
-// ---------- papers that open: the clipping, the wedding card, the RG Kar file and the equality slip ----------
+// ---------- highlighter: every <mark> in index.html gets one stroke of ink, after genInk on our group's Vietnam page ----------
+const inks = { plum: '188 108 152', yellow: '242 196 64', orange: '238 154 88', teal: '112 186 174' };
+document.querySelectorAll('.leaf mark').forEach((mark, n) => { mark.style.backgroundImage = genInk(inks[mark.className], n * 97 + 3); });
+// a band with wavering edges and ragged ends, and a lighter second pass. The same seed always gives the same stroke
+function genInk(ink, seed) {
+  const r = () => wobble(seed++), n = 9;
+  const edge = y => Array.from({ length: n + 1 }, (_, i) => [i * 200 / n, y + (r() - .5) * 4]);
+  const top = edge(6 + r() * 3), bottom = edge(33 - r() * 3).reverse();
+  const end = x => [x, (top[0][1] + bottom[0][1]) / 2 + (r() - .5) * 6];
+  const d = [end(r() * 3), ...top, end(200 - r() * 3), ...bottom].map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L');
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 38' preserveAspectRatio='none'><path d='M${d}Z' fill='rgb(${ink} / .53)'/>`
+    + `<path d='M${8 + r() * 40} ${12 + r() * 14}h${60 + r() * 90}' stroke='rgb(${ink} / .26)' stroke-width='${6 + r() * 5}' stroke-linecap='round'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+// ---------- papers that open: the clipping, the wedding card, the file and the equality slip ----------
 document.querySelectorAll('.cols').forEach(cols => Array.from({ length: cols.closest('.front') ? 12 : 6 }, (_, i) => { add(cols, '').style.width = 70 + wobble(i + 3) * 30 + '%'; }));   // grey lines instead of an article
-document.querySelector('.tally').innerHTML = Array.from({ length: 81 }, (_, i) => {   // 81 marks in groups of five, every fifth one lies across
+document.querySelector('.tally').innerHTML = Array.from({ length: 100 }, (_, i) => {   // 100 marks in groups of five, every fifth one lies across
   const group = Math.floor(i / 5), n = i % 5, left = group % 5 * 11.6, top = Math.floor(group / 5) * 13.4, w = k => (wobble(i * 3 + k) - .5) * 1.1;
   const [x, y, x2, y2] = n < 4 ? [left + n * 2 + w(0), top + w(1), left + n * 2 + w(2), top + 9.5 + w(1)] : [left - 1.4, top + 7.4 + w(0), left + 7.6, top + 2 + w(1)];
   return `<path pathLength="1" style="--i:${i}" d="M${x} ${y}L${x2} ${y2}"/>`;
 }).join('');
-document.querySelector('.tally').addEventListener('transitionstart', e => {   // the pencil is heard once for every group of five, while it is drawn (custom/sounds.js, recorded by our group)
+document.querySelector('.tally').addEventListener('transitionstart', e => {   // the pencil is heard once for every ten marks, while they are drawn (custom/sounds.js, recorded by our group)
   const mark = +e.target.style.getPropertyValue('--i');
-  if (mark % 5 === 0 && mark < 80 && typeof paperSounds !== 'undefined') paperSounds.tool('pencil-short', { rate: 1.25, gain: .25 + Math.random() * .2 });
+  if (mark % 10 === 0 && typeof paperSounds !== 'undefined') paperSounds.tool('pencil-short', { rate: 1.25, gain: .25 + Math.random() * .2 });
 });
 document.querySelectorAll('[data-twin]').forEach(twin => {   // the other door of the wedding card: the same print again
   twin.append(twin.previousElementSibling.firstElementChild.cloneNode(true));
@@ -93,6 +107,7 @@ function fitView(view) {
 const holdPage = on => {   // the page behind stays still. In the notebook this frame also comes in front of the folder, the table and the tags, and blurs them (as on our Afghanistan page)
   const page = (frame ? parent : window).document;
   page.documentElement.style.overflow = on ? 'hidden' : '';
+  document.documentElement.classList.toggle('held', on);   // blurs the page itself (style.css)
   if (!frame) return;
   Object.assign(page.querySelector('.document').style, { zIndex: on ? 61 : '', filter: on ? 'none' : '' });   // 61 = over the Back tag. Its shadow has to go for a moment, or the blur stops at the paper
   frame.style.backdropFilter = frame.style.webkitBackdropFilter = on ? 'blur(13px)' : '';
@@ -114,9 +129,10 @@ window.addEventListener('resize', () => document.querySelectorAll('.stage[open]'
     const thing = things[now], twin = thing.cloneNode(true), tone = getComputedStyle(thing).getPropertyValue('--tone');
     ['id', 'data-closer', 'tabindex', 'role', 'aria-label', 'style'].forEach(name => { twin.removeAttribute(name); });
     twin.classList.remove('piece', 'postcard', 'custom', 'cost', 'flag', 'night');   // no drag, no place on the page
+    twin.querySelector('.marks')?.remove();
     if (tone) { twin.style.setProperty('--tone', tone); }
     const pixels = thing.querySelector('canvas'), flat = twin.querySelector('canvas');
-    if (flat) { ['id', 'data-monument', 'data-sky'].forEach(name => { flat.removeAttribute(name); }); flat.getContext('2d').drawImage(pixels, 0, 0); }
+    if (flat) { ['id', 'data-saree', 'data-sky'].forEach(name => { flat.removeAttribute(name); }); flat.getContext('2d').drawImage(pixels, 0, 0); }
     exhibit.replaceChildren(twin);
     view.querySelector('.which').textContent = 'Document ' + (now + 1) + ' of ' + things.length;
     view.querySelector('.about').textContent = thing.dataset.closer;
@@ -149,6 +165,12 @@ pieces.forEach(piece => {
     piece.style.translate = at.map(v => v + 'cqw').join(' ');
   };
   const follow = () => move(hand[0] - grip[0], hand[1] - grip[1]);
+  // it has come to rest: the chalks and the block then leave their mark (below) and may move aside a little
+  const rest = () => piece.dispatchEvent(new CustomEvent('rest', { detail: (x, y) => {
+    const from = piece.style.translate || '0 0';
+    move(at[0] * unit + x, at[1] * unit + y);
+    piece.animate([{ translate: from }, { translate: piece.style.translate }], { duration: calm.matches ? 0 : 420, easing: 'cubic-bezier(.3,.1,.2,1)' });
+  } }));
   forget.push(() => { at = [0, 0]; piece.style.translate = ''; });
 
   piece.ondragstart = e => e.preventDefault();
@@ -184,7 +206,8 @@ pieces.forEach(piece => {
     if (!grip) return;
     const first = trail[0], last = trail[trail.length - 1], now = performance.now();
     grip = null; cancelAnimationFrame(creep);
-    if (far <= 5 || !first || last[0] - first[0] < 12 || now - last[0] > 70 || calm.matches) return;   // held still: it stays
+    if (far <= 5) return;
+    if (!first || last[0] - first[0] < 12 || now - last[0] > 70 || calm.matches) { rest(); return; }   // held still: it stays
     let [vx, vy] = [1, 2].map(i => (last[i] - first[i]) / (last[0] - first[0]) * .55), before = now;
     const most = Math.min(1, 1.5 / Math.hypot(vx, vy)); vx *= most; vy *= most;   // at most 1.5 pixels a millisecond
     const glide = time => {
@@ -192,9 +215,37 @@ pieces.forEach(piece => {
       before = time; move(at[0] * unit + vx * dt, at[1] * unit + vy * dt); vx *= keep; vy *= keep;
       const me = piece.getBoundingClientRect(), all = document.documentElement.getBoundingClientRect();
       const gone = Math.min(me.right - all.left, all.right - me.left, me.bottom - all.top, all.bottom - me.top) < 60;   // a throw alone never takes it out of sight, a hand can
-      if (Math.hypot(vx, vy) > .02 && !gone) slide = requestAnimationFrame(glide);
+      if (Math.hypot(vx, vy) > .02 && !gone) { slide = requestAnimationFrame(glide); } else { rest(); }
     };
     slide = requestAnimationFrame(glide);
   };
   piece.addEventListener('click', e => { if (e.detail && far > 5) e.stopImmediatePropagation(); }, true);   // a drag does not open it, Enter still does
+  if (piece.matches('.tool')) { piece.addEventListener('click', () => { unit = document.body.clientWidth / 100; rest(); }); }   // a tool also works where it lies
 });
+
+// ---------- the drawn things (things.js), and the two tools that leave a mark (tools.js) ----------
+{
+  const see = q => document.querySelector(q), draw = (q, f) => f(see(q).querySelector('canvas'));
+  draw('.necklace', Things.necklace); draw('.pacifier', Things.pacifier);
+  document.querySelectorAll('.lantern canvas').forEach((c, kind) => Things.lantern(c, kind));
+  Tools.postmark(see('.postmark')); draw('.chalks', Tools.drawChalks); draw('.block', Tools.drawBlock);
+
+  const chalks = see('.chalks'), sticks = chalks.querySelector('canvas'), block = see('.block'), wood = block.querySelector('canvas');
+  let drawing = false;
+  chalks.addEventListener('rest', () => {   // the chalk draws one small Mandana beside its tip, stroke by stroke, and lies down again
+    if (drawing) { return; }
+    const b = chalks.getBoundingClientRect();
+    drawing = true; chalks.classList.add('used');
+    Tools.chalk(chalks, b.left + b.width * .07, b.top + b.height * .13, Math.max(118, b.width * 1.25), (x, y) => { sticks.style.translate = x + 'px ' + y + 'px'; }, () => {
+      sticks.animate([{ translate: sticks.style.translate }, { translate: '0 0' }], { duration: calm.matches ? 0 : 380, easing: 'ease-out' });
+      sticks.style.translate = ''; drawing = false;
+    });
+  });
+  block.addEventListener('rest', e => {   // the block is pressed down, then lies beside its print
+    const b = wood.getBoundingClientRect(), room = document.documentElement.getBoundingClientRect().right - b.right;
+    block.classList.add('used');
+    Tools.print(block, b.left + b.width * .49, b.top + b.height * .485, b.width * .9);
+    wood.animate([{ scale: 1 }, { scale: .95 }, { scale: 1 }], { duration: calm.matches ? 0 : 200 });
+    setTimeout(e.detail, calm.matches ? 0 : 260, b.width * (room > b.width * 1.1 ? 1.02 : -1.02), b.height * .06);
+  });
+}

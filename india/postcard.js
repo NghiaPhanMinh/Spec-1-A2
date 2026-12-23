@@ -241,6 +241,7 @@ const Postcard = (() => {
   function turn(over) {
     if (over === turned || busy) return;
     turned = over; card.classList.toggle('turned', over); back.inert = !over; front.inert = over;
+    Notes.turned(over);
     find('.pc-word').hidden = !over; find('#turn').hidden = over;
     if (!still.matches) card.animate([{ transform: 'none' }, { transform: 'translateY(-1.2%) scale(1.035)', offset: .45 }, { transform: 'none' }], { duration: 900, easing: 'ease-in-out' });
   }
