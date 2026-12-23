@@ -997,14 +997,11 @@ function countryPage(country) {
       sheet.append(spot);
       country.assets[n].spot=spot;
     });
-    if(country.name==='Afghanistan' && !sheet.classList.contains('bare')) {   // creased, and scorched along its edge: custom/afghanistan/scorched.js
-      const closeEdge=tornEdge(paper.firstChild,6,9), closeScorch=scorched(paper.firstChild,i+1);
-      return ()=>{closeEdge();closeScorch()};
-    }
     return tornEdge(paper.firstChild,4);
   });
   if(usa) america.markings(copy);
   const closeBack=backTag();
+  const closeScorch=country.name==='Afghanistan'?scorched(document.querySelector('.background')):null;   // the large sheet, creased and scorched along its edge: custom/afghanistan/scorched.js
   const closeStamp=usa?americaStamp(main,main.querySelector('.desk')):null;
   const closeTileStamp=country.name==='Vietnam'&&typeof vietnamStamp==='function'?vietnamStamp(main):null;   // the tile stamp beside the newspaper: custom/vietnam/stamp.js
   const closeFlight=usa?americaFlight(main,copy):null;
@@ -1019,7 +1016,7 @@ function countryPage(country) {
   });
   else closeDesk=collection(desk,country);
   const closeTuck=noteSheets[country.name]?tuckStickies(copy):null;
-  return ()=>{closeBack();closeStamp?.();closeTileStamp?.();closeFlight?.();closePainting?.();closeLake?.();closeScrap?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
+  return ()=>{closeBack();closeScorch?.();closeStamp?.();closeTileStamp?.();closeFlight?.();closePainting?.();closeLake?.();closeScrap?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
 }
 tornEdge(document.querySelector('.background'),3);
 let cleanup, turn=0;
