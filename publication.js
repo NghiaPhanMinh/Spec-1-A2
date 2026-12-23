@@ -129,22 +129,31 @@ function backTag() {
   a.classList.add('back');
   a.setAttribute('aria-label','Back to About');
   a.querySelector('.label').replaceChildren(...[...'Back'].map((letter,i)=>{const el=document.createElement('i'); el.textContent=letter; el.style.setProperty('--i',i); return el}));
-  // a thread in the corner, through the tag's hole: in from the left edge of the window, out at the bottom
-  const string=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  string.classList.add('thread','back-thread');
-  string.ariaHidden='true';
-  string.innerHTML='<path/><path/>';
-  document.body.append(string,a);
+  // a thread in the corner, through the tag's hole: in from the left edge of the window, over the tag and down
+  // into the hole, then out from behind it to the bottom
+  const [behind,over]=['','over'].map(side=>{
+    const string=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    string.classList.add('thread','back-thread',...(side?[side]:[]));
+    string.ariaHidden='true';
+    string.innerHTML='<path/><path/>';
+    return string;
+  });
+  behind.insertAdjacentHTML('afterbegin','<circle/>');   // the tag's shade on the page, seen in the hole
+  document.body.append(behind,a,over);
   const draw=()=>{
     const box=a.getBoundingClientRect(), em=parseFloat(getComputedStyle(a).fontSize);
-    const x=box.right-.95*em, y=box.top+box.height*.42-Math.sin(3*Math.PI/180)*(box.width/2), h=innerHeight;   // the hole, near the right end
-    const d=`M-12,${y-2.4*em} C${x*.35},${y-2.2*em} ${x-1.6*em},${y-.9*em} ${x},${y} C${x+1.1*em},${y+.8*em} ${x+.6*em},${h-y>2*em?y+1.6*em:h-6} ${x+1.6*em},${h+12}`;
-    string.querySelectorAll('path').forEach(p=>p.setAttribute('d',d));
+    const right=a.offsetWidth/2-.879*em, down=-.053*a.offsetHeight, lean=-3*Math.PI/180, h=innerHeight;   // the hole, from the tag's middle (as cut in style.css)
+    const x=box.left+box.width/2+right*Math.cos(lean)-down*Math.sin(lean), y=box.top+box.height/2+right*Math.sin(lean)+down*Math.cos(lean);
+    const into=`M-12,${y-2.4*em} C${x*.35},${y-2.2*em} ${x-1.6*em},${y-.9*em} ${x},${y}`;
+    const out=`M${x-.1*em},${y-.056*em} L${x},${y} C${x+1.1*em},${y+.62*em} ${x+.6*em},${h-y>2*em?y+1.6*em:h-6} ${x+1.6*em},${h+12}`;
+    over.querySelectorAll('path').forEach(p=>p.setAttribute('d',into));
+    behind.querySelectorAll('path').forEach(p=>p.setAttribute('d',out));
+    for(const [k,v] of Object.entries({cx:x,cy:y,r:.34*em})) behind.firstChild.setAttribute(k,v);
   };
   const sizes=new ResizeObserver(draw); sizes.observe(a);
   const later=()=>requestAnimationFrame(draw);   // once the window has its new size
   addEventListener('resize',later);
-  return ()=>{a.remove();string.remove();sizes.disconnect();removeEventListener('resize',later)};
+  return ()=>{a.remove();behind.remove();over.remove();sizes.disconnect();removeEventListener('resize',later)};
 }
 // A strip of washi tape across the top edge of a sheet, drawn in style.css.
 function tape() {
