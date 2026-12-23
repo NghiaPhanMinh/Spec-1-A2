@@ -216,54 +216,217 @@ const americaObjects=(()=>{
   return `<img class="petal-asset-img" src="${src}" alt="" draggable="false">`
  }
 
- // Coloured-pencil perforated Texas bluebonnet postage stamp (same filter pipeline as Afghanistan's afghanStamp!)
- function texasPostageStamp(){
+ // Six generative coloured-pencil perforated America / Texas postage stamps (exact Afghanistan afghanStamp
+ // craft: wobble + waxy tooth grain + diagonal hatching + #472C23 outlines + perforated edge).
+ // Every new painting draws a fresh, non-repeating country artwork with seeded sky, details & denomination:
+ //   0. bluebonnets  roadside Texas bluebonnets in the Hill Country under spring sky
+ //   1. capitol      sunset-granite Texas State Capitol dome rising above live oaks
+ //   2. highway      open American interstate highway curving past desert mesas at dusk
+ //   3. windmill     Hill Country red timber barn, prairie windmill & wildflower pasture
+ //   4. liberty      raised copper-verdigris torch against sunbeams, stars & drifting petals
+ //   5. ballot       vintage wooden ballot box rising among bluebonnets & dawn sun
+ let stampSeq=0
+ function texasPostageStamp(scene=0,seed=1776){
+  let s=(seed>>>0)||1776
+  const rnd=()=>{s=(Math.imul(s^(s>>>15),2246822519)+0x6D2B79F5)>>>0;return s/4294967296}
+  const pick=a=>a[Math.floor(rnd()*a.length)]
+  const uid='txs'+(++stampSeq)
   const holes=[]
   for(let k=0;k<=12;k++)holes.push([k*100/12,0],[k*100/12,124])
   for(let k=1;k<15;k++)holes.push([0,k*124/15],[100,k*124/15])
-  const bluebonnet=(x,y,s,turn)=>`<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">
-   <path d="M0 0 C-1 10 -.6 20 0 32" stroke="#505B3F" stroke-width="1.6" fill="none"/>
-   <path d="M0 24 C-7 18 -10 11 -9 5 C-5 10 -2 16 0 24Z" fill="#505B3F"/>
-   <path d="M0 28 C6 22 9 15 9 10 C5 15 2 20 0 28Z" fill="#5F6A48"/>
-   <ellipse cx="0" cy="-6" rx="5.5" ry="12" fill="#414D70"/>
-   <ellipse cx="-2.2" cy="-2" rx="3.4" ry="6.5" fill="#59688C"/>
-   <ellipse cx="2.4" cy="-3" rx="3.2" ry="6.2" fill="#687B98"/>
-   <ellipse cx="0" cy="-16" rx="2.6" ry="3.8" fill="#EFE6D8"/>
-  </g>`
-  return `<svg class="af-stamp tx-stamp" viewBox="0 0 100 124" role="img" aria-label="A postage stamp of Texas: roadside bluebonnets">
+
+  // Tiered Texas bluebonnet spire (stepped florets + white banner tips + palmate leaves)
+  const spire=(x,y,sc,turn)=>{
+   const tiers=[[-2,0,4.6],[2,-3.5,4.2],[-2.2,-7,3.8],[2,-10.5,3.4],[-1.6,-14,2.8],[1.4,-17,2.4],[0,-20.2,2.1]]
+   const petals=tiers.map(([dx,dy,rad],idx)=>{
+    const fill=idx>=5?'#EFE6D8':idx%2?'#59688C':'#414D70'
+    return `<ellipse cx="${dx}" cy="${dy}" rx="${rad}" ry="${(rad*.74).toFixed(1)}" fill="${fill}"/>`+
+     (idx<5?`<ellipse cx="${(dx*.45).toFixed(1)}" cy="${(dy-.6).toFixed(1)}" rx="${(rad*.38).toFixed(1)}" ry="${(rad*.3).toFixed(1)}" fill="#EFE6D8" opacity=".82"/>`:'')
+   }).join('')
+   return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)}) scale(${sc.toFixed(2)})">
+    <path d="M0 0 C-.8 9 -.4 18 0 28" stroke="#505B3F" stroke-width="1.5" fill="none"/>
+    <path d="M0 19 C-6 15 -9 9 -8 4 C-4 8 -2 13 0 19Z" fill="#505B3F"/>
+    <path d="M0 23 C6 18 9 12 8 7 C4 12 2 17 0 23Z" fill="#697754"/>
+    ${petals}
+   </g>`
+  }
+  const bird=(x,y,sc,t=0)=>`<path transform="translate(${x} ${y}) rotate(${t}) scale(${sc})" d="M-5 0 Q-2.4 -3.2 0 -.4 Q2.4 -3.2 5 0" stroke="#472C23" stroke-width="1" fill="none"/>`
+  const star=(x,y,r=2.2,col='#EFE6D8')=>`<polygon points="${Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,rad=i%2?r*.44:r;return `${(x+Math.cos(a)*rad).toFixed(1)},${(y+Math.sin(a)*rad).toFixed(1)}`}).join(' ')}" fill="${col}"/>`
+  const panel=`<rect x="9" y="9" width="82" height="90" fill="url(#${uid}-sky)"/>`
+
+  const idx=((scene%6)+6)%6
+  let art='',label='',caption='TEXAS · USA',value='73¢',ink='#4E5B76',sky=['#9EB0C4','#EFE6D8']
+
+  if(idx===0){
+   // 1. Roadside Texas Bluebonnets
+   sky=pick([['#94A7BE','#EFE6D8'],['#B2BDCE','#F3ECDF'],['#C7B89A','#EFE6D8']])
+   ink=pick(['#4E5B76','#414D70','#823730'])
+   value=pick(['73¢','68¢','58¢'])
+   caption='TEXAS · USA'
+   label='roadside Texas bluebonnets in the Hill Country'
+   const sunX=64+rnd()*16,sunY=25+rnd()*12,hill=57+rnd()*6
+   art=`${panel}
+    <circle cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="7.5" fill="#E9D9A8"/>
+    <path d="M9 ${hill.toFixed(1)} C28 ${(hill-7).toFixed(1)} 58 ${(hill-3).toFixed(1)} 91 ${(hill-8).toFixed(1)} V99 H9Z" fill="#9298AD" opacity=".7"/>
+    <path d="M9 ${(hill+10).toFixed(1)} C30 ${(hill+4).toFixed(1)} 62 ${(hill+9).toFixed(1)} 91 ${(hill+5).toFixed(1)} V99 H9Z" fill="#CAB277"/>
+    <path d="M9 ${(hill+19).toFixed(1)} C34 ${(hill+15).toFixed(1)} 64 ${(hill+19).toFixed(1)} 91 ${(hill+16).toFixed(1)} V99 H9Z" fill="#505B3F"/>
+    ${spire(25+rnd()*4,76,-0.15+1.18,-10+rnd()*5)}
+    ${spire(49+rnd()*4,71,1.25+rnd()*.14,-3+rnd()*6)}
+    ${spire(72+rnd()*4,77,1.02+rnd()*.14,6+rnd()*6)}
+    ${rnd()>.4?spire(37+rnd()*4,81,.88,-6+rnd()*4):''}`
+  }else if(idx===1){
+   // 2. Texas State Capitol Dome (Austin)
+   sky=pick([['#D9C096','#F1E7D5'],['#B8A3B0','#EFE6D8'],['#9AAEC2','#EFE6D8']])
+   ink=pick(['#823730','#4E5B76','#734358'])
+   value=pick(['68¢','73¢','66¢'])
+   caption='AUSTIN · TX'
+   label='the sunset-granite Texas State Capitol dome above live oaks'
+   const cx=50+(rnd()-.5)*4
+   art=`${panel}
+    <circle cx="${(24+rnd()*14).toFixed(1)}" cy="${(26+rnd()*8).toFixed(1)}" r="7" fill="#E9D9A8"/>
+    ${bird(71,28,.85,-8)}${bird(80,34,.65,6)}
+    <path d="M9 76 C28 70 68 72 91 69 V99 H9Z" fill="#946C52" opacity=".6"/>
+    <!-- Granite wings & portico -->
+    <rect x="${(cx-34).toFixed(1)}" y="74" width="68" height="22" fill="#BE847F"/>
+    <rect x="${(cx-18).toFixed(1)}" y="68" width="36" height="28" fill="#C9948D"/>
+    <path d="M${(cx-17).toFixed(1)} 68 L${cx.toFixed(1)} 60 L${(cx+17).toFixed(1)} 68Z" fill="#B57B74"/>
+    <!-- Drum & ribbed dome -->
+    <rect x="${(cx-12).toFixed(1)}" y="51" width="24" height="12" fill="#D5ABA2"/>
+    <path d="M${(cx-11.5).toFixed(1)} 51 C${(cx-11.5).toFixed(1)} 36 ${(cx-6).toFixed(1)} 31 ${cx.toFixed(1)} 30 C${(cx+6).toFixed(1)} 31 ${(cx+11.5).toFixed(1)} 36 ${(cx+11.5).toFixed(1)} 51Z" fill="#BE847F"/>
+    <path d="M${cx.toFixed(1)} 30 V51 M${(cx-5.5).toFixed(1)} 33 V51 M${(cx+5.5).toFixed(1)} 33 V51" stroke="#74503D" stroke-width=".55" fill="none"/>
+    <rect x="${(cx-3).toFixed(1)}" y="24" width="6" height="6.5" fill="#D5ABA2"/>
+    <path d="M${cx.toFixed(1)} 24 V17" stroke="#472C23" stroke-width="1"/>
+    ${star(cx,17,2.4,'#C3AD5D')}
+    <!-- Columns & windows -->
+    ${[-12,-6,0,6,12].map(dx=>`<line x1="${(cx+dx).toFixed(1)}" y1="71" x2="${(cx+dx).toFixed(1)}" y2="94" stroke="#EFE6D8" stroke-width="1.4"/>`).join('')}
+    <!-- Live oak canopy foreground -->
+    <path d="M9 99 C12 85 22 83 29 90 C34 86 40 92 42 99Z M58 99 C61 88 70 84 78 88 C84 84 89 88 91 99Z" fill="#505B3F"/>
+    <path d="M9 95 H91 V99 H9Z" fill="#472C23" opacity=".55"/>`
+  }else if(idx===2){
+   // 3. Open Interstate Highway (Crossing State Lines)
+   sky=pick([['#C89F84','#F2E6D2'],['#8C9AB0','#F0E5D3'],['#A894A2','#EFE6D8']])
+   ink=pick(['#823730','#4E5B76','#505B3F'])
+   value=pick(['60¢','55¢','73¢'])
+   caption='INTERSTATE · USA'
+   label='an open American highway curving past desert mesas toward state lines'
+   const route=pick(['I-35','I-40','I-10','I-25'])
+   art=`${panel}
+    <circle cx="${(66+rnd()*14).toFixed(1)}" cy="${(28+rnd()*9).toFixed(1)}" r="8" fill="#E8CF92"/>
+    ${bird(28,28,.9,-10)}${bird(41,23,.7,8)}
+    <!-- Distant mesas & desert floor -->
+    <path d="M9 58 L22 46 H38 L46 56 L58 48 H76 L84 55 L91 54 V70 H9Z" fill="#946C52"/>
+    <path d="M9 66 C34 62 64 65 91 62 V99 H9Z" fill="#CAB277"/>
+    <path d="M9 76 C36 73 66 77 91 74 V99 H9Z" fill="#B7956A"/>
+    <!-- Curving highway & dashed center line -->
+    <path d="M46 65 C48 74 36 84 18 99 H58 C62 84 56 74 51 65Z" fill="#472C23"/>
+    <path d="M48.5 67 C49 75 45 84 37 98" stroke="#EFE6D8" stroke-width="1.4" stroke-dasharray="3 3" fill="none"/>
+    <!-- Vintage interstate shield sign on roadside -->
+    <line x1="76" y1="68" x2="76" y2="93" stroke="#472C23" stroke-width="1.6"/>
+    <path d="M67 60 H85 V68 C85 74 76 77 76 77 C76 77 67 74 67 68Z" fill="#414D70"/>
+    <path d="M67 60 H85 V64 H67Z" fill="#823730"/>
+    <text x="76" y="72.4" text-anchor="middle" font-family="'Darker Grotesque', sans-serif" font-weight="800" font-size="6.4" fill="#EFE6D8" stroke="none">${route}</text>`
+  }else if(idx===3){
+   // 4. Hill Country Red Barn & Prairie Windmill
+   sky=pick([['#A8BBC6','#F2E9D8'],['#D4C299','#F3ECDF'],['#9AAEC2','#EFE6D8']])
+   ink=pick(['#823730','#505B3F','#4E5B76'])
+   value=pick(['55¢','49¢','68¢'])
+   caption='TEXAS · USA'
+   label='a Hill Country red barn and tall prairie windmill'
+   const spin=Math.floor(rnd()*30)
+   const blades=Array.from({length:10},(_,k)=>`<line x1="70" y1="34" x2="${(70+Math.cos((k*36+spin)*Math.PI/180)*11.5).toFixed(1)}" y2="${(34+Math.sin((k*36+spin)*Math.PI/180)*11.5).toFixed(1)}" stroke="#472C23" stroke-width="1.3"/>`).join('')
+   art=`${panel}
+    <path d="M9 66 C30 58 62 63 91 58 V99 H9Z" fill="#CAB277"/>
+    <path d="M9 76 C34 71 64 76 91 72 V99 H9Z" fill="#505B3F"/>
+    <!-- Timber red barn -->
+    <path d="M18 82 V60 L26 50 L38 45 L50 50 L58 60 V82Z" fill="#823730"/>
+    <path d="M16 60 L26 49 L38 44 L50 49 L60 60" stroke="#EFE6D8" stroke-width="1.4" fill="none"/>
+    <rect x="31" y="65" width="14" height="17" fill="#5E2520"/>
+    <path d="M31 65 L45 82 M45 65 L31 82" stroke="#EFE6D8" stroke-width="1.1"/>
+    <rect x="35" y="53" width="6" height="6" fill="#472C23"/>
+    <!-- Tall prairie windmill tower -->
+    <path d="M64 86 L69 36 H71 L76 86 M66 68 H74 M67 54 H73 M65 78 H75" stroke="#472C23" stroke-width="1.2" fill="none"/>
+    <circle cx="70" cy="34" r="11.5" fill="#DFD2C2" fill-opacity=".45" stroke="#472C23" stroke-width=".9"/>
+    ${blades}
+    <circle cx="70" cy="34" r="2.2" fill="#823730"/>
+    <!-- Roadside bluebonnet tufts -->
+    ${[16,23,55,63,82].map((bx,i)=>`<ellipse cx="${bx}" cy="${88+(i%2)*3}" rx="2.6" ry="4.5" fill="${i%2?'#414D70':'#59688C'}"/>`).join('')}`
+  }else if(idx===4){
+   // 5. Liberty Torch & Wildflower Petals
+   sky=pick([['#4E5B76','#C9B898'],['#414D70','#D8C9AE'],['#734358','#E4CFAF']])
+   ink=pick(['#4E5B76','#734358','#823730'])
+   value=pick(['73¢','78¢','68¢'])
+   caption='UNITED STATES'
+   label='a raised verdigris torch glowing against stars and sunbeams'
+   const rays=Array.from({length:9},(_,k)=>{const a=(-150+k*15)*Math.PI/180;return `<line x1="50" y1="31" x2="${(50+Math.cos(a)*40).toFixed(1)}" y2="${(31+Math.sin(a)*40).toFixed(1)}" stroke="#E9D9A8" stroke-width="1.4" opacity=".55"/>`}).join('')
+   art=`${panel}
+    ${rays}
+    ${star(22,22,2.4)}${star(78,24,2.2)}${star(28,44,1.7)}${star(74,46,1.8)}${star(18,58,1.6)}
+    <!-- Glowing flame -->
+    <path d="M50 15 C55 22 57 28 53 35 C51 37 49 37 47 35 C43 28 45 22 50 15Z" fill="#C3AD5D"/>
+    <path d="M50 20 C53 25 53 30 50 34 C47 30 47 25 50 20Z" fill="#EFE6D8"/>
+    <!-- Verdigris copper torch gallery & handle -->
+    <path d="M40 36 H60 L57 44 H43Z" fill="#647A76"/>
+    <rect x="43" y="44" width="14" height="5" fill="#505B3F"/>
+    <path d="M44 49 L47 99 H53 L56 49Z" fill="#647A76"/>
+    <path d="M41 40 H59 M45 58 H55 M46 72 H54" stroke="#EFE6D8" stroke-width=".85" opacity=".7"/>
+    <!-- Drifting bluebonnet petals -->
+    <ellipse cx="26" cy="76" rx="4.2" ry="2.4" transform="rotate(-24 26 76)" fill="#59688C"/>
+    <ellipse cx="75" cy="70" rx="4" ry="2.2" transform="rotate(28 75 70)" fill="#687B98"/>
+    <ellipse cx="68" cy="86" rx="3.5" ry="2" transform="rotate(-14 68 86)" fill="#414D70"/>`
+  }else{
+   // 6. Ballot Box & Rising Wildflowers (Voices Refusing Silence)
+   sky=pick([['#D8BE8C','#F3ECDF'],['#9EB0C4','#EFE6D8'],['#C8A59E','#F2E8D8']])
+   ink=pick(['#4E5B76','#823730','#505B3F'])
+   value=pick(['58¢','73¢','66¢'])
+   caption='UNITED STATES'
+   label='a vintage ballot box rising among bluebonnets at dawn'
+   art=`${panel}
+    <circle cx="50" cy="40" r="14" fill="#E9D9A8" opacity=".88"/>
+    <path d="M9 76 C30 70 68 74 91 69 V99 H9Z" fill="#505B3F"/>
+    <!-- Vintage wooden & brass ballot box -->
+    <path d="M27 56 L36 48 H64 L73 56 V88 H27Z" fill="#8A5A36"/>
+    <path d="M27 56 H73 L64 48 H36Z" fill="#B58352"/>
+    <rect x="33" y="61" width="34" height="22" fill="#74503D" stroke="#C3AD5D" stroke-width="1"/>
+    <rect x="42" y="51.2" width="16" height="2.6" rx="1" fill="#1A0D0B"/>
+    <!-- Folded paper ballot entering the slot -->
+    <path d="M44 52 L41 31 L57 29 L59 52Z" fill="#EFE6D8"/>
+    <path d="M45 36 H54 M46 41 H55 M46 46 H53" stroke="#414D70" stroke-width="1"/>
+    <text x="50" y="75.5" text-anchor="middle" font-family="'Darker Grotesque', sans-serif" font-weight="800" font-size="8.6" letter-spacing="1.6" fill="#EFE6D8" stroke="none">VOTE</text>
+    <!-- Rising bluebonnet stems flanking the ballot box -->
+    ${spire(19,78,1.02,-12)}${spire(81,77,1.05,11)}`
+  }
+
+  return `<svg class="af-stamp tx-stamp" data-scene="${idx}" viewBox="0 0 100 124" role="img" aria-label="A postage stamp of America: ${label}">
    <defs>
-    <style>.tx-stamp .art :is(path,circle,ellipse,rect):not([stroke]):not([fill^="url"]){stroke:#472C23;stroke-opacity:.52;stroke-width:.5;stroke-linejoin:round;stroke-linecap:round}</style>
-    <mask id="tx-stamp-edge"><rect width="100" height="124" fill="#fff"/>${holes.map(([x,y])=>`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="3.1"/>`).join('')}</mask>
-    <pattern id="tx-stamp-hatch" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 .6 H2.2" stroke="#472C23" stroke-width=".32"/></pattern>
-    <filter id="tx-stamp-print" x="-5%" y="-5%" width="110%" height="110%">
-     <feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" seed="4" result="wobble"/>
+    <style>.tx-stamp .art :is(path,circle,ellipse,rect,polygon):not([stroke]):not([fill^="url"]){stroke:#472C23;stroke-opacity:.52;stroke-width:.5;stroke-linejoin:round;stroke-linecap:round}</style>
+    <mask id="${uid}-edge"><rect width="100" height="124" fill="#fff"/>${holes.map(([x,y])=>`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="3.1"/>`).join('')}</mask>
+    <clipPath id="${uid}-clip"><rect x="9" y="9" width="82" height="90"/></clipPath>
+    <pattern id="${uid}-hatch" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 .6 H2.2" stroke="#472C23" stroke-width=".32"/></pattern>
+    <filter id="${uid}-print" x="-5%" y="-5%" width="110%" height="110%">
+     <feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" seed="${(seed%89)+3}" result="wobble"/>
      <feDisplacementMap in="SourceGraphic" in2="wobble" scale="1.4" xChannelSelector="R" yChannelSelector="G" result="drawn"/>
      <feTurbulence type="fractalNoise" baseFrequency="1.1 .55" numOctaves="2" seed="9" result="grain"/>
      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.8 0 0 0 1.9" result="tooth"/>
      <feComposite in="drawn" in2="tooth" operator="in"/>
     </filter>
-    <filter id="tx-stamp-type" x="-5%" y="-5%" width="110%" height="110%">
+    <filter id="${uid}-type" x="-5%" y="-5%" width="110%" height="110%">
      <feTurbulence type="fractalNoise" baseFrequency=".3" numOctaves="1" seed="2" result="w"/>
      <feDisplacementMap in="SourceGraphic" in2="w" scale=".8" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
-    <linearGradient id="tx-stamp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9EB0C4"/><stop offset="1" stop-color="#EFE6D8"/></linearGradient>
+    <linearGradient id="${uid}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
    </defs>
-   <g mask="url(#tx-stamp-edge)">
+   <g mask="url(#${uid}-edge)">
     <rect width="100" height="124" fill="#F3ECDF"/>
-    <g filter="url(#tx-stamp-print)">
-     <g class="art">
-      <rect x="9" y="9" width="82" height="90" fill="url(#tx-stamp-sky)"/>
-      <path d="M9 68 C28 60 56 64 91 58 V99 H9Z" fill="#B9A777"/>
-      <path d="M9 78 C32 72 64 76 91 72 V99 H9Z" fill="#505B3F"/>
-      ${bluebonnet(28,74,1.15,-8)}${bluebonnet(51,68,1.35,2)}${bluebonnet(72,76,1.1,9)}
-     </g>
-     <rect x="9" y="9" width="82" height="90" fill="url(#tx-stamp-hatch)" opacity=".15"/>
+    <g filter="url(#${uid}-print)">
+     <g class="art" clip-path="url(#${uid}-clip)">${art}</g>
+     <rect x="9" y="9" width="82" height="90" fill="url(#${uid}-hatch)" opacity=".15"/>
      <rect x="9" y="99" width="82" height="16" fill="#F3ECDF"/>
-     <rect x="9" y="9" width="82" height="106" fill="none" stroke="#823730" stroke-width=".9"/>
+     <rect x="9" y="9" width="82" height="106" fill="none" stroke="${ink}" stroke-width=".9"/>
     </g>
-    <g filter="url(#tx-stamp-type)">
-     <text x="50" y="110.6" text-anchor="middle" font-family="'Darker Grotesque', sans-serif" font-weight="800" font-size="9.4" letter-spacing="1.4" fill="#823730">TEXAS · USA</text>
-     <text x="13" y="21" font-family="'Darker Grotesque', sans-serif" font-weight="800" font-size="10" fill="#472C23">73¢</text>
+    <g filter="url(#${uid}-type)">
+     <text x="50" y="110.6" text-anchor="middle" font-family="'Darker Grotesque', sans-serif" font-weight="800" font-size="9.2" letter-spacing="1.2" fill="${ink}">${caption}</text>
+     <rect x="11" y="11" width="21" height="12" rx="1" fill="#F3ECDF" opacity=".82"/>
+     <text x="13" y="20.6" font-family="'Darker Grotesque', sans-serif" font-weight="800" font-size="10" fill="#472C23">${value}</text>
     </g>
    </g>
   </svg>`
@@ -739,6 +902,7 @@ function notebookIllustration(page,studio){
    paperSounds.play?.('open')
   }
   const seed=nextAmericaPrint()
+  refreshStamp(seed)
   figure.dataset.phase='preparing'
   figure.dataset.drawn='true'
   hasDrawn=true
@@ -854,8 +1018,25 @@ function notebookIllustration(page,studio){
  const find=s=>dialog.querySelector(s)
  const postcard=find('.postcard'),front=find('.front'),back=find('.back'),holder=find('.canvas'),pcImg=find('.canvas img')
  const pcStory=find('.pc-story'),pcWord=find('.pc-word'),pcWhich=find('.which'),printed=find('.pc-place')
- const make=find('.new'),take=find('.take')
- let flipped=false,stamping=false,busy=false,strikes=0
+ const make=find('.new'),take=find('.take'),stampBox=find('.pc-stamp')
+ let flipped=false,stamping=false,busy=false,strikes=0,lastStampScene=-1,stampBag=[]
+ function refreshStamp(seed=nextAmericaPrint()){
+  if(!stampBox)return
+  if(!stampBag.length){
+   stampBag=[0,1,2,3,4,5]
+   for(let i=stampBag.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1))
+    ;[stampBag[i],stampBag[j]]=[stampBag[j],stampBag[i]]
+   }
+   if(stampBag[stampBag.length-1]===lastStampScene){
+    ;[stampBag[0],stampBag[stampBag.length-1]]=[stampBag[stampBag.length-1],stampBag[0]]
+   }
+  }
+  const scene=stampBag.pop()
+  lastStampScene=scene
+  stampBox.innerHTML=americaObjects.texasPostageStamp(scene,seed)
+ }
+ refreshStamp(nextAmericaPrint())
  const wait=ms=>new Promise(done=>setTimeout(done,ms))
 
  function fade(el,from,to,duration,pseudoElement){
