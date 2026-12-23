@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>India</title>
+    <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <article>
+      <h1>India</h1>
+
+      <!-- One .leaf is one sheet of paper. left / right = where it lies.
+           lined / kraft = kind of paper.
+           .piece = everything that can be dragged. Each one lies beside the paragraph it belongs to; its place is in style.css. -->
+      <div class="copy">
+
+        <figure class="piece flag" data-closer="The flag of India: saffron, white and green, with the Ashoka Chakra in the middle, a navy blue wheel with 24 spokes. Adopted in July 1947. Painted in watercolour and pencil."><canvas width="900" height="600" id="flag"></canvas><i class="tape"></i></figure>
+        <canvas class="postmark" width="576" height="324" role="img" aria-label="Postmark: Rajasthan, India, 8 November 2026, the day of Diwali"></canvas>     <!-- our asset kit's postmark (tools.js) -->
+
+        <div class="leaf left">
+          <p>The first thing that caught my eye was the colour. In Rajasthan's villages, women paint the walls and the ground outside their homes in white, intricate patterns passed down from their mothers to bless the house and keep bad luck out. Draped over one wall was a quilt so bright I took three photos before I even thought to ask who had made it. <mark class="blue">The man standing beside me just shrugged. "The women."</mark></p>
+        </div>
+
+        <aside class="piece note custom" data-closer="What I kept thinking while I read about child marriage."><span>i'm so tired of being told it's <b>tradition</b>.</span></aside>
+
+        <div class="leaf right">
+          <p>I kept hearing that same answer everywhere I went. Who cooked, who cleaned, who had been awake since four in the morning. On paper, I already knew the numbers: <mark class="pink">women and girls in India spend close to four hours a day on unpaid housework</mark>, while men and boys spend twenty-four minutes. <mark class="green">Out here, those numbers had faces.</mark> I met a girl who had left school simply because someone had to carry the water and watch her younger brothers. She told me this the way you'd mention that it had rained yesterday.</p>
+        </div>
+
+        <figure class="piece postcard" data-closer="The quilt on the wall. I took three photos before I asked who had made it."><canvas width="1280" height="720" data-saree=""></canvas><i class="tape"></i></figure>
+        <button class="piece thing tool chalk" aria-label="A stick of lime chalk. Drag it and let go to draw a small Mandana"><canvas width="420" height="160"></canvas><em class="hint">drag and let go<br>to draw.<svg viewBox="0 0 40 26"><path d="M4 4C14 5 26 9 35 21M35 21L26 17M35 21L35 11"/></svg></em></button>
+
+        <div class="leaf lined left">
+          <p>The heavier facts sit differently once you're actually sitting in someone's living room. <mark class="lilac">One in five young women is married before she turns eighteen.</mark> <mark class="pink">More than one in five wives say their husbands have been violent</mark> toward them, and those are only the ones who say it out loud. If a husband forces himself on his adult wife, the law still doesn't call it rape. I had read all of this in reports before I came. It's different when one of them is pouring your tea and asking if you've eaten.</p>
+        </div>
+
+        <button class="piece invite" data-open="wedding" aria-label="Open the wedding card: child marriage in India"></button>
+        <button class="piece file" data-open="uncounted" aria-label="Open the file: marital rape in India"></button>
+        <span class="piece thing necklace"><canvas width="720" height="768"></canvas></span>     <!-- a bride's necklace and a baby's pacifier (things.js) -->
+        <span class="piece thing pacifier"><canvas width="368" height="288"></canvas></span>
+
+        <div class="leaf right">
+          <p>At Diwali, I stood in a courtyard and looked up at the sky with everyone else. It was beautiful. Then I looked down. The women were still on the ground, sweeping, lighting lamps, finishing the pattern by the door, and in that light; their clothes were the exact same brown as the earth. <mark class="blue">Nobody had thanked them</mark>. If I'm being honest, I hadn't either.</p>
+        </div>
+
+        <figure class="piece night" data-closer="Another night, another sky. The women are still doing the same work."><canvas width="960" height="540" data-sky=""></canvas><i class="tape"></i></figure>   <!-- a small Diwali sky, another one after every reload -->
+
+        <aside class="piece note cost" data-closer="Rs 16 lakh was the price the panchayat put on Santadevi saying no."><span>why does a girl's <b>no</b> always cost so much?</span></aside>
+
+        <div class="leaf kraft left">
+          <p>I went home with a hundred photos of walls, bright cloth, and festival skies. <mark class="green">It took me days to actually find the women in them.</mark></p>
+        </div>
+
+        <!-- my two generative arts: "Blending in" (blending.js) and the Diwali sky (diwali.js). A written card opens each, and only then does it play. The pictures are finished ones, others after every reload (data-sky = the sky with this number) -->
+        <div class="cluster">
+          <button class="piece lift" data-open="equal" aria-label="Open the slip: how equal is India?"></button>
+          <button class="piece report" data-open="clipping" aria-label="Open the newspaper clipping: violence by husbands in India"></button>
+          <figure class="piece first" data-closer="A saree over the wall of a village home. Look closer."><canvas width="1280" height="720" data-saree=""></canvas><i class="tape"></i></figure>
+          <span class="piece thing lantern"><canvas width="480" height="660"></canvas></span>     <!-- three stickers (things.js) -->
+          <span class="piece thing lantern"><canvas width="480" height="660"></canvas></span>
+          <span class="piece thing lantern"><canvas width="480" height="660"></canvas></span>
+          <figure class="piece second" data-closer="Everyone looks up at the Diwali sky. The women below are still working."><canvas width="1280" height="720" data-sky="72"></canvas><i class="tape"></i></figure>
+          <figure class="piece third" data-closer="The sky is different every night. The work below it never is."><canvas width="1280" height="720" data-sky=""></canvas><i class="tape"></i></figure>
+          <button class="piece card" id="open"><span>Find her<br>in the cloth</span><i class="tape"></i></button>
+          <button class="piece card" id="sky"><span>Find her<br>under the sky</span><i class="tape"></i></button>
+          <button class="piece thing tool block" aria-label="A wooden printing block. Drag it and let go to print its pattern"><canvas width="500" height="760"></canvas><em class="hint">drag and let go<br>to print.<svg viewBox="0 0 40 26"><path d="M4 4C14 5 26 9 35 21M35 21L26 17M35 21L35 11"/></svg></em></button>
+        </div>
+
+      </div>
+    </article>
+
+    <!-- the opened art -->
+    <dialog class="stage" id="stage" aria-labelledby="name">
+      <!-- a postcard: the art on the front, the back to write on (postcard.js) -->
+      <div class="mail"><div class="pc-card">
+        <div class="pc-front" role="button" tabindex="0" aria-label="Turn the postcard over"><canvas class="pc-border" aria-hidden="true"></canvas><div id="taj" role="img" aria-label="A saree over the painted wall of a village home"></div></div>
+        <div class="pc-back" inert>
+          <canvas class="pc-border" aria-hidden="true"></canvas>
+          <p class="pc-head" aria-hidden="true">Post card</p>
+          <textarea class="pc-message" aria-label="Your note" maxlength="600" placeholder="Write to a daughter, a sister, a friend, or the girl you once were…"></textarea>
+          <p class="pc-place" aria-hidden="true"></p>
+          <div class="pc-stamp"></div>
+          <label class="pc-line pc-to"><span>To</span><input type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="someone you love"></label>
+          <label class="pc-line pc-from"><span>From</span><input type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="your name"></label>
+          <p class="pc-cta"></p>
+        </div>
+      </div></div>
+      <div>
+        <h2 id="name">Find her in the cloth</h2>
+        <p class="quiet" id="number" aria-live="polite"></p>
+        <div class="pc-story">
+          <p class="pc-theme"></p>
+          <p class="pc-tale"></p>
+          <button data-stroke class="pc-turn" id="turn">Turn it over and spread your word</button>
+        </div>
+        <div class="pc-word" hidden>
+          <p class="pc-theme">Spread your word</p>
+          <p class="pc-tale">Santadevi was eleven months old when they married her, and sixteen when she said no. A doctor in Kolkata worked thirty-six hours, lay down to rest, and never came home. One was never asked. One was never safe. Write to someone you care about: what you believe, what you have seen, what has to change.</p>
+        </div>
+        <div class="tools"><button data-stroke id="again">Take new one</button><button data-stroke id="take">Take the piece</button></div>
+        <button data-stroke class="back">Back</button>
+      </div>
+    </dialog>
+
+    <!-- the opened clipping: .front also lies on the board, .under unfolds from below it. .cols = grey lines instead of an article -->
+    <dialog class="stage" id="clipping" aria-labelledby="report">
+      <div class="fold opens">
+        <div class="news front cover">
+          <p class="mast"><span>National crime data</span><span>May 2026</span></p>
+          <h3>Cruelty at home tops crimes against women</h3>
+          <p class="deck">120,227 cases of cruelty by a husband or his family in 2024.</p>
+          <div class="cols"></div>
+        </div>
+        <div class="flap"><div class="news under">
+          <div class="cols"></div>
+          <div class="pencil">
+            <p>what the report leaves out:</p>
+            <p>the women who never went to the police</p>
+            <p>77% of those hurt never told anyone</p>
+            <p>only 14% ever asked for help</p>
+            <p class="circled">"not the exception<br>but the norm"</p>
+            <p>the Supreme Court, on her silence</p>
+          </div>
+        </div></div>
+      </div>
+      <div>
+        <h2 id="report">The newspaper</h2>
+        <p class="quiet">about violence at home</p>
+        <p class="sources"><a href="https://theprint.in/india/ncrb-report-out-crimes-against-women-saw-minor-dip-in-2024-maximum-cases-were-cruelty-by-husband/2924248/" target="_blank" rel="noopener">Husbands top the list, ThePrint ↗</a><a href="https://www.thenewsminute.com/news/telangana-reports-highest-number-of-crimes-against-women-in-south-ncrb-2024" target="_blank" rel="noopener">Police data 2024, The News Minute ↗</a><a href="https://www.governancenow.com/views/columns/a-right-she-cannot-reach" target="_blank" rel="noopener">National survey, Governance Now ↗</a><a href="https://www.nationalheraldindia.com/national/silence-on-domestic-abuse-cant-be-used-to-discredit-women-supreme-court" target="_blank" rel="noopener">Supreme Court, National Herald ↗</a></p>
+        <div class="tools"><button data-stroke autofocus data-words="Click to fold">Click to unfold</button></div>
+        <button data-stroke class="back">Back</button>
+      </div>
+    </dialog>
+    <!-- the wedding card: .cover is printed on two doors (data-twin = the same again), the data is behind them -->
+    <dialog class="stage" id="wedding" aria-labelledby="wedding-name">
+      <div class="invite opens">
+        <div class="inside">
+          <small>Married before 18</small>
+          <b class="data">20.1%</b>
+          <p>of women in India aged 20 to 24 were married before they turned 18.</p>
+          <p class="fine">National survey, 2023-24.<br>In 2019-21 it was 23.3%.</p>
+          <em>one in five. <u>still.</u></em>
+        </div>
+        <div class="door"><div class="cover">
+          <small>Wedding invitation</small>
+          <p>The bride is<br>eleven months old</p>
+          <p>The groom is<br>nine years old</p>
+          <small>1997<br>One of forty-two children married that day</small>
+        </div></div>
+        <div class="door right" data-twin></div>
+      </div>
+      <div>
+        <h2 id="wedding-name">The wedding card</h2>
+        <p class="sources"><a href="https://www.oneindia.com/india/child-marriage-rate-drops-in-india-national-family-health-survey-8103343.html" target="_blank" rel="noopener">National Family Health Survey 6, 2023-24 ↗</a><a href="https://gulfnews.com/friday/art-people/i-was-married-at-11-months-old-but-ive-finally-won-my-freedom-1.1612824" target="_blank" rel="noopener">The wedding of 1997, Gulf News ↗</a></p>
+        <div class="tools"><button data-stroke autofocus data-words="Click to close">Click to open</button></div>
+        <button data-stroke class="back">Back</button>
+      </div>
+    </dialog>
+
+    <!-- the gender equality slip: .cover is the pink flap, which opens sideways like a book cover to show the slip under it -->
+    <dialog class="stage" id="equal" aria-labelledby="equal-name">
+      <div class="lift opens">
+        <span class="slip"><small>Gender equality in India</small><b class="data">64.5%</b><span>131st out of 145 countries</span><span class="fine">World Economic Forum, 2026</span><em>so why is nothing changing?</em></span>
+        <span class="lid cover"><span class="slip"><b>How equal<br>is India?</b><small>Open to see</small><i class="tape"></i></span></span>
+      </div>
+      <div>
+        <h2 id="equal-name">How equal is India?</h2>
+        <p class="sources"><a href="https://telanganatoday.com/india-ranks-131st-in-global-gender-gap-index-2026" target="_blank" rel="noopener">Global Gender Gap Index 2026, Telangana Today ↗</a></p>
+        <div class="tools"><button data-stroke autofocus data-words="Click to close">Click to open</button></div>
+        <button data-stroke class="back">Back</button>
+      </div>
+    </dialog>
+
+    <!-- the file on marital rape: the page slides out of its pocket by itself, and 100 marks are drawn, six of them red. A click puts it back. Only published figures -->
+    <dialog class="stage" id="uncounted" aria-labelledby="uncounted-name">
+      <div class="file opens">
+        <div class="page">
+          <small><span>National survey</span><span>2019-21</span></small>
+          <div><b class="data">6%</b><p>of wives in India say a husband forced them into sex.</p></div>
+          <svg class="tally" viewBox="0 0 56 51" role="img" aria-label="100 marks for 100 wives, six of them red"></svg>
+          <p class="fine">Asked of women who are or were married.</p>
+          <em>one mark, one wife.<br>only those who said it.</em>
+        </div>
+        <div class="pocket cover"><span class="label">Marital rape<small>No case number</small></span><em>can't put it down</em></div>
+      </div>
+      <div>
+        <h2 id="uncounted-name">The uncounted file</h2>
+        <p class="sources"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10403108/" target="_blank" rel="noopener">Study on the national survey, 2019-21 ↗</a><a href="https://scroll.in/article/1088746/indias-marital-rape-exception-when-law-makes-violence-invisible" target="_blank" rel="noopener">Scroll, November 2025 ↗</a></p>
+        <div class="tools"><button data-stroke autofocus data-words="Click to put back">Click to inspect</button></div>
+        <button data-stroke class="back">Back</button>
+      </div>
+    </dialog>
+
+    <!-- a note, the flag or a picture, opened larger: sketch.js puts a copy into .exhibit -->
+    <dialog class="stage" id="closer" aria-labelledby="closer-name">
+      <div class="gallery">
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="pencil" x="-10%" y="-20%" width="120%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4" result="wave"/>
+          <feDisplacementMap in="SourceGraphic" in2="wave" scale="2.2" result="line"/>
+          <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="9" result="tooth"/>
+          <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="grain"/>
+          <feComposite in="line" in2="grain" operator="in"/>
+        </filter></svg>
+        <div class="exhibit"></div>
+        <button class="turn previous" aria-label="Previous note or picture"><svg viewBox="0 0 64 40" aria-hidden="true"><g filter="url(#pencil)">
+          <path d="M5 21C17 19.5 31 21.5 54 19.6M39 8.5C44 12 49 16 55 19.8C49 23.5 44 27.5 38.5 32.5"/>
+          <path d="M7 22.2C21 20.4 35 22.6 53 20.5M40.5 10C45 13.5 50 17 54 20.4C48.5 24 43.5 28 40 31" opacity=".55"/>
+        </g></svg></button>
+        <button class="turn next" aria-label="Next note or picture"><svg viewBox="0 0 64 40" aria-hidden="true"><g filter="url(#pencil)">
+          <path d="M5 21C17 19.5 31 21.5 54 19.6M39 8.5C44 12 49 16 55 19.8C49 23.5 44 27.5 38.5 32.5"/>
+          <path d="M7 22.2C21 20.4 35 22.6 53 20.5M40.5 10C45 13.5 50 17 54 20.4C48.5 24 43.5 28 40 31" opacity=".55"/>
+        </g></svg></button>
+      </div>
+      <div>
+        <h2 id="closer-name">India</h2>
+        <p class="which"></p>
+        <p class="about" aria-live="polite"></p>
+        <button data-stroke autofocus class="back">Back</button>
+      </div>
+    </dialog>
+
+    <script src="https://nghiaphanminh.github.io/Spec-1-A2/custom/hover-stroke.js"></script>     <!-- our group's pencil line under a word (data-stroke) -->
+    <script src="https://nghiaphanminh.github.io/Spec-1-A2/custom/sounds.js?v=6"></script>     <!-- the paper sounds of the whole site -->
+    <script src="things.js"></script>     <!-- the necklace, the pacifier and the lantern stickers -->
+    <script src="tools.js"></script>     <!-- the chalk that draws, the block that prints, the postmark -->
+    <script src="sketch.js"></script>     <!-- builds the sheets -->
+    <!-- the flag, and my two generative arts -->
+    <script src="flag.js"></script>
+    <script src="patterns.js"></script>
+    <script src="cloth.js"></script>
+    <script src="drawing.js"></script>
+    <script src="notes.js"></script>     <!-- the notes and arrows round the art -->
+    <script src="score.js"></script>     <!-- the sound of the art: my own recordings, played by the strokes -->
+    <script src="postcard.js"></script>     <!-- the card round the art: border, stamp, writing -->
+    <script src="blending.js"></script>     <!-- the first art: women hidden in a saree -->
+    <script src="diwali.js"></script>     <!-- the second art: the Diwali sky -->
+    <script src="taj.js"></script>     <!-- starts and shows both arts -->
+    <script defer src="https://nghiaphanminh.github.io/Spec-1-A2/custom/paper-selection.js"></script>   <!-- the highlighter of the whole site -->
+  </body>
+</html>

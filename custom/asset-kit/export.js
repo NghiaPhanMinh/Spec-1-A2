@@ -1,4 +1,4 @@
-/* How the pictures in assets/kit/ were made from sketch.js. Nothing here runs by itself.
+/* How the pictures in images/ were made from sketch.js. Nothing here runs by itself.
    In the browser console of this page:  await exportKit((name, blob) => ...)
    Each picture is the sketch's own render() at a chosen seed, cropped to its ink. */
 const KIT = [

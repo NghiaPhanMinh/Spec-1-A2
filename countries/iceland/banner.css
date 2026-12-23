@@ -1,0 +1,52 @@
+/* "make your banner": countries/iceland/banner.js. On the page the sign lies still (nothing reacts until it is opened). */
+.ice-banner{display:block;position:relative;z-index:4;flex:0 0 auto;width:min(54%,280px);margin:18px auto 34px;padding:0;border:0;background:none;cursor:zoom-in}
+.ice-banner .ib-sign{display:block;position:relative;width:100%;rotate:2.5deg}
+.ice-banner .ib-sign:not([src]){aspect-ratio:720/640;visibility:hidden}
+/* the desk things: placed by the sign's own box, so they shrink with it; they are decoration only */
+.ib-deco{position:absolute;inset:0;pointer-events:none}
+.ice-banner .ib-d{position:absolute;display:block;height:auto;overflow:visible;filter:drop-shadow(2px 5px 6px rgb(26 13 11 / .26))}
+.ice-banner .ib-d-horn{left:-46%;top:30%;width:52%;rotate:-10deg}
+.ice-banner .ib-d-pin{left:-10%;top:72%;width:23%;rotate:-12deg;z-index:1}
+.ice-banner .ib-d-tin{left:91%;top:46%;width:39%;rotate:3deg}
+.ice-banner .ib-d-flat{left:55%;top:86%;width:72%;rotate:-7deg;z-index:1}
+.ice-banner .ib-d-note{left:96%;top:0;width:54%;filter:none}
+.ice-banner.up{animation:ice-up .7s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes ice-up{from{translate:0 60px;rotate:-6deg;opacity:0}}
+@media (prefers-reduced-motion:reduce){.ice-banner.up{animation:none}}
+.ice-banner:focus-visible,.ib-studio :focus-visible{outline:3px solid #505B3F;outline-offset:3px}
+.ib-studio *{box-sizing:border-box}
+.ib-studio .stage{display:grid;place-items:center}
+.ib-studio #ib-easel{width:min(100%,86svh);rotate:-1deg}
+.ib-studio #ib-easel canvas{display:block;width:100%;height:auto}
+.ib-studio .caption{align-self:center}
+.ib-studio #ib-tabs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 12px}
+.ib-studio #ib-tabs button{border:0;border-bottom:2px solid transparent;background:none;padding:2px 0;color:inherit;font:clamp(24px,1.8vw,30px)/1.1 var(--note);cursor:pointer}
+.ib-studio #ib-tabs button[aria-pressed=true]{border-color:#EFE6D8}
+.ib-studio [data-panel]{display:none;min-height:150px}
+.ib-studio[data-tab=paint] [data-panel=paint],.ib-studio[data-tab=paper] [data-panel=paper],.ib-studio[data-tab=drawing] [data-panel=drawing],.ib-studio[data-tab=words] [data-panel=words]{display:block}
+.ib-studio .ib-line{display:block;width:100%;background:none;border:0;padding:3px 8px;text-align:left;color:inherit;font:18px/1.2 'IM Fell English',serif;cursor:pointer}
+.ib-studio .ib-line em{display:block;font:italic 13px/1.2 'IM Fell English',serif;opacity:.7}
+.ib-studio .ib-line[aria-pressed=true]{background:#EFE6D8;color:#823730;border-radius:2px}
+.ib-studio #ib-own{width:100%;margin-top:6px;background:none;border:0;border-bottom:1.5px solid rgb(239 230 216 / .5);color:inherit;font:26px var(--note);padding:2px 8px}
+.ib-studio #ib-own::placeholder{color:rgb(239 230 216 / .65)}
+.ib-studio #ib-paint{display:grid;grid-template-columns:repeat(5,38px);gap:12px}
+.ib-studio .ib-blob{width:38px;height:36px;border:1px solid rgb(239 230 216 / .35);border-radius:48% 55% 45% 58%/55% 46% 60% 44%;cursor:pointer}
+.ib-studio .ib-blob:disabled{opacity:.18;cursor:not-allowed}
+.ib-studio [aria-pressed=true].ib-blob{box-shadow:0 0 0 3px #472C23,0 0 0 5px #EFE6D8}
+.ib-studio #ib-paper,.ib-studio #ib-draw{display:grid;grid-template-columns:repeat(2,minmax(0,110px));gap:10px}
+.ib-studio .ib-thumb{padding:4px;border:2px solid transparent;background:none;cursor:pointer}
+.ib-studio #ib-draw .ib-thumb{background:#F6EFE2}
+.ib-studio .ib-thumb img{display:block;width:100%}
+.ib-studio [aria-pressed=true].ib-thumb{border-color:#EFE6D8;outline:2px solid #823730;outline-offset:-4px}
+.ib-studio .ib-hint{margin:12px 0 8px;font:italic 17px/1.3 'IM Fell English',serif}
+.ib-studio #ib-raise{display:block;padding:2px 18px;border:1.5px solid rgb(239 230 216 / .6);border-radius:2px;background:none;color:inherit;font:clamp(26px,2vw,34px)/1.2 var(--note);cursor:pointer}
+.ib-studio #ib-close{display:block;margin-top:.8em}
+@media (max-width:760px){.ib-studio #ib-easel{width:min(100%,52svh)}}
+@media (max-width:1100px){.ice-banner .ib-d-note{left:66%;top:-10%;width:56%}.ice-banner .ib-d-note path{display:none}}
+@media (min-width:1101px){.ice-banner{position:absolute;margin:0;width:min(21%,280px)}}
+@media (max-width:1100px){[data-page=iceland] .leaf.wide:has(>.ice-banner){flex-wrap:wrap}}
+
+.ib-d-note {scale:1.22; transform-origin:0 0}
+@media (max-width:1100px) {.ice-banner {margin-bottom:100px !important} .ice-banner .ib-d-flat {top:84%} .ice-banner .ib-d-note {scale:1; left:92%; top:-12%; width:52%}}
+@media (max-width:600px) {.ice-banner .ib-d-note {left:66%; top:-10%}}
+@media (max-width:760px) {.viewer.ib-studio[open]{align-content:safe center}}

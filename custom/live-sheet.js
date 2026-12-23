@@ -2,7 +2,7 @@
    A SHEET THAT PLAYS  (Vietnam)
 
    A desk sheet with live: 'some/page.html' keeps its still picture on the desk, and
-   pressing it opens that page's animation, as the lake sheet does (custom/aurora/lake-sheet.js).
+   pressing it opens that page's animation, as the lake sheet does (countries/iceland/aurora/lake-sheet.js).
    The page runs in its own frame, so its p5 sketch (global mode) stays apart from the
    site's other sketches. With asset.keep, Back only pauses it: the sheet on the desk then shows
    where it had got to (as "Paint it yourself" shows the forest last painted), and the next press

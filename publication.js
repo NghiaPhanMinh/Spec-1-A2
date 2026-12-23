@@ -28,16 +28,16 @@ const papers = [
 // spread across the whole page keeps its shape when the desk is narrower than the page.
 // A sheet past the fifth gives its own width and height. note: a lined notebook page with those words; it is moved, not opened.
 // tone: the colour of the sheet's paper. level: which lies on top where they overlap (higher on top).
-// paint: true makes the sheet the "Palimpsest" studio (custom/paint-it-yourself/) instead of a picture.
-// lake: true makes the sheet open the living aurora (custom/aurora/) instead of a picture.
+// paint: true makes the sheet the "Palimpsest" studio (countries/afghanistan/paint-it-yourself/) instead of a picture.
+// lake: true makes the sheet open the living aurora (countries/iceland/aurora/) instead of a picture.
 // live: a page, plays that page's animation when the sheet is pressed (custom/live-sheet.js); image stays on the sheet.
-// A Vietnam desk piece from custom/vietnam/pieces.js: a face on the desk and a view of its own when opened.
+// A Vietnam desk piece from countries/vietnam/pieces.js: a face on the desk and a view of its own when opened.
 // If that file is missing the sheet stays a blank placeholder, so the rest of the page still works.
 const vnPiece=(name,more)=>typeof vietnamPieces==='undefined'?{image:'',...more}:
   {framed:true, face:()=>vietnamPieces[name].face(), view:e=>vietnamPieces[name].view(e), sources:vietnamPieces[name].sources, ...more};
 const documents = {
   // phone: where a sheet lies on a phone, [x, y, lean, width], in a pile; room: the least width beside the text it will lie in (150 px).
-  Afghanistan:[                                       // place: one of the eight paintings, dealt anew on every visit, with its words and the colour of its frame (custom/afghanistan/places.js)
+  Afghanistan:[                                       // place: one of the eight paintings, dealt anew on every visit, with its words and the colour of its frame (countries/afghanistan/places.js)
     {place:true, caption:'', at:[25.3,39.2,5], mid:[26.1,46.2,5], phone:[71.8,43.1,3,55]},
     {place:true, caption:'', at:[15.6,27.7,-3], mid:[15.3,33,-3], phone:[31.6,41.8,-5,55]},
     {place:true, caption:'', rest:[66,31,-3], room:90},   // between the third and fourth texts, where there is room
@@ -47,7 +47,7 @@ const documents = {
       arrows:[{to:'up', from:[-.04,-.12], bow:.04}, {to:3, from:[1,-.6], bow:-.3}, {to:1, from:[-1,-.1], bow:.03}, {to:0, from:[-1,.5], bow:-.03}, {to:4, from:[.3,1], bow:.32}]},   // pencil arrows on the desk: up to the text, and to the pictures by number
     {width:12,height:15.2, note:'no woman is free until all women are free!', caption:afghanPieces.captions.free, at:[15.4,46.7,-5], mid:[38.7,55.1,-4], phone:[17.2,50.9,-6,26]},
     {width:12,height:15.2, note:'i’m still thinking about them', caption:afghanPieces.captions.still, at:[92.7,6.3,3], level:2, phone:[87.6,9.1,6,26]},  // under the fourth picture; beside the last text, under the red picture, where there is room
-    {width:45,height:45*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[24,12.1,1], level:0, phone:[50,0,-3,80]}   // the cover of an A4 page folded in thirds, at its real size: 210 by 99 mm (custom/afghanistan/pieces.css); it unfolds
+    {width:45,height:45*297/210/3, law:afghanPieces.law, caption:afghanPieces.law.caption, at:[24,12.1,1], level:0, phone:[50,0,-3,80]}   // the cover of an A4 page folded in thirds, at its real size: 210 by 99 mm (countries/afghanistan/pieces.css); it unfolds
   ],
   India:[
     {image:'', caption:''},
@@ -60,28 +60,28 @@ const documents = {
     // The first three lie beside the text (deskSpots) on a wide screen, in frames made with custom/asset-kit/:
     // the floor at the door, clean (an aged postcard), then broken at the kitchen end (torn paper),
     // both cut from the live sketch in vietnam/ (seed 630164), and the old kitchen photo, drawn on every visit.
-    {image:'assets/vietnam/2-clean-tiles.webp', framed:true, caption:'The front door: the patterned tiles, swept and still perfect.', width:22, height:18, rest:[85,21,-3], lean:-3},
-    {image:'assets/vietnam/3-broken-tiles.webp', framed:true, caption:'The corridor: the same floor later on, the tiles cracking into shards.', width:21, height:18, rest:[86,45,4], lean:4},
-    {draw:()=>kitchenPhoto(), framed:true, caption:'The kitchen at the very end, as an old photograph.', width:13, height:16.7, rest:[63,47,-2], lean:-2},   // custom/vietnam-kitchen.js
+    {image:'countries/vietnam/images/2-clean-tiles.webp', framed:true, caption:'The front door: the patterned tiles, swept and still perfect.', width:22, height:18, rest:[85,21,-3], lean:-3},
+    {image:'countries/vietnam/images/3-broken-tiles.webp', framed:true, caption:'The corridor: the same floor later on, the tiles cracking into shards.', width:21, height:18, rest:[86,45,4], lean:4},
+    {draw:()=>kitchenPhoto(), framed:true, caption:'The kitchen at the very end, as an old photograph.', width:13, height:16.7, rest:[63,47,-2], lean:-2},   // countries/vietnam/kitchen.js
     vnPiece('register', {width:40, height:27.4, rest:[33,15,-1], tablet:[33,14,-1,44], phone:[46,12,-2,80], caption:'The family register (gia phả). Turn the page, then click the daughter’s name to write it in ink.'}),
     vnPiece('cup', {width:14, height:14.96, rest:[30,14,0], lean:3, caption:'A traditional tea cup set, as in almost any Vietnamese household, drawn anew on every visit. Drink it, and it is filled again.'}),   // beside the second text (deskSpots)
     vnPiece('postcard', {width:28, height:18.67, rest:[43,40,-3], caption:'Greetings from the front door. Scratch the card: by the door the tiles hold, by the kitchen they wear away.'}),
     vnPiece('hours', {width:30, height:20.27, rest:[40,30,2], caption:'Housework in one day, women and men (2022 Time Use Survey). Click the newspaper to open it.'}),
     // stills of the sketch in vietnam/, around "From the door to the kitchen" (it lies over all three, and a roll of washi tape at its corner): three floors (seeds 214735, 458103, 907261), each caught part way through its wear
-    {image:'assets/vietnam/still-whole-evening-734120.jpg', caption:'The whole floor in evening light, dusty rose and antique pink: scrubbed bare and patched towards the kitchen.', width:34, height:19.12, rest:[19,34,-2], tablet:[21,34,-2,38], phone:[33,30,-3,62]},
-    {image:'assets/vietnam/still-corridor-morning-552917.jpg', caption:'A corridor through a dark room, morning light, olive and burnt terracotta: mismatched repairs at the kitchen end.', width:34, height:19.12, rest:[57,50.5,3], tablet:[59,51,3,38], phone:[36,50,2,62]},
-    {image:'assets/vietnam/still-stove-night-318406.jpg', caption:'Rings of tiles round the stove at night, burgundy and muted plum: a lamp still on where the work is.', width:34, height:19.12, rest:[72,27,2], tablet:[76,28,2,38], phone:[68,37,3,60]},
-    {...papers[4], rest:[45,34,2], tablet:[49,36,2,40], phone:[48,40,2,56], washi:true, cover:'From the door to the kitchen', live:'vietnam/index.html', title:'From the door to the kitchen', tools:true, keep:true, postcard:true},
+    {image:'countries/vietnam/images/still-whole-evening-734120.jpg', caption:'The whole floor in evening light, dusty rose and antique pink: scrubbed bare and patched towards the kitchen.', width:34, height:19.12, rest:[19,34,-2], tablet:[21,34,-2,38], phone:[33,30,-3,62]},
+    {image:'countries/vietnam/images/still-corridor-morning-552917.jpg', caption:'A corridor through a dark room, morning light, olive and burnt terracotta: mismatched repairs at the kitchen end.', width:34, height:19.12, rest:[57,50.5,3], tablet:[59,51,3,38], phone:[36,50,2,62]},
+    {image:'countries/vietnam/images/still-stove-night-318406.jpg', caption:'Rings of tiles round the stove at night, burgundy and muted plum: a lamp still on where the work is.', width:34, height:19.12, rest:[72,27,2], tablet:[76,28,2,38], phone:[68,37,3,60]},
+    {...papers[4], rest:[45,34,2], tablet:[49,36,2,40], phone:[48,40,2,56], washi:true, cover:'From the door to the kitchen', live:'countries/vietnam/kitchen-floor/index.html', title:'From the door to the kitchen', tools:true, keep:true, postcard:true},
     // small notes torn from a notebook, as on the Afghanistan desk
     {width:12,height:15.2, note:'the front of the house is for guests. the back is for her.', caption:'Written on the way home from the house.', rest:[89,27,4], tablet:[82,11,4,17], phone:[15,9,-4,26]},
     {width:12,height:15.2, note:'who has time to be tired?', caption:'What the aunt said when I asked if she was tired.', rest:[13,46,-2], tablet:[12,47,-2,17], phone:[85,12,5,26]},
     {width:12,height:15.2, note:'i never saw who filled the cup.', caption:'The tea cup, again.', rest:[76,52.5,-3], tablet:[78,53,-3,17], phone:[14,43,-5,26]}   // pressing it plays vietnam/
   ],
   America:[],
-  Iceland:[                                           // two lakes from custom/aurora/, saved as pictures (the living one is on the page, and the shots people take join them: custom/iceland/layout.js)
-    {image:'assets/iceland/1-aurora-4321.jpg', caption:'Lake no. 4321, saved from the lake below. The footprints on the bank are the march of 1975. The light stays on the water because someone walked.', width:24, height:13.9, rest:[27,40,-3], tapeHue:0, gone:true},
-    {image:'assets/iceland/4-aurora-8080.jpg', caption:'Lake no. 8080. The same walk again in 2025. Open the lake below and touch the light: the gaps close while you hold them.', width:24, height:13.9, rest:[70,41,2], tapeHue:2, gone:true},
-    // keepsakes made in code from the group's kit: custom/iceland/objects.js
+  Iceland:[                                           // two lakes from countries/iceland/aurora/, saved as pictures (the living one is on the page, and the shots people take join them: countries/iceland/layout.js)
+    {image:'countries/iceland/images/1-aurora-4321.jpg', caption:'Lake no. 4321, saved from the lake below. The footprints on the bank are the march of 1975. The light stays on the water because someone walked.', width:24, height:13.9, rest:[27,40,-3], tapeHue:0, gone:true},
+    {image:'countries/iceland/images/4-aurora-8080.jpg', caption:'Lake no. 8080. The same walk again in 2025. Open the lake below and touch the light: the gaps close while you hold them.', width:24, height:13.9, rest:[70,41,2], tapeHue:2, gone:true},
+    // keepsakes made in code from the group's kit: countries/iceland/objects.js
     {ice:'ranking', width:15, height:12, rest:[27,25,-2]},
     {ice:'route', width:21, height:14.7, rest:[70,10,3]},
     {ice:'flyer', room:100, width:11, height:15, rest:[27,8,-4]},
@@ -115,7 +115,7 @@ function label(name) {
   });
   a.append(span);
   return a;
-}// The same control as a paper index tag. Papers: assets/kit/tag-*.webp, set in style.css.
+}// The same control as a paper index tag. Papers: images/tag-*.webp, set in style.css.
 function tag(name) {
   const a=label(name);
   a.classList.add('tag');
@@ -166,9 +166,9 @@ function tape() {
 // Pictures saved from the p5.js sketch in custom/asset-kit/. They are decoration only.
 const paperScraps=['torn','journal'];     // the sticky note and the photo stay unclipped
 function scrap(name) {
-  if(name==='kitchen') return kitchenPhoto();   // generated on every visit: custom/vietnam-kitchen.js
+  if(name==='kitchen') return kitchenPhoto();   // generated on every visit: countries/vietnam/kitchen.js
   const img=new Image();
-  img.src='assets/kit/'+name+'.webp';
+  img.src='images/'+name+'.webp';
   img.alt='';
   img.className='scrap '+name;
   if(!paperScraps.includes(name)) return img;
@@ -200,7 +200,7 @@ const pinned={
     2:{picture:2},
     3:{picture:7}                                        // the last note, under the red picture
   },
-  Iceland:{1:{picture:[4,6]}, 2:{picture:[2,3]}, 3:{picture:5}}          // no clips: washi from custom/iceland/scrapbook.js holds them. beside the gap: the 1975 flyer and the route map; beside the lake: the ranking and the march's words (custom/iceland/layout.css)
+  Iceland:{1:{picture:[4,6]}, 2:{picture:[2,3]}, 3:{picture:5}}          // no clips: washi from countries/iceland/scrapbook.js holds them. beside the gap: the 1975 flyer and the route map; beside the lake: the ranking and the march's words (countries/iceland/layout.css)
 };
 // A rubber stamp in red ink, drawn as SVG; the ink is broken up by noise so it looks pressed by hand.
 let stamps=0;
@@ -246,7 +246,7 @@ function postmark([top,bottom,middle]) {
   return el;
 }
 // A square sticky note with a strip of tape, written in pencil.
-// A loose piece of paper made from markup, such as the ones in custom/afghanistan/pieces.js.
+// A loose piece of paper made from markup, such as the ones in countries/afghanistan/pieces.js.
 function piece(name,html) {
   const el=document.createElement('div');
   el.className='piece-'+name+' loose-piece';
@@ -474,7 +474,7 @@ function collection(desk,country) {
     button.style.zIndex=asset.level??=index;
     if(asset.tone) button.style.setProperty('--tone',asset.tone);
     if(asset.art) america.decorate(button,asset);
-    else if(asset.ice) iceland.decorate(button,asset);   // the keepsakes on Iceland's desk: custom/iceland/objects.js
+    else if(asset.ice) iceland.decorate(button,asset);   // the keepsakes on Iceland's desk: countries/iceland/objects.js
     else if(asset.paint || asset.lake || asset.cover) {   // the studio's (or the lake's, or a live piece's) sheet: its name, written on it
       const name=asset.cover||(asset.paint?'Palimpsest':'The lake at night');
       button.classList.add('paint-sheet');
@@ -482,7 +482,7 @@ function collection(desk,country) {
       const words=document.createElement('span');
       words.textContent=name;
       button.append(words);
-    } else if(asset.grille) {                // a sheet with diamonds cut out of it, held over the pictures (custom/afghanistan/pieces.js)
+    } else if(asset.grille) {                // a sheet with diamonds cut out of it, held over the pictures (countries/afghanistan/pieces.js)
       button.classList.add('grille-sheet');
       button.innerHTML=afghanPieces.grille;
     } else if(asset.law) {                   // a printed card; the viewer opens its full page
@@ -494,7 +494,7 @@ function collection(desk,country) {
       const words=document.createElement('p');
       words.textContent=asset.note;
       button.append(words);
-    } else if(asset.face) {                  // a piece that draws its own face (custom/vietnam/pieces.js)
+    } else if(asset.face) {                  // a piece that draws its own face (countries/vietnam/pieces.js)
       button.classList.add('face-sheet');
       button.innerHTML=asset.face();
     } else if(asset.draw) {                  // a picture drawn on every visit, on a canvas of its own
@@ -659,9 +659,9 @@ function collection(desk,country) {
   page.addEventListener('inspect',opened);
   const paintAt=assets.findIndex(a=>a.paint), studio=paintAt<0?null:paintStudio(sheets[paintAt]);
   const lakeAt=assets.findIndex(a=>a.lake), lake=lakeAt<0?null:lakeSheet(sheets[lakeAt]);
-  const lives=assets.map((a,i)=>a.live?(a.postcard&&typeof vietnamPostcard==='function'?vietnamPostcard(sheets[i],a):liveSheet(sheets[i],a)):null);   // sheets that play an animation (Vietnam's as a postcard: custom/vietnam/postcard.js)
-  // Afghanistan's brush (it opens the studio) and scissors (they cut the grille): custom/afghanistan/tools.js
-  // Vietnam's roll of washi tape, at the bottom-right corner of "From the door to the kitchen" where it first lies: custom/vietnam/washi.js
+  const lives=assets.map((a,i)=>a.live?(a.postcard&&typeof vietnamPostcard==='function'?vietnamPostcard(sheets[i],a):liveSheet(sheets[i],a)):null);   // sheets that play an animation (Vietnam's as a postcard: countries/vietnam/postcard.js)
+  // Afghanistan's brush (it opens the studio) and scissors (they cut the grille): countries/afghanistan/tools.js
+  // Vietnam's roll of washi tape, at the bottom-right corner of "From the door to the kitchen" where it first lies: countries/vietnam/washi.js
   const washiAt=assets.findIndex(a=>a.washi);
   const washi=washiAt>=0 && typeof vietnamWashi==='function'?vietnamWashi(desk,()=>{
     const a=assets[washiAt], W=desk.clientWidth, [x,y]=home(a);
@@ -669,7 +669,7 @@ function collection(desk,country) {
   }, ()=>lives[washiAt]?.open()):null;
   const tools=country.name==='Afghanistan' && typeof afghanTools==='function'?afghanTools(desk,{paint:()=>studio?.open(), grille:sheets[assets.findIndex(a=>a.grille)]}):null;
   // Written on the desk itself, under every sheet: a line above the grille, one hidden under it that
-  // shows only once it is moved, and pencil arrows to what it can be held over (custom/afghanistan/).
+  // shows only once it is moved, and pencil arrows to what it can be held over (countries/afghanistan/).
   // They keep to where the sheets first lie, as writing on a desk would.
   const grille=assets.find(a=>a.grille);
   let writing=null;
@@ -696,7 +696,7 @@ function collection(desk,country) {
     const [above,under,tryUs]=writing.querySelectorAll('p');
     above.style.cssText=`font-size:${size*1.8}px; left:${g.x+g.w*.12}px; top:${g.y-g.h/2-size*1.6}px; translate:-50% -100%; rotate:${g.lean}deg`;
     under.style.cssText=`font-size:${size*1.8}px; left:${g.x-g.w/2+g.w*.04}px; top:${g.y+g.h/2-g.h*.075}px; translate:0 -50%; rotate:${g.lean}deg`;
-    const [tx,ty]=phone.matches?[60,103.5]:[82,53];     // beside the tips of the scissors and the brush (their places: custom/afghanistan/pieces.css)
+    const [tx,ty]=phone.matches?[60,103.5]:[82,53];     // beside the tips of the scissors and the brush (their places: countries/afghanistan/pieces.css)
     tryUs.style.cssText=`font-size:${size*2.1}px; left:${tx*W/100}px; top:${ty*H/100}px; translate:-50% -50%; rotate:-5deg`;
     const gap=W*.012, top=g.y-g.h/2;
     const arrows=phone.matches?[]:grille.arrows.map(({to,bow,from})=>{   // on a phone, where the sheets lie in a pile, no arrows
@@ -709,7 +709,7 @@ function collection(desk,country) {
   }
   const arrange=()=>{sheets.forEach((button,i)=>place(button,assets[i])); if(writing) write()};
   arrange();
-  desk.addEventListener('resettle',arrange);   // a sheet put back by hand (custom/iceland/objects.js)
+  desk.addEventListener('resettle',arrange);   // a sheet put back by hand (countries/iceland/objects.js)
   const observer=new ResizeObserver(arrange);
   observer.observe(desk);
   assets.forEach(a=>a.spot && observer.observe(a.spot));
@@ -930,7 +930,7 @@ function countryPage(country) {
   // India's full-page p5 sketch has its own typography and global callbacks.
   if(country.name==='India'){
     const page=document.createElement('iframe');
-    page.src='india/index.html?v=7';
+    page.src='countries/india/index.html?v=8';
     page.title='India — journal';
     page.style.cssText='display:block;width:100%;aspect-ratio:1920/10360;border:0;position:relative';
     page.setAttribute('scrolling','no');
@@ -1002,7 +1002,7 @@ function countryPage(country) {
       if(pin.stamp) box.append(rubberStamp(pin.stamp));
       if(pin.postmark) box.append(postmark(pin.postmark));
       if(pin.sticky) box.append(loose(stickyNote(pin.sticky),pin.stickyCaption));
-      if(pin.swatch) box.append(loose(piece('swatch',afghanPieces.swatch),afghanPieces.captions.swatch));   // custom/afghanistan/pieces.js
+      if(pin.swatch) box.append(loose(piece('swatch',afghanPieces.swatch),afghanPieces.captions.swatch));   // countries/afghanistan/pieces.js
       if(pin.walls) box.append(loose(piece('walls',afghanPieces.walls),afghanPieces.captions.walls));
       if(pin.tags) box.append(indexTags(pin.tags));
       sheet.classList.add('has-pinned');
@@ -1018,13 +1018,13 @@ function countryPage(country) {
   });
   if(usa) america.markings(copy);
   const closeBack=backTag();
-  const closeScorch=country.name==='Afghanistan'?scorched(document.querySelector('.background')):null;   // the large sheet, creased and scorched along its edge: custom/afghanistan/scorched.js
+  const closeScorch=country.name==='Afghanistan'?scorched(document.querySelector('.background')):null;   // the large sheet, creased and scorched along its edge: countries/afghanistan/scorched.js
   const closeStamp=usa?americaStamp(main,main.querySelector('.desk')):null;
-  const closeTileStamp=country.name==='Vietnam'&&typeof vietnamStamp==='function'?vietnamStamp(main):null;   // the tile stamp beside the newspaper: custom/vietnam/stamp.js
+  const closeTileStamp=country.name==='Vietnam'&&typeof vietnamStamp==='function'?vietnamStamp(main):null;   // the tile stamp beside the newspaper: countries/vietnam/stamp.js
   const closeFlight=usa?americaFlight(main,copy):null;
   const closePainting=usa?notebookIllustration(main,permissionStudio):null;
-  const closeLake=country.name==='Iceland'?icelandLake(main,country):null;   // the living lake under its text: custom/iceland/layout.js
-  const closeScrap=country.name==='Iceland'?icelandScrapbook(main):null;   // pressed flowers, washi, a stamp: custom/iceland/scrapbook.js
+  const closeLake=country.name==='Iceland'?icelandLake(main,country):null;   // the living lake under its text: countries/iceland/layout.js
+  const closeScrap=country.name==='Iceland'?icelandScrapbook(main):null;   // pressed flowers, washi, a stamp: countries/iceland/scrapbook.js
   let closeDesk=()=>{};
   const desk=main.querySelector('.desk');
   if(usa) america.ready().then(()=>{
@@ -1032,7 +1032,7 @@ function countryPage(country) {
     closeDesk=collection(desk,{...country,assets:america.bundle(copy)});
   });
   else closeDesk=collection(desk,country);
-  const closeFolds=country.name==='Afghanistan'?foldedPapers(main):null;   // every sheet but the large one has been folded: custom/afghanistan/folds.js
+  const closeFolds=country.name==='Afghanistan'?foldedPapers(main):null;   // every sheet but the large one has been folded: countries/afghanistan/folds.js
   const closeTuck=noteSheets[country.name]?tuckStickies(copy):null;
   return ()=>{closeBack();closeScorch?.();closeFolds?.();closeStamp?.();closeTileStamp?.();closeFlight?.();closePainting?.();closeLake?.();closeScrap?.();closeDesk();closeTuck?.();edges.forEach(close=>close())};
 }

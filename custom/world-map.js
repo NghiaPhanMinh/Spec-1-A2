@@ -168,7 +168,7 @@ function mapFlag({ name, at: [left, top], width, lean, tape }) {
   card.querySelector('img').alt = 'The flag of ' + name;
   return typeof loose === 'function' ? loose(card) : card;   // to be moved about, as the pieces beside the text
 }
-// As the Afghan flag (custom/afghanistan/pieces.js): bands of watercolour laid twice, pencil hatching,
+// As the Afghan flag (countries/afghanistan/pieces.js): bands of watercolour laid twice, pencil hatching,
 // the paper's tooth, then pencil over the edges. In the site's colours, not the flags' own.
 function paintCountryFlag(name) {
   const W = 900, H = 600, x0 = 72, y0 = 69, x1 = W - 72, y1 = H - 69;

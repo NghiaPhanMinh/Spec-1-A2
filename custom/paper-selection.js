@@ -17,7 +17,7 @@
    ink too, and a sheet that is moved takes its ink with it.
    ========================================================================= */
 (() => {
-  const main = document.querySelector('main') || document.body;   // the site, or a page of its own (india/index.html)
+  const main = document.querySelector('main') || document.body;   // the site, or a page of its own (countries/india/index.html)
   const layer = document.createElement('div');
   layer.className = 'paper-selection';
   layer.setAttribute('aria-hidden', 'true');

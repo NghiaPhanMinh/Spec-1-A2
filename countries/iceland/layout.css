@@ -1,0 +1,163 @@
+/* Iceland's page: countries/iceland/layout.js and the sheets laid out in publication.js */
+/* the prints lie in rows under the lake, centred, never on one another: four abreast on a wide page, two on a narrower one.
+   Each is tilted and set a little high or low by hand; the gaps are wider than the tilt. */
+.ice-prints {display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:22px 2.4%; margin:clamp(30px,4vw,48px) auto 0}
+[data-page=iceland] .ice-prints > .ice-shot {position:relative; flex:none; width:clamp(152px,18%,240px)}
+.ice-prints > .ice-shot:nth-child(even) {margin-top:10px}
+.ice-prints > .ice-shot:nth-child(3n) {margin-top:4px}
+@media (max-width:1100px) {
+  .ice-prints {max-width:600px; gap:22px 4%; padding-inline:6px; box-sizing:border-box}
+  [data-page=iceland] .ice-prints > .ice-shot {width:min(46%,260px)}
+}
+/* under the tear: two blank prints until the first shot, then the shots taken in the opened lake (.ice-shot,
+   countries/iceland/layout.js), in slots of a grid; --ice-rows (set on main by layout.js) makes room for them on a narrow screen */
+.ice-shot.blank {box-sizing:border-box; margin:0; padding:7px 7px 0; rotate:var(--r); background:var(--grain) var(--frame,#FBF8F1); box-shadow:1px 3px 9px rgb(26 13 11 / .25); text-align:center}
+.ice-shot.blank span {display:block; aspect-ratio:16/10; background:#EFE9DE; box-shadow:inset 0 1px 4px rgb(26 13 11 / .12)}
+.ice-shot.blank figcaption {padding:4px 0 6px; font:clamp(18px,1.8vw,24px)/1 var(--note); color:#823730}
+/* the living lake, seen through a tear in the page under its text; pressed, it opens large */
+.ice-lake {position:relative; z-index:4; width:min(92%,1100px); margin:clamp(50px,8vh,90px) auto clamp(20px,4vh,50px)}
+.ice-scene {position:relative}
+.ice-window {position:relative; display:block; width:100%; aspect-ratio:16/9; rotate:-.6deg; cursor:zoom-in}
+
+/* opened large: the instant camera beside the lake (countries/iceland/aurora/lake-sheet.js), drawn large like the pencil beside America's
+   drawing; pressed, it takes the shot. On the page itself nothing moves or reacts until a piece is opened. */
+.lake .camera {position:absolute; z-index:3; right:-8%; bottom:-24%; width:30%; aspect-ratio:420/330; rotate:8deg; cursor:pointer}
+.lake .camera svg {display:block; width:100%; height:100%; overflow:visible; pointer-events:none;
+  filter:drop-shadow(0 1px 1px #1a0d0bd9) drop-shadow(4px 10px 9px #1a0d0b99); transition:translate .3s var(--ease), rotate .3s var(--ease), filter .3s}
+.lake .camera:is(:hover,:focus-visible) svg {translate:0 -6%; rotate:-2deg; filter:drop-shadow(1px 3px 2px #1a0d0b99) drop-shadow(6px 18px 14px #1a0d0b8c)}
+.lake .camera.shot svg {animation:cam-press .45s var(--ease)}
+.lake .camera.shot .print {animation:cam-print 1.6s var(--ease) .25s both}
+@keyframes cam-press {40% {translate:0 2%; scale:.98}}
+@keyframes cam-print {from {translate:0 -40px} to {translate:0 0}}
+.lake .shot-note {position:absolute; right:118%; top:74%; width:max-content; font:clamp(24px,3vw,45px)/1 var(--note); color:#EFE6D8; rotate:-8deg; pointer-events:none}
+.lake .easel .flash {position:absolute; inset:0; z-index:2; background:#FFF8EA; opacity:0; pointer-events:none}
+.lake .easel.shot .flash {animation:ice-flash .9s ease-out}
+@keyframes ice-flash {0% {opacity:0} 12% {opacity:.92} 100% {opacity:0}}
+.lake .caption {position:relative; z-index:4}
+@media (hover:none) {.lake .camera:focus-visible {outline:none}}   /* a phone draws a box round the camera as the lake opens */
+@media (max-width:900px) and (orientation:portrait), (max-width:600px) {
+  .lake .stage {margin-bottom:30%}
+  .lake .camera {width:30%; right:2%; bottom:auto; top:calc(100% + 10px)}   /* under the picture, never on it */
+  .lake .shot-note {right:130%; left:auto; top:62%}
+}
+.lake .shot-lead {position:absolute; z-index:3; pointer-events:none; filter:brightness(0) invert(.92) sepia(.25)}   /* the graphite turned chalk, to show on the dark */
+@media (prefers-reduced-motion:reduce) {.lake .camera svg {transition:none} .lake .camera.shot svg, .lake .camera.shot .print, .lake .easel.shot .flash {animation:none}}
+.ice-water {position:absolute; inset:0; background:#1A0D0B}
+.ice-water iframe {display:block; width:100%; height:100%; border:0; pointer-events:none}   /* only a view here; it is touched when opened */
+.ice-rim {position:absolute; left:-3.75%; top:-6.667%; width:107.5%; max-width:none; pointer-events:none}   /* the frame is 1720 x 1020 round a 1600 x 900 hole */
+.ice-window:focus-visible {outline:2px dashed rgb(71 44 35 / .5); outline-offset:8px}
+.ice-touch {position:absolute; z-index:1; left:3%; top:calc(-1 * clamp(34px,4vw,60px)); margin:0; rotate:-4deg;
+  font:normal clamp(26px,2.6vw,42px)/1 var(--note); color:var(--brick)}
+@media (max-width:760px) {
+  .ice-lake {width:100%; margin-top:64px}
+  .ice-touch {left:6%}
+}
+
+/* scrapbook pieces round the text: countries/iceland/scrapbook.js */
+.ice-scrap {position:absolute; inset:0; pointer-events:none; z-index:5}
+.ice-scrap .piece {position:absolute; translate:0 -50%; filter:drop-shadow(1px 2px 2px rgb(26 13 11 / .22))}
+.ice-scrap .piece img, .ice-scrap .piece svg {display:block; width:100%; height:auto}
+.ice-scrap .piece-washi-1, .ice-scrap .piece-washi-2 {filter:none; opacity:.92}
+.ice-scrap .piece-kraft-doily span {position:absolute; left:20%; right:14%; top:38%; text-align:center; rotate:-2deg;
+  font:normal clamp(20px,2vw,34px)/1 var(--note); color:#2A1A14}
+@media (max-width:760px) {   /* a phone keeps only a few, smaller */
+  .ice-scrap .piece-birch-leaf, .ice-scrap .piece-stamp, .ice-scrap .piece-ink-cottongrass {display:none}
+  .ice-scrap .piece-kraft-doily {width:150px!important}
+  .ice-scrap .piece-ink-sprig {width:60px!important}
+}
+
+/* the saved lakes: a thin print margin (style.css gives 2.2% of the whole desk, too thick on a small print) */
+[data-page=iceland] .desk > .sheet.has-image {padding:clamp(5px,.6vw,10px)}
+
+/* the camera lies on the page beside the lake, still (nothing reacts on the page); pressed, it opens the lake, where it takes the shot */
+.ice-camera {position:absolute; z-index:2; right:-6%; top:58%; width:clamp(150px,21%,260px); aspect-ratio:420/330; rotate:9deg; cursor:zoom-in;
+  filter:drop-shadow(0 1px 1px #1a0d0bb3) drop-shadow(4px 10px 9px #1a0d0b73)}
+.ice-cam-note {position:absolute; right:8%; bottom:100%; margin-bottom:2px; rotate:-13deg; white-space:nowrap; background:var(--grain) #F3EEE3; color:var(--brick); padding:2px 10px; font:normal clamp(18px,1.6vw,26px)/1.1 var(--note); pointer-events:none}
+.ice-camera .shot-lead {position:absolute; pointer-events:none; filter:brightness(0) invert(.92) sepia(.25) drop-shadow(0 1px 1px rgb(26 13 11 / .8))}
+.ice-camera svg {display:block; width:100%; height:100%; overflow:visible; pointer-events:none}
+.ice-camera:focus-visible {outline:3px solid var(--black); outline-offset:6px}
+@media (max-width:1100px) {.ice-camera {right:-2%; top:56%; width:clamp(110px,24%,220px)}}
+
+/* a shot: an instant print, its picture taken from the lake as it was at that moment */
+.ice-shot, .lake .developing {box-sizing:border-box; margin:0; padding:0; background:var(--grain) #F3EEE3; border-radius:1px}
+/* the white border as margins of the picture (a percentage margin is a share of the print's own width) */
+.ice-shot img, .lake .developing img {display:block; width:90%; margin:5% 5% 22%; aspect-ratio:16/9; object-fit:cover; background:#2a1914}
+.ice-shot figcaption, .lake .developing figcaption {position:absolute; left:6%; right:6%; bottom:3%; font:normal clamp(15px,1.3vw,22px)/1 var(--note); color:var(--brick); text-align:center}
+.ice-shot figcaption b, .lake .developing figcaption b {display:block; font-weight:normal; font-size:1.25em; color:var(--red)}   /* the day it was taken, written on the print */
+.ice-shot {z-index:3; rotate:var(--r,2deg); cursor:grab; touch-action:none; user-select:none;
+  box-shadow:0 1px 0 rgb(26 13 11 / .25), 1px 3px 5px rgb(26 13 11 / .2), .45vw .85vw 1.55vw -.32vw rgb(26 13 11 / .34)}
+.ice-shot.held {cursor:grabbing}
+.ice-shot.new img {animation:develop 6s cubic-bezier(.3,.1,.3,1) both}
+/* in the opened lake: the print slides out of the camera and comes up slowly, like a real instant photo */
+.lake .developing {position:absolute; z-index:5; left:4%; bottom:-30%; width:28%; rotate:-5deg; pointer-events:none;
+  box-shadow:2px 6px 12px #1a0d0b88; animation:print-out .9s var(--ease) both}
+.lake .developing img {animation:develop 6s cubic-bezier(.3,.1,.3,1) .6s both}
+@keyframes print-out {from {opacity:0; translate:60% 30%; rotate:6deg} to {opacity:1}}
+@keyframes develop {from {filter:sepia(.7) brightness(2.6) contrast(.28) blur(3px); opacity:.85} to {filter:none; opacity:1}}
+@media (max-width:900px) and (orientation:portrait), (max-width:600px) {.lake .developing {width:40%; bottom:-44%}}
+@media (prefers-reduced-motion:reduce) {.ice-shot.new img, .lake .developing, .lake .developing img {animation:none}}
+
+/* a shot opened large */
+.ice-shot-view .stage {aspect-ratio:1.45; width:min(100%,118svh)}
+.ice-shot-view .stage .ice-shot {position:absolute; left:50%; top:50%; translate:-50% -50%; width:92%; rotate:-1.5deg; cursor:default}
+.ice-shot-view .stage .ice-shot figcaption {font-size:clamp(20px,2vw,32px)}
+
+/* the line the whole page turns on: a strip of its own, centred between 2025 and the lake */
+.sheet.lined-note[aria-label*="e will show up"] {background:var(--grain) #F2ECE1}
+.sheet.lined-note[aria-label*="e will show up"] p {position:absolute; inset:0; display:grid; place-content:center; padding:0 8cqi; text-align:center; font-size:7.6cqi !important; line-height:1.25 !important; color:#823730; text-wrap:balance}
+.sheet.lined-note[aria-label*="e will show up"] p::after {content:'— Marta Ólöf Jónsdóttir, Reykjavík, 24 October 2025'; display:block; margin-top:2.6cqi; font-size:3.9cqi; line-height:1.3; color:var(--brick)}
+/* once a print is lying there, the words make way for it */
+@media (max-width:600px), (max-width:900px) and (orientation:portrait) {.lake .stage:has(.developing) :is(.shot-note, .shot-lead) {visibility:hidden}}
+/* a small print: smaller writing and a deeper lower edge, so the date is not under the picture */
+@media (max-width:600px), (max-width:900px) and (orientation:portrait) {
+  .ice-shot img, .lake .developing img {margin-bottom:29%}
+  .ice-shot figcaption, .lake .developing figcaption {font-size:12px}
+}
+
+/* 22/12: the page's colours (set C, the photo from B, the lake sheet from A). The clipping stays white. */
+[data-page=iceland] .leaf.wide:nth-child(3) {--tone:#D9BBA6}
+[data-page=iceland] .leaf.wide:nth-child(4) {--tone:#E0C3BA}
+[data-page=iceland] .copy mark:is(.blue,.moss) {--ink:rgb(80 91 63 / .32)}
+[data-page=iceland] .flyer-face.recto {background-color:#505B3F; color:#EFE6D8}
+[data-page=iceland] .flyer-face.recto :is(h3,.small,.pencil) {color:#EFE6D8}
+[data-page=iceland] .flyer-face.recto .mark {stroke:#EFE6D8}
+[data-page=iceland] .map-paper {background-color:#E3CBC4}
+[data-page=iceland] .ice-march .ice-print .shot {filter:sepia(1) hue-rotate(-40deg) saturate(.45) brightness(.9)}
+.sheet.lined-note[aria-label*="e will show up"] {background-color:#823730}
+.sheet.lined-note[aria-label*="e will show up"] p, .sheet.lined-note[aria-label*="e will show up"] p::after {color:#EFE6D8}
+
+/* the lace lies under the flowers, along the top edge of the quote paper, and leans with it */
+.ice-lace {position:absolute; left:0; bottom:calc(100% - 2px); width:100%; height:auto; rotate:180deg; pointer-events:none; filter:drop-shadow(0 -2px 2px rgb(26 13 11 / .28))}
+
+/* the sheets peeking out at the two sides: plum on this page, instead of tan and straw */
+[data-page=iceland] .loose i:nth-child(2) {--tone:#7E566A}
+[data-page=iceland] .loose i:nth-child(3) {--tone:#AE919E}
+
+
+/* no small titles on this page, as on the others; they stay in the text because a heading starts the next sheet */
+[data-page=iceland] .copy h2 {display:none}
+
+/* the opening lies on a paper too, like the sheets after it */
+[data-page=iceland] .copy > .leaf:first-child {--tone:#FBF8F1}
+
+/* on the page the lake is a white sheet until a shot is taken; the newest shot then shows through the tear */
+.ice-blank {position:absolute; inset:0; background:var(--grain) #FBF8F1; box-shadow:inset 0 2px 10px rgb(26 13 11 / .14)}
+.ice-blank img {display:block; width:100%; height:100%; object-fit:cover}
+
+[data-page=iceland] .desk > .sheet[hidden] {display:none!important}   /* the two lakes saved before: no longer on the page */
+[data-page=iceland] .ice-lake figure.ice-shot {background-color:var(--frame,#FBF8F1)}
+.ice-shot.blank {padding:7px 7px 36px; height:auto}
+.ice-shot.blank figcaption {bottom:2px; padding:4px 0}
+[data-page=iceland] .ice-lake figure.ice-shot figcaption, [data-page=iceland] .ice-lake figure.ice-shot figcaption b {font-family:var(--note); color:var(--ink,#823730)}
+[data-page=iceland] .ice-lake figure.ice-shot {container-type:inline-size}   /* the writing is sized by the print, not by the window */
+[data-page=iceland] .ice-lake figure.ice-shot figcaption {font-size:min(9.2cqw,26px); line-height:.9; bottom:2%}
+
+/* a narrower page: the camera, its arrow and its label stay together inside the lake's width, and shrink with it */
+@media (min-width:1101px) and (max-width:1439px) {   /* the paper's edge is too near here for the camera to hang over the lake */
+  .ice-camera {right:1%}
+  .ice-cam-note {right:4%}
+}
+@media (max-width:1100px) {
+  .ice-camera {right:2.5%; width:clamp(96px,22%,200px)}
+  .ice-cam-note {right:4%; font-size:clamp(16px,2.4vw,22px); padding:2px 8px}
+}

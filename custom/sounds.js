@@ -1,7 +1,7 @@
 /* =========================================================================
    PAPER SOUNDS  (the whole site, and India's page in its frame)
 
-   Four kinds of sound, each recorded several times (assets/sounds/):
+   Four kinds of sound, each recorded several times (sounds/paper/):
      click  a light tap on paper: pressing anything that can be pressed
      drag   thick paper (a photo, a folded sheet) slid across the desk
      soft   thin paper (a note, a sticky note) slid across the desk
@@ -13,7 +13,7 @@
    whenever a dialog opens or closes, other than the small card for a suggestion on the map.
    ========================================================================= */
 const paperSounds = (() => {
-  const base = new URL('../assets/sounds/COMM2754-26t3-s4075107-A2w6-DispatchesOnPower-', document.currentScript?.src || location.href).href;
+  const base = new URL('../sounds/paper/COMM2754-26t3-s4075107-A2w6-DispatchesOnPower-', document.currentScript?.src || location.href).href;
   // how many recordings each kind has, its file name and how loud it is played (dragging at half volume)
   const KINDS = {
     click: { n: 5, name: 'ClickSound', gain: .5 },
@@ -76,7 +76,7 @@ const paperSounds = (() => {
 
   // ---------- lifting a sheet into a dialog, and laying it down ----------
   let lifted = -1e9;
-  const large = d => !d.matches('.suggest-card, .lake');   // the lake comes up with its own water (custom/iceland/sound.js)
+  const large = d => !d.matches('.suggest-card, .lake');   // the lake comes up with its own water (countries/iceland/sound.js)
   const paper = () => { lifted = performance.now(); play('open'); };
   if (window.HTMLDialogElement) {
     const D = HTMLDialogElement.prototype, showModal = D.showModal, close = D.close;
@@ -135,14 +135,14 @@ const paperSounds = (() => {
   });
   addEventListener('keydown', wake, true);
 
-  // ---------- the tools' own sounds (assets/sounds/<name>.mp3) ----------
+  // ---------- the tools' own sounds (sounds/tools/<name>.mp3) ----------
   //   highlighter   the marker stroke under a navigation label or a country in the list (hover-stroke.js)
   //   water-brush   the watercolour brush while the forest is being painted (paint-it-yourself/studio.js)
   //   pencil-short  the pencil scratching on the paper while America's drawing is drawn (america/illustration.js)
   //   photo-image   a print coming up as it develops (iceland/objects.js, aurora/lake-sheet.js)
   // They are only heard once the visitor has pressed or typed something, never queued up before that.
   const TOOLS = { highlighter: .45, 'water-brush': .4, 'pencil-short': .35, 'photo-image': .6 };
-  const toolBase = new URL('../assets/sounds/', document.currentScript?.src || location.href).href;
+  const toolBase = new URL('../sounds/tools/', document.currentScript?.src || location.href).href;
   const toolData = {}, toolBuffers = {};
   const fetchTool = name => toolData[name] ??= fetch(toolBase + name + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
   addEventListener('load', () => setTimeout(() => Object.keys(TOOLS).forEach(fetchTool), 1600));
@@ -177,7 +177,7 @@ const paperSounds = (() => {
     again();
   }
 
-  // ---------- sounds recorded three times (assets/sounds/<name>-01.mp3 to -03.mp3) ----------
+  // ---------- sounds recorded three times (sounds/tools/<name>-01.mp3 to -03.mp3) ----------
   //   back-button       the Back tag in the corner of every country page
   //   peel-sticky-note  a flag on the About map peeled up off its tape to be moved
   //   scissor           the scissors cutting the diamonds out of Afghanistan's grille (afghanistan/tools.js)

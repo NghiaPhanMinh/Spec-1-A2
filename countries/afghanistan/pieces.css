@@ -1,0 +1,284 @@
+/* =========================================================================
+   AFGHANISTAN: the loose pieces of countries/afghanistan/pieces.js
+   Sizes inside each piece are in cqi, so the writing scales with the paper.
+   ========================================================================= */
+:root {--af-ink:#9E2F26; --af-print:#2A1D18}
+
+/* Pieces pinned beside the text: dragged with loose() in publication.js. */
+.loose-piece {position:absolute; z-index:4; pointer-events:auto; cursor:grab; touch-action:none; user-select:none; container-type:inline-size; filter:var(--lift)}
+.loose-piece.held {cursor:grabbing; z-index:30}
+
+/* the walls go up: squared paper, a list of years and a line that only climbs */
+.piece-walls {right:calc(100% - var(--shift) + 6.1*clamp(24px,2vw,34px) + 6px); top:clamp(8px,.6vw,20px); width:clamp(170px,calc(var(--shift)*.55),310px);   /* just left of the index tags (their font: 6.1 of it), over the postmark */
+  rotate:-2deg}
+.beside-tags .postmark-stamp {top:24%}   /* up beside the tags, to leave the walls room */
+.squared {
+  padding:7cqi 6cqi 5cqi 7cqi; color:var(--af-print);
+  background:
+    linear-gradient(rgb(110 130 185 / .2) 1px,transparent 1px) 0 0/4.4cqi 4.4cqi,
+    linear-gradient(90deg,rgb(110 130 185 / .2) 1px,transparent 1px) 0 0/4.4cqi 4.4cqi,
+    var(--grain) #F4F0E6;
+}
+.squared h3 {margin:0 0 3cqi; font:normal 11cqi/1 var(--note); -webkit-text-stroke:.025em}
+.squared ol {margin:0; padding:0; list-style:none; font:normal 8.4cqi/1.28 var(--note)}
+.squared b {font-weight:normal; color:var(--af-ink)}
+.squared svg {display:block; width:100%; margin-top:2cqi; overflow:visible}
+.squared polyline {fill:none; stroke:var(--af-ink); stroke-width:.9; stroke-linecap:round; stroke-linejoin:round}
+.squared circle {fill:var(--af-ink)}
+
+/* a polaroid of chadari mesh, beside the sticky note */
+.piece-swatch {right:calc(var(--shift)*.36); top:clamp(80px,5.2vw,140px); width:clamp(150px,13vw,215px); rotate:4deg}
+.beside-note .sticky {right:calc(var(--shift)*.12)}   /* as laid out in the reference: the swatch overlaps its lower left */
+.polaroid {padding:6cqi 6cqi 5cqi; background:var(--grain) #F3EEE3}
+.polaroid .mesh {aspect-ratio:1/.92; overflow:hidden; box-shadow:inset 0 0 0 1px rgb(0 0 0 / .18); background:var(--grain) #3E6DA6}   /* the threads are pencil, in pieces.js */
+.polaroid .mesh svg {display:block; width:100%; height:100%}
+
+/* the flag, at the top of the page, under the two notes: a card of paper with the flag painted on it */
+.piece-flag {right:min(calc(var(--shift)*.12 + clamp(170px,16vw,250px)*.62), calc(50% - 2.05*clamp(60px,9vw,170px) - 2.5vw - 24px - clamp(200px,18vw,300px)));   /* clear of the title, which is about 4.1 times its font size wide */
+  top:calc(-1*clamp(40px,4.5vw,80px) - clamp(170px,16vw,250px)*.56); width:clamp(200px,18vw,300px); rotate:-1.6deg}
+.flag-card {position:relative; padding:4.5cqi 5cqi; background:var(--grain) #F3EEE3}
+.flag-card img {display:block; width:100%; aspect-ratio:3/2; margin:-3cqi 0}   /* the painted flag has its own margin */
+.flag-card .tape {--w:44cqi; --tape-x:50%; --tape-turn:-2deg}
+.polaroid .label {margin:4cqi 0 0; font:400 4.3cqi/1.25 var(--title); letter-spacing:.04em; text-transform:uppercase; color:var(--af-print); text-wrap:balance}
+.polaroid .thought {margin:1.5cqi 0 0; font:normal 9cqi/1.05 var(--note); color:var(--af-ink); white-space:nowrap}
+
+/* the Criminal Procedural Regulations card, on the desk */
+.sheet.law-sheet {--tone:#F1ECE2; container-type:inline-size; padding:0; text-align:left; color:var(--af-print)}
+.law-card {padding:6cqi 6.5cqi 5cqi; pointer-events:none}
+.law-card h3, .law-page h3 {margin:0; font:400 5.3cqi/1.05 var(--title); text-transform:uppercase; letter-spacing:.02em; -webkit-text-stroke:.02em}
+.law-card h4, .law-page h4 {margin:.6cqi 0 0; font:400 3.7cqi/1.1 var(--title); text-transform:uppercase; -webkit-text-stroke:.01em}
+.law-card small, .law-page small {display:block; margin-top:.8cqi; font:400 2.2cqi/1.3 var(--title); letter-spacing:.08em; text-transform:uppercase; opacity:.72}
+.law-card p {margin:3cqi 0 0; font:400 3.25cqi/1.45 var(--title)}
+.law-card .thought {margin-top:3cqi; font:normal 6.4cqi/1 var(--note); color:var(--af-ink)}
+.ring {position:relative; white-space:nowrap}
+.ring::after {content:''; position:absolute; inset:-.2em -.35em; border:.12em solid var(--af-ink); border-radius:50%; rotate:-4deg; opacity:.9}
+
+/* opened: an A4 page folded in thirds. The fold is the Texas statute's (countries/america/objects.css,
+   .hinges), the same rules under .folded-law: the cover lifts, then the top and bottom thirds open. */
+.exhibit.folded-law {aspect-ratio:210/297; width:auto; height:97%; background:none; box-shadow:none; rotate:-1deg; filter:drop-shadow(4px 10px 10px rgb(26 13 11 / .5))}
+.folded-law .fold {position:absolute; inset:0; perspective:1700px}
+.folded-law .hinges, .folded-law .hinges > div {position:absolute; inset:0}
+.folded-law .hinges {transform-style:preserve-3d}
+.folded-law .hinges > div {backface-visibility:hidden}
+.folded-law .hinges .center {clip-path:inset(33.3% 0)}
+.folded-law .hinges .panel {transition:transform .45s ease-in-out,filter .4s; filter:brightness(.62); pointer-events:none}
+.folded-law .first {clip-path:inset(0 0 66.65%); transform-origin:50% 33.33%; transform:rotateX(-179deg)}
+.folded-law .last {clip-path:inset(66.65% 0 0); transform-origin:50% 66.66%; transform:rotateX(179deg)}
+.folded-law .hinges .first {transition-delay:.42s}
+.folded-law .hinges .lid {top:33.33%; bottom:33.33%; transform-origin:50% 0; transition:transform .45s ease-in-out .42s}
+.folded-law.opened .hinges .panel {transform:none; filter:none; transition-delay:.3s}
+.folded-law.opened .hinges .last {transition-delay:.72s}
+.folded-law.opened .lid {transform:rotateX(179deg); transition-delay:.3s; pointer-events:none}
+@media (prefers-reduced-motion:reduce) {.folded-law .hinges *, .folded-law .lid {transition:none !important}}
+.law-a4, .law-cover {position:relative; height:100%; box-sizing:border-box; container-type:inline-size; overflow:hidden; background:var(--grain) #F1ECE2; color:var(--af-print)}
+.law-a4::after {content:''; position:absolute; inset:0; pointer-events:none; opacity:.55;   /* the creases where it was folded */
+  background:linear-gradient(transparent 32%,#74503d66 33.3%,#fff7e6 33.6%,transparent 35%,transparent 65%,#74503d55 66.6%,#fff7e6 67%,transparent 69%)}
+.law-page {padding:6.5cqi 8cqi 5cqi 9cqi}
+.law-page h3, .law-page h4, .law-page small {text-align:center}
+.law-page h3 {font-size:4.5cqi}
+.law-page .thought {margin:3.2cqi 0 2.4cqi; text-align:center; font:normal 5.8cqi/1 var(--note); color:var(--af-ink); rotate:-1deg}
+.law-page section {position:relative; margin-top:2.3cqi}
+.law-page b {display:block; font:400 3.2cqi/1.2 var(--title); text-transform:uppercase; -webkit-text-stroke:.02em}
+.law-page p {margin:.6cqi 0 0; font:400 2.95cqi/1.3 var(--title)}
+.law-page .marked {margin-top:3.6cqi; margin-bottom:3.6cqi}
+.law-page .marked::before {content:''; position:absolute; inset:-2cqi -3.5cqi -2.2cqi -3cqi; border:.35cqi solid var(--af-ink); border-radius:50%; rotate:-1.2deg; opacity:.85; pointer-events:none}
+.law-page .query {position:absolute; left:-7.5cqi; top:38%; font:normal 9cqi/1 var(--note); color:var(--af-ink); font-style:normal}
+.law-page .under {text-decoration:underline; text-decoration-color:var(--af-ink); text-decoration-thickness:.25cqi; text-underline-offset:.6cqi}
+.law-page mark {background:#E3CF8F; color:inherit; padding:0 .15em}
+.law-page .foot {margin-top:3.6cqi; font-size:2.1cqi; letter-spacing:.02em; text-transform:none}
+/* a loose piece or a note, opened: a copy of it, larger (document-viewer.js) */
+.exhibit.piece-view {background:none; box-shadow:none; filter:drop-shadow(5px 12px 12px rgb(26 13 11 / .45))}
+.exhibit.piece-view > * {transform-origin:0 0}
+.loose-piece:focus-visible, .sticky:focus-visible {outline:2px solid var(--af-ink); outline-offset:4px}
+.viewer .sources {display:flex; flex-wrap:wrap; gap:.3em 1em; margin:0 0 1.4em}
+
+@media (max-width:1100px) {   /* no room beside the text: the pieces join the row above or below it */
+  .beside-note, .beside-tags {flex-wrap:wrap}
+  .pinned > .loose-piece {position:relative}
+  .beside-note .sticky {right:auto}
+  .piece-flag {right:auto; top:auto; width:min(46vw,260px); margin:0 2vw 18px 0}
+  .piece-swatch {width:min(26vw,170px); right:auto; top:auto; margin-left:-3vw}
+  .beside-tags .postmark-stamp {top:auto}
+  .piece-walls {order:-1; width:min(62vw,320px); right:auto; top:auto; margin:0 0 26px 3vw}
+}
+@media (max-width:760px) {
+
+  .beside-note {flex-wrap:wrap}
+  .piece-swatch {order:3; width:36vw; margin:-34px 0 0 6vw}
+  .law-page .query {left:-6cqi}
+}
+@media (max-width:760px) {   /* a phone: the folded page takes the full width, and the viewer scrolls */
+  .viewer[open]:has(.folded-law) {align-content:start}
+  .viewer .stage:has(> .folded-law) {aspect-ratio:210/297}
+  .exhibit.folded-law {height:100%}
+}
+
+/* the grille: plum paper with diamonds cut out of it (pieces.js). The paper is masked, so the holes
+   are holes, and the shadow, a filter on the sheet, falls round every one of them. */
+.sheet.grille-sheet, .sheet.grille-sheet.held, .exhibit.piece-view .grille-sheet {background:none; box-shadow:none; container-type:inline-size}
+.sheet.grille-sheet {filter:drop-shadow(0 1px 0 rgb(26 13 11 / .3)) drop-shadow(.35vw .6vw .55vw rgb(26 13 11 / .3))}
+.grille {position:absolute; inset:0; background:var(--grain) #734358; -webkit-mask-size:100% 100%; mask-size:100% 100%; pointer-events:none}
+.grille-sheet .try {position:absolute; right:5cqi; bottom:2.6cqi; font:normal 6cqi/1 var(--note); color:#EFE6D8; opacity:.9; rotate:-4deg; pointer-events:none}
+
+/* written on the desk under the grille, and the pencil arrows from it (publication.js) */
+.desk-writing {position:absolute; inset:0; z-index:-1; pointer-events:none}
+.desk-writing canvas {position:absolute; inset:0; width:100%; height:100%}
+.desk-writing p {position:absolute; margin:0; font-family:var(--note); font-weight:400; line-height:1; color:var(--plum); white-space:nowrap}   /* the hand of "try me" */
+
+/* Where the pictures lie beside the text (publication.js, pinned): the red one between the third and
+   fourth texts, the last note under it. That note has a place there only on a narrower screen. */
+.spot.for-7 {display:none}
+/* A narrower screen, as in the reference (about 1400px wide): the flag, the sticky note and the swatch
+   go down in a slant, each over the last, leaving the rubber stamp in sight; the walls lie in the
+   free space under the postmark and the tags, above the third text. */
+@media (min-width:1101px) and (max-width:1599px) {
+  .piece-flag {right:min(1.6vw, calc(50% - 2.05*clamp(60px,9vw,170px) - 2.5vw - 24px - 18vw)); top:-7vw; width:18vw}
+  .beside-note .sticky {right:1vw; top:3.2vw; width:max(170px,15vw)}
+  .piece-swatch {right:min(8.6vw, calc(var(--shift) - 10vw)); top:15vw; width:13vw}   /* over the margin of the text, not its words */
+  .piece-walls {right:auto; left:1vw; top:16vw; width:clamp(150px,12vw,200px)}
+  .spot.for-2 {left:calc(100% - var(--shift) - 4.3vw); right:auto; width:25vw; top:auto; bottom:6.6vw}   /* its middle in the gap between the texts */
+  .spot.for-7 {display:block; left:calc(100% - var(--shift) + 11.4vw); right:auto; width:max(150px,11.4vw); top:10vw}
+}
+/* A screen of about 1667px (the reference: 2000 pixels at 120%): the flag, the sticky note and the swatch
+   go down in a slant, the flag over only the bottom of the rubber stamp; the walls under the postmark,
+   above the third text; the red picture between the third and fourth texts, the last note under it. */
+@media (min-width:1600px) and (max-width:1899px) {
+  .piece-flag {right:-3vw; top:-2.9vw; width:18.5vw}
+  .beside-note .sticky {right:.7vw; top:6.8vw; width:15vw}
+  .piece-swatch {right:8vw; top:17.5vw; width:12.9vw}
+  .beside-tags .postmark-stamp {left:-5.1vw; top:10.9vw}
+  .beside-tags .index-tags {top:4.9vw}
+  .piece-walls {right:auto; left:3.1vw; top:19.7vw; width:11.6vw}
+  .spot.for-2 {left:calc(100% - var(--shift) - 1.5vw); right:auto; width:24.5vw; top:auto; bottom:5.7vw}
+  .spot.for-7 {display:block; left:calc(100% - var(--shift) + 9.8vw); right:auto; width:max(150px,9.7vw); top:14.8vw}
+}
+/* A phone, as in the reference: the first three in a slant under the rubber stamp, then the walls
+   with the postmark and the tags; the red picture between the third and fourth texts. */
+@media (max-width:760px) {
+  .pinned.beside-note, .pinned.beside-tags {display:block; margin:0; padding:0}
+  .pinned.beside-note {height:92vw}
+  .pinned.beside-tags {height:85vw}
+  .pinned.beside-note > *, .pinned.beside-tags > * {position:absolute; margin:0}
+  .piece-flag {left:22vw; top:10.9vw; width:39.5vw; right:auto}
+  .beside-note .rubber-stamp {left:66vw; top:2.4vw; width:21vw; right:auto}
+  .beside-note .sticky {left:42vw; top:32.5vw; width:35.7vw; right:auto; font-size:4.6vw}
+  .piece-swatch {left:11.2vw; top:48.8vw; width:35.7vw; right:auto}
+  .piece-walls {left:14.7vw; top:0; width:51vw; right:auto; rotate:-1deg}
+  .beside-tags .postmark-stamp {left:1.6vw; top:48vw; width:24.5vw; z-index:5}
+  .beside-tags .index-tags {left:.8vw; top:69vw; right:auto; width:auto; flex-wrap:nowrap; gap:4vw; white-space:nowrap}
+  .spot.for-2 {display:block; left:auto; right:2vw; width:40vw; top:auto; bottom:9.5vw}
+}
+
+/* ---------- the grille, whole until it is cut (pieces.js, tools.js) ---------- */
+.grille-sheet .uncut {position:absolute; inset:0; background:var(--grain) #734358; pointer-events:none; transition:opacity .22s ease-out}   /* the paper over the holes */
+.grille-sheet .cut-lines {position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; transition:opacity .22s ease-out}
+.grille-sheet .cut-lines path {fill:none; stroke:#EFE6D8; stroke-width:1px; stroke-dasharray:3 2.5; opacity:.7; vector-effect:non-scaling-stroke}
+.grille-sheet.cut .uncut, .grille-sheet.cut .cut-lines {opacity:0}
+/* the cut diamonds, fallen in a heap between the three pictures on the left and the painting */
+.grille-scraps {position:absolute; left:40.5%; top:63%; width:21%; aspect-ratio:1.2; z-index:0; pointer-events:none}
+.grille-scraps i {position:absolute; aspect-ratio:.7; translate:-50% -50%; background:var(--grain) var(--back,#734358); clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  filter:drop-shadow(0 1px 0 rgb(26 13 11 / .35)); animation:scrap-fall .28s ease-out var(--d) backwards}
+@keyframes scrap-fall {from {opacity:0; translate:-50% -160%}}
+.grille-scraps.settled i {animation:none}
+
+/* ---------- the brush and the scissors, lying as the pencil does on the America page (tools.js) ---------- */
+.af-tools {position:absolute; inset:0; z-index:40; pointer-events:none; overflow:clip}   /* they run off the paper and are cut at the edge of the window, as the pencil is (tools.js sets how far) */
+.af-tool {position:absolute; padding:0; border:0; background:none; cursor:pointer; pointer-events:auto; touch-action:manipulation;
+  filter:drop-shadow(1px 2px 2px rgb(61 43 34 / .3)); transition:filter .2s}
+.af-tool .state {display:block; transition:opacity .2s ease-out}
+.af-tool .state + .state {position:absolute; inset:0}
+.af-tool svg {display:block; width:100%; height:auto}
+.af-tool:not(.done) .state + .state, .af-tool.done .state:first-child {opacity:0}   /* clean or painted, shut or open: a quick cross-fade */
+.af-tool:is(:hover,:focus-visible) {filter:drop-shadow(1px 2px 3px rgb(61 43 34 / .45))}   /* no lift: only a slightly darker shadow */
+.af-tool:focus-visible {outline:2px solid var(--brick); outline-offset:4px}
+/* as America's pencil lies: long, from the right edge of the paper up and to the left, at 50 degrees */
+.af-brush {left:79.5%; top:92%; width:47%; translate:0 -50%; rotate:50deg}
+.af-scissors {left:87%; top:60%; width:26%; translate:0 -50%; rotate:50deg}   /* above it, pointing the same way */
+@media(max-width:760px) {
+  .af-brush {left:64%; top:110%; width:62%}
+  .af-scissors {left:71%; top:93%; width:36%}
+  .grille-scraps {left:27%; top:96%; width:28%}   /* below the pile of sheets */
+}
+@media(prefers-reduced-motion:reduce) {.grille-scraps i {animation:none}}
+
+/* looking through the grille (tools.js): the mesh over the whole window, too near the eye to be sharp;
+   under the Back tag (z-index 60), which takes it away; nothing on it catches the mouse */
+.grille-veil {position:fixed; inset:-20px; z-index:58; pointer-events:none; filter:blur(2px); opacity:0; transition:opacity .3s ease-out}
+.grille-veil canvas {position:absolute; inset:0; width:100%; height:100%}
+.grille-veil.on {opacity:1}
+/* looking through the grille: the sheet is held up to the eye, so it is gone from the desk underneath */
+body.through-grille .grille-sheet {visibility:hidden}
+.look-hint {display:inline-block; margin-top:.6em; font:normal 1.15em/1.1 var(--note); opacity:.85}
+
+/* ---------- One physical scale for everything on the page ----------
+   The three reference pieces keep their sizes: the flag card (about 91 mm wide), the sticky note
+   (a 76 mm square) and the swatch polaroid (about 66 mm). --mm is a millimetre at their scale, taken
+   from the sticky note's width in each layout, and every other paper or ink mark is sized from what
+   it would measure on a real desk:
+     tape     washi, 12 mm wide                        rubber stamp   40 mm across
+     postmark a 33 mm ring (the card is 56 mm with its cancel lines)
+     the walls a 62 mm scrap of squared paper           index tags     lettered about 10 mm high
+     the last lined note, beside the text: the 55 mm of the other one on the desk
+   The desk's own sheets (prints of 110 to 145 mm, the postcard-sized painting and grille) were already in scale, and their tape follows their width. */
+body[data-page=afghanistan] {--mm:calc(clamp(170px,16vw,250px)/76)}
+@media (min-width:1101px) and (max-width:1899px) {body[data-page=afghanistan] {--mm:calc(max(170px,15vw)/76)}}
+@media (max-width:1100px) {body[data-page=afghanistan] {--mm:calc(min(40vw,230px)/76)}}
+@media (max-width:760px) {body[data-page=afghanistan] {--mm:calc(35.7vw/76)}}
+
+body[data-page=afghanistan] .loose-piece .tape, body[data-page=afghanistan] .sticky .tape {height:calc(12*var(--mm))}
+body[data-page=afghanistan] .sheet > .tape {height:calc(var(--w)*.27)}
+body[data-page=afghanistan] .index-tags {font-size:calc(10.2*var(--mm))}
+body[data-page=afghanistan] .piece-walls {width:calc(62*var(--mm))}
+
+/* The ink marks shrink about where they were pressed: the rubber stamp about its middle, the
+   postmark about its ring (a third of the way across the card). --was is the width it had. */
+body[data-page=afghanistan] .beside-note .rubber-stamp {--was:clamp(110px,10.5vw,175px); width:calc(40*var(--mm)); translate:calc((var(--was) - 40*var(--mm))/-2) 0}   /* its top where it was: the flag still covers only its foot */
+body[data-page=afghanistan] .beside-tags .postmark-stamp {--was:clamp(200px,18vw,300px); width:calc(56*var(--mm)); translate:calc((var(--was) - 56*var(--mm))/3) calc((var(--was) - 56*var(--mm))/3)}
+@media (min-width:1101px) and (max-width:1899px) {
+  body[data-page=afghanistan] .spot.for-7 {width:calc(55*var(--mm))}
+}
+@media (max-width:1100px) {   /* in a row above or below the text: they only take less room */
+  body[data-page=afghanistan] .beside-note .rubber-stamp, body[data-page=afghanistan] .beside-tags .postmark-stamp {translate:none}
+}
+@media (max-width:760px) {   /* laid out by their left edges */
+  body[data-page=afghanistan] .beside-note .rubber-stamp {--was:21vw; translate:calc((var(--was) - 40*var(--mm))/2) calc((var(--was) - 40*var(--mm))/2)}
+  body[data-page=afghanistan] .beside-tags .postmark-stamp {--was:24.5vw}
+}
+@media (max-width:760px) {   /* the walls are smaller now: the postmark lies beside them, the tags under both */
+  body[data-page=afghanistan] .pinned.beside-tags {height:58vw}
+  body[data-page=afghanistan] .piece-walls {left:38vw; top:1vw}
+  body[data-page=afghanistan] .beside-tags .postmark-stamp {left:4vw; top:9vw}
+  body[data-page=afghanistan] .beside-tags .index-tags {top:44vw}
+}
+
+/* The law card is the cover of an A4 page folded in thirds: 210 by 99 mm, as wide as an A4 page and
+   a third as tall (the desk sizes it so, in publication.js). The writing is set for that shape, so
+   it never pushes the paper taller; under the cover, the edges of the two folded thirds. */
+.sheet.law-sheet {overflow:hidden; box-shadow:0 1px 0 rgb(26 13 11 / .18), inset 0 -.45cqi 0 #E4DccD, inset 0 -.6cqi 0 rgb(116 80 61 / .25), .4vw .7vw 1vw -.2vw rgb(26 13 11 / .3)}
+.law-card {padding:4.2cqi 5cqi 3.6cqi}
+.law-card h3 {font-size:3.7cqi; letter-spacing:.03em}
+.law-card h4 {margin-top:.4cqi; font-size:2.4cqi}
+.law-card small {margin-top:.6cqi; font-size:1.45cqi}
+.law-card p {max-width:66%; margin-top:2.2cqi; font-size:2.3cqi; line-height:1.42}   /* the left of the cover, which the grille and the prints leave in sight */
+.law-card .thought {margin-top:2cqi; font-size:4.4cqi; line-height:1; rotate:-1.5deg; transform-origin:0 50%}
+.law-card {position:relative; height:100%; box-sizing:border-box}
+
+/* the large sheet under everything, creased and scorched along the edge (scorched.js): over the paper's own sections */
+.background .scorch {position:absolute; inset:0; z-index:1; animation:appear .8s ease-out}
+.background .scorch canvas {position:absolute; left:0}
+
+/* the four paintings, opened (places.js): their story and notes, set as the postcard's are */
+.viewer.place-view .words {display:none}
+.place-view .which {line-height:1.05}
+.place-notes .pc-note {text-shadow:0 0 8px rgb(36 19 14 / .5)}
+.place-story .pc-key:not(:empty) {margin-top:1em}
+.viewer.place-view[open] {align-content:safe center}   /* a long story on a phone never pushes the picture off the top */
+@media (min-width:761px) and (max-width:1400px) {      /* the arrows keep to the gap beside the story */
+  .place-view .turn {width:5vw}
+  .place-view .turn svg {width:4.6vw}
+}
+
+/* the folds in every sheet but the large one (folds.js): the light along them, laid on the paper */
+.fold-light {position:absolute; inset:0; margin:0; border-radius:inherit; background-size:100% 100%; pointer-events:none}
+.sheet.has-painting {filter:none !important}   /* a finished postcard is stiff card: it has no folds */
+.sheet.has-painting > .fold-light {display:none}

@@ -58,7 +58,7 @@ function documentViewer(country, assets, sheets) {
     if (typeof afghanPlaces !== 'undefined') afghanPlaces.clear(dialog);
     if (typeof foldedPapers !== 'undefined') foldedPapers.clear(exhibit);
     if (typeof iceland !== 'undefined') iceland.reset(dialog);
-    if (assets[current].ice) { iceland.show(dialog, assets[current]); return; }   // custom/iceland/objects.js
+    if (assets[current].ice) { iceland.show(dialog, assets[current]); return; }   // countries/iceland/objects.js
     if(assets[current].art) {
       america.show(dialog,assets[current],id=>show(assets.findIndex(a=>a.art===id)));
       return;
@@ -117,13 +117,13 @@ function documentViewer(country, assets, sheets) {
       exhibit.classList.add('piece-view');
       exhibit.style.aspectRatio = w + '/' + h;
       exhibit.style.width = Math.min(70, 88 / 1.45 * w / h) + '%';
-      if (typeof foldedPapers !== 'undefined') foldedPapers.copy(source, copy);   // folded as it is on the page: custom/afghanistan/folds.js
+      if (typeof foldedPapers !== 'undefined') foldedPapers.copy(source, copy);   // folded as it is on the page: countries/afghanistan/folds.js
       exhibit.replaceChildren(copy);
       fit = () => { if (exhibit.clientWidth) copy.style.zoom = exhibit.clientWidth / w; };   // the copy keeps its own layout, only larger
       fit();
       find('.words').textContent = caption;
-      if (assets[current].turn) iceland.turn(dialog, copy);   // the quote has a back: custom/iceland/objects.js
-      if (assets[current].look) {            // a piece to be held up to the eye: the grille (custom/afghanistan/tools.js)
+      if (assets[current].turn) iceland.turn(dialog, copy);   // the quote has a back: countries/iceland/objects.js
+      if (assets[current].look) {            // a piece to be held up to the eye: the grille (countries/afghanistan/tools.js)
         const hint = document.createElement('span');
         hint.className = 'look-hint';
         hint.textContent = 'Double click to look through it.';
@@ -156,7 +156,7 @@ function documentViewer(country, assets, sheets) {
       exhibit.prepend(img);
     }
     find('.words').textContent = caption;
-    if (assets[current].place) {             // a painting with its own story and notes: custom/afghanistan/places.js
+    if (assets[current].place) {             // a painting with its own story and notes: countries/afghanistan/places.js
       const notes = afghanPlaces.show(dialog, assets[current].place), folds = foldedPapers.view(sheets[current], exhibit);
       fit = () => { notes(); folds(); };
       fit();
