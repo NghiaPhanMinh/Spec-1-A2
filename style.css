@@ -604,8 +604,15 @@ html:has(.viewer[open]) body {padding-right:var(--bar,0px)}
 .tag.back {display:block; width:fit-content; position:fixed; z-index:60; left:clamp(8px,1.2vw,22px); bottom:clamp(12px,2.2vh,26px); margin:0; padding-bottom:.42em; rotate:-3deg;
   font:normal clamp(24px,2vw,34px)/1.1 var(--note); filter:drop-shadow(2px 4px 4px rgb(26 13 11 / .4))}
 .tag.back .stroke {display:none}
+/* its hole is cut right through, along the ring printed on the tag: the page and the thread show in it */
+.tag.back {border-image:none}
+.tag.back::before {content:''; position:absolute; z-index:-1; inset:-1px; border:1px solid transparent; border-image:var(--paper) 0 132 0 14 fill / 0 2em 0 .25em;
+  --hole:radial-gradient(.3em 16% at calc(100% - .879em) 44.7%,transparent 94%,#000 100%); -webkit-mask:var(--hole) border-box; mask:var(--hole) border-box}
 .tag.back:is(:hover,:focus-visible) {rotate:-7deg}   /* it tilts on the thread, as the tags along the top do */
 .back-thread {position:fixed; inset:0; z-index:59; --unit:.8}
+.back-thread circle {fill:rgb(58 32 24 / .34)}
+.back-thread.over {z-index:61}   /* the part that goes over the tag, into its hole */
+.back-thread.over path {stroke-linecap:butt}
 @media (max-width:700px) {.back-thread {display:none}}   /* on a phone the thread ran across the words */
 body:not([data-page=about]) main {padding-bottom:clamp(70px,10vh,110px)}   /* room at the end, so the tag does not cover the last of the page */
 .note-above span {white-space:nowrap}   /* "easy to judge." stays on one line */
